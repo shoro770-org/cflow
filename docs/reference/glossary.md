@@ -34,3 +34,5 @@ Owner: product owner (household finance)
 | תאריך אפקטיבי / תאריך תזרים | taarich efektivi / taarich tazrim (effective date) | Optional user override of a transaction's date for cash-flow views; the original date is always kept | PRD FR-DATE |
 | בסיס תאריך | basis taarich (date basis) | Selector for filters, sorting and grouping: original date or effective date | PRD FR-DATE-04 |
 | תזרים מזומנים | tazrim mezumanim (cash flow) | Money coming in and going out per period, viewed on the effective date | PRD FR-DASH-10 |
+| רשות | reshut (optional) | Marks a field that may be left empty, such as the reason for overriding an automatic category | PRD FR-RUL-11 |
+| סיבה / סיבת ביטול | siba / sibat bitul (reason) | Free-text reason recorded with an undone import, an effective-date change or a category override | PRD FR-IMP-13, FR-DATE-01, FR-RUL-11 |

@@ -7,7 +7,7 @@ Owner: product owner (household finance)
 ## Open questions
 - Q-001, Q-002, Q-003, Q-008: RESOLVED 2026-12-15 (see D-002, D-016, D-017).
 - Q-004: RESOLVED 2026-12-15 (D-020, FR-IMP-12): deterministic IDs with occurrence numbers; earlier proposed default replaced.
-- Q-012: (open design item, architecture/data-model phase) The exact ID algorithm, the normalization of descriptions, and which fields of each provider are reliable references. Depends on Q-007 (Isracard, Amex, Max samples). Proposed default: use the provider reference when present and stable, otherwise rely only on provider, account/card, date, amount, normalized description plus occurrence number.
+- Q-012: (open design item, architecture/data-model phase) The exact ID algorithm, the normalization of descriptions, and which fields of each provider are reliable references. Depends on Q-007 (Isracard, Amex, Max samples). Proposed default: use the provider reference when present and stable, otherwise rely only on provider, account/card, date, amount, normalized description plus occurrence number. NOTE: when the architecture phase designs the ID algorithm, small trimmed or anonymized sample exports from each provider will be requested from the owner, because the legacy settings only show the date/description/amount/card column positions, not reference-number fields. Nothing is needed from the owner now.
 - Q-005: RESOLVED 2026-12-15 (D-021, FR-IMP-13): undo removes the whole batch after a row-level warning and confirmation; earlier proposed default replaced.
 - Q-006: RESOLVED 2026-12-15 (D-019): uploaded files are not retained.
 - Q-007: Trimmed sample exports for Isracard, Amex and Max are pending from the owner; blocks only those templates (and their acceptance tests).
@@ -20,8 +20,9 @@ Owner: product owner (household finance)
 - Q-015: RESOLVED 2026-12-15 (D-030): accepted by the owner (see the decision log).
 - Q-016: RESOLVED 2026-12-15 (D-031): accepted by the owner (see the decision log).
 - Q-017: OPEN (the owner has not answered yet; the question is being explained). Which date decides the charity period of a transaction that has an effective date? DEFAULT meanwhile: the original date. (FR-DATE-06, FR-CHR-08)
-- Q-022: Does the import-history entry of an undone batch keep its stored file name and first/last transaction snapshot? PROPOSED DEFAULT: yes, the entry is kept and marked "undone", so a re-import of the same file can be recognized; the snapshot is only the first and last transaction, nothing else from the file. (FR-IMP-10, FR-IMP-13)
-- Q-023: Which browsers and versions are supported (design item for the architecture phase)? PROPOSED DEFAULT: the current and previous major versions of the mainstream desktop browsers. (NFR-PLAT-01)
+- Q-022: RESOLVED 2026-12-15 (D-037): the undone batch stays in the history, marked undone, keeps its file name and first/last snapshot, and records the reason for the cancellation.
+- Q-023: RESOLVED 2026-12-15 (D-040): current and previous major versions of the mainstream desktop browsers.
+- Q-024: Are the reason fields for undoing an import and for changing an effective date optional or mandatory? DEFAULT: optional (the owner made the category-override reason optional, D-039). (FR-IMP-13, FR-DATE-01)
 - Q-018: RESOLVED 2026-12-15 (D-032): accepted by the owner (see the decision log).
 - Q-019: RESOLVED 2026-12-15 (D-033): accepted by the owner (see the decision log).
 - Q-020: RESOLVED 2026-12-15 (D-034): accepted by the owner (see the decision log).

@@ -154,10 +154,10 @@ Rationale / consequences: FR-IMP-06, FR-IMP-12, BR-21, R-007, Q-012.
 ### D-021: Undo of an import removes the whole batch after an explicit warning
 Status: proposed   Date: 2026-12-15
 Area: import
-Decision: An import can be undone per import batch, and undo removes the whole batch. Before it executes, a warning lists how many rows are affected and which rows of the batch the user had manually modified (category, flag or notes), and explicit confirmation is required. The batch is marked "undone" in the history.
+Decision: An import can be undone per import batch, and undo removes the whole batch. Before it executes, a warning lists how many rows are affected and which rows of the batch the user had manually modified (category, flag or notes), and explicit confirmation is required. The batch is marked "undone" in the history. The undo screen offers a text field for the reason for the cancellation, and the undone batch stays in the import history, marked "undone", with the reason (D-037).
 Critical question: When undoing an import, should manually modified rows be kept?
 Owner's answer: No. If the wrong file was imported, everything in it is wrong, so the whole batch is removed; the user must be shown which rows were manually modified and confirm.
-Rationale / consequences: Replaces the earlier proposed default (undo only unmodified rows). FR-IMP-13, FR-IMP-10, BR-22.
+Rationale / consequences: Replaces the earlier proposed default (undo only unmodified rows). FR-IMP-13, FR-IMP-10, BR-22, D-037.
 
 ### D-022: Opening balances default to zero and are optional
 Status: proposed   Date: 2026-12-15
@@ -215,9 +215,9 @@ Rationale / consequences: FR-IMP-07, FR-RUL-02, FR-RUL-05, FR-RUL-11, BR-27.
 ### D-029: The product is a web application used in a browser
 Status: proposed   Date: 2026-12-15
 Area: other
-Decision: The product is a web application (a website) used in the browser, desktop-sized screens first. Nothing is installed and there is no installable app. A mobile app stays "not now". The supported-browser list is an open design item for the architecture phase.
+Decision: The product is a web application (a website) used in the browser, desktop-sized screens first. Nothing is installed and there is no installable app. A mobile app stays "not now". The supported browsers are decided in D-040.
 Owner's answer: A web app used in the browser, not an installed desktop application.
-Rationale / consequences: Replaces "desktop first" everywhere. Implies a hosted web application, input for the architecture phase. NFR-PLAT-01, NFR-USE-01, Q-023.
+Rationale / consequences: Replaces "desktop first" everywhere. Implies a hosted web application, input for the architecture phase. NFR-PLAT-01, NFR-USE-01, D-040.
 
 ### D-030: V1 basic charts and what is Later
 Status: accepted   Date: 2026-12-15
@@ -270,3 +270,32 @@ Area: other
 Decision: The owner accepts that V1 scope grew (approval state, effective date, filter/sort on every field, charts, minimal cash-flow view) and wants the needed adjustments made, including re-slicing the milestone outline.
 Owner's answer: Explicitly accepted.
 Rationale / consequences: R-009 (accepted risk), section 8 milestones M1..M9.
+
+### D-037: An undone import stays in the history with its reason
+Status: accepted   Date: 2026-12-15
+Area: import
+Decision: An undone import batch stays in the import history, marked "undone", and keeps its metadata (file name, start/end dates, export time, first and last transaction, counts). When the user undoes an import, a text field records the reason for the cancellation; it is optional by default.
+Critical question: What happens to the history entry of an undone import?
+Owner's answer: It stays in the history, marked undone, with the reason for the cancellation.
+Rationale / consequences: Closes Q-022. FR-IMP-13, FR-IMP-10. Optional-vs-mandatory is a small open item (Q-024).
+
+### D-038: Reason for an effective-date change
+Status: accepted   Date: 2026-12-15
+Area: dashboard
+Decision: When the user sets or changes an effective date, a field records the reason for the change. It is stored with the audit entry and shown next to the dates. Every effective date is clearly marked as such and shows the original date information. The reason is optional by default (Q-024).
+Owner's answer: There is a field for the reason; effective dates are clearly marked and show the original date.
+Rationale / consequences: FR-DATE-01, FR-DATE-02, FR-DATE-07, NFR-AUD-01.
+
+### D-039: Reason for overriding an automatic category
+Status: accepted   Date: 2026-12-15
+Area: classification
+Decision: When the user overrides an automatic category, there is an optional reason field. No reason is requested when the previous category is "unclassified" (assigning a category to an unclassified transaction needs no explanation), including in the unclassified work queue.
+Owner's answer: The reason is optional (רשות); none is needed when the previous category is unclassified.
+Rationale / consequences: FR-RUL-11, FR-RUL-06, NFR-AUD-01.
+
+### D-040: Supported browsers
+Status: accepted   Date: 2026-12-15
+Area: other
+Decision: The supported browsers are the current and previous major versions of the mainstream desktop browsers.
+Owner's answer: Accepted as proposed.
+Rationale / consequences: Closes Q-023. NFR-PLAT-01; the exact list goes into the architecture overview.
