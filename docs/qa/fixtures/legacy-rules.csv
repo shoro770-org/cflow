@@ -15,3 +15,4 @@ expense,13,shop,Groceries,0,same keyword as position 7 but a different target: n
 expense,14,tools,Tools,1,
 income,1,payroll,Salary,1,
 income,2,rent received,Rent income,0,
+expense,15,own savings,Internal transfer,0,

@@ -1,0 +1,168 @@
+# Test cases: charity calculation (TC-CHR)
+
+Status: draft
+Date: 2026-12-15
+Owner: QA lead
+
+Defaults: ma'aser 10% fixed, extra 10 (total 20% of the base), opening charity balance 0, original-date basis. Datasets: `ds-chr-a.csv` (DS-CHR-A, May 2026), `ds-chr-b.csv` (DS-CHR-B), `ds-chr-carry.csv` (DS-CHR-CARRY), `ds-chr-carry-over-addon.csv` (DS-CHR-OVER = CARRY + addon), `ds-chr-round.csv` (DS-CHR-ROUND), `ds-date-boundary.csv` (DS-DATE), DS-CORE. Rounding follows ADR 0015 ("R2", fixtures/README 3.5) and is tagged [PROPOSED: QR-04] until the owner confirms.
+
+**TC-CHR-001** Base, ma'aser, extra and total (PRD example)  
+Pri: P0 | Level: U+I+E | Req: FR-CHR-02#1, FR-CHR-03#1, BR-02 | Data: DS-CHR-A  
+Steps: view May 2026.  
+Expect: flagged income 10,000.00; flagged expenses 2,000.00 (Courses 1,500.00 + Tools 500.00); base 8,000.00; ma'aser 800.00; extra 800.00; total required 1,600.00 (20% of the base).
+
+**TC-CHR-002** Unflagged rows never enter the base  
+Pri: P0 | Level: U+I | Req: FR-CHR-01#1, BR-04 | Data: DS-CHR-A  
+Expect: rent income 3,000.00 (unflagged on purpose) and groceries 800.00 are excluded: the base is 8,000.00, not 10,200.00 (10,000 + 3,000 - 2,000 - 800) and not 11,000.00 (10,000 + 3,000 - 2,000).
+
+**TC-CHR-003** Flag meaning by transaction type  
+Pri: P0 | Level: U | Req: FR-CHR-01#1, BR-01, D-001 | Data: DS-CHR-A  
+Expect: a flagged income row adds to the base; a flagged expense row subtracts (Courses, an education cost, is deducted like Tools, D-001); the flag is stored per transaction and can be set by a rule or manually; changing a rule's flag later does not change stored rows.
+
+**TC-CHR-004** Internal transfers never count, even when flagged  
+Pri: P0 | Level: U+I | Req: FR-CHR-02#1, FR-CAT-04, BR-18 | Data: DS-CHR-A (H07 700.00, H08 900.00, H09 400.00, all flag = 1)  
+Expect: base remains 8,000.00. The failure signature is 6,800.00 (flagged income 10,400.00 minus flagged expenses 3,600.00).
+
+**TC-CHR-005** Flagged refund reduces the deducted flagged expenses  
+Pri: P0 | Level: U+I | Req: FR-CHR-02#2, BR-19 | Data: DS-CHR-B  
+Expect: net flagged expenses 2,000.00 - 500.00 = 1,500.00; base 10,000.00 - 1,500.00 = 8,500.00; ma'aser 850.00; extra 850.00; total 1,700.00. The refund is not income: flagged income stays 10,000.00.
+
+**TC-CHR-006** Refund of an unflagged expense does not affect the base  
+Pri: P1 | Level: U | Req: FR-CHR-02#2, FR-CHR-01#1 | Data: DS-CHR-A + refund of groceries 100.00 with flag 0  
+Expect: base stays 8,000.00; only a refund row with flag 1 reduces the deducted expenses (the refund row's own flag decides, [QR-20]).
+
+**TC-CHR-007** Donated is computed, refunds reduce it  
+Pri: P0 | Level: U+I+E | Req: FR-CHR-05#2, BR-03 | Data: DS-CHR-B  
+Expect: donated = 300.00 - 100.00 = 200.00 (H06 donation, H11 refund in the charity category).
+
+**TC-CHR-008** Remaining to donate  
+Pri: P0 | Level: U+E | Req: FR-CHR-04#1 | Data: DS-CHR-A, DS-CHR-B  
+Expect: A: required 1,600.00, donated 300.00, remaining 1,300.00. B: required 1,700.00, donated 200.00, remaining 1,500.00.
+
+**TC-CHR-009** Overpayment shown as negative remaining  
+Pri: P0 | Level: U+E | Req: FR-CHR-04#2 | Data: DS-CHR-A + a further donation of 2,000.00 in May  
+Expect: donated 2,300.00, remaining -700.00 shown as negative with the wording "overpaid" (and the amount 700.00); not clamped to 0.00 and not hidden.
+
+**TC-CHR-010** Portions sum to the total; donated is never split  
+Pri: P0 | Level: U+E | Req: FR-CHR-04#3, D-016 | Data: DS-CHR-A, DS-CHR-ROUND  
+Expect: wherever ma'aser and extra portions are displayed they add up to the total required to the cent (DS-CHR-A 800.00 + 800.00 = 1,600.00; July of DS-CHR-ROUND 10.01 + 10.01 = 20.02); donated and remaining appear only as single totals.
+
+**TC-CHR-011** No allocation of donations anywhere  
+Pri: P1 | Level: E+I | Req: FR-CHR-06#1, D-016 | Data: DS-CHR-A  
+Steps: inspect every screen, API output and setting of the charity area.  
+Expect: no control, field, calculation or setting allocates donations between ma'aser and extra; no "donated toward ma'aser" figure exists.
+
+**TC-CHR-012** Changing the extra percentage: preview, confirm, recalculation  
+Pri: P0 | Level: E+I | Req: FR-CHR-03#2, FR-CHR-03#3, FR-APR-09#1 | Data: DS-CORE (months Jan-Apr), extra 10 -> 5  
+Steps: Settings: change extra to 5; read the preview; confirm.  
+Expect: preview per affected period (required before -> after): Jan 1,456.00 -> 1,092.00; Feb 1,824.00 -> 1,368.00; Mar 2,000.00 -> 1,500.00; Apr 1,600.00 -> 1,200.00; every other month 0.00 -> 0.00 (either not listed or listed with equal values); year 2026 6,880.00 -> 5,160.00. After confirmation all periods recompute: January ma'aser 728.00 (unchanged), extra 364.00, total 1,092.00; running balance at end of April 5,160.00 - 1,100.00 = 4,060.00 (was 5,780.00). The change applies to all periods, with no per-period setting.
+
+**TC-CHR-013** Cancelling the percentage change  
+Pri: P0 | Level: E | Req: FR-APR-09#2, FR-CHR-03#3 | Data: DS-CORE  
+Steps: change extra to 5, view the preview, cancel (and separately close the dialog / navigate away).  
+Expect: the setting is still 10; all figures unchanged; no audit entry of a change (or only a "cancelled" non-change); no partial recomputation.
+
+**TC-CHR-014** Charity period: month or calendar year, default current year  
+Pri: P1 | Level: E | Req: FR-CHR-08 | Data: DS-CORE; clock fixed at 2026-12-15  
+Expect: the charity view opens on the calendar year 2026 by default (required 6,880.00, donated 1,100.00); a monthly view is available (March: 2,000.00 / 500.00); required and donated always use the same period (switching to March changes both).
+
+**TC-CHR-015** The charity year runs 1 January to 31 December  
+Pri: P0 | Level: I+E | Req: FR-CHR-08#2 | Data: DS-DATE  
+Expect: donation 2025-12-30 (500.00) is in 2025; donation 2026-01-02 (300.00) is in 2026; a row dated 2025-12-31 is in 2025 and 2026-01-01 in 2026; year 2025 donated 500.00, year 2026 donated 300.00.
+
+**TC-CHR-016** Charity uses the original date, never the effective date  
+Pri: P0 | Level: I+E | Req: FR-CHR-08#3, FR-DATE-06#1, D-041 | Data: DS-DATE (E02: salary 6,000.00 dated 2025-12-31, effective 2026-01-01)  
+Expect: 2025: base 6,000.00, required 1,200.00 (ma'aser 600.00 + extra 600.00), donated 500.00, closing balance 700.00. January 2026: base 4,000.00, required 800.00, donated 300.00, balance carried in 700.00, closing 1,200.00. Identical whichever date basis is selected in the dashboard. The failure signature is 2025 required 0.00 and January 2026 required 2,000.00.
+
+**TC-CHR-017** Drill-down totals equal displayed figures  
+Pri: P1 | Level: E | Req: FR-CHR-09#1 | Data: DS-CHR-A, DS-CHR-B  
+Expect: A: base income list = H01 10,000.00; base expenses list = H02 1,500.00 + H03 500.00 = 2,000.00; donated list = H06 300.00. B: base expenses list shows H02, H03 and the refund H10 (-500.00) = 1,500.00; donated list shows H06 300.00 and refund H11 -100.00 = 200.00. Each list total equals the displayed figure; internal-transfer rows (H07-H09) appear in none of them.
+
+**TC-CHR-018** Carry-over across years (PRD example)  
+Pri: P0 | Level: U+I+E | Req: FR-CHR-10#1 | Data: DS-CHR-CARRY  
+Expect: year 2025: required 1,600.00 (base 8,000.00), donated 1,000.00 (400.00 + 600.00), carried in 0.00, closing 600.00. Year 2026: required 1,000.00, donated 1,000.00, carried in 600.00, closing 600.00. Monthly closing balances as fixtures/README 3.3 (2025-03 1,200.00; 2025-09 600.00; 2026-02 600.00).
+
+**TC-CHR-019** Overpayment reduces the remaining of following months and years  
+Pri: P0 | Level: U+I+E | Req: FR-CHR-10#2 | Data: DS-CHR-OVER  
+Expect: April 2026: carried in 600.00, required 0.00, donated 1,500.00, closing -900.00 (overpaid by 900.00); May 2026: carried in -900.00, required 1,000.00, donated 0.00, closing 100.00; year 2026: required 2,000.00, donated 2,500.00, carried in 600.00, closing 100.00. A later year starts at carried in 100.00.
+
+**TC-CHR-020** The dashboard shows period figures and the carried-in balance  
+Pri: P0 | Level: E | Req: FR-CHR-10#3, FR-DASH-07 | Data: DS-CHR-OVER  
+Expect: view of April 2026 shows required 0.00, donated 1,500.00, period remaining -1,500.00, carried in 600.00, running balance -900.00, each labelled. The year view shows carried in 600.00 and closing 100.00.
+
+**TC-CHR-021** The balance is derived; only the opening balance can be edited  
+Pri: P0 | Level: E+I | Req: FR-CHR-10#4 | Data: DS-CHR-CARRY  
+Steps: look for any control or endpoint that sets a period's or the running balance; edit a donation transaction and a flagged income transaction and re-read.  
+Expect: no direct edit of a balance exists (UI and API); balances move only through ledger changes and the opening charity balance.
+
+**TC-CHR-022** Opening charity balance shifts every later period by exactly that amount  
+Pri: P0 | Level: U+I+E | Req: FR-CHR-10#5, FR-SET-06#1 | Data: DS-CHR-CARRY, opening 250.00  
+Expect: every running balance rises by exactly 250.00: carried in to 2025 = 250.00; closing 2025 = 850.00; carried in to 2026 = 850.00; closing 2026 = 850.00; period figures (required, donated) unchanged. Setting it back to 0 restores the original numbers. Changing it with data present takes effect immediately without a restart.
+
+**TC-CHR-023** Opening charity balance defaults to zero and is changeable any time  
+Pri: P1 | Level: E | Req: FR-CHR-10#4, FR-SET-06#1 | Data: fresh store  
+Expect: default 0.00; value persists across sessions; the change is audited (who, when, previous value) [QR-15].
+
+**TC-CHR-024** Rounding is half-up on exact decimals  
+Pri: P0 | Level: U | Req: FR-CHR-02, FR-CHR-03, FR-CHR-04#3 | Data: DS-CHR-ROUND [PROPOSED: QR-04]  
+Expect: July: base 100.05; ma'aser exact 10.005 -> 10.01; extra 10.01; total 20.02. August: base 100.03; 10.003 -> 10.00; total 20.00. September same 20.00. Half-even or floating-point implementations give 10.00 / 20.00 for July and fail.
+
+**TC-CHR-025** A period is the sum of its months  
+Pri: P0 | Level: U+I | Req: FR-CHR-10#1, FR-CHR-08 | Data: DS-CHR-ROUND [PROPOSED: QR-04]  
+Expect: July-September required = 20.02 + 20.00 + 20.00 = 60.02; August-September = 40.00 (not 40.02, which is what applying the rounding to the combined base 200.06 would give). The yearly view of 2026 equals the sum of its months to the cent.
+
+**TC-CHR-026** Monthly and yearly running balances agree  
+Pri: P0 | Level: I | Req: FR-CHR-10 | Data: DS-LV1 N=5,000 with 40% flagged income rows and a donation every month  
+Expect: for every month, the closing balance in the monthly view equals the running balance computed through the yearly view at that month (and equals an oracle: opening + sum over earlier months of required - donated) exactly, zero rounding drift; the end-of-December balance equals the year-view closing.
+
+**TC-CHR-027** Negative base  
+Pri: P0 | Level: U | Req: FR-CHR-02 | Data: month with flagged income 1,000.00 and flagged expenses 1,600.00 [BLOCKED: QR-07]  
+Expect: base -600.00. The PRD does not say whether ma'aser is -60.00, 0.00 (floor), or carried as a credit. The Architect's design (ADR 0015) is linear without a floor: ma'aser -60.00, extra -60.00, required -120.00, reducing the cumulative balance. The case asserts whatever the owner decides; until then it asserts only: no crash, no NaN, figures finite, month and year consistent.
+
+**TC-CHR-028** Month with only a flagged refund  
+Pri: P2 | Level: U | Req: FR-CHR-02#2 | Data: month with a flagged refund 20.00 and no flagged expense or income [QR-07]  
+Expect: net flagged expenses -20.00, base +20.00 under the linear rule; consistent between month and year views.
+
+**TC-CHR-029** No manual donation entry  
+Pri: P1 | Level: E+I | Req: FR-CHR-05, BR-03 | Data: -  
+Expect: no screen or endpoint creates a donation outside the ledger; the only ways donated changes are importing/classifying/reclassifying transactions in the charity category.
+
+**TC-CHR-030** Reclassifying into and out of the charity category  
+Pri: P0 | Level: E+I | Req: FR-CHR-05#1 | Data: DS-CHR-A  
+Steps: reclassify H05 (groceries 800.00) into Donations; then reclassify H06 (300.00) out of Donations to Groceries.  
+Expect: after step 1 donated 1,100.00 and remaining 500.00 (1,600.00 - 1,100.00); after step 2 donated 800.00 and remaining 800.00.
+
+**TC-CHR-031** Charity category rows carry no flag  
+Pri: P1 | Level: E+I | Req: FR-CHR-05, BR-03 | Data: DS-CHR-A [PROPOSED: QR-11]  
+Steps: create a rule targeting the charity category with flag = 1; manually set flag = 1 on a donation row.  
+Expect: either refused with a message, or the flag is stored and has no effect on the base (the base stays 8,000.00); the owner decides which and the case asserts that decision.
+
+**TC-CHR-032** Extra percentage values  
+Pri: P2 | Level: E | Req: FR-CHR-03 | Data: DS-CHR-A [QR-31]  
+Steps: set extra to 0, 10, 100, 12.5, -5, 101, "abc", empty.  
+Expect: 0 gives total 800.00; 12.5 gives extra 1,000.00 (8,000 x 12.5%) and total 1,800.00 if decimals are allowed; invalid inputs (negative, non-numeric, empty, above the documented maximum) are refused with a message and the stored value is unchanged.
+
+**TC-CHR-033** Cumulative figures from DS-CORE  
+Pri: P0 | Level: I | Req: FR-CHR-10#1, FR-CHR-04#1 | Data: DS-CORE  
+Expect: closing balance end of Jan 1,156.00; Feb 2,680.00; Mar 4,180.00; Apr 5,780.00 (required 1,456.00 / 1,824.00 / 2,000.00 / 1,600.00 minus donated 300.00 / 300.00 / 500.00 / 0.00); year 2026 required 6,880.00, donated 1,100.00, remaining 5,780.00. The March bonus (original 2026-03-31, effective 2026-04-01) counts in March.
+
+**TC-CHR-034** Exact arithmetic with large and tiny amounts  
+Pri: P0 | Level: U | Req: FR-CHR-02 | Data: generated  
+Expect: base 1,234,567.89 -> ma'aser 123,456.79 (exact 123,456.789), extra 123,456.79, total 246,913.58; base 0.30 (flagged income 0.10 + 0.20) -> ma'aser 0.03, extra 0.03, total 0.06; one thousand flagged income rows of 0.01 -> base 10.00, ma'aser 1.00, total 2.00.
+
+**TC-CHR-035** Charity widget when the dashboard period is a custom range  
+Pri: P1 | Level: E | Req: FR-DASH-07, FR-CHR-08 | Data: DS-CORE, dashboard range 2026-01-15..2026-02-15 [BLOCKED: QR-10]  
+Expect: the PRD limits the charity period to a month or a calendar year; the widget must state what it shows for a custom range (for example the calendar year or the months touched). The case asserts the owner's decision; until then it asserts only that the widget does not show figures for a period it does not label.
+
+**TC-CHR-036** Charity figures ignore dashboard filters  
+Pri: P1 | Level: E | Req: FR-CHR-02, FR-DASH-07 | Data: DS-CORE, filter provider = Cal [PROPOSED: QR-10]  
+Expect: required/donated/remaining are computed from the whole ledger of the period (March: 2,000.00 / 500.00), not from the filtered rows, and the widget states that filters do not apply; otherwise the figures would be silently wrong.
+
+**TC-CHR-037** Sum of months for a year equals the year figure on DS-CORE  
+Pri: P0 | Level: I | Req: FR-CHR-10#1 | Data: DS-CORE  
+Expect: year 2026 required 6,880.00 = 1,456.00 + 1,824.00 + 2,000.00 + 1,600.00 + 0 for the other eight months; ma'aser portion 3,440.00 and extra portion 3,440.00 add to 6,880.00.
+
+**TC-CHR-038** Reclassifying a flagged row changes the base immediately  
+Pri: P1 | Level: E | Req: FR-RUL-08#1, FR-CHR-01#1 | Data: DS-CORE  
+Steps: change the flag of C05 (Courses 600.00, January) from 1 to 0.  
+Expect: January net flagged expenses 120.00 (Tools only), base 7,880.00, ma'aser 788.00, extra 788.00, total 1,576.00 (was 1,456.00); the row is manual.

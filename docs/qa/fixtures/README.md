@@ -144,19 +144,20 @@ With an opening charity balance of 250.00: every figure above rises by exactly 2
 Adds Y06 (2026-04-10 donation 1,500.00) and Y07 (2026-05-05 flagged income 5,000.00).
 Expected 2026 closing balances: Jan 600.00; Feb 600.00; Mar 600.00; Apr -900.00 (overpaid by 900.00: 600 + 0 - 1,500); May 100.00 owed (-900 + 1,000 - 0); Jun to Dec 100.00. Period figures for April alone: required 0.00, donated 1,500.00, period remaining -1,500.00, carried-in balance 600.00, closing balance -900.00. Year 2026: required 2,000.00 (1,000 + 1,000), donated 2,500.00 (1,000 + 1,500), carried in 600.00, closing 100.00 (600 + 2,000 - 2,500).
 
-### 3.5 `ds-chr-round.csv` (rounding; expected values follow the PROPOSED rule R1 of prd-review QR-04, pending owner/architect confirmation)
+### 3.5 `ds-chr-round.csv` (rounding; baseline rule = ADR 0015 "rule R2", pending owner confirmation, QR-04)
 
 Three flagged salary rows with amounts that force a third decimal: July 100.05, August 100.03, September 100.03 (extra = 10).
-Rule R1 (proposed): money is exact decimal (no binary floating point); required for a period = (base x (10% + extra %)) rounded half-up to 2 decimals; ma'aser portion = base x 10% rounded half-up to 2 decimals; extra portion = total required - ma'aser portion (so the portions always add up to the total); the required amount of a year or any longer range is the sum of its months' required amounts.
+Rule R2 (ADR 0015): money is exact (integer agorot, no binary floating point); for each calendar month by original date, ma'aser = base x 10% rounded half-up to the agora; extra = base x extra% rounded half-up to the agora; required = ma'aser + extra (so the portions always add up to the total); the figure of a year or of any longer range is the SUM of its months, so the running balance is identical in the monthly and the yearly view.
 
-| Month | Base | Exact 20% | Total required (R1) | Ma'aser portion (half-up of exact 10%) | Extra portion (total - ma'aser) |
-|---|---:|---:|---:|---:|---:|
-| 2026-07 | 100.05 | 20.010 | 20.01 | 10.01 (exact 10.005) | 10.00 |
-| 2026-08 | 100.03 | 20.006 | 20.01 | 10.00 (exact 10.003) | 10.01 |
-| 2026-09 | 100.03 | 20.006 | 20.01 | 10.00 (exact 10.003) | 10.01 |
-| July-September | 300.11 | 60.022 | 60.03 (sum of months) | 30.01 | 30.02 |
+| Month | Base | Exact 10% | Ma'aser (half-up) | Extra (half-up) | Total required (R2) | Exact 20% of base |
+|---|---:|---:|---:|---:|---:|---:|
+| 2026-07 | 100.05 | 10.005 (a tie) | 10.01 | 10.01 | 20.02 | 20.010 |
+| 2026-08 | 100.03 | 10.003 | 10.00 | 10.00 | 20.00 | 20.006 |
+| 2026-09 | 100.03 | 10.003 | 10.00 | 10.00 | 20.00 | 20.006 |
+| July-September (sum of months) | 300.11 | | 30.01 | 30.01 | 60.02 | 60.022 |
+| August-September (sum of months) | 200.06 | | 20.00 | 20.00 | 40.00 | 40.012 |
 
-What this exposes: (a) round-half-even instead of half-up would give July's ma'aser portion 10.00 (the exact 10.005 is a tie); (b) rounding each portion independently from the base would give July 10.01 + 10.01 = 20.02, not the 20.01 total (violates "portions sum to the total required", FR-CHR-04); (c) computing the quarter from the quarter's base would give 60.02, not the sum of months 60.03; (d) binary floating point can turn 10.005 into 10.004999... and round the wrong way.
+What this exposes: (a) round-half-even instead of half-up gives July's ma'aser 10.00 and total 20.00 (the exact 10.005 is a tie); (b) computing a range from the range's own base instead of summing months gives 40.02 for August-September (ma'aser 20.006 -> 20.01 plus extra 20.01), not 40.00, and then the yearly and monthly running balances disagree by 0.02; (c) binary floating point turns 10.005 into 10.004999... and rounds the wrong way; (d) the PRD wording "total required = 20% of the base" is exactly true only when no rounding occurs: under R2 the total can differ from the exact 20% by up to 0.01 per month (July: 20.02 versus 20.01). The owner must confirm that this is acceptable (QR-04); the alternative rule R1 (round the total and derive the extra as total minus ma'aser) would give July 20.01, August 20.01, September 20.01, and quarter 60.03.
 
 ## 4 Other ledger seeds
 
@@ -188,13 +189,14 @@ What this exposes: (a) round-half-even instead of half-up would give July's ma'a
 | `imp-payapp.csv` | Cal-style, 4 rows. | "bit transfer Mu" -> Unclassified; "PAYBOX Alpha Market" -> Unclassified (paybox rule precedes market); "Alpha Market" -> Groceries; "Orbit Cafe" -> Unclassified (substring "bit", QR-19). |
 | `imp-year-boundary.csv` | Cal-style, 4 rows on 30/12/2025, 31/12/2025, 01/01/2026, 02/01/2026 (100.00, 200.00, 300.00, 400.00). | Calendar 2025 = 300.00, 2026 = 700.00; period 2025-12-31..2026-01-01 contains 2 rows (200.00 + 300.00). |
 | `imp-install-m1.csv`, `imp-install-m2.csv` | Invented installment case: same purchase date 10/01/2026, same merchant and charge amount 100.00, differing only in the Notes column ("payment 1 of 3" / "payment 2 of 3"), arriving in two different monthly files. | Both are genuine, different charges: importing m1 then m2 must add 1 + 1 rows (2 transactions). If m2 is skipped as a duplicate, money has been silently lost (QR-06). Behavior test only; which provider fields carry the payment number is an architecture decision (Q-007, Q-012). |
+| `imp-legacy-overlap-cal.csv` | Cal-style, 6 rows: the Cal rows L01, L02, L03, L08, L09 of the legacy sheet (note the two identical 04/02/2026 rows) plus one new row (12/01/2026 Alpha Market 99.00), card label CARD-A mapped to account cal-1. | After migration of `legacy-sheet-2026.csv`: 5 duplicates skipped, 1 added (99.00); the ledger holds 25 rows. |
 | `imp-variants-cal.csv` | One row: description "  ALPHA   market " (leading/trailing/repeated spaces, upper case) and amount "420.5". | Under the normalization contract proposed in QR-13 this is the same transaction as line 2 of `imp-cal-a.csv` (Alpha Market 420.50 on 05/03/2026) and gets the same ID. If the owner rules that case or spacing matters, the expected result flips; the test is parameterized on the contract. |
 | `bidi-descriptions.txt` | 5 mixed Hebrew / Latin / digit descriptions. | Display tests (TC-I18N): stored text is unchanged; rendered order is checked by golden screenshot per description. |
 
 ## 7 Legacy-sheet migration fixtures (invented structure of the old sheets)
 
 - `legacy-sheet-2026.csv`: 24 rows (L01..L24), 2026-01-05 to 2026-03-31. Columns: row, date, provider, account, description, direction (income/expense), amount (a refund is a negative amount on an expense row; this convention is an ASSUMPTION flagged in QR-08), sub, flag, notes. Contains: two genuinely identical rows (L08, L09 Alpha Market 515.40 on 2026-02-04), a refund (L10, -35.00 Pharmacy), two unclassified rows (L12 150.00 and L21 77.00), a row the owner classified by hand although the rules would leave it unclassified (L14 "Mystery Kiosk Kappa" -> Groceries), internal transfers (L06 1,185.75; L23 1,000.00), a month-end bonus (L18 2026-03-31).
-- `legacy-rules.csv`: 16 rows (14 expense, 2 income). Row 10 has an empty keyword (to be removed and reported); row 11 is an exact duplicate of row 5 (remove and report); row 13 repeats keyword "shop" with a different target than row 7 (NOT an exact duplicate: kept as is). Expected after clean-up: 14 rules (12 expense, 2 income); removed = {expense position 10, expense position 11}; order of the rest unchanged.
+- `legacy-rules.csv`: 17 rows (15 expense, 2 income). Expense row 10 has an empty keyword (to be removed and reported); row 11 is an exact duplicate of row 5 (remove and report); row 13 repeats keyword "shop" with a different target than row 7 (NOT an exact duplicate: kept as is). Expected after clean-up: 15 rules (13 expense, 2 income); removed = {expense position 10, expense position 11}; the order of the rest is unchanged. Every legacy-sheet description other than L14 classifies, with these rules, to the category the sheet shows (L14 was classified by hand).
 - `legacy-mapping.csv`: 14 sub-to-parent rows.
 
 Expected migration result: 24 transactions, date range 2026-01-05..2026-03-31; 22 classified rows arrive approved, 2 (L12, L21) unapproved and "unclassified"; L14 keeps Groceries; the legacy rows get source "migrated".

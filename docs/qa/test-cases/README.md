@@ -1,0 +1,45 @@
+# Test cases: conventions
+
+Status: draft
+Date: 2026-12-15
+Owner: QA lead
+
+## Case format
+
+```
+**TC-AREA-NNN** Title  
+Pri: P0 | Level: U/I/E/M | Req: <requirement or AC ids> | Data: <dataset>  
+Pre: preconditions  
+Steps: numbered steps  
+Expect: exact expected result  
+```
+
+- **Req** uses PRD requirement ids and acceptance-criterion ids written `FR-IMP-06#3` (the third AC listed under FR-IMP-06 in the PRD, counted in document order; `traceability.md` prints every AC with its number). A requirement with no AC is cited by its id alone.
+- **Pri**: P0 = financial correctness, data loss or privacy (gates every milestone it belongs to); P1 = core behavior; P2 = secondary behavior or presentation; P3 = nice-to-have.
+- **Level**: U unit (pure logic), I integration (server plus real database, no mocks of the data layer), E end-to-end in a real browser against the built app, M manual (owner or QA by hand; used only where automation is not sensible).
+- **Data** names datasets from `../test-data.md`; numbers come from `../fixtures/README.md` or are derived in the case.
+- Tags: `[PROPOSED: QR-nn]` the expected result depends on a rule the PRD does not state; the case follows the proposal and cannot gate a milestone until it is confirmed. `[BLOCKED: Q-007]` needs the real provider layout. `[BLOCKED: QR-nn]` expected result cannot be written until the owner decides.
+- Every case starts from an empty store plus its preconditions. Default settings (test-data.md section 4): extra 10, opening charity balance 0, Hebrew RTL, basis original, users `owner` and `spouse`.
+- Money is written with two decimals; "x -> y" means before -> after.
+
+## Files
+
+| File | Areas |
+|---|---|
+| `dashboard.md` | TC-DASH (dashboard, charts, cash-flow view) |
+| `cross-cutting.md` | TC-XC (filter, sort, totals on every field) |
+| `import.md` | TC-IMP (upload, templates, preview, dedupe, errors, classification on import, credits, no retention) |
+| `import-history-undo.md` | TC-HIST (history and undo) |
+| `rules.md` | TC-RUL (rules, matching, payment-app rule, manual override and reasons, work queue, re-apply) |
+| `categories.md` | TC-CAT |
+| `charity.md` | TC-CHR (ma'aser, extra, donated, carry-over, rounding) |
+| `management-settings.md` | TC-MGT, TC-SET, TC-I18N (settings, language, direction, RTL) |
+| `migration.md` | TC-MIG |
+| `date-approval.md` | TC-DATE, TC-APR |
+| `audit-security-nfr.md` | TC-AUD, TC-SEC, TC-PRIV, TC-EXT, TC-AI, TC-PERF, TC-BAK, TC-PLAT |
+| `negative-edge.md` | TC-NEG |
+| `../id-algorithm-test-vectors.md` | TC-ID (deterministic transaction ID behavior) |
+
+## Changelog
+
+- 2026-12-15: Initial draft (QA lead).

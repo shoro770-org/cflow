@@ -25,7 +25,7 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 | DS-CHR-A / B | `ds-chr-a.csv`, `ds-chr-b.csv` | PRD charity examples exactly (base, ma'aser, extra, refunds, donated) |
 | DS-CHR-CARRY | `ds-chr-carry.csv` | Carry-over across years (PRD example) and opening balance |
 | DS-CHR-OVER | `ds-chr-carry.csv` + `ds-chr-carry-over-addon.csv` | Overpayment carried forward |
-| DS-CHR-ROUND | `ds-chr-round.csv` | Rounding and consistency between month and year (proposed rule R1) |
+| DS-CHR-ROUND | `ds-chr-round.csv` | Rounding and consistency between month and year (ADR 0015 rule R2, QR-04) |
 | DS-BOUND | `ds-bound-ledger.csv` | Range boundaries included exactly once |
 | DS-DATE | `ds-date-boundary.csv` | Year boundary, effective date versus original date for charity (D-041) |
 | DS-APR | `ds-apr-ledger.csv` | Approval matrix and protected re-apply |

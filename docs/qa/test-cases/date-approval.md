@@ -1,0 +1,204 @@
+# Test cases: effective date, date basis, approval (TC-DATE, TC-APR)
+
+Status: draft
+Date: 2026-12-15
+Owner: QA lead
+
+## Effective date and date basis
+
+**TC-DATE-001** Setting an effective date keeps the original  
+Pri: P0 | Level: E+I | Req: FR-DATE-01#1, FR-DATE-01#3 | Data: DS-CORE (C27)  
+Steps: open C27 (original 2026-03-31); set effective 2026-04-01.  
+Expect: original date 2026-03-31 unchanged and shown; effective date 2026-04-01 shown with a text marker; clearing it removes the marker and the effective basis uses 2026-03-31 again.
+
+**TC-DATE-002** Clearing restores the original  
+Pri: P0 | Level: E | Req: FR-DATE-01#1 | Data: DS-CORE (C27)  
+Expect: after clear, effective-basis March income is 13,000.00 again and April 8,000.00; the effective-date field is empty; the audit shows the clear with the previous value 2026-04-01.
+
+**TC-DATE-003** The original date cannot be edited  
+Pri: P0 | Level: E+I | Req: FR-DATE-01#2, FR-IMP-12#3 | Data: DS-CORE  
+Steps: look for any control to edit the original date; submit an update request for a transaction's original date (and amount, description, direction, ID) directly to the server.  
+Expect: no control; the direct request is rejected and nothing changes (original date, amount, description, direction and ID are immutable for users).
+
+**TC-DATE-004** Setting or clearing changes nothing else  
+Pri: P0 | Level: I | Req: FR-DATE-01#4, FR-DATE-03#1 | Data: DS-CORE  
+Steps: set, change (to 2026-04-02) and clear the effective date of C27.  
+Expect: after each step amount 2,000.00, category Work/Salary, flag 1, source, approval and ID are byte-identical to before.
+
+**TC-DATE-005** Reason for an effective-date change is offered, optional, stored  
+Pri: P1 | Level: E | Req: FR-DATE-01#5, FR-DATE-07#2, D-042 | Data: DS-CORE  
+Steps: set effective 2026-04-01 on C27 with reason "paid at month end"; change it to 2026-04-02 with no reason; open the history.  
+Expect: both saves succeed; the reason field is offered each time; history shows both entries with who, when, previous value, new value, and reasons "paid at month end" and empty; the first reason is still visible after the later change.
+
+**TC-DATE-006** Both dates visible and distinguished  
+Pri: P0 | Level: E | Req: FR-DATE-02#1, FR-DATE-02#3 | Data: DS-CORE (C27)  
+Expect: wherever C27 appears (ledger, drill-down, charts' text equivalents, cash-flow view, charity drill-down, history, undo warning, work queue if shown) the effective date is labelled with the text "effective date" (not color alone, readable in grayscale/screen reader) and the original date of the same transaction is shown with it.
+
+**TC-DATE-007** Rows without an override show no marker  
+Pri: P1 | Level: E | Req: FR-DATE-02#2 | Data: DS-CORE  
+Expect: the 32 other rows show a single date, no override marker, no empty "effective" placeholder text that looks like a marker.
+
+**TC-DATE-008** Reason shown next to the dates  
+Pri: P1 | Level: E | Req: FR-DATE-02#4 | Data: DS-CORE (C27 reason "paid at month end; belongs to April cash flow")  
+Expect: the reason is visible next to the two dates (row or details); for a row with an effective date but no reason the reason area is empty, not "undefined" or a placeholder claiming a reason.
+
+**TC-DATE-009** ID unchanged by setting, changing, clearing  
+Pri: P0 | Level: I | Req: FR-DATE-03#1 | Data: imp-cal-a  
+Expect: the transaction ID read before, after setting, after changing and after clearing the effective date is identical; re-importing the file afterwards still recognizes the row as a duplicate.
+
+**TC-DATE-010** Re-import skips an overridden transaction and keeps the override  
+Pri: P0 | Level: I | Req: FR-DATE-03#2, FR-IMP-06#6 | Data: imp-cal-a  
+Steps: import; set effective dates on two rows; re-import.  
+Expect: 0 added, 8 duplicates; both overrides unchanged; both original dates unchanged.
+
+**TC-DATE-011** The selector exists wherever date filter, sort or month grouping exists  
+Pri: P1 | Level: E (generated over the registry) | Req: FR-DATE-04#2, FR-DASH-08 | Data: DS-CORE  
+Expect: every view with a date filter, a date sort or a month grouping offers the basis selector (original, effective) and shows the active basis; views without such features (for example the rules list) do not need it.
+
+**TC-DATE-012** Period filter, sort and month grouping follow the basis  
+Pri: P0 | Level: E+I | Req: FR-DATE-04#1 | Data: DS-CORE  
+Expect: see TC-DASH-022: March/April incomes 13,000.00 / 8,000.00 (original) vs 11,000.00 / 10,000.00 (effective); sort by date places C27 at 2026-03-31 (original) or 2026-04-01 (effective); grouping by month puts C27 in March or April accordingly. For rows without an override both bases give the same date.
+
+**TC-DATE-013** Defaults per view and memory during the session  
+Pri: P1 | Level: E | Req: FR-DATE-04, D-026 | Data: DS-CORE  
+Steps: open the dashboard (default?), the ledger, the cash-flow view; switch each to the other basis; navigate away and back; log out and in.  
+Expect: defaults: original in every view except the cash-flow view (effective). A choice made in a view is remembered for that view within the session and does not leak to other views. After a new login the defaults apply again (or the persisted choice is the documented one: [QR-23] what "session" means).
+
+**TC-DATE-014** Totals identical when both dates fall in the period, different otherwise  
+Pri: P0 | Level: I | Req: FR-DATE-04#3 | Data: DS-CORE  
+Expect: period 2026-03-01..2026-04-30: same totals under both bases (21,000.00 income; 1,977.00 expenses); period March only: differ (13,000.00 vs 11,000.00); a property test over DS-LV1 with random overrides: for any period that contains both dates of every overridden row, totals are equal under both bases.
+
+**TC-DATE-015** Matrix under each basis  
+Pri: P1 | Level: E+I | Req: FR-DATE-05#1 | Data: DS-CORE  
+Expect: basis effective: Salary 2026-03 = 8,000.00, 2026-04 = 10,000.00; basis original: 10,000.00 and 8,000.00; all other cells unchanged.
+
+**TC-DATE-016** Reconciliation uses the original basis  
+Pri: P0 | Level: I | Req: FR-DATE-05#2, FR-MIG-02#2 | Data: DS-LEGACY  
+Expect: see TC-MIG-007.
+
+**TC-DATE-017** Charity uses the original date  
+Pri: P0 | Level: I+E | Req: FR-DATE-06#1, FR-CHR-08#3, D-041 | Data: DS-DATE (E02 salary 2025-12-31 with effective 2026-01-01)  
+Expect: E02 counts in December/2025 for the charity base (2025 base 6,000.00); January 2026 base 4,000.00; unchanged by the basis selector and by changing or clearing E02's effective date.
+
+**TC-DATE-018** Audit shows the previous effective date  
+Pri: P1 | Level: E+I | Req: FR-DATE-07#1, FR-DATE-07#2, NFR-AUD-01#2 | Data: DS-CORE  
+Steps: set 2026-04-01, change to 2026-04-02, clear.  
+Expect: history lines: (empty -> 2026-04-01), (2026-04-01 -> 2026-04-02), (2026-04-02 -> empty), each with user, time and reason when given.
+
+**TC-DATE-019** Bulk set of effective date on a selection  
+Pri: P1 | Level: E | Req: FR-DATE-01 | Data: DS-CORE  
+Steps: select C01, C11 and C22 (the three salaries of January, February and March) and set one effective date for each as the 1st of the following month (one reason for all).  
+Expect: each row gets its own override and its own audit entry (same reason), plus one summary entry; none of amount, category, flag or ID changes; an empty selection is refused.
+
+**TC-DATE-020** Effective date validity  
+Pri: P2 | Level: E+I | Req: FR-DATE-01 [QR-23] | Data: DS-CORE  
+Steps: set effective date earlier than the original; equal to the original; 5 years later; impossible (2026-02-31); empty string.  
+Expect: the documented behavior: impossible dates and malformed input rejected with a message; "equal to the original" is stored as an override with a marker or treated as clear (documented); far dates allowed or limited by a documented bound; in every case the stored value round-trips unchanged.
+
+**TC-DATE-021** Direct edit of the effective date on an approved transaction  
+Pri: P1 | Level: E+I | Req: FR-APR-06, FR-DATE-01 | Data: DS-CORE with C27 approved  
+Expect: allowed; the editing screen shows the transaction is approved; stays approved; previous value recorded and visible.
+
+## Approval
+
+**TC-APR-001** New rows are unapproved  
+Pri: P0 | Level: I | Req: FR-APR-01#1, FR-IMP-08#4 | Data: any import  
+Expect: every imported row is unapproved; a duplicate skipped on re-import keeps whatever state it had.
+
+**TC-APR-002** Approval state shown, filterable and sortable everywhere  
+Pri: P1 | Level: E | Req: FR-APR-01#2, FR-XC-01#1 | Data: DS-APR  
+Expect: every transaction list (ledger, queue, drill-downs, batch list, charity drill-downs) shows the approval state as text; filter approved/unapproved returns P1, P2 / P3-P6 of DS-APR; sort puts all approved rows together.
+
+**TC-APR-003** Approving an unclassified transaction is refused  
+Pri: P0 | Level: E+I | Req: FR-APR-01#3 | Data: DS-APR (P5), DS-CORE (C28)  
+Expect: a message states that unclassified rows cannot be approved; the state stays unapproved (UI and direct request).
+
+**TC-APR-004** Approve single, selection, period, batch  
+Pri: P1 | Level: E | Req: FR-APR-02 | Data: DS-CORE imported as two batches, or DS-CORE seeded  
+Steps: approve C02 alone; approve a selection of C03, C04; approve the period 2026-01 (original date); approve a whole import batch.  
+Expect: each sets exactly the intended rows; the period scope uses the original date (C27, dated 2026-03-31, is in the March scope); rows outside the scope unchanged.
+
+**TC-APR-005** Bulk approval states counts and skipped rows, needs confirmation  
+Pri: P0 | Level: E | Req: FR-APR-02#1 | Data: DS-CORE, period 2026-03  
+Expect: March has 9 rows (C22 to C30): 7 classified and 2 unclassified. The dialog says "7 will be approved, 2 skipped because unclassified" and lists C28 and C29; it requires explicit confirmation; cancelling approves nothing.
+
+**TC-APR-006** Skipped unclassified rows do not block the rest  
+Pri: P0 | Level: E | Req: FR-APR-02#2 | Data: as TC-APR-005  
+Expect: after confirm, the 7 classified March rows are approved and the 2 unclassified remain unapproved; no error.
+
+**TC-APR-007** Default protection against re-apply  
+Pri: P0 | Level: E+I | Req: FR-APR-03#1, FR-APR-03#3 | Data: DS-APR, rule "market" retargeted to Home/Maintenance  
+Expect: as TC-RUL-024: only P3 changes; the summary reports the approved rows skipped (P1; P2 counted per the stated precedence); P1 keeps Food/Groceries.
+
+**TC-APR-008** Re-parent keeps stored parent of approved rows  
+Pri: P0 | Level: E+I | Req: FR-APR-03#2, D-032 | Data: DS-CORE with C04 approved  
+Expect: see TC-CAT-004. [QR-01]
+
+**TC-APR-009** No automatic process changes an approved row  
+Pri: P0 | Level: I | Req: FR-APR-03#3, BR-26 | Data: DS-LV1 N=5,000 with 30% approved  
+Steps: run every automatic or bulk process without the explicit option: import of overlapping files, re-apply to all, rule add/edit/reorder/delete, category rename/re-parent/delete-with-reassign, template edits, settings changes, migration re-run, undo of an unrelated batch.  
+Expect: a before/after comparison over all approved rows finds zero differences in category, parent category and flag (and amount, dates, ID, notes, effective date); an approved row's change attempted through a direct database/API path that skips the guard is rejected by the data layer too.
+
+**TC-APR-010** Explicit application to approved history, with preview  
+Pri: P0 | Level: E+I | Req: FR-APR-04#1, FR-APR-04#2 | Data: DS-APR, rule "market" -> Home/Maintenance, option "include approved"  
+Expect: preview lists P3 and P1 (count 2: P3 Groceries -> Maintenance, P1 Groceries -> Maintenance; P2 and P4 manual are not changed, P5 and P6 unchanged), each with before and after; on confirm exactly those 2 change; P1 stays approved; the audit holds before/after for both.
+
+**TC-APR-011** Cancelling leaves approved rows unchanged  
+Pri: P0 | Level: E | Req: FR-APR-04#3 | Data: as TC-APR-010  
+Expect: cancel at the preview: nothing changes (all six rows as in the seed).
+
+**TC-APR-012** Without the explicit option no approved row changes  
+Pri: P0 | Level: I | Req: FR-APR-04#1 | Data: as TC-APR-010 without the option  
+Expect: P1 unchanged; only P3 changes.
+
+**TC-APR-013** Unapprove makes a row changeable again  
+Pri: P1 | Level: E | Req: FR-APR-05#1 | Data: DS-APR  
+Steps: unapprove P1 (single); re-apply with the retargeted rule; also unapprove by selection, by period, by batch.  
+Expect: P1 becomes Maintenance on the next re-apply; unapprove works for each scope.
+
+**TC-APR-014** Approve and unapprove are audited  
+Pri: P1 | Level: I | Req: FR-APR-05#2, NFR-AUD-01#2 | Data: DS-APR  
+Expect: each approve/unapprove (single and bulk) creates audit entries with user, time, previous state; a bulk action has one entry per row plus a summary.
+
+**TC-APR-015** Direct edit of a single approved transaction  
+Pri: P0 | Level: E+I | Req: FR-APR-06#1, FR-APR-06#2, D-035 | Data: DS-APR (P1)  
+Steps: open P1 for editing; change category to Eating out, flag, notes; save.  
+Expect: the edit screen displays "approved"; the change is accepted without the "include approved" option (an explicit edit); the row stays approved; the previous values (Groceries, flag 0, notes empty) are recorded and visible afterwards; the row is manual.
+
+**TC-APR-016** Edit that would make an approved row unclassified  
+Pri: P1 | Level: E+I | Req: FR-APR-01#3, FR-APR-06 [QR-32] | Data: DS-APR (P1)  
+Expect: the documented behavior: refused with "unapprove first" (the Architect's data model) so that no approved row is ever unclassified; never silently both approved and unclassified.
+
+**TC-APR-017** Migrated classified rows are protected  
+Pri: P0 | Level: I | Req: FR-APR-07#1 | Data: DS-LEGACY  
+Expect: see TC-MIG-004.
+
+**TC-APR-018** Re-import never changes approval  
+Pri: P0 | Level: I | Req: FR-APR-08#1 | Data: imp-cal-a  
+Expect: approved rows stay approved, unapproved stay unapproved after re-import and after an overlapping import.
+
+**TC-APR-019** Undo removes approved rows only after confirmation  
+Pri: P0 | Level: E+I | Req: FR-APR-08#2, FR-IMP-13#6 | Data: U1 of import-history-undo.md  
+Expect: see TC-HIST-006 and TC-HIST-021.
+
+**TC-APR-020** Extra percentage change preview/confirm  
+Pri: P0 | Level: E | Req: FR-APR-09#1, FR-APR-09#2 | Data: DS-CORE  
+Expect: see TC-CHR-012 and TC-CHR-013.
+
+**TC-APR-021** Category delete with reassign when approved rows use it  
+Pri: P0 | Level: E+I | Req: FR-CAT-05#1, FR-APR-03 [QR-02] | Data: DS-CORE with C03 (Fuel, 250.00) approved, C14 unapproved  
+Steps: delete sub "Fuel" and reassign to Parking.  
+Expect: the dialog lists the approved row; per the owner's decision either (a) the reassign requires the explicit "include approved" choice and, without it, deletion is blocked, or (b) approved rows are reassigned with a preview and audit. The case asserts the decision; in no case does an approved row silently lose its category or reference a deleted category.
+
+**TC-APR-022** Concurrent approval and re-apply  
+Pri: P1 | Level: I | Req: FR-APR-03#3 [QR-09] | Data: DS-LV1 N=5,000  
+Steps: run re-apply on all rows while approving a period at the same time.  
+Expect: no approved row is changed by the re-apply; each row is either changed-then-approved or approved-and-skipped, never approved with a category changed after its approval; the re-apply summary and the final data agree.
+
+**TC-APR-023** Approving a manual row and a row with an effective date  
+Pri: P2 | Level: E | Req: FR-APR-01, FR-APR-02 | Data: DS-CORE (C33 manual, C27 effective date)  
+Expect: both can be approved; approval does not remove the manual mark or the effective date.
+
+**TC-APR-024** Period approval uses the original date  
+Pri: P1 | Level: E | Req: FR-APR-02 | Data: DS-CORE  
+Expect: approving period 2026-04 (original date) covers C31, C32, C33 only and not C27 (original 2026-03-31, effective 2026-04-01).
