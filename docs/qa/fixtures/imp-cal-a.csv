@@ -1,0 +1,9 @@
+TxnDate,Merchant,ChargeAmount,CardLabel
+05/03/2026,Alpha Market,420.50,CARD-A
+07/03/2026,Beta Fuel,250.00,CARD-A
+10/03/2026,Gamma Pharmacy,85.00,CARD-A
+12/03/2026,Eta Restaurant,180.00,CARD-A
+14/03/2026,Gamma Pharmacy,-35.00,CARD-A
+18/03/2026,Mystery Kiosk Kappa,77.00,CARD-A
+19/03/2026,bit transfer Lambda,150.00,CARD-A
+25/03/2026,Zeta Tools,120.00,CARD-A

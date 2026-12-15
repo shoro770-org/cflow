@@ -1,0 +1,241 @@
+# QA fixtures: synthetic data and expected outcomes
+
+Status: draft
+Date: 2026-12-15
+Owner: QA lead
+
+All data here is invented. No file reproduces a real export. Provider-style files use **invented column layouts** that only imitate the structure the PRD describes (preamble rows, debit/credit split, date formats). They must be replaced or supplemented by structure-only synthetic copies of the real layouts when the owner supplies trimmed samples (Q-007, Q-012); values in those copies must be replaced by invented ones before they enter the repo. Descriptions use invented names (Alpha Market, Beta Fuel, ...) and a few Hebrew refund/credit words that the PRD itself quotes. Card labels (CARD-A, ...) and account labels (disc-main, ...) are invented placeholders, never numbers.
+
+Each section below gives the expected outcome next to the fixture. Expected values were computed by hand and cross-checked with an independent throwaway script (decimal arithmetic, not shipped). A builder who finds a difference between a fixture and its expected values reports it to QA (the fixture is wrong until proven otherwise).
+
+## 1 Ledger seed format (`ds-*.csv`)
+
+A ledger seed describes already-stored transactions, in the unified format of FR-IMP-08. Loading a seed is a test-setup step (a direct, privileged load that bypasses import, not the import feature).
+
+| Column | Meaning |
+|---|---|
+| key | Fixture-local label (C01, H05 ...). NOT the transaction ID, which the algorithm of FR-IMP-12 produces. |
+| date | Original date, YYYY-MM-DD |
+| provider, account | Provider name and invented account/card label |
+| description | As it would appear in the file |
+| type | `income` or `expense` |
+| refund | `1` = refund indicator set (type is `expense`; effect is negative) |
+| amount | Positive decimal with 2 places |
+| parent, sub | Category pair (see taxonomy below) |
+| flag | ma'aser flag, `1` or `0` |
+| source | classification source: `rule`, `manual` or `migrated` |
+| approved | `1` approved, `0` unapproved |
+| effective, effective_reason | Effective date override and optional reason, empty when none |
+| notes | Free text |
+
+Seed taxonomy (sub -> parent, kind): Salary, Freelance -> Work (income); Rent income -> Rental (income); Groceries, Eating out -> Food; Utilities and Maintenance -> Home; Fuel, Parking -> Transport; Pharmacy -> Health; Courses -> Education; Tools -> Work costs; Donations -> Charity (the charity category); Internal transfer -> Transfers; Unclassified -> Unclassified. Flag defaults by rule: Salary, Freelance, Courses, Tools = 1; everything else 0 (rent income and parking are deliberately unflagged, D-004).
+
+## 2 DS-CORE (`ds-core-ledger.csv`, 33 rows, 2026-01-03 to 2026-04-15, all unapproved)
+
+Purpose: dashboard totals, period, filter, sort, group, matrix, refunds, internal transfers, charity base, effective date, unclassified indicator, extra-percentage preview.
+
+Row facts: 2 refund rows (C15 card credit in Pharmacy, C20 flagged refund in Tools); 2 internal-transfer rows (C08 card bill 1,185.75, C21 own-savings transfer 1,000.00; together 2,185.75); 2 unclassified rows (C28 77.00, C29 150.00; together 227.00); 1 manual row (C33, 200.00, set from the work queue); 1 effective-date row (C27, original 2026-03-31, effective 2026-04-01). C08 equals the sum of the January Cal rows C02, C03, C04, C07, C09 (420.50 + 250.00 + 85.00 + 310.25 + 120.00 = 1,185.75), which is what FR-CAT-04 needs.
+
+Every non-manual row's description classifies to its stored category and flag under rule set `ds-rules.csv` (verified); C33 is manual on purpose (its description "bit payment Mu" hits the payment-app rule, so a rule run would make it "unclassified").
+
+### 2.1 Income, net expense and net per month (internal transfers excluded, refunds netted, original-date basis)
+
+| Month | Income | Expenses (net) | Net |
+|---|---:|---:|---:|
+| 2026-01 | 11,000.00 | 2,085.75 | 8,914.25 |
+| 2026-02 | 12,500.00 | 1,580.40 | 10,919.60 |
+| 2026-03 | 13,000.00 | 1,327.00 | 11,673.00 |
+| 2026-04 | 8,000.00 | 650.00 | 7,350.00 |
+| Q1 (Jan-Mar) | 36,500.00 | 4,993.15 | 31,506.85 |
+| Jan-Apr | 44,500.00 | 5,643.15 | 38,856.85 |
+
+Check of the January expense figure: 420.50 + 250.00 + 85.00 + 600.00 + 300.00 + 310.25 + 120.00 = 2,085.75 (C08 excluded). February: 515.40 + 180.00 + 240.00 - 35.00 + 300.00 + 400.00 - 20.00 = 1,580.40 (C21 excluded). March: 500.00 + 40.00 + 500.00 + 77.00 + 150.00 + 60.00 = 1,327.00. April: 450.00 + 200.00 = 650.00.
+
+### 2.2 Same months on the effective-date basis (only C27 moves, from March to April)
+
+| Month | Income | Expenses (net) | Net |
+|---|---:|---:|---:|
+| 2026-01 | 11,000.00 | 2,085.75 | 8,914.25 |
+| 2026-02 | 12,500.00 | 1,580.40 | 10,919.60 |
+| 2026-03 | 11,000.00 | 1,327.00 | 9,673.00 |
+| 2026-04 | 10,000.00 | 650.00 | 9,350.00 |
+
+The Jan-Apr totals are identical under both bases (44,500.00 / 5,643.15), because every override stays inside the period (FR-DATE-04 AC).
+
+### 2.3 Category by month matrix (original basis; refunds netted; internal transfers excluded)
+
+| Kind | Parent | Sub | 2026-01 | 2026-02 | 2026-03 | 2026-04 | Total |
+|---|---|---|---:|---:|---:|---:|---:|
+| income | Rental | Rent income | 3,000.00 | 3,000.00 | 3,000.00 | 0.00 | 9,000.00 |
+| income | Work | Freelance | 0.00 | 1,500.00 | 0.00 | 0.00 | 1,500.00 |
+| income | Work | Salary | 8,000.00 | 8,000.00 | 10,000.00 | 8,000.00 | 34,000.00 |
+| expense | Charity | Donations | 300.00 | 300.00 | 500.00 | 0.00 | 1,100.00 |
+| expense | Education | Courses | 600.00 | 400.00 | 0.00 | 0.00 | 1,000.00 |
+| expense | Food | Eating out | 0.00 | 180.00 | 0.00 | 0.00 | 180.00 |
+| expense | Food | Groceries | 730.75 | 515.40 | 500.00 | 650.00 | 2,396.15 |
+| expense | Health | Pharmacy | 85.00 | -35.00 | 60.00 | 0.00 | 110.00 |
+| expense | Transport | Fuel | 250.00 | 240.00 | 0.00 | 0.00 | 490.00 |
+| expense | Transport | Parking | 0.00 | 0.00 | 40.00 | 0.00 | 40.00 |
+| expense | Unclassified | Unclassified | 0.00 | 0.00 | 227.00 | 0.00 | 227.00 |
+| expense | Work costs | Tools | 120.00 | -20.00 | 0.00 | 0.00 | 100.00 |
+
+| Kind | Parent | Total 2026-01..04 |
+|---|---|---:|
+| income | Rental | 9,000.00 |
+| income | Work | 35,500.00 |
+| expense | Charity | 1,100.00 |
+| expense | Education | 1,000.00 |
+| expense | Food | 2,576.15 |
+| expense | Health | 110.00 |
+| expense | Transport | 530.00 |
+| expense | Unclassified | 227.00 |
+| expense | Work costs | 100.00 |
+
+Negative cells are correct (a month whose only activity in a category is a refund: Pharmacy 2026-02 = -35.00, Tools 2026-02 = -20.00).
+
+On the effective-date basis the only differences are Salary: 2026-03 = 8,000.00 and 2026-04 = 10,000.00.
+
+### 2.4 Group subtotals (Jan-Apr, internal transfers excluded; income counted positive, net expense negative)
+
+| Group by provider | Net contribution |
+|---|---:|
+| Discount | 33,800.00 |
+| Cal | -3,943.15 |
+| Poalei | 9,000.00 |
+| Sum | 38,856.85 |
+
+### 2.5 Charity per month from DS-CORE (extra = 10, so 20% of the base; original-date basis)
+
+Flagged rows only: income Salary/Freelance, expenses Courses/Tools. Rent income and all unflagged rows never enter.
+
+| Month | Flagged income | Net flagged expenses | Base | Ma'aser 10% | Extra 10% | Total required | Donated |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2026-01 | 8,000.00 | 720.00 (600 + 120) | 7,280.00 | 728.00 | 728.00 | 1,456.00 | 300.00 |
+| 2026-02 | 9,500.00 | 380.00 (400 - 20) | 9,120.00 | 912.00 | 912.00 | 1,824.00 | 300.00 |
+| 2026-03 | 10,000.00 (bonus C27 counts here: original date) | 0.00 | 10,000.00 | 1,000.00 | 1,000.00 | 2,000.00 | 500.00 |
+| 2026-04 | 8,000.00 | 0.00 | 8,000.00 | 800.00 | 800.00 | 1,600.00 | 0.00 |
+| Jan-Apr | 35,500.00 | 1,100.00 | 34,400.00 | 3,440.00 | 3,440.00 | 6,880.00 | 1,100.00 |
+
+Cumulative remaining (opening charity balance 0): end Jan 1,156.00; end Feb 2,680.00; end Mar 4,180.00; end Apr 5,780.00. (Jan 1,456 - 300 = 1,156; Feb +1,824 - 300 = 2,680; Mar +2,000 - 500 = 4,180; Apr +1,600 - 0 = 5,780.)
+
+With extra = 5 (15% of base): January 1,092.00; February 1,368.00; March 1,500.00; April 1,200.00; Jan-Apr 5,160.00. Preview "before / after" for the extra change 10 -> 5: Jan 1,456.00 / 1,092.00; Feb 1,824.00 / 1,368.00; Mar 2,000.00 / 1,500.00; Apr 1,600.00 / 1,200.00; every other month of 2026 has 0.00 / 0.00; year 2026 6,880.00 / 5,160.00.
+
+## 3 Charity datasets
+
+### 3.1 `ds-chr-a.csv` (May 2026, PRD example)
+
+Rows: flagged income 10,000.00 (H01); flagged expenses Courses 1,500.00 (H02) + Tools 500.00 (H03) = 2,000.00; unflagged rent income 3,000.00 (H04) and groceries 800.00 (H05); donation 300.00 (H06); three internal-transfer rows deliberately carrying flag = 1 (H07 700.00 expense, H08 900.00 expense, H09 400.00 income).
+Expected: base = 10,000.00 - 2,000.00 = 8,000.00; ma'aser 800.00; extra 800.00; total required 1,600.00; donated 300.00; remaining 1,300.00. The internal-transfer rows change nothing.
+
+### 3.2 `ds-chr-b.csv` (A plus two refunds)
+
+Adds H10 (flagged refund of Tools, 500.00) and H11 (refund of 100.00 in the charity category).
+Expected: net flagged expenses 2,000.00 - 500.00 = 1,500.00; base 10,000.00 - 1,500.00 = 8,500.00; ma'aser 850.00; extra 850.00; total required 1,700.00; donated 300.00 - 100.00 = 200.00; remaining 1,700.00 - 200.00 = 1,500.00.
+
+### 3.3 `ds-chr-carry.csv` (two years of carry-over)
+
+Year A = 2025: flagged income 8,000.00 in March (required 1,600.00), donations 400.00 (March) and 600.00 (September) = 1,000.00. Year B = 2026: flagged income 5,000.00 in February (required 1,000.00), donation 1,000.00 (February).
+Expected monthly closing balance (positive = still owed), opening charity balance 0: 2025-01 0.00, 2025-02 0.00, 2025-03 1,200.00 (1,600 - 400), 2025-04 to 2025-08 1,200.00, 2025-09 600.00 (1,200 - 600), 2025-10 to 2025-12 600.00; 2026-01 600.00, 2026-02 600.00 (+1,000 - 1,000), 2026-03 to 2026-12 600.00.
+Year view: balance carried in to 2025 = 0.00, closing 2025 = 600.00; carried in to 2026 = 600.00, closing 2026 = 600.00 (PRD FR-CHR-10 example).
+With an opening charity balance of 250.00: every figure above rises by exactly 250.00 (carried in to 2026 = 850.00; closing 2026 = 850.00).
+
+### 3.4 `ds-chr-carry-over-addon.csv` (overpayment; load together with 3.3)
+
+Adds Y06 (2026-04-10 donation 1,500.00) and Y07 (2026-05-05 flagged income 5,000.00).
+Expected 2026 closing balances: Jan 600.00; Feb 600.00; Mar 600.00; Apr -900.00 (overpaid by 900.00: 600 + 0 - 1,500); May 100.00 owed (-900 + 1,000 - 0); Jun to Dec 100.00. Period figures for April alone: required 0.00, donated 1,500.00, period remaining -1,500.00, carried-in balance 600.00, closing balance -900.00. Year 2026: required 2,000.00 (1,000 + 1,000), donated 2,500.00 (1,000 + 1,500), carried in 600.00, closing 100.00 (600 + 2,000 - 2,500).
+
+### 3.5 `ds-chr-round.csv` (rounding; expected values follow the PROPOSED rule R1 of prd-review QR-04, pending owner/architect confirmation)
+
+Three flagged salary rows with amounts that force a third decimal: July 100.05, August 100.03, September 100.03 (extra = 10).
+Rule R1 (proposed): money is exact decimal (no binary floating point); required for a period = (base x (10% + extra %)) rounded half-up to 2 decimals; ma'aser portion = base x 10% rounded half-up to 2 decimals; extra portion = total required - ma'aser portion (so the portions always add up to the total); the required amount of a year or any longer range is the sum of its months' required amounts.
+
+| Month | Base | Exact 20% | Total required (R1) | Ma'aser portion (half-up of exact 10%) | Extra portion (total - ma'aser) |
+|---|---:|---:|---:|---:|---:|
+| 2026-07 | 100.05 | 20.010 | 20.01 | 10.01 (exact 10.005) | 10.00 |
+| 2026-08 | 100.03 | 20.006 | 20.01 | 10.00 (exact 10.003) | 10.01 |
+| 2026-09 | 100.03 | 20.006 | 20.01 | 10.00 (exact 10.003) | 10.01 |
+| July-September | 300.11 | 60.022 | 60.03 (sum of months) | 30.01 | 30.02 |
+
+What this exposes: (a) round-half-even instead of half-up would give July's ma'aser portion 10.00 (the exact 10.005 is a tie); (b) rounding each portion independently from the base would give July 10.01 + 10.01 = 20.02, not the 20.01 total (violates "portions sum to the total required", FR-CHR-04); (c) computing the quarter from the quarter's base would give 60.02, not the sum of months 60.03; (d) binary floating point can turn 10.005 into 10.004999... and round the wrong way.
+
+## 4 Other ledger seeds
+
+- `ds-bound-ledger.csv`: four Alpha Market expenses on 2026-02-28 (100.00), 03-01 (200.00), 03-31 (300.00), 04-01 (400.00). Expected: period 2026-03-01..03-31 = 500.00 (B02 + B03, each exactly once); 2026-02-28..03-01 = 300.00; adjacent ranges 03-01..03-15 and 03-16..03-31 give 200.00 and 300.00 (sum 500.00, no row twice, none lost); whole-year 2026 = 1,000.00.
+- `ds-date-boundary.csv` (year boundary and effective date): E01 donation 500.00 on 2025-12-30; E02 salary 6,000.00 dated 2025-12-31 with effective date 2026-01-01; E03 bonus 4,000.00 on 2026-01-01; E04 donation 300.00 on 2026-01-02. Expected charity by original date: 2025 base 6,000.00, required 1,200.00, donated 500.00, closing balance 700.00; January 2026 base 4,000.00, required 800.00, donated 300.00, closing balance 700.00 + 800.00 - 300.00 = 1,200.00. Dashboard income for calendar 2025 on the original basis = 6,000.00; on the effective basis = 0.00; for January 2026 original 4,000.00, effective 10,000.00. The charity figures must be identical whichever date basis is selected (D-041).
+- `ds-apr-ledger.csv` (approval matrix, 6 rows): P1 approved/rule (Groceries), P2 approved/manual (Eating out), P3 unapproved/rule (Groceries), P4 unapproved/manual (Eating out), P5 unclassified/unapproved ("bit Alpha Market"), P6 unapproved/rule Fuel. Scenario "rule edit": change the expense rule "market" to target Home/Maintenance, then re-apply all rules to all six rows. Expected: P3 becomes Maintenance (only change); P1 stays Groceries (approved, skipped); P2 and P4 stay Eating out (manual, skipped); P5 stays unclassified (early rule wins); P6 unchanged. Summary: changed 1, unchanged 2 (P5, P6), skipped 3 (P1 approved; P2 manual and approved; P4 manual). The 3 skipped must be attributed so that the three counts add up to 6; the proposed precedence (QR-20) counts a row that is both manual and approved once, as manual. With the option "include approved" and the same edit: P1 also changes (P2 stays: manual wins over the option), preview and result both show 2 changed (P3, P1).
+
+## 5 Rule set and description table
+
+`ds-rules.csv` is the reference rule set (14 expense rules, 4 income rules; positions are the order). `ds-rules-descriptions.csv` lists 22 descriptions with the expected winning rule position, category and flag (all verified with an independent matcher). Notable rows: M01 "SHOP X ltd" -> rule 7 (the PRD order example; after moving rule 8 above rule 7, M01 becomes Tools, flag 1, and "Shop Y" stays Maintenance); M09 "PAYBOX Alpha Market" -> rule 2; M10 "Orbit Cafe" and M11 "Card bill debit Cal" are **literal-substring consequences** of the seeded "bit" rule ("orBIT", "deBIT"); the PRD wording requires them to be unclassified, QA reports it as QR-19 and expects the owner to decide whether word-boundary matching is intended.
+
+## 6 Provider-style import files (invented layouts)
+
+| File | Layout | Expected parse |
+|---|---|---|
+| `imp-discount-a.csv` | 3 preamble lines (title, account, blank), header on line 4, columns Date (MM/DD/YYYY), Details, Reference, Debit, Credit, Balance (ignored). 8 data rows on lines 5-12. Template: skip 3 rows, debit/credit split, bank. | 8 rows. 03/04/2026 -> 2026-03-04 (not 3 April); 03/14/2026 -> 2026-03-14 (impossible as DD/MM); 04/02/2026 -> 2026-04-02 (not 4 February). Line 10 amount "1,234.50" -> 1234.50. Types: lines 5 and 8 and 12 income (8,000.00; 1,500.00; 3,000.00), the others expense (300.00; 1,200.00; 250.00; 1,234.50; 600.00). Rules: Salary(1), Donations, Internal transfer, Freelance(1), Fuel, Unclassified (no rule), Courses(1), Rent income. Sum of expenses 3,584.50; income 12,500.00. |
+| `imp-poalei-a.csv` | Header on line 1; Date (DD/MM/YYYY), Description, Ref, Debit, Credit. 5 rows. | The same text 04/03/2026 means 2026-03-04 here (and 3 April in the Discount file). Rows: income 8,000.00 Salary; expenses 300.00 Donations, 250.00 Fuel, 1,000.00 Internal transfer, 85.00 Pharmacy. |
+| `imp-cal-a.csv` | Header line 1; TxnDate (DD/MM/YYYY), Merchant, ChargeAmount (positive = charge, negative = credit), CardLabel. 8 rows. | 7 charges (420.50, 250.00, 85.00, 180.00, 77.00, 150.00, 120.00 = 1,282.50) and 1 credit (-35.00 on 14/03 -> refund of 35.00 in Pharmacy, type expense, refund indicator set). Net expense 1,247.50. Categories: Groceries, Fuel, Pharmacy, Eating out, Pharmacy(refund), Unclassified (no rule), Unclassified (bit rule), Tools(1). |
+| `imp-isracard-a.csv` | Invented: Date, Business, OriginalAmount, OriginalCurrency, ChargeAmount, Notes, CardLabel. 3 rows. | The stored amount is the local-currency ChargeAmount: row 2 = 146.80 (not 40.00 USD). Categories: Groceries, Unclassified (no rule), Pharmacy. Requires the foreign-currency rule of QR-12. |
+| `imp-max-a.csv` | Invented: Date, Merchant, Amount, ProviderCategory, CardLabel. 3 rows. | ProviderCategory is ignored; categories come from the rules only: Groceries, Parking, Fuel. |
+| `imp-amex-a.csv` | Invented: Date, Description, Amount, Reference, CardLabel. 3 rows. | 400.00 charge Courses(1); -100.00 credit -> refund of 100.00 in Courses(1); 95.00 Eating out. Net Courses 300.00. |
+| `imp-ident-2.csv` | Cal-style. Two identical "Coffee Kiosk Nu 18.00" rows on 02/03/2026 plus one Beta Fuel 200.00. | 3 rows added (two distinct transactions with identical attributes). Re-import adds 0 and reports 3 duplicates. |
+| `imp-ident-1.csv` | One Coffee Kiosk Nu 18.00 (same day) plus a new Alpha Market 55.00. | After `imp-ident-2.csv`: adds 1 (Alpha Market), skips 1 (the coffee row). |
+| `imp-ident-3.csv` | Three identical Coffee Kiosk Nu rows. | After `imp-ident-2.csv`: adds exactly 1; total coffee rows = 3. Fresh: adds 3. |
+| `imp-ovl-1.csv`, `imp-ovl-2.csv` | Cal-style, 10 rows each, 2026-03-01..10 and 2026-03-06..15. Rows 06..10 are identical in both. | ovl-1: 10 rows, total 930.00. Then ovl-2 adds 5 new rows (90.00 + 205.00 + 40.00 + 110.00 + 25.00 = 470.00) and skips 5 duplicates (210.00 + 15.00 + 80.00 + 45.00 + 70.00 = 420.00); ledger total 1,400.00; either import order gives the same 15 transactions. |
+| `imp-ovl-1-shuffled.csv` | The 10 rows of ovl-1 in a different order. | Same 10 IDs as ovl-1 (order independence). |
+| `imp-bad.csv` | Cal-style, header line 1, 8 data lines (2-9). | Valid: lines 2, 6, 9 (3 rows). Unparseable (5): line 3 impossible date 31/02/2026; line 4 amount "abc"; line 5 empty description; line 7 missing columns; line 8 date in ISO format (template says DD/MM/YYYY). Each reported with its line number and a reason; the 3 valid rows are importable after confirmation. |
+| `imp-credits-bank.csv` | Poalei-style (DD/MM), 6 rows. | Row C-1 expense (bank fee, unclassified). C-2 credit "זיכוי עמלת ניהול" 15.00 -> refund (type expense, refund indicator), no rule: expense side, category "unclassified" (QR-03). C-3 credit "זכות Deposit Mystery" 200.00 -> income. C-4 "זיכוי Employer Payroll Alpha correction" 100.00 is the CONFLICT row (a refund wording and an income rule match): expected value blocked on QR-03. C-5 credit "Gamma Pharmacy" 40.00 matches the expense rule "pharm" -> refund in Pharmacy. C-6 credit "Employer Payroll Alpha" 8,000.00 -> income Salary (flag 1). |
+| `imp-payapp.csv` | Cal-style, 4 rows. | "bit transfer Mu" -> Unclassified; "PAYBOX Alpha Market" -> Unclassified (paybox rule precedes market); "Alpha Market" -> Groceries; "Orbit Cafe" -> Unclassified (substring "bit", QR-19). |
+| `imp-year-boundary.csv` | Cal-style, 4 rows on 30/12/2025, 31/12/2025, 01/01/2026, 02/01/2026 (100.00, 200.00, 300.00, 400.00). | Calendar 2025 = 300.00, 2026 = 700.00; period 2025-12-31..2026-01-01 contains 2 rows (200.00 + 300.00). |
+| `imp-install-m1.csv`, `imp-install-m2.csv` | Invented installment case: same purchase date 10/01/2026, same merchant and charge amount 100.00, differing only in the Notes column ("payment 1 of 3" / "payment 2 of 3"), arriving in two different monthly files. | Both are genuine, different charges: importing m1 then m2 must add 1 + 1 rows (2 transactions). If m2 is skipped as a duplicate, money has been silently lost (QR-06). Behavior test only; which provider fields carry the payment number is an architecture decision (Q-007, Q-012). |
+| `imp-variants-cal.csv` | One row: description "  ALPHA   market " (leading/trailing/repeated spaces, upper case) and amount "420.5". | Under the normalization contract proposed in QR-13 this is the same transaction as line 2 of `imp-cal-a.csv` (Alpha Market 420.50 on 05/03/2026) and gets the same ID. If the owner rules that case or spacing matters, the expected result flips; the test is parameterized on the contract. |
+| `bidi-descriptions.txt` | 5 mixed Hebrew / Latin / digit descriptions. | Display tests (TC-I18N): stored text is unchanged; rendered order is checked by golden screenshot per description. |
+
+## 7 Legacy-sheet migration fixtures (invented structure of the old sheets)
+
+- `legacy-sheet-2026.csv`: 24 rows (L01..L24), 2026-01-05 to 2026-03-31. Columns: row, date, provider, account, description, direction (income/expense), amount (a refund is a negative amount on an expense row; this convention is an ASSUMPTION flagged in QR-08), sub, flag, notes. Contains: two genuinely identical rows (L08, L09 Alpha Market 515.40 on 2026-02-04), a refund (L10, -35.00 Pharmacy), two unclassified rows (L12 150.00 and L21 77.00), a row the owner classified by hand although the rules would leave it unclassified (L14 "Mystery Kiosk Kappa" -> Groceries), internal transfers (L06 1,185.75; L23 1,000.00), a month-end bonus (L18 2026-03-31).
+- `legacy-rules.csv`: 16 rows (14 expense, 2 income). Row 10 has an empty keyword (to be removed and reported); row 11 is an exact duplicate of row 5 (remove and report); row 13 repeats keyword "shop" with a different target than row 7 (NOT an exact duplicate: kept as is). Expected after clean-up: 14 rules (12 expense, 2 income); removed = {expense position 10, expense position 11}; order of the rest unchanged.
+- `legacy-mapping.csv`: 14 sub-to-parent rows.
+
+Expected migration result: 24 transactions, date range 2026-01-05..2026-03-31; 22 classified rows arrive approved, 2 (L12, L21) unapproved and "unclassified"; L14 keeps Groceries; the legacy rows get source "migrated".
+
+Expected per-category per-month totals (the reconciliation target; signed, refund netted; this is the sheet's own arithmetic, original-date basis):
+
+| Sub | 2026-01 | 2026-02 | 2026-03 |
+|---|---:|---:|---:|
+| Groceries | 420.50 | 1,107.80 (515.40 + 515.40 + 77.00) | 500.00 |
+| Fuel | 250.00 | - | - |
+| Pharmacy | 85.00 | -35.00 | 60.00 |
+| Donations | 300.00 | - | 500.00 |
+| Courses | - | 400.00 | - |
+| Parking | - | - | 40.00 |
+| Tools | - | - | 120.00 |
+| Unclassified | - | 150.00 | 77.00 |
+| Internal transfer | 1,185.75 | - | 1,000.00 |
+| Salary | 8,000.00 | 8,000.00 | 10,000.00 |
+| Rent income | 3,000.00 | - | 3,000.00 |
+
+Dashboard-style totals after migration (internal transfers excluded): income 11,000.00 / 8,000.00 / 13,000.00; net expenses 1,055.50 / 1,622.80 / 1,297.00 (January: 420.50 + 250.00 + 85.00 + 300.00; February: 1,107.80 - 35.00 + 150.00 + 400.00 = 1,622.80; March: 500.00 + 500.00 + 40.00 + 77.00 + 120.00 + 60.00 = 1,297.00).
+
+Because the reconciliation lists internal transfers and unclassified, it must include those categories even though the dashboard excludes internal transfers (QR-08).
+
+## 8 Large-volume specification (generated, not stored)
+
+To avoid committing large files, volume datasets are generated by a documented deterministic generator, so every builder produces the same data. Generator "LV1":
+
+- Linear congruential generator: x(n+1) = (1,103,515,245 * x(n) + 12,345) mod 2^31; seed x(0) = 42. For row i (0-based) draw three successive values a, b, c.
+- Date = 2026-01-01 + (a mod 365) days. Card label = "card-" + (a mod 3). Merchant = element (b mod 20) of the list: Alpha Market, Beta Fuel, Gamma Pharmacy, Delta Course Center, Epsilon Fund, Eta Restaurant, Theta Studio, Iota Parking, Kappa Kiosk, Lambda Store, Mu Cafe, Nu Kiosk, Xi Garage, Omicron Books, Pi Pizza, Rho Hardware, Sigma Laundry, Tau Taxi, Upsilon Toys, Phi Florist. Amount in cents = 100 + (c mod 49901) (1.00 to 500.00).
+- Every row with i mod 25 = 24 is income: merchant "Employer Payroll Alpha", amount x 10.
+- Every row with i mod 50 = 49 is an exact copy of the previous row (forces occurrence numbers); its own draws are still consumed.
+- Reference checksums (to validate a builder's generator): N = 2,000: expense total 488,872.33, income total 97,191.20, first row 2026-07-07 card-0 "Epsilon Fund" 121.00, last row 2026-12-29 card-1 "Gamma Pharmacy" 415.58. N = 5,000: expense total 1,236,776.25, income total 247,927.90; rows per month Jan..Dec = 428, 390, 432, 404, 412, 421, 483, 407, 350, 435, 426, 412 (sum 5,000). N = 20,000: expense total 4,885,330.72, income total 986,412.60. (Sums include the copied rows.)
+- Use: N = 5,000 as the dashboard/performance year (NFR-PERF-01); N = 2,000 rendered as a Cal-style file for the import timing test; N = 20,000 as a stress/regression load.
+
+## 9 Environment-dependent fixtures (generated by recipe)
+
+These cannot be stored as plain text; the test setup generates them from the CSV sources:
+
+1. `.xlsx` twins: convert any `imp-*.csv` to .xlsx with the same cell text (dates as text) and again with true date cells and numeric amount cells. The pair must import identically (same IDs, same amounts).
+2. Windows-1255 encoded and UTF-8-with-BOM copies of `imp-credits-bank.csv` (Hebrew text), to check encoding handling (QR-12).
+3. Renamed copies of `imp-cal-a.csv` with the names `a.csv`, `export (1).csv`, and a name containing a unique canary string (see test-data.md section 6) for the "file name never in logs" tests.
+4. Oversized and malformed files: a text file renamed .csv, a .xlsx with a corrupted zip, a file larger than the documented limit, an .xls renamed .xlsx.
+5. A "canary content" copy of `imp-cal-a.csv` whose merchant column holds a unique canary string, for the no-retention scans.

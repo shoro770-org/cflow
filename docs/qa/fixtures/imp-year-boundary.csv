@@ -1,0 +1,5 @@
+TxnDate,Merchant,ChargeAmount,CardLabel
+30/12/2025,Alpha Market,100.00,CARD-A
+31/12/2025,Beta Fuel,200.00,CARD-A
+01/01/2026,Alpha Market,300.00,CARD-A
+02/01/2026,Beta Fuel,400.00,CARD-A

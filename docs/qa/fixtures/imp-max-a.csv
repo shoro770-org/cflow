@@ -1,0 +1,4 @@
+Date,Merchant,Amount,ProviderCategory,CardLabel
+02/03/2026,Alpha Market,310.25,Groceries-provider,CARD-C
+09/03/2026,Parking Iota,40.00,Transport-provider,CARD-C
+21/03/2026,Beta Fuel,260.00,Fuel-provider,CARD-C

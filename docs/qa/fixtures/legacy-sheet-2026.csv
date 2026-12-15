@@ -1,0 +1,25 @@
+row,date,provider,account,description,direction,amount,sub,flag,notes
+L01,2026-01-05,Cal,cal-1,Alpha Market,expense,420.50,Groceries,0,
+L02,2026-01-07,Cal,cal-1,Beta Fuel,expense,250.00,Fuel,0,
+L03,2026-01-10,Cal,cal-1,Gamma Pharmacy,expense,85.00,Pharmacy,0,
+L04,2026-01-15,Discount,disc-main,Donation Epsilon Fund,expense,300.00,Donations,0,
+L05,2026-01-20,Discount,disc-main,Employer Payroll Alpha,income,8000.00,Salary,1,
+L06,2026-01-28,Discount,disc-main,Card bill Cal Jan,expense,1185.75,Internal transfer,0,
+L07,2026-01-30,Poalei,poal-main,Rent received Flat B,income,3000.00,Rent income,0,
+L08,2026-02-04,Cal,cal-1,Alpha Market,expense,515.40,Groceries,0,
+L09,2026-02-04,Cal,cal-1,Alpha Market,expense,515.40,Groceries,0,second genuine identical row
+L10,2026-02-14,Cal,cal-1,Gamma Pharmacy,expense,-35.00,Pharmacy,0,refund stored as negative expense in the sheet
+L11,2026-02-20,Discount,disc-main,Employer Payroll Alpha,income,8000.00,Salary,1,
+L12,2026-02-22,Cal,cal-1,bit transfer Lambda,expense,150.00,Unclassified,0,
+L13,2026-02-25,Cal,cal-1,Delta Course Center,expense,400.00,Courses,1,
+L14,2026-02-26,Cal,cal-1,Mystery Kiosk Kappa,expense,77.00,Groceries,0,classified by the owner by hand
+L15,2026-03-02,Discount,disc-main,Employer Payroll Alpha,income,8000.00,Salary,1,
+L16,2026-03-05,Cal,cal-1,Alpha Market,expense,500.00,Groceries,0,
+L17,2026-03-15,Discount,disc-main,Donation Epsilon Fund,expense,500.00,Donations,0,
+L18,2026-03-31,Discount,disc-main,Employer Payroll Alpha bonus,income,2000.00,Salary,1,
+L19,2026-03-20,Poalei,poal-main,Rent received Flat B,income,3000.00,Rent income,0,
+L20,2026-03-12,Cal,cal-1,Parking Iota,expense,40.00,Parking,0,
+L21,2026-03-18,Cal,cal-1,Mystery Kiosk Kappa,expense,77.00,Unclassified,0,
+L22,2026-03-22,Discount,disc-main,Zeta Tools,expense,120.00,Tools,1,
+L23,2026-03-28,Discount,disc-main,Transfer to own savings,expense,1000.00,Internal transfer,0,
+L24,2026-03-29,Cal,cal-1,Gamma Pharmacy,expense,60.00,Pharmacy,0,

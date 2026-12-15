@@ -1,0 +1,17 @@
+list,position,keyword,sub,flag,note
+expense,1,bit,Unclassified,0,
+expense,2,paybox,Unclassified,0,
+expense,3,card bill,Internal transfer,0,
+expense,4,donation,Donations,0,
+expense,5,course,Courses,1,
+expense,6,fuel,Fuel,0,
+expense,7,shop,Maintenance,0,
+expense,8,pharm,Pharmacy,0,
+expense,9,market,Groceries,0,
+expense,10,,Groceries,0,EMPTY KEYWORD (to be removed and reported)
+expense,11,course,Courses,1,EXACT DUPLICATE of position 5 (to be removed and reported)
+expense,12,parking,Parking,0,
+expense,13,shop,Groceries,0,same keyword as position 7 but a different target: not an exact duplicate (kept as is)
+expense,14,tools,Tools,1,
+income,1,payroll,Salary,1,
+income,2,rent received,Rent income,0,

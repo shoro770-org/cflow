@@ -1,0 +1,23 @@
+id,list,description,expected_rule_position,expected_sub,expected_flag,comment
+M01,expense,SHOP X ltd,7,Maintenance,0,PRD example: A ("shop") wins over B ("shop x")
+M02,expense,Shop Y,7,Maintenance,0,
+M03,expense,Alpha Market Shop,7,Maintenance,0,"shop (7) precedes market (13)"
+M04,expense,Alpha MARKET,13,Groceries,0,case-insensitive
+M05,expense,FUEL STATION,10,Fuel,0,case-insensitive
+M06,expense,fUeL 24h,10,Fuel,0,mixed case
+M07,expense,תחנת דלק FUEL 24,10,Fuel,0,Hebrew plus Latin text
+M08,expense,bit transfer Lambda,1,Unclassified,0,payment-app rule
+M09,expense,PAYBOX Alpha Market,2,Unclassified,0,"paybox (2) precedes market (13)"
+M10,expense,Orbit Cafe,1,Unclassified,0,"literal substring: contains bit (see QR-19)"
+M11,expense,Card bill debit Cal,1,Unclassified,0,"debit contains bit; early rule wins over card bill (see QR-19)"
+M12,expense,Mystery Kiosk Kappa,none,Unclassified,0,no rule matches: no guessing
+M13,expense,Zeta Tools,9,Tools,1,
+M14,expense,Shop X Tools,7,Maintenance,0,"shop (7) precedes tools (9)"
+M15,expense,Delta Course Center,6,Courses,1,
+M16,expense,Gamma PHARMACY,12,Pharmacy,0,
+M17,income,Employer Payroll Alpha,1,Salary,1,
+M18,income,FREELANCE Theta,2,Freelance,1,
+M19,income,Rent received Flat B,3,Rent income,0,
+M20,income,Transfer from own savings,4,Internal transfer,0,
+M21,income,Unknown Credit Source,none,Unclassified,0,income side with no rule
+M22,income,Alpha Market refund,none,Unclassified,0,"income list has no 'market' rule; expense rules are not consulted for an income row (but see QR-03 for credits)"

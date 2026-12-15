@@ -1,0 +1,7 @@
+key,date,provider,account,description,type,refund,amount,parent,sub,flag,source,approved,effective,effective_reason,notes
+P1,2026-05-02,Cal,cal-1,Alpha Market,expense,0,100.00,Food,Groceries,0,rule,1,,,approved and rule-classified
+P2,2026-05-03,Cal,cal-1,Alpha Market,expense,0,110.00,Food,Eating out,0,manual,1,,,approved and manual
+P3,2026-05-04,Cal,cal-1,Alpha Market,expense,0,120.00,Food,Groceries,0,rule,0,,,unapproved and rule-classified
+P4,2026-05-05,Cal,cal-1,Alpha Market,expense,0,130.00,Food,Eating out,0,manual,0,,,unapproved and manual
+P5,2026-05-06,Cal,cal-1,bit Alpha Market,expense,0,140.00,Unclassified,Unclassified,0,rule,0,,,payment app rule
+P6,2026-05-07,Cal,cal-1,Beta Fuel,expense,0,150.00,Transport,Fuel,0,rule,0,,,unaffected by the rule edit

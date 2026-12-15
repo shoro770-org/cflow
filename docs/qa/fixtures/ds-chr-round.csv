@@ -1,0 +1,4 @@
+key,date,provider,account,description,type,refund,amount,parent,sub,flag,source,approved,effective,effective_reason,notes
+R01,2026-07-05,Discount,disc-main,Employer Payroll Alpha,income,0,100.05,Work,Salary,1,rule,0,,,
+R02,2026-08-05,Discount,disc-main,Employer Payroll Alpha,income,0,100.03,Work,Salary,1,rule,0,,,
+R03,2026-09-05,Discount,disc-main,Employer Payroll Alpha,income,0,100.03,Work,Salary,1,rule,0,,,

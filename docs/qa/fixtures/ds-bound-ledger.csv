@@ -1,0 +1,5 @@
+key,date,provider,account,description,type,refund,amount,parent,sub,flag,source,approved,effective,effective_reason,notes
+B01,2026-02-28,Cal,cal-1,Alpha Market,expense,0,100.00,Food,Groceries,0,rule,0,,,
+B02,2026-03-01,Cal,cal-1,Alpha Market,expense,0,200.00,Food,Groceries,0,rule,0,,,
+B03,2026-03-31,Cal,cal-1,Alpha Market,expense,0,300.00,Food,Groceries,0,rule,0,,,
+B04,2026-04-01,Cal,cal-1,Alpha Market,expense,0,400.00,Food,Groceries,0,rule,0,,,

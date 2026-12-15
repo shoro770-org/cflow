@@ -1,0 +1,12 @@
+Discount account export (invented layout)
+Account: disc-main
+ 
+Date,Details,Reference,Debit,Credit,Balance
+03/04/2026,Employer Payroll Alpha,R1001,,8000.00,12000.00
+03/05/2026,Donation Epsilon Fund,R1002,300.00,,11700.00
+03/14/2026,Card bill Cal Mar,R1003,1200.00,,10500.00
+03/15/2026,Freelance Theta Client,R1004,,1500.00,12000.00
+03/20/2026,Beta Fuel,R1005,250.00,,11750.00
+03/22/2026,Zeta Kiosk,R1006,"1,234.50",,10515.50
+03/28/2026,Delta Course Center,R1007,600.00,,9915.50
+04/02/2026,Rent received Flat B,R1008,,3000.00,12915.50

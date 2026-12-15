@@ -1,0 +1,15 @@
+sub,parent,kind
+Groceries,Food,expense
+Eating out,Food,expense
+Fuel,Transport,expense
+Parking,Transport,expense
+Pharmacy,Health,expense
+Courses,Education,expense
+Tools,Work costs,expense
+Maintenance,Home,expense
+Donations,Charity,expense
+Internal transfer,Transfers,both
+Unclassified,Unclassified,both
+Salary,Work,income
+Freelance,Work,income
+Rent income,Rental,income

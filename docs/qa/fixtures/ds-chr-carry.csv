@@ -1,0 +1,6 @@
+key,date,provider,account,description,type,refund,amount,parent,sub,flag,source,approved,effective,effective_reason,notes
+Y01,2025-03-04,Discount,disc-main,Employer Payroll Alpha,income,0,8000.00,Work,Salary,1,rule,0,,,
+Y02,2025-03-20,Discount,disc-main,Donation Epsilon Fund,expense,0,400.00,Charity,Donations,0,rule,0,,,
+Y03,2025-09-10,Discount,disc-main,Donation Epsilon Fund,expense,0,600.00,Charity,Donations,0,rule,0,,,
+Y04,2026-02-03,Discount,disc-main,Employer Payroll Alpha,income,0,5000.00,Work,Salary,1,rule,0,,,
+Y05,2026-02-15,Discount,disc-main,Donation Epsilon Fund,expense,0,1000.00,Charity,Donations,0,rule,0,,,

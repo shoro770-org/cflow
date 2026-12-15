@@ -1,0 +1,9 @@
+TxnDate,Merchant,ChargeAmount,CardLabel
+05/03/2026,Alpha Market,50.00,CARD-A
+31/02/2026,Alpha Market,50.00,CARD-A
+07/03/2026,Beta Fuel,abc,CARD-A
+08/03/2026,,20.00,CARD-A
+09/03/2026,Gamma Pharmacy,30.00,CARD-A
+10/03/2026,Eta Restaurant
+2026-03-11,Alpha Market,10.00,CARD-A
+12/03/2026,Parking Iota,15.00,CARD-A

@@ -1,0 +1,10 @@
+key,date,provider,account,description,type,refund,amount,parent,sub,flag,source,approved,effective,effective_reason,notes
+H01,2026-05-02,Discount,disc-main,Employer Payroll Alpha,income,0,10000.00,Work,Salary,1,rule,0,,,
+H02,2026-05-05,Cal,cal-1,Delta Course Center,expense,0,1500.00,Education,Courses,1,rule,0,,,
+H03,2026-05-06,Cal,cal-1,Zeta Tools,expense,0,500.00,Work costs,Tools,1,rule,0,,,
+H04,2026-05-07,Poalei,poal-main,Rent received Flat B,income,0,3000.00,Rental,Rent income,0,rule,0,,,unflagged on purpose
+H05,2026-05-08,Cal,cal-1,Alpha Market,expense,0,800.00,Food,Groceries,0,rule,0,,,
+H06,2026-05-10,Discount,disc-main,Donation Epsilon Fund,expense,0,300.00,Charity,Donations,0,rule,0,,,
+H07,2026-05-12,Discount,disc-main,Transfer to own savings,expense,0,700.00,Transfers,Internal transfer,1,manual,0,,,flag set by mistake; must never count
+H08,2026-05-14,Discount,disc-main,Card bill Cal May,expense,0,900.00,Transfers,Internal transfer,1,manual,0,,,flag set by mistake; must never count
+H09,2026-05-15,Discount,disc-main,Transfer from own savings,income,0,400.00,Transfers,Internal transfer,1,manual,0,,,flag set by mistake; must never count
