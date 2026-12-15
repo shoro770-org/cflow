@@ -1,0 +1,100 @@
+# Screen: Import (new import)
+
+Status: draft
+Date: 2026-12-15
+Owner: UX designer
+
+Hebrew name: **ייבוא** (tab "ייבוא חדש"; the other tab is import history, [import-history-undo.md](import-history-undo.md)). Wireframe: [import.html](../wireframes/import.html).
+
+**Purpose.** Bring a provider export into the ledger safely: choose the provider, see what will happen, confirm, read the report. Nothing is saved until the person confirms.
+
+**PRD coverage.** FR-IMP-01..11, FR-IMP-12/13 (via history), FR-IMP-14 (credit handling shown in preview), FR-RUL-04, FR-XC-01, NFR-SEC-03, D-010, D-015, D-019.
+
+## 1. Flow (stepper)
+
+The page shows a 3-step stepper (steps run right to left in RTL; the active step has text, a number and a bold style, not only color):
+**① קובץ וספק → ② תצוגה מקדימה → ③ דוח**
+
+Browsing away or closing the tab during ② discards the held file (FR-IMP-05, FR-IMP-11); a notice says so: "הקובץ נשמר זמנית רק לצורך התצוגה המקדימה ונמחק אחרי האישור, הביטול או כעבור זמן."
+
+### Step ① File and provider
+```
+┌ גרירת קובץ לכאן או [לבחור קובץ]         xlsx או csv ┐
+└──────────────────────────────────────────────────────┘
+ספק:  ( ) דיסקונט  ( ) פועלי אגודת ישראל  ( ) כאל  ( ) ישראכרט  ( ) מקס  ( ) אמקס
+      (a radio group of provider cards; bank vs card shown as a small label)
+[זיהוי אוטומטי: נראה שזה ׳כאל׳.  [כן, כאל]  [לא, לבחור אחר]]
+                                                    [ להמשך ] (disabled until file + provider are set)
+```
+- The provider radio group is **never preselected silently** (FR-IMP-02). After a file is dropped, auto-detect may show a suggestion banner; clicking "כן, כאל" selects it; the person can also pick another provider directly. The "להמשך" button stays disabled with the reason beneath it: "נא לבחור קובץ וספק".
+- Provider list comes from the templates (FR-IMP-03). A provider whose template is missing (Q-007: Isracard, Amex, Max until samples arrive) is shown disabled with "התבנית עוד לא מוכנה" and a link to the template screen.
+- File validation on drop (FR-IMP-01, NFR-SEC-03): type (xlsx/csv), size limit, readable. Failure message: "אפשר לייבא רק קבצי xlsx או csv. לא בוצע שום שינוי בנתונים." File names are shown to the person on this screen but never in error detail text (FR-IMP-11); error messages reference "הקובץ".
+- One file per import (one batch per file, FR-IMP-10). If several files are dropped, the screen takes none and says "כדאי לייבא קובץ אחד בכל פעם. אפשר להתחיל מהראשון". Q-UX-10 proposes a multi-file queue to speed up the monthly routine.
+
+### Step ② Preview (nothing saved yet)
+A page-wide banner: "זו תצוגה מקדימה. עדיין לא נשמר דבר."
+
+```
+סיכום      [ 212 חדשות ]   [ 38 כפולות (ידולגו) ]   [ 2 לא נקראו ]
+קובץ       טווח תאריכים: 01.11.2026 עד 30.11.2026 · תאריך ייצוא: 01.12.2026 08:14 (אם ידוע)
+סיווג צפוי 190 לפי כללים · 22 יישארו לא מסווגות (מתוכן 7 ביט/פייבוקס)
+אשראי      9 זיכויים יירשמו כהחזרים (FR-IMP-14)
+הערות      "טווח התאריכים חופף לייבוא מ-14.11" · "בין הייבוא הקודם של ספק זה (עד 31.10) לבין הקובץ אין פער"
+טבלה       [חדשות | כפולות | לא נקראו]  tabs, each a data table
+```
+- The three summary counts are tabs of the table below. Counts are numbers with text labels.
+- **חדשות**: sample of the new rows (first 50 with "להציג הכול" paging), columns: row number, date, description, amount (signed), expected category (by rules; "לא מסווג" when none), flag. Sortable/filterable (FR-XC-01). This is a preview of what the rules will do; no guessing.
+- **כפולות**: rows that already exist; per row the matching existing transaction (date, description, amount, its category) and a link to it (FR-IMP-06 AC). Statement: "אלה כבר קיימות ולא ישונו: הסיווג, הדגל, ההערות, התאריך האפקטיבי והאישור שלהן נשארים." (FR-IMP-06 ACs).
+- **לא נקראו**: row number and reason, e.g. "שורה 57: תאריך לא תקין", "שורה 61: סכום חסר" (FR-IMP-09). No file name in these messages. The valid rows are still importable after confirmation.
+- "סיווג צפוי" and "טווח/חפיפה" are computed from the parsed rows and existing data; they are informational (**Proposal**: derived, no new data stored). The date-range and overlap notes help catch "wrong month" mistakes before commit (J-C).
+- Warnings (non-blocking, text with icon): file range far from the provider's latest import; zero new rows ("הקובץ לא מוסיף תנועות חדשות. כנראה יובא כבר."); all rows unparseable (blocking: the confirm button is replaced by "לא ניתן לייבא").
+- Actions: [ביטול] (secondary, discards the file, ledger unchanged) and primary **[לייבא 212 תנועות]**. Back to ① keeps the provider and re-parses when changed ("ספק שונה, הקובץ נקרא מחדש").
+- Changing the provider here reruns parsing; the counts update with a short loading state.
+
+### Step ③ Report
+```
+✓ הייבוא הושלם                                  (static, slot.success.import)
+נוספו 212 · דולגו 38 כפולות · לא נקראו 2           (the same counts as the preview; they must match)
+מתוכן 22 לא מסווגות                                [ לסווג את ה-22 ]  (primary)
+[ לראות את התנועות שנוספו ]  [ לאשר את הייבוא ]  [ ביטול ייבוא ]  [ לייבא קובץ נוסף ]
+```
+- The report lists: added count, duplicates skipped (with a "הצגה" link to the list incl. the matching existing ID per row), unparseable rows (row number and reason), range, batch label ("ייבוא כאל, 01.12.2026").
+- "לאשר את הייבוא" (approve all classified rows of this batch, FR-APR-02) opens the approval preview; unclassified rows are listed as skipped.
+- "ביטול ייבוא" is available directly from the report (with the standard undo dialog, [import-history-undo.md](import-history-undo.md)).
+- The report remains available in the history; it is not a one-time screen.
+
+## 2. States
+
+| State | Behavior |
+|---|---|
+| First visit (no imports yet) | Step ① with a short explanation: "מייצאים את הקובץ מאתר הבנק או כרטיס האשראי, בוחרים כאן ספק, ורואים תצוגה מקדימה לפני שמשהו נשמר." |
+| Parsing | Stepwise status: "קורא את הקובץ" → "בודק כפילויות" → "מסווג". `slot.loading.import`. Cancel is safe (nothing saved). Timeout message after 60 s. |
+| Preview with zero new rows | Warning above, confirm button disabled ("אין מה לייבא"). |
+| Preview with unparseable rows | Allowed; tab "לא נקראו" is highlighted with a count badge. |
+| Upload error (wrong type, corrupt, too large, password protected) | Inline message at the drop area with the cause and the fix; nothing changed. |
+| Commit failure | Banner "הייבוא לא הושלם. לא נשמרה אף תנועה" only when true (transaction is all-or-nothing from the person's point of view); retry keeps the held file if it still exists, else asks to drop it again. **Needs an architecture guarantee**: import commit is atomic. |
+| Session timeout in preview | "הקובץ נמחק מטעמי פרטיות. יש לבחור אותו שוב." (FR-IMP-05) |
+| Partial success | Report shows added, skipped and unparseable together; never a bare "הצליח". |
+| Success | Report as above. |
+
+## 3. Validation and messages
+- No provider chosen: the button is disabled and the field group shows "נא לבחור ספק" on attempt.
+- Unsupported type: message above.
+- Provider mismatch detected (file looks like another provider): non-blocking, "נראה שהקובץ הוא של ׳כאל׳ ולא ׳ישראכרט׳. להמשיך עם הבחירה?" with [לשנות לכאל] [להמשיך כך] (the user's choice always wins, FR-IMP-02).
+- Duplicate-only file: informational.
+
+## 4. Keyboard and accessibility
+- The dropzone is also a button (`Enter`/`Space` opens the file picker).
+- The provider radio group uses arrow keys (RTL-aware); the stepper is not a control, only a status list (`aria-current="step"`).
+- Counts and warnings are announced when parsing completes ("נמצאו 212 חדשות, 38 כפולות, 2 לא נקראו").
+
+## 5. Fields summary
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| File | upload | yes | xlsx/csv; size limit |
+| Provider | radio group | yes | explicit choice; detection only suggests |
+| Confirm | button | - | repeats the number of rows |
+
+## Changelog
+- 2026-12-15: Initial draft (UX designer).
