@@ -1,0 +1,176 @@
+# Proposed decision-log entries
+
+Status: draft
+Date: 2026-12-15
+Owner: product owner (household finance)
+
+### D-001: Meaning of the ma'aser flag
+Status: proposed   Date: 2026-12-15
+Area: charity
+Decision: Every transaction has a ma'aser flag. On income it marks chargeable income; on an expense it marks an income-related expense that reduces the base. All flagged expenses are deducted, education included.
+Critical question: Does education count as a deductible expense?
+Owner's answer: Yes, education/courses count as investment in earning and are deducted like other flagged expenses.
+Rationale / consequences: Base is net of income-related costs. FR-CHR-01, FR-CHR-02.
+
+### D-002: Charity formula and percentages
+Status: proposed   Date: 2026-12-15
+Area: charity
+Decision: Base = flagged income minus flagged expenses. Ma'aser = fixed 10% of the base. Extra (chomesh) = configurable fixed percentage. Per-period change of the percentage is deferred to later.
+Critical question: Does "20% total" mean extra = 20% on top of ma'aser, or extra = 10%?
+Owner's answer: Ma'aser 10% plus extra (chomesh) 10% = 20% of the base in total; the extra setting is currently 10. Changing it per period is not needed now.
+Rationale / consequences: Simple setting, no history of percentages in V1. FR-CHR-02, FR-CHR-03. (Wording corrected 2026-12-15 after owner answer to Q-001.)
+
+### D-003: Donated amount is computed from transactions
+Status: proposed   Date: 2026-12-15
+Area: charity
+Decision: "Donated" is the sum of transactions in the charity category. That category carries no flag. No manual donation entry exists.
+Owner's answer: Donations are bank/card transactions, so they come from the ledger.
+Rationale / consequences: Single source of truth; classification quality drives charity accuracy. FR-CHR-05.
+
+### D-004: Deliberately unflagged items and non-uniform flags
+Status: proposed   Date: 2026-12-15
+Area: charity
+Decision: Rental income and expenses of the rental apartments, parking, tolls and public transport are deliberately not flagged. Flags are set per rule and are not uniform within a category (for example work clothing flagged, children's clothing not). Migration preserves this as-is.
+Owner's answer: Confirmed as intentional.
+Rationale / consequences: The system must not "fix" or propagate flags by category. FR-CHR-07, FR-MIG-03.
+
+### D-005: Rule matching semantics
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: Rules map a keyword to a category and a flag. Matching is case-insensitive substring; the first matching rule wins, so order matters. Income and expense rule lists are separate. Default category is "unclassified".
+Owner's answer: Keep the existing behavior.
+Rationale / consequences: Predictable, matches migrated rules. FR-RUL-01, FR-RUL-02.
+
+### D-006: Payment-app transfers are classified manually
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: Descriptions containing "bit" or "paybox" are classified "unclassified" by an early order-controlling rule; the owner classifies them manually. The product surfaces unclassified items as a work queue.
+Critical question: Should the system try to guess a category for payment-app transfers?
+Owner's answer: No, they cannot be classified automatically; manual by design.
+Rationale / consequences: FR-RUL-04, FR-RUL-06, FR-DASH-06.
+
+### D-007: Manual classification sticks; retroactive correction is supported
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: A manual classification is never overwritten by imports or rule runs. Users can correct already auto-classified transactions per transaction and by re-applying changed rules to chosen transactions without overwriting manual choices.
+Owner's answer: Required; (re-apply to a selection is wanted, ideally).
+Rationale / consequences: FR-RUL-05, FR-RUL-08, FR-RUL-09.
+
+### D-008: Internal transfers excluded from totals
+Status: proposed   Date: 2026-12-15
+Area: dashboard
+Decision: Bank debits that pay card bills and transfers between the household's own accounts get the category "internal transfer" and are excluded from totals.
+Owner's answer: Needed to avoid double counting against itemized card transactions.
+Rationale / consequences: FR-CAT-04.
+
+### D-009: Transaction identity and dedupe
+Status: proposed   Date: 2026-12-15
+Area: import
+Decision: Each transaction has a unique ID (provider + date + reference) and a fingerprint (date + amount + description). Imports dedupe, including re-import of overlapping files.
+Owner's answer: As above.
+Rationale / consequences: FR-IMP-06, FR-MIG-04.
+
+### D-010: Intake by upload with per-provider templates
+Status: proposed   Date: 2026-12-15
+Area: import
+Decision: Intake is by file upload (.xlsx or .csv). Each provider has a template mapping its columns to one unified format. Providers: Discount, Poalei Agudat Israel (banks); Cal, Isracard, Max, Amex (cards), all in V1. Discount dates are MM/DD/YYYY; others DD/MM/YYYY. Provider detection is designed explicitly (user picks the provider, optional auto-detect), not by header words.
+Critical question: How should the provider be identified, given blank header identity terms for Max and Isracard?
+Owner's answer: Left to design; selection by the user with optional auto-detect is acceptable.
+Rationale / consequences: FR-IMP-02, FR-IMP-03. Isracard/Amex/Max samples pending (Q-007).
+
+### D-011: V1 migrates 2026 only
+Status: proposed   Date: 2026-12-15
+Area: other
+Decision: V1 migrates one year (2026) of already-classified history. Acceptance: per-category per-month totals match the existing sheet.
+Owner's answer: One year is enough for V1.
+Rationale / consequences: FR-MIG-01, FR-MIG-02.
+
+### D-012: Rules and categories are editable data; migration cleans duplicates
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: Existing rules (about 300 expense, a few income) and the sub-to-parent mapping migrate as editable data. Duplicates and one empty-keyword rule are cleaned during migration.
+Owner's answer: Migrate as editable; clean up.
+Rationale / consequences: FR-MIG-03, FR-MGT-01, FR-MGT-02.
+
+### D-013: Single shared view for the household
+Status: proposed   Date: 2026-12-15
+Area: settings
+Decision: Owner and spouse share the same view with no per-user permissions. UI language and direction are settings: Hebrew RTL in V1, English LTR possible later. Desktop first.
+Owner's answer: As stated.
+Rationale / consequences: FR-SET-01, FR-SET-02; per-user permissions are a non-goal.
+
+### D-014: Security constraints for secrets
+Status: proposed   Date: 2026-12-15
+Area: other
+Decision: The new system must not use a hardcoded shared token (lesson from the old flow). In any later automatic pull, credentials are stored securely and are never accessible to Claude or any AI while the job runs unattended.
+Owner's answer: Hard constraint.
+Rationale / consequences: NFR-SEC-01, NFR-SEC-02; later-scope items in PRD 3.2.
+
+### D-015: Duplicates are skipped and existing records stay untouched
+Status: proposed   Date: 2026-12-15
+Area: import
+Decision: When an imported row is detected as a duplicate (by ID or fingerprint), the existing record is left completely untouched: classification is not re-run, it is not reset to "unclassified", and no manual classification, flag or notes are overwritten. The duplicate is skipped and reported as skipped in the import report. Only genuinely new rows are classified on import.
+Owner's answer: Confirmed as stated (owner clarification relayed by the coordinator); matters especially for the early "bit"/"paybox" rule.
+Rationale / consequences: Extends D-007 and D-009. FR-IMP-06, FR-IMP-07, FR-RUL-05, BR-15.
+
+### D-016: No allocation of donations between ma'aser and extra
+Status: proposed   Date: 2026-12-15
+Area: charity
+Decision: Donations are not split between ma'aser and extra. Remaining to donate = total required (ma'aser + extra, currently 20% of the base) minus total donated. The required amount may be displayed broken down; donated and remaining are single totals. This supersedes the earlier "shown separately" wording of FR-CHR-04 and the allocation requirement FR-CHR-06 (withdrawn).
+Critical question: How are donations divided between ma'aser and extra?
+Owner's answer: They are not. At month end the owner looks at the total set aside versus the total required.
+Rationale / consequences: Simpler model, no allocation logic. FR-CHR-04, FR-CHR-06, BR-16.
+
+### D-017: Charity period is the calendar year; balance carries over cumulatively
+Status: proposed   Date: 2026-12-15
+Area: charity
+Decision: The charity period is the calendar (Gregorian) year, with a monthly view also available. An over- or under-donation always carries over to the next period; the running balance is cumulative across months, years and several years, while views are per period.
+Critical question: Does the balance carry over between periods, and which year definition applies?
+Owner's answer: Always carries over, also from year to year; calendar year; monthly view also used.
+Rationale / consequences: FR-CHR-08, FR-CHR-10, BR-17. Opening balance before the first tracked period is open (Q-010).
+
+### D-018: Refunds and credits on the expense side are negative expense
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: Refunds and credits on the expense side are not income. They are negative expense that reduces the expense total of the category they belong to (net expense). A credit row is classified by the same rules as expenses, is stored as type expense with a refund indicator, and carries a negative effect. A refund of a flagged expense reduces the flagged expenses deducted from the base; a refund in the charity category reduces donated.
+Owner's answer: Refunds are not income; they reduce the category's expenses.
+Rationale / consequences: FR-IMP-08, FR-DASH-01, FR-CHR-02, FR-CHR-05, BR-19. How a bank credit is told apart from income is open (Q-011).
+
+### D-019: Uploaded files are not retained
+Status: proposed   Date: 2026-12-15
+Area: import
+Decision: Each uploaded file is parsed and only the resulting transactions are stored; the original file is discarded after processing (not kept on disk or in storage), even on failure. Each transaction carries an import-batch reference, and import history records metadata only (time, provider, counts of added, skipped and unparseable), never file contents.
+Owner's answer: Files do not need to be retained.
+Rationale / consequences: Less sensitive data at rest. FR-IMP-10, FR-IMP-11, NFR-SEC-03, BR-20. Undo of an import (Q-005) must work from the batch reference, not from the file.
+
+### D-020: Deterministic unique transaction IDs with occurrence numbers
+Status: proposed   Date: 2026-12-15
+Area: import
+Decision: Every transaction gets a unique ID from a fixed, documented, deterministic algorithm over its own attributes (provider, account/card, date, amount, normalized description, and the provider's reference number when a reliable one exists), never random and never dependent on import order or file name. Identical rows are distinguished by an occurrence number among identical rows. Re-importing a transaction always yields the same ID (duplicate); two genuinely different transactions never share an ID. The exact algorithm and the reliable provider fields are an open design item for the architecture/data-model phase (depends on Q-007), not decided here. Supersedes the ID/fingerprint wording of D-009.
+Critical question: How are genuinely identical transactions (same date, amount, merchant) kept distinct yet still deduplicated on re-import?
+Owner's answer: Identical transactions are real; every transaction needs a unique ID from a fixed deterministic algorithm; the algorithm details are left to design.
+Rationale / consequences: FR-IMP-06, FR-IMP-12, BR-21, R-007, Q-012.
+
+### D-021: Undo of an import removes the whole batch after an explicit warning
+Status: proposed   Date: 2026-12-15
+Area: import
+Decision: An import can be undone per import batch, and undo removes the whole batch. Before it executes, a warning lists how many rows are affected and which rows of the batch the user had manually modified (category, flag or notes), and explicit confirmation is required. The batch is marked "undone" in the history.
+Critical question: When undoing an import, should manually modified rows be kept?
+Owner's answer: No. If the wrong file was imported, everything in it is wrong, so the whole batch is removed; the user must be shown which rows were manually modified and confirm.
+Rationale / consequences: Replaces the earlier proposed default (undo only unmodified rows). FR-IMP-13, FR-IMP-10, BR-22.
+
+### D-022: Opening balances default to zero and are optional
+Status: proposed   Date: 2026-12-15
+Area: settings
+Decision: Opening balances default to zero. An optional manual opening balance can be set per provider account (each bank account and each card), and an optional manual opening charity balance for the charity carry-over (FR-CHR-10). They are not relevant for V1 and matter later for the cash-flow forecast.
+Critical question: Is there an opening balance, and for what?
+Owner's answer: Opening balances (e.g. how much was in each bank account at the start) are not very relevant for V1; default zero, optional setting. Confirmed (Q-013): the optional opening balances cover both per-account balances and the opening charity balance; always default zero, changeable at any time.
+Rationale / consequences: FR-SET-06, FR-CHR-10, BR-23.
+
+### D-023: Classification of bank credits and refund rules
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: A bank credit whose description says "זיכוי" is a refund (negative expense, net expense), never income; a plain "זכות" with no "זיכוי" wording is income. Rules decide the category as usual, with the "זיכוי" wording as the default refund signal; a rule or manual classification into an expense-side category also makes a credit a refund. Card credits remain refunds. This applies to new imports going forward; migrated history and rules are transferred as they are and not reclassified (rules stay editable afterwards).
+Critical question: How is a bank credit told apart as refund versus income?
+Owner's answer: "זיכוי" in the description means refund (e.g. a fee refund); plain "זכות" means income.
+Rationale / consequences: Builds on D-018. FR-IMP-14, BR-24. Earlier refund-rule migration wording withdrawn (FR-MIG-06 withdrawn, Q-014 withdrawn).
