@@ -1,0 +1,140 @@
+# cflow test strategy
+
+Status: draft
+Date: 2026-12-15
+Owner: QA lead
+
+The owner's requirement is that we must be SURE the product is correct. cflow handles a family's money and a charity (ma'aser) calculation, so the strategy ranks financial correctness, data integrity and privacy above everything else. This strategy is technology-neutral: it states what must be proven and how results are reported. The Architect's ADR 0011 chooses the tools and is consistent with it.
+
+## 1 Objectives
+
+1. Every figure the household reads (category totals, income, expenses, charity required/donated/remaining) is exactly right, to the agora, in every view and for every period.
+2. No transaction, classification, note or approval is lost or silently changed by an import, a rule edit, a re-apply, a re-parent, a settings change, a migration or an undo.
+3. Financial data and credentials never reach a place they should not (files, logs, third parties, AI, the repository).
+4. Every requirement and acceptance criterion of the accepted PRD has a test, the tests run on every change, and the evidence is traceable.
+
+## 2 Test levels
+
+| Level | What it proves | Typical scope | Runs |
+|---|---|---|---|
+| Unit | Pure logic is right in isolation: ID, normalization, amount and date parsing, classification (first match, order, payment-app rule, credit/refund derivation), charity arithmetic and rounding, date basis, approval rules | Domain functions, no I/O | Every commit |
+| Integration | Behavior with the real data layer (no mocks of storage): migrations, constraints, import commit, duplicates, undo, audit written with each change, concurrency, protection of approved rows, authorization of every action, file-residue and log scans | Server plus a real, throwaway database | Every merge |
+| End-to-end | A user can do the thing, in a real browser against the built application, in Hebrew RTL and in LTR: dashboards, filters, import flows, queues, dialogs, charts | Whole application with the synthetic seed | Every merge for P0/P1, nightly for all; each supported browser engine |
+| Acceptance | The PRD's criteria are met and the owner can use the product: acceptance matrix per milestone, the V1 walk-through, the real-data migration reconciliation | Release candidate on staging; owner on real data | Milestone close, V1 |
+| Non-functional | Performance, security, backup/restore, accessibility, browser support, visual (RTL) regression | Staging, production-like | Nightly and at M9 |
+
+Rule of thumb: logic that decides a number or a rule is tested at unit level with the PRD's worked examples AND again end-to-end on the same fixture, so the displayed number is proven, not only the function. Aggregates computed by the database are compared with the domain functions and with an independent oracle (a plain script that sums the fixture rows with exact decimals).
+
+## 3 Risk-based priorities
+
+| Rank | Risk | Why it comes first | Where it is tested |
+|---|---|---|---|
+| 1 | Wrong money: totals, refunds, internal transfers, charity base, rounding, carry-over | The household acts on these numbers; a systematic error repeats every month | TC-DASH-001..005, 015, 016; TC-CHR-*; TC-IMP-040..048; property and oracle tests |
+| 2 | Data loss or silent change: duplicates, dedupe errors, undo, overwritten manual work, altered approved rows, migration duplicates | Irreversible in practice; erodes trust | TC-IMP-016..027; TC-ID-*; TC-HIST-*; TC-APR-*; TC-RUL-015..017; TC-MIG-* |
+| 3 | Privacy and secrets: uploaded files kept, names in logs, data to third parties/AI, unauthenticated access, credentials | Sensitive by nature; legal and personal impact | TC-IMP-050..056; TC-SEC-*; TC-PRIV-*; TC-AI-003 |
+| 4 | Wrong classification at scale: rule order, payment-app rule, credits | Silent distortion of categories and the charity base | TC-RUL-*; TC-IMP-021..027 |
+| 5 | Date handling: original vs effective, boundaries, year turn | Moves money between months and years | TC-DASH-007..009, 022, 023; TC-DATE-*; TC-CHR-015, 016 |
+| 6 | Migration fidelity | One-time, hard to repeat, defines the starting truth | TC-MIG-*; section 5 of acceptance-plan.md |
+| 7 | Usability and RTL correctness | Wrong reading of correct numbers | TC-SET-*, TC-I18N-*, TC-PLAT-* |
+| 8 | Performance and availability | Annoying rather than harmful | TC-PERF-*, TC-BAK-* |
+
+Priorities in the case files: P0 = ranks 1 to 3 and the parts of 4 to 6 that decide a number; P1 = core behavior; P2 = secondary; P3 = nice to have. P0 cases run on every build and are never skipped.
+
+## 4 Traceability
+
+- Every requirement id (98) and acceptance criterion (201) of the accepted PRD maps to at least one case (`traceability.md`, generated from the `Req:` lines of the case files). ACs are written `FR-IMP-06#3` (document order under the requirement).
+- **Test naming convention (for builders):** every automated test name starts with its case id and the AC ids it proves, for example `TC-IMP-021 FR-IMP-06#3 FR-IMP-06#4 duplicate leaves existing record untouched`. The acceptance matrix kept by the builder (ADR 0011) and `traceability.md` can then be regenerated from test results, and a case without a test shows up as a gap.
+- A case that is manual says so (Level M) and has a named executor.
+- A gap, a blocked case or a case following a proposal is listed in `traceability.md` section 3 and is closed only by a decision recorded in the decision log or the PRD changelog.
+- QA reviews every PRD or architecture change for impact on cases (`Req:` lines and expected numbers) in the same commit that changes the document.
+
+## 5 Definition of done
+
+**A task (one builder session)** is done when: the code and its tests are committed; the tests named for the task in the acceptance plan pass; the tests are written from the case file and the fixtures (not from the implementation's output); all earlier regression tests still pass; docs that describe the changed behavior are updated in the same commit (CONVENTIONS.md); a test report in the format of section 8 is delivered; no skipped or disabled test.
+
+**A milestone** is done when the exit criteria of acceptance-plan.md section 1 hold: gate cases pass, regression green, no open D1/D2 defect, traceability regenerated with every gap explained, outcome notes written, exploratory session done, R-009 scope re-check recorded, security scans clean.
+
+**V1** is done when the V1 acceptance run (acceptance-plan.md section 6) is signed by the owner.
+
+## 6 Defect severity and policy
+
+| Severity | Definition (any one) | Response |
+|---|---|---|
+| D1 Critical | Wrong money anywhere a person reads or acts on it; any data loss, silent overwrite or silent duplicate; an approved or manual value changed without the explicit choice; a credential, file content, file name or financial data leaking (logs, storage, third party, AI); unauthenticated access to data; the application cannot start or restore | Stop the line: no merge of unrelated work; fix first; a regression case is added in the same fix; the owner is told if real data could have been affected; blocks every release |
+| D2 Major | A requirement or AC fails with no workaround; a calculation deviates in an edge case; an important flow is unusable; an audit entry is missing for an audited change; a P0 case cannot pass | Fix before the milestone closes; the owner may waive in writing only with a recorded workaround |
+| D3 Minor | A requirement fails with a workaround; wrong wording, layout or RTL detail; slow but within bounds; P2 case failing | Fix in the next milestone or a planned patch; tracked |
+| D4 Trivial | Cosmetic, typo, improvement idea | Backlog |
+
+Policy: a failing test is fixed, never skipped; the only exception is an explicit `known-gap` entry with a defect id, a severity of D3 or lower, a named owner and a target milestone; every defect has a case id that fails before the fix and passes after; defects found by the owner or in production become cases before they are fixed; defects are never closed by changing the expected value unless the requirement itself changed (then the PRD changes first).
+
+Escalation: if reality disagrees with an accepted document, the builder stops and reports (CONVENTIONS.md): fix the document first (with the owner), then the code.
+
+## 7 Release gates
+
+| Gate | When | Contents | Blocks |
+|---|---|---|---|
+| G0 | Every commit/push | `scripts/check-docs-sensitive.sh`; secret scan of the diff and history of the change; lint (including no hard-coded user-visible strings and logical CSS properties); unit tests | merge |
+| G1 | Every merge to main | G0 plus integration tests; the generated column-registry and action-registry tests; the fixed-ID golden test | deployment to staging |
+| G2 | Nightly and on release candidates | G1 plus end-to-end P0/P1 on all supported browser engines, P2/P3 nightly, visual RTL/LTR comparison, accessibility scan, dependency audit, performance run, outbound-connection recording | milestone close |
+| G3 | Milestone close | The gate cases of acceptance-plan.md section 2, the regression set, traceability regenerated, no open D1/D2, outcome notes | start of the next milestone |
+| G4 | Before the FIRST real file or credential is used | Auth and session tests, backup and restore drill, log-redaction test, upload residue tests, secret scan | any use of real data |
+| G5 | Real migration run | Owner run of acceptance-plan.md section 5 | declaring M8 closed |
+| G6 | V1 release | Full suite on release candidate on all browsers, M9 security/performance/backup cases, owner walk-through sign-off | V1 |
+
+## 8 How builder sessions run and report tests
+
+1. Before coding, read the case ids named in the task (acceptance-plan.md section 2) and the fixtures they use. Expected values come from the case files and `fixtures/README.md`; they are never generated by running the code under test (an independent oracle script, written separately and kept with the tests, is allowed and encouraged for aggregates).
+2. Write the tests first or together with the code; name them with the case id and AC ids (section 4).
+3. Run the unit and integration suites locally and the relevant end-to-end subset; all must pass before pushing. Run the sensitive-data check (G0).
+4. In the session's final report include:
+
+```
+Task: <id>   Milestone: <Mn>   Commit: <hash>
+Cases gated: <ids>  -> passed <n>/<n>
+Regression (fast set): passed <n>/<n>
+Cases added or changed: <ids>
+Known gaps (D3 or lower, with defect id and target): <none | list>
+Skipped/blocked cases and why: <none | list; each names the QR/Q item>
+Traceability regenerated: yes/no   Docs updated: <list>
+Deviations from accepted docs: <none | list; reported to QA/parent before merge>
+Oracle comparisons run: <TC-DASH-005, TC-CHR-026, ...>
+Canary/log/residue scans: pass/fail
+```
+
+5. A test that fails after a change is investigated, not weakened. If the test is wrong the case file and fixtures are fixed first through QA (with the owner if a requirement is involved).
+6. Never use real data to debug. A bug found on real data is reproduced with a synthetic fixture that has the same structure (test-data.md section 1).
+7. New behavior not in the PRD is not built; if a task needs a decision, the builder stops and asks the parent (QR-style item).
+
+## 9 Test environments and data policy
+
+| Environment | Data | Used for |
+|---|---|---|
+| Local / CI | Synthetic fixtures and generated volumes; throwaway store per test file; controllable clock | G0 to G2 |
+| Staging | The synthetic seed only (about 5,000 transactions with refunds, transfers, unclassified rows); production-like resources; same build as production | G2 to G3, performance, security, backups, browser matrix, acceptance walk-through before real data |
+| Production | The household's real data; NO automated test writes data here; only a read-only smoke check (login page, health) and the owner's own use | G5, G6 (owner-run) |
+
+Data rules (details in `test-data.md` section 1): synthetic only in the repository, CI and staging; no real transactions, balances, merchants tied to real spending, account or card numbers (even partial), personal names or real export files, including pasted samples; structure-only synthetic copies of real layouts; real-data checks are owner-run and recorded as pass/fail and counts; canary strings prove "not stored, not logged"; throwaway test credentials only.
+
+## 10 Regression approach
+
+- Tiers: fast regression (all P0/P1 cases, parallel, every merge), nightly full, milestone full; the "money core" set (acceptance-plan.md section 4) is never excluded.
+- Oracle and property tests (random rows, random rule edits, random approvals) run with a recorded seed; failures print the seed so the exact scenario can be replayed and then pinned as a normal case.
+- Golden data: the fixed-ID file, the fixtures' expected outcomes and the approved RTL screenshots are frozen; changing one requires a recorded reason (ADR for IDs, QA review for the others).
+- Mutation check once per milestone (acceptance-plan.md section 4).
+- After each milestone the matrix of which earlier cases touch the changed area is reviewed; interactions that cross milestones (approval x re-parent, effective date x charity, migration x dedupe) have named cases so they are not forgotten.
+
+## 11 Roles
+
+- **QA lead:** owns this strategy, the case files, fixtures, traceability and acceptance plan; reviews PRD and architecture changes for testability; decides case priority; runs exploratory sessions and mutation checks; reports gaps and decisions needed to the parent.
+- **Builder sessions:** implement tests from the case files, run and report them (section 8).
+- **Architect:** chooses tools and mechanisms (ADR 0011), publishes the column and action registries and the ID vectors; resolves the open design items marked in `prd-review.md`.
+- **Owner:** decides the open questions (prd-review.md section 5), runs the real-data steps, signs the acceptance.
+- **Parent/coordinator:** keeps the index, relays decisions, decides when a `[PROPOSED]` case becomes firm.
+
+## 12 Limits of this strategy
+
+Testing with synthetic data cannot prove behavior on the real providers' files until real-layout copies exist (Q-007); the real-data migration and the household acceptance are owner-run; scans reduce but cannot prove the absence of leaks; subjective RTL quality needs human review. These limits are listed as gaps in `traceability.md` section 3.5, not hidden.
+
+## Changelog
+
+- 2026-12-15: Initial draft (QA lead).

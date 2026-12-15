@@ -161,7 +161,7 @@ Pri: P1 | Level: I | Req: FR-APR-05#2, NFR-AUD-01#2 | Data: DS-APR
 Expect: each approve/unapprove (single and bulk) creates audit entries with user, time, previous state; a bulk action has one entry per row plus a summary.
 
 **TC-APR-015** Direct edit of a single approved transaction  
-Pri: P0 | Level: E+I | Req: FR-APR-06#1, FR-APR-06#2, D-035 | Data: DS-APR (P1)  
+Pri: P0 | Level: E+I | Req: FR-APR-06#1, FR-APR-06#2, FR-RUL-11#4, D-035 | Data: DS-APR (P1)  
 Steps: open P1 for editing; change category to Eating out, flag, notes; save.  
 Expect: the edit screen displays "approved"; the change is accepted without the "include approved" option (an explicit edit); the row stays approved; the previous values (Groceries, flag 0, notes empty) are recorded and visible afterwards; the row is manual.
 

@@ -129,7 +129,7 @@ Pri: P0 | Level: I | Req: FR-RUL-10#1 | Data: DS-LV1 N=5,000, 12 random rule edi
 Expect: for each edit the preview count (and the listed rows) equals the set actually changed on confirm; zero differences over 100 randomized runs.
 
 **TC-RUL-027** Override any automatic category, from any source  
-Pri: P0 | Level: E | Req: FR-RUL-11#1 | Data: DS-CORE (rule-classified C02), a re-applied row, a migrated row (DS-LEGACY)  
+Pri: P0 | Level: E | Req: FR-RUL-11#1, FR-RUL-11#4, FR-RUL-05#5 | Data: DS-CORE (rule-classified C02), a re-applied row, a migrated row (DS-LEGACY)  
 Steps: override category and flag of each.  
 Expect: each change is accepted (including on approved rows per FR-APR-06), the row becomes manual, and the dashboard and charity figures follow.
 

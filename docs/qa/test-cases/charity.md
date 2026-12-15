@@ -63,7 +63,7 @@ Steps: change extra to 5, view the preview, cancel (and separately close the dia
 Expect: the setting is still 10; all figures unchanged; no audit entry of a change (or only a "cancelled" non-change); no partial recomputation.
 
 **TC-CHR-014** Charity period: month or calendar year, default current year  
-Pri: P1 | Level: E | Req: FR-CHR-08 | Data: DS-CORE; clock fixed at 2026-12-15  
+Pri: P1 | Level: E | Req: FR-CHR-08, FR-CHR-08#1 | Data: DS-CORE; clock fixed at 2026-12-15  
 Expect: the charity view opens on the calendar year 2026 by default (required 6,880.00, donated 1,100.00); a monthly view is available (March: 2,000.00 / 500.00); required and donated always use the same period (switching to March changes both).
 
 **TC-CHR-015** The charity year runs 1 January to 31 December  

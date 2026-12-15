@@ -47,10 +47,10 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 | First-match rule order | DS-RULES M01..M03, M09, M14 | TC-RUL-001..TC-RUL-006 |
 | Case-insensitive matches | DS-RULES M04..M07, M16, M18 | TC-RUL-003 |
 | Payment-app rule forcing unclassified | DS-RULES M08..M11, `imp-payapp.csv` | TC-RUL-010..TC-RUL-014 |
-| Refunds and credits | DS-CORE C15, C20; `imp-cal-a.csv`; `imp-amex-a.csv`; `imp-credits-bank.csv` | TC-DASH-003, TC-IMP-040..TC-IMP-046, TC-CHR-006..009 |
+| Refunds and credits | DS-CORE C15, C20; `imp-cal-a.csv`; `imp-amex-a.csv`; `imp-credits-bank.csv` | TC-DASH-003, TC-IMP-040..TC-IMP-048, TC-CHR-005..007 |
 | Internal transfers | DS-CORE C08, C21; DS-CHR-A H07..H09 | TC-CAT-006..009, TC-CHR-004 |
-| Year boundary | `imp-year-boundary.csv`, DS-DATE | TC-DASH-009, TC-DATE-009 |
-| Effective date overrides | DS-CORE C27, DS-DATE E02 | TC-DATE-*, TC-DASH-020..021 |
+| Year boundary | `imp-year-boundary.csv`, DS-DATE | TC-DASH-009, TC-CHR-015, TC-CHR-016, TC-DATE-017 |
+| Effective date overrides | DS-CORE C27, DS-DATE E02 | TC-DATE-001..021, TC-DASH-022, TC-DASH-029 |
 | Approved versus unapproved rows | DS-APR | TC-APR-* |
 | Large volumes | DS-LV1 | TC-PERF-001..003 |
 | Wrong/unparseable rows | `imp-bad.csv` | TC-IMP-030..033 |
