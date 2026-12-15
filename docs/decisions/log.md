@@ -139,9 +139,9 @@ Rationale / consequences: FR-IMP-08, FR-DASH-01, FR-CHR-02, FR-CHR-05, BR-19. Ho
 ### D-019: Uploaded files are not retained
 Status: proposed   Date: 2026-12-15
 Area: import
-Decision: Each uploaded file is parsed and only the resulting transactions are stored; the original file is discarded after processing (not kept on disk or in storage), even on failure. Each transaction carries an import-batch reference, and import history records metadata only (time, provider, counts of added, skipped and unparseable, the start and end dates found in the file and, if known, the date and time the provider's system exported it), never file contents.
+Decision: Each uploaded file is parsed and only the resulting transactions are stored; the original file is discarded after processing (not kept on disk or in storage), even on failure. Each transaction carries an import-batch reference, and import history records metadata only: time, provider, file name, counts of added, skipped and unparseable, the start and end dates found in the file, the export date and time if known, and the first and last transaction of the file in full as parsed. The file itself and any other file content are never stored.
 Owner's answer: Files do not need to be retained.
-Rationale / consequences: Less sensitive data at rest. FR-IMP-10, FR-IMP-11, NFR-SEC-03, BR-20. Undo of an import (Q-005) must work from the batch reference, not from the file.
+Rationale / consequences: Less sensitive data at rest. FR-IMP-10, FR-IMP-11, NFR-SEC-03, BR-20. Undo of an import (Q-005) must work from the batch reference, not from the file. Privacy remark: file names may contain personal details; they live only in the import-history record (updated 2026-12-15 after owner review).
 
 ### D-020: Deterministic unique transaction IDs with occurrence numbers
 Status: proposed   Date: 2026-12-15
@@ -195,7 +195,7 @@ Area: dashboard
 Decision: A transaction keeps its original date and may have an optional effective date used only in views on the effective-date basis (for example salary dated the 31st counted on the 1st of the next month in cash flow). Both dates are shown and distinguished. The transaction ID and dedupe always use the original date. Filters, sorting and grouping offer a date-basis selector (original or effective); default original, except the cash-flow view where it is effective. The legacy reconciliation always uses the original date. Charity assignment uses the original date (proposed, Q-017).
 Critical question: Which date does the cash flow use when the user overrides it, and how should the override interact with identity and filters?
 Owner's answer: The user wants to override the date for cash flow without losing the original; ID and dedupe stay on the original date.
-Rationale / consequences: FR-DATE-01..07, FR-DASH-08, FR-DASH-10, BR-25, Q-016, Q-017.
+Rationale / consequences: FR-DATE-01..07, FR-DASH-08, FR-DASH-10, BR-25, D-031, Q-017 (open).
 
 ### D-027: Approved transactions are protected from changes
 Status: proposed   Date: 2026-12-15
@@ -203,7 +203,7 @@ Area: classification
 Decision: Changes to rules, categories, flags and settings never alter transactions the user has approved, unless the user explicitly chooses to, with a preview. "Approved" means the user has reviewed a transaction and confirmed its classification; new imports are unapproved; transactions can be approved singly, by selection, by period or by import batch; unclassified transactions cannot be approved; the user can unapprove. Direct edits by the user of a single transaction are explicit choices and are audited.
 Critical question: How are past approved transactions protected, and what does "approved" mean?
 Owner's answer: Changes must never alter past approved transactions unless the user explicitly chooses to.
-Rationale / consequences: FR-APR-01..09, BR-26. Open details: Q-018 to Q-021 (rename/re-parent, extra percentage, migration, direct edit).
+Rationale / consequences: FR-APR-01..09, BR-26. Details decided in D-032 to D-035 (rename/re-parent, extra percentage, migration, direct edit).
 
 ### D-028: No guessing for unclassified; manual override of any automatic category
 Status: proposed   Date: 2026-12-15
@@ -211,3 +211,62 @@ Area: classification
 Decision: A transaction that matches no rule automatically gets "unclassified"; at this stage nothing is guessed (AI suggestion is Later). The user can override any automatic category (and flag) per transaction, and an override is never overwritten later.
 Owner's answer: Matches no rule means "unclassified"; in the future AI will suggest; the user can always override.
 Rationale / consequences: FR-IMP-07, FR-RUL-02, FR-RUL-05, FR-RUL-11, BR-27.
+
+### D-029: The product is a web application used in a browser
+Status: proposed   Date: 2026-12-15
+Area: other
+Decision: The product is a web application (a website) used in the browser, desktop-sized screens first. Nothing is installed and there is no installable app. A mobile app stays "not now". The supported-browser list is an open design item for the architecture phase.
+Owner's answer: A web app used in the browser, not an installed desktop application.
+Rationale / consequences: Replaces "desktop first" everywhere. Implies a hosted web application, input for the architecture phase. NFR-PLAT-01, NFR-USE-01, Q-023.
+
+### D-030: V1 basic charts and what is Later
+Status: accepted   Date: 2026-12-15
+Area: dashboard
+Decision: V1 has three basic charts drawn from the filtered dashboard data: expenses by parent category for the period, income vs expenses per month with net, and charity required vs donated per month with the running balance. User-chosen chart data, "smart" charts, period-comparison charts and forecast charts are Later.
+Critical question: Which charts are in V1 and which are Later?
+Owner's answer: Accepted the proposed split.
+Rationale / consequences: FR-DASH-09, section 3.2.
+
+### D-031: A minimal cash-flow view is part of V1
+Status: accepted   Date: 2026-12-15
+Area: dashboard
+Decision: V1 includes a minimal cash-flow view: monthly income, expenses and net on the effective-date basis by default. The cash-flow forecast stays Later.
+Critical question: Is a minimal cash-flow view part of V1, given that the effective-date override is a V1 requirement?
+Owner's answer: Accepted, a minimal cash-flow view is in V1.
+Rationale / consequences: FR-DASH-10, FR-DATE-04.
+
+### D-032: Category rename and re-parent versus approved transactions
+Status: accepted   Date: 2026-12-15
+Area: classification
+Decision: Renaming a category relabels it everywhere (no totals change). Re-parenting a sub category applies to unapproved transactions only; approved transactions keep the parent stored on them unless the user explicitly applies the change with a preview.
+Owner's answer: Accepted as proposed.
+Rationale / consequences: FR-APR-03, FR-APR-04.
+
+### D-033: Changing the extra percentage with approved past periods
+Status: accepted   Date: 2026-12-15
+Area: charity
+Decision: The extra percentage currently applies to the whole period range; changing it recalculates every period but only after a per-period before/after preview and explicit confirmation. Defining the charity percentage per period is Later.
+Critical question: How can the extra percentage change when approved past periods must not change silently?
+Owner's answer: Accepted in this form; in the future the owner may want to define the charity percentage per period.
+Rationale / consequences: FR-CHR-03, FR-APR-09; refines D-002.
+
+### D-034: Migrated classified transactions arrive approved
+Status: accepted   Date: 2026-12-15
+Area: other
+Decision: Migrated 2026 transactions that are classified arrive approved; those unclassified in the sheet arrive unapproved (they cannot be approved).
+Owner's answer: Accepted as proposed.
+Rationale / consequences: FR-APR-07, FR-MIG-01.
+
+### D-035: Direct edits of an approved transaction are allowed
+Status: accepted   Date: 2026-12-15
+Area: classification
+Decision: The user may directly edit a single approved transaction (category, flag, notes, effective date). It is an explicit choice, the transaction stays approved, and the change is audited.
+Owner's answer: Accepted as proposed.
+Rationale / consequences: FR-APR-06, NFR-AUD-01.
+
+### D-036: Growth of V1 scope is accepted
+Status: accepted   Date: 2026-12-15
+Area: other
+Decision: The owner accepts that V1 scope grew (approval state, effective date, filter/sort on every field, charts, minimal cash-flow view) and wants the needed adjustments made, including re-slicing the milestone outline.
+Owner's answer: Explicitly accepted.
+Rationale / consequences: R-009 (accepted risk), section 8 milestones M1..M9.
