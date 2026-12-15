@@ -19,10 +19,10 @@ Owner: product owner (household finance)
 
 - Q-015: RESOLVED 2026-12-15 (D-030): accepted by the owner (see the decision log).
 - Q-016: RESOLVED 2026-12-15 (D-031): accepted by the owner (see the decision log).
-- Q-017: OPEN (the owner has not answered yet; the question is being explained). Which date decides the charity period of a transaction that has an effective date? DEFAULT meanwhile: the original date. (FR-DATE-06, FR-CHR-08)
+- Q-017: RESOLVED 2026-12-15 (D-041): the charity period uses the original date; confirmed by the owner.
 - Q-022: RESOLVED 2026-12-15 (D-037): the undone batch stays in the history, marked undone, keeps its file name and first/last snapshot, and records the reason for the cancellation.
 - Q-023: RESOLVED 2026-12-15 (D-040): current and previous major versions of the mainstream desktop browsers.
-- Q-024: Are the reason fields for undoing an import and for changing an effective date optional or mandatory? DEFAULT: optional (the owner made the category-override reason optional, D-039). (FR-IMP-13, FR-DATE-01)
+- Q-024: RESOLVED 2026-12-15 (D-042): the reason fields are optional.
 - Q-018: RESOLVED 2026-12-15 (D-032): accepted by the owner (see the decision log).
 - Q-019: RESOLVED 2026-12-15 (D-033): accepted by the owner (see the decision log).
 - Q-020: RESOLVED 2026-12-15 (D-034): accepted by the owner (see the decision log).

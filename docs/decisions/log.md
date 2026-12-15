@@ -190,15 +190,15 @@ Owner's answer: General V1 requirement for all views.
 Rationale / consequences: FR-XC-01, FR-XC-02, FR-DASH-03, FR-DASH-04, BR-28.
 
 ### D-026: Effective (cash-flow) date override without losing the original date
-Status: proposed   Date: 2026-12-15
+Status: accepted   Date: 2026-12-15
 Area: dashboard
-Decision: A transaction keeps its original date and may have an optional effective date used only in views on the effective-date basis (for example salary dated the 31st counted on the 1st of the next month in cash flow). Both dates are shown and distinguished. The transaction ID and dedupe always use the original date. Filters, sorting and grouping offer a date-basis selector (original or effective); default original, except the cash-flow view where it is effective. The legacy reconciliation always uses the original date. Charity assignment uses the original date (proposed, Q-017).
+Decision: A transaction keeps its original date and may have an optional effective date used only in views on the effective-date basis (for example salary dated the 31st counted on the 1st of the next month in cash flow). Both dates are shown and distinguished. The transaction ID and dedupe always use the original date. Filters, sorting and grouping offer a date-basis selector (original or effective); default original, except the cash-flow view where it is effective. The legacy reconciliation always uses the original date. Charity assignment uses the original date (D-041).
 Critical question: Which date does the cash flow use when the user overrides it, and how should the override interact with identity and filters?
 Owner's answer: The user wants to override the date for cash flow without losing the original; ID and dedupe stay on the original date.
-Rationale / consequences: FR-DATE-01..07, FR-DASH-08, FR-DASH-10, BR-25, D-031, Q-017 (open).
+Rationale / consequences: FR-DATE-01..07, FR-DASH-08, FR-DASH-10, BR-25, D-031, D-041.
 
 ### D-027: Approved transactions are protected from changes
-Status: proposed   Date: 2026-12-15
+Status: accepted   Date: 2026-12-15
 Area: classification
 Decision: Changes to rules, categories, flags and settings never alter transactions the user has approved, unless the user explicitly chooses to, with a preview. "Approved" means the user has reviewed a transaction and confirmed its classification; new imports are unapproved; transactions can be approved singly, by selection, by period or by import batch; unclassified transactions cannot be approved; the user can unapprove. Direct edits by the user of a single transaction are explicit choices and are audited.
 Critical question: How are past approved transactions protected, and what does "approved" mean?
@@ -274,15 +274,15 @@ Rationale / consequences: R-009 (accepted risk), section 8 milestones M1..M9.
 ### D-037: An undone import stays in the history with its reason
 Status: accepted   Date: 2026-12-15
 Area: import
-Decision: An undone import batch stays in the import history, marked "undone", and keeps its metadata (file name, start/end dates, export time, first and last transaction, counts). When the user undoes an import, a text field records the reason for the cancellation; it is optional by default.
+Decision: An undone import batch stays in the import history, marked "undone", and keeps its metadata (file name, start/end dates, export time, first and last transaction, counts). When the user undoes an import, a text field records the reason for the cancellation; it is optional (D-042).
 Critical question: What happens to the history entry of an undone import?
 Owner's answer: It stays in the history, marked undone, with the reason for the cancellation.
-Rationale / consequences: Closes Q-022. FR-IMP-13, FR-IMP-10. Optional-vs-mandatory is a small open item (Q-024).
+Rationale / consequences: Closes Q-022. FR-IMP-13, FR-IMP-10. The reason is optional (D-042).
 
 ### D-038: Reason for an effective-date change
 Status: accepted   Date: 2026-12-15
 Area: dashboard
-Decision: When the user sets or changes an effective date, a field records the reason for the change. It is stored with the audit entry and shown next to the dates. Every effective date is clearly marked as such and shows the original date information. The reason is optional by default (Q-024).
+Decision: When the user sets or changes an effective date, a field records the reason for the change. It is stored with the audit entry and shown next to the dates. Every effective date is clearly marked as such and shows the original date information. The reason is optional (D-042).
 Owner's answer: There is a field for the reason; effective dates are clearly marked and show the original date.
 Rationale / consequences: FR-DATE-01, FR-DATE-02, FR-DATE-07, NFR-AUD-01.
 
@@ -299,3 +299,19 @@ Area: other
 Decision: The supported browsers are the current and previous major versions of the mainstream desktop browsers.
 Owner's answer: Accepted as proposed.
 Rationale / consequences: Closes Q-023. NFR-PLAT-01; the exact list goes into the architecture overview.
+
+### D-041: The charity period uses the original date
+Status: accepted   Date: 2026-12-15
+Area: charity
+Decision: The charity period (month and year assignment) uses the transaction's original date, never its effective date. A salary dated 31 December with an effective date of 1 January counts in the year the money actually arrived.
+Critical question: Does the charity period assignment use the original date or the effective date?
+Owner's answer: The original date; confirmed ("yes").
+Rationale / consequences: Closes Q-017. FR-DATE-06, FR-CHR-08. Together with D-031 to D-035 it settles the open details of D-026 and D-027, which are now accepted. The owner also reconfirmed that the default date basis is the original date, with the cash-flow view on the effective date (FR-DATE-04).
+
+### D-042: Reason fields are optional
+Status: accepted   Date: 2026-12-15
+Area: other
+Decision: The reason fields for undoing an import, for changing an effective date and for overriding an automatic category are all optional.
+Critical question: Are the reason fields optional or mandatory?
+Owner's answer: Optional.
+Rationale / consequences: Closes Q-024. FR-IMP-13, FR-DATE-01, FR-RUL-11, D-037, D-038, D-039.

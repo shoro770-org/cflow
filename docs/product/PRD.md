@@ -115,14 +115,14 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a file containing three identical rows imported after a file with two of them adds exactly one transaction.
   - AC: the algorithm is documented, and automated tests with fixed inputs assert fixed expected IDs, so that any change to the algorithm is detected.
   - Open design item (not a PRD decision): the exact algorithm and which provider fields count as reliable are defined in the architecture/data-model phase and depend on the Isracard, Amex and Max sample exports (Q-007, Q-012). Risk R-007 applies.
-- **FR-IMP-13 Undo an import.** The user can undo an import per import batch. Undo removes the WHOLE batch, because if the wrong file was imported everything in it is wrong. Before it executes, the system shows a warning that lists how many rows are affected and, individually, WHICH rows of the batch the user had manually modified (category, flag or notes) or approved, and requires explicit confirmation. The undo screen has a text field for the reason for the cancellation (optional; Q-024). The undone batch stays in the import history, marked "undone", with its reason (D-021, D-037).
+- **FR-IMP-13 Undo an import.** The user can undo an import per import batch. Undo removes the WHOLE batch, because if the wrong file was imported everything in it is wrong. Before it executes, the system shows a warning that lists how many rows are affected and, individually, WHICH rows of the batch the user had manually modified (category, flag or notes) or approved, and requires explicit confirmation. The undo screen has a text field for the reason for the cancellation (optional). The undone batch stays in the import history, marked "undone", with its reason (D-021, D-037).
   - AC: the warning lists each manually modified row of the batch individually (not only a count), plus the total number of rows to be removed.
   - AC: nothing is removed without explicit confirmation; cancelling leaves the ledger unchanged.
   - AC: after the undo, none of the batch's transactions remain, and the batch is marked "undone" in the import history.
   - AC: re-importing the correct file afterwards works normally: its rows are treated as new, and nothing is skipped as a duplicate because of the undone batch.
   - AC: undo affects only the chosen batch; transactions of other batches are untouched.
   - AC: the warning also lists individually which rows of the batch are approved (FR-APR-01); approved rows are removed only after the same explicit confirmation.
-  - AC: the undo screen offers a text field for the reason for the cancellation; the reason is optional by default (Q-024) and is stored with the undone batch.
+  - AC: the undo screen offers a text field for the reason for the cancellation; the reason is optional and is stored with the undone batch (D-042).
   - AC: after the undo, the batch's history entry remains, marked "undone", and keeps its file name, start/end dates, export time, first and last transaction snapshot and counts (FR-IMP-10), plus the reason, the time of the undo and the user who did it.
   - AC: the undone entry's reason is visible in the import history and the history stays filterable and sortable by status and reason (FR-XC-01).
 - **FR-IMP-14 Classifying bank credits.** A bank credit whose description contains "זיכוי" (credit/refund wording) is a refund, i.e. negative expense (net expense), never income; for example a fee refund. A plain "זכות" (a deposit/credit line) with no "זיכוי" wording is income. Rules decide the category as usual; the "זיכוי" wording is the default signal for a refund, and rules (or manual classification) may also classify a bank credit into an expense-side category, which makes it a refund. Credits on cards are always refunds (D-018, D-023).
@@ -231,7 +231,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 - **FR-CHR-08 Charity period.** Charity is computed for a selectable period: a month or a calendar (Gregorian) year; the default is the current calendar year. A monthly view is available.
   - AC: required and donated both use the same period.
   - AC: the year runs 1 January to 31 December.
-  - AC: charity period assignment uses the transaction's original date, never the effective date (FR-DATE-06, Q-017).
+  - AC: charity period assignment uses the transaction's original date, never the effective date (FR-DATE-06, D-041).
 - **FR-CHR-09 Drill-down.** User can open the list of transactions behind base income, base expenses and donated.
   - AC: the list totals equal the displayed figures.
 - **FR-CHR-10 Cumulative carry-over balance.** An over- or under-donation always carries over to the next period. The balance is cumulative, within a year and from year to year across several years: views are per period/year, but the running balance carries forward. The running balance at the end of a period = opening balance + total required - total donated, accumulated over all earlier periods (positive = still owed, negative = overpaid).
@@ -299,7 +299,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the original date field cannot be edited by the user.
   - AC: with invented data, a salary dated 31 March with effective date 1 April keeps 31 March as its original date.
   - AC: setting or clearing an effective date changes no amount, category, flag or ID.
-  - AC: when the user sets or changes an effective date, a field to enter the reason for the change is offered; the reason is optional by default (Q-024) and is stored with the audit entry.
+  - AC: when the user sets or changes an effective date, a field to enter the reason for the change is offered; the reason is optional (D-042) and is stored with the audit entry.
 - **FR-DATE-02 Both dates visible and distinguished.** Wherever a transaction is shown, the user sees the original date and, when an override exists, the effective date, clearly distinguished: every effective date is clearly marked as such and shows the original date information, and the reason for the change is shown next to the dates.
   - AC: a row with an override shows both dates with a visible text marker (not color alone) that identifies the effective date as an override.
   - AC: a row without an override shows no override marker.
@@ -315,7 +315,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 - **FR-DATE-05 Month-by-category matrix and legacy reconciliation under each basis.** The month-by-category matrix (FR-DASH-05) follows the selected date basis (default original). The reconciliation against the legacy sheet (FR-MIG-02) always uses the original-date basis regardless of the selector.
   - AC: with basis = effective, a transaction with an override appears in the matrix column of its effective month.
   - AC: the reconciliation report gives the same result whatever the user's current date-basis selection and ignores overrides.
-- **FR-DATE-06 Charity uses the original date.** The charity period assignment (FR-CHR-08) uses the original date (proposed default; Q-017).
+- **FR-DATE-06 Charity uses the original date.** The charity period assignment (FR-CHR-08) uses the original date (decided, D-041).
   - AC: a transaction dated 31 December with an effective date in January counts in the December/year-end charity period.
 - **FR-DATE-07 Traceability.** Setting, changing and clearing an effective date are recorded (who, when, previous value, reason) per NFR-AUD-01.
   - AC: the previous effective date is visible after a change.
@@ -476,10 +476,10 @@ See Q-001 to Q-024 and R-001 to R-009 in the accompanying open-questions list (t
 - Q-004: resolved (D-020, FR-IMP-12).
 - Q-015: resolved (D-030).
 - Q-016: resolved (D-031).
-- Q-017 charity period assignment by original or effective date (open; the owner has not answered yet; default: original date).
+- Q-017: resolved (D-041).
 - Q-022: resolved (D-037).
 - Q-023: resolved (D-040).
-- Q-024 are the reason fields for undo and for effective-date changes optional or mandatory (default: optional; the category-override reason is optional by the owner).
+- Q-024: resolved (D-042).
 - Q-018: resolved (D-032).
 - Q-019: resolved (D-033).
 - Q-020: resolved (D-034).
@@ -502,6 +502,7 @@ See Q-001 to Q-024 and R-001 to R-009 in the accompanying open-questions list (t
 
 - 2026-12-15: Initial draft (planner session).
 - 2026-12-15: Owner answers: extra = 10% additional to ma'aser (total 20%); FR-CHR-02/03 figures fixed. SUPERSEDED: FR-CHR-04 "ma'aser and extra shown separately" wording (now one total donated, one remaining) and FR-CHR-06 allocation (withdrawn, ID retained). Added FR-CHR-10 (cumulative carry-over), FR-CHR-08 calendar year, BR-16/17/18, FR-CAT-04 internal-transfer rationale, D-016/D-017.
+- 2026-12-15: Owner fourth round: Q-017 closed, the charity period uses the original date (FR-DATE-06 and FR-CHR-08 now state a decided rule; D-041); Q-024 closed, the reason fields are optional (FR-IMP-13, FR-DATE-01, FR-RUL-11 wording; D-042); the owner reconfirmed the default date basis is the original date, with the cash-flow view on the effective date (FR-DATE-04 unchanged); D-026 and D-027 marked accepted because D-031..D-035 and D-041 cover their remaining open details.
 - 2026-12-15: Owner third review round: reasons for undo (stored with the undone batch, which stays in the history), for effective-date changes and for overriding an automatic category (optional; none needed when the previous category is "unclassified") (FR-IMP-13, FR-IMP-10, FR-DATE-01/02/07, FR-RUL-06, FR-RUL-11, NFR-AUD-01; D-037..D-039; Q-022 resolved; Q-024 new); supported browsers decided (NFR-PLAT-01, D-040, Q-023 resolved); Q-017 still open (default: original date); Q-012 note on sample exports. APPROVAL STATUS: the owner stated that anything he has not addressed in review so far is considered accepted. This records approval without explicit objection for the drafted content; the document stays Status draft, and the formal `accepted` marking waits for the owner's final approval of the PRD.
 - 2026-12-15: Owner second review round: product is a web app in the browser, desktop-sized screens first, nothing to install (section 2, 3.2, NFR-USE-01 reworded, NFR-PLAT-01 new, NFR-PERF-01, D-029, Q-023); import history also stores file name and first/last transaction in full, still no file retention (FR-IMP-10, FR-IMP-11, NFR-SEC-03, section 7, D-019 updated; SUPERSEDED: earlier "no file name stored" wording; Q-022); accepted owner answers Q-015, Q-016, Q-018, Q-019, Q-020, Q-021 (D-030..D-035; Q-017 still open); V1 scope growth accepted (D-036, R-009); milestones re-sliced to M1..M9 (section 8).
 - 2026-12-15: Owner review notes (sections 1-4.5), 11 items: permissions moved from non-goals to Later with permission-ready design constraint (NFR-EXT-01, section 2, 3.2/3.3, D-013); AI as central driver, vision statement, AI-ready data (NFR-AI-01, section 1, 3.2, D-024, R-008); period comparison, user-configurable/smart charts and mascot added to Later; basic V1 charts proposed (FR-DASH-09, Q-015); every displayed field filterable and sortable (FR-XC-01/02, FR-DASH-03/04, D-025); effective cash-flow date with date-basis selector (FR-DATE-01..07, FR-DASH-08, FR-DASH-10, FR-IMP-06/08/10 ACs, FR-MIG-02 AC, BR-25, D-026, Q-016, Q-017); import history also stores file start/end dates and export time (FR-IMP-10, D-019); no guessing for unclassified and manual override of any automatic category (FR-IMP-07, FR-RUL-02, FR-RUL-11, BR-27, D-028); approval of transactions protects past data (FR-APR-01..09, FR-IMP-13 AC, FR-RUL-09, FR-MGT-06, FR-MIG-01 AC, FR-CHR-03 AC, BR-26, D-027, Q-018..Q-021, R-009). M1/M3 outline updated.
