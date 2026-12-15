@@ -1,0 +1,216 @@
+# cflow UX overview
+
+Status: draft
+Date: 2026-12-15
+Owner: UX designer
+
+How cflow should feel and behave, and the rules every screen follows. Product behavior lives in the [PRD](../product/PRD.md); this document never changes it. Where a UX idea goes beyond the PRD it is marked **Proposal** and listed in [open-questions.md](open-questions.md). All example data in the UX documents is invented.
+
+Related: [information-architecture.md](information-architecture.md), [screens/](screens/), [visual-direction.md](visual-direction.md), [wireframes/](wireframes/index.html).
+
+## 1. Users and their jobs
+
+Two people share one household, one data set and the same rights (D-013): the owner and the spouse. They are not technical. They use a browser on a desktop-sized screen (NFR-PLAT-01, NFR-USE-01). The UI is Hebrew, right-to-left, with language and direction as a setting (FR-SET-01/02).
+
+A reasonable assumption for design: each person opens cflow rarely (a few times a month), for a focused session of 10 to 30 minutes, and does not remember where things are between sessions. So the product must be self-explanatory on return, and must always say "what is the next useful thing to do".
+
+| # | Job to be done | How often | What "done" feels like |
+|---|---|---|---|
+| J1 | "Bring in this month's data" (upload exports from banks and cards) | monthly | I know every account is up to date and nothing was doubled or lost |
+| J2 | "Sort out what the system could not classify" | monthly, 5 to 30 items | The to-classify list is empty |
+| J3 | "Confirm that the month is right" (approve) | monthly | The month is locked in my head and in the data; later changes do not touch it |
+| J4 | "How much charity do I still owe?" | monthly, often just this | One number, and I trust it |
+| J5 | "Where did the money go?" | monthly or when curious | I see categories, drill into a category, see the actual transactions |
+| J6 | "This one is wrong, fix it" (category, flag, note, effective date) | occasionally | Fixed in seconds, stays fixed, I can see what it was before |
+| J7 | "I imported the wrong file, take it back" | rare, stressful | Everything from that file is gone, I was told exactly what I would lose first |
+| J8 | "Teach the system" (rules, categories) | occasionally | Next month fewer items need my attention; I understand why a rule fired |
+| J9 | "Is cash coming in when I think it is?" (cash flow, effective date) | occasionally | Salary shows in the month the money really was available |
+| J10 | "Change a global setting safely" (extra percentage, language) | very rare | I saw what it would change before it changed |
+
+Priority order for design effort: J2, J1, J4, J3, J5, J6 (the monthly routine), then J7 to J10.
+
+## 2. Design principles, as concrete rules
+
+Each principle is written so a reviewer can tell whether a screen obeys it.
+
+### P1 Always show the next step
+- The Overview opens with a "month routine" strip: imported up to which date per account, how many to classify, how many to approve, charity remaining. Each item is a link into the right screen.
+- Every empty state says what to do next, with a button.
+- A finished list is a success state, not a blank page ("אין מה לסווג" plus a link to approve the month).
+
+### P2 One screen, one job
+- Each screen has exactly one primary action, drawn as the only filled button. Everything else is secondary or a text link.
+- No screen needs more than 3 filter controls visible by default. More are one click away (FR-XC-01 still holds: every field is filterable, see P6).
+
+### P3 Show the effect before it happens, and say how big it is
+- Any action that touches more than one transaction opens the same **impact preview**: "N will change, M will be skipped (and why)", an expandable before/after list, then a button that repeats the size ("להחיל על 14 תנועות").
+- Used by: re-apply rules, re-parent category, include-approved, approve many, undo import, change extra percentage, migration. (FR-MGT-06, FR-RUL-10, FR-APR-02/04, FR-IMP-13, FR-APR-09.)
+- The count in the preview equals the count applied (an acceptance criterion in several FRs). The UI computes both from one source.
+
+### P4 Mistakes are cheap to undo, and the severity of the confirmation matches the damage
+Three levels, applied consistently (details in [global-patterns.md](screens/global-patterns.md)):
+1. **Instant, with "undo" toast**: a single transaction edit (category, flag, notes, effective date, approve/unapprove). No dialog. The toast offers "ביטול פעולה" for 10 seconds, using the previous value the audit trail already keeps (NFR-AUD-01). **Proposal** (needs the "restore previous value" action to exist).
+2. **Impact preview + one confirm**: multi-row changes.
+3. **Impact preview + explicit tick-box + red button**: destructive and wide: undo import, delete category with reassign, include approved transactions, change extra percentage across past periods.
+
+### P5 Trust through visible provenance
+- Every classified transaction can answer "why": rule number and keyword, "manual", or "migrated". Shown in the row details and as a small label in the list.
+- Approval is shown as a text label with an icon, not only a color (§4).
+- Original and effective dates are always labelled (FR-DATE-02).
+- The audit history (who, when, before, after, reason) is one click from any transaction (NFR-AUD-01).
+
+### P6 Every field filterable and sortable, without clutter (FR-XC-01)
+- Every column header is a button: click sorts (ascending, descending, none), a small funnel opens a filter popover suited to the type (text contains, number range, date range with date basis, value list including "empty", yes/no).
+- Active filters appear as removable chips under the header, plus one "נקה הכול" link. Totals always follow the filtered rows (FR-XC-02) and say so ("סה״כ לפי הסינון").
+- The same component is used in every table, so people learn it once. The exceptions are action buttons and checkboxes (listed in each screen spec).
+
+### P7 Calm, not alarming
+- Money going out is not red. Red is reserved for errors and destructive buttons. Expenses use neutral ink, income uses a positive hue, always with a sign or label (§4).
+- No blinking, no sirens. Warnings are plain sentences with the cause and the fix.
+
+### P8 Keyboard-first where the work repeats
+The work queue, the transaction list and the rules list are fully operable by keyboard (§4.4). Everything else is at least reachable and operable with Tab, Enter, Space, Esc.
+
+### P9 Do not make people think about the model
+- Say "תנועה" (transaction), "קטגוריה", "כלל", not "record", "entity", "batch ID". The word "אצווה" is never shown; use "ייבוא" (an import) and "הקובץ מ-12.11".
+- Technical identifiers (transaction ID, batch reference) are shown only in the details drawer under "פרטים טכניים", copyable.
+
+### P10 Personality-ready, neutral now
+See §7.
+
+## 3. Tone of voice for UI text
+
+Applies to Hebrew first; the English version follows the same rules.
+
+1. **Plain and short.** Sentences a person can read at a glance. No finance jargon where a normal word exists ("נותר לתרומה", not "יתרת התחייבות").
+2. **Gender-neutral Hebrew (important).** The two users may be of different genders and the product speaks to both. Never address a person with gendered second-person verbs or pronouns ("אתה", "את", "בחר", "בחרי"). Use:
+   - infinitives for buttons and commands: "לייבא קובץ", "לאשר", "לשמור";
+   - nouns for labels: "ביטול", "אישור", "שמירה";
+   - impersonal forms for guidance: "אפשר לבחור", "כדאי לבדוק", "נא לבחור ספק";
+   - plural or collective for help text when unavoidable ("מומלץ לוודא").
+3. **Say what happened and what is next.** "נוספו 212 תנועות. נשארו 14 לסיווג." not "הפעולה הושלמה".
+4. **Errors**: what happened, in plain words, then what to do, never blame, never codes in the main text. "הקובץ לא נקרא כי חסרה עמודת תאריך. אפשר לבחור ספק אחר או לבדוק את התבנית." Technical detail goes under an expandable "פרטים".
+5. **Confirmations name the effect and its size**, and the button repeats the verb: "למחוק 3 כללים", not "אישור".
+6. **No exclamation marks, no emoji, no jokes, no cheerfulness** in V1 copy. Neutral and kind. (Personality arrives later via the reserved slots, §7.)
+7. **Numbers carry their unit** the first time on a screen (₪, %, "תנועות").
+8. **Consistent verbs**: ייבוא (import), סיווג (classify), אישור (approve), ביטול אישור (unapprove), ביטול ייבוא (undo import), החלה (apply). The same word for the same thing everywhere, matching the glossary.
+9. **Optional fields are labelled "רשות"** (reshut, as in the PRD), never "optional" asterisks or red stars. Required fields have no special mark except the Save button staying disabled with a reason on hover/focus.
+10. **Do not expose the rule engine's vocabulary**: "first match wins" is explained once in plain words: "הכלל הראשון ברשימה שמתאים הוא זה שקובע. לכן הסדר חשוב."
+
+All visible strings come from a translatable catalogue (FR-SET-01). Copy in these docs is the proposed Hebrew with an English gloss; the final catalogue is a build task.
+
+## 4. Accessibility rules
+
+Target: WCAG 2.2 AA for everything, AAA for body text contrast where cheap. Household of two, but one of them may have weaker eyesight or color perception; and it is the right thing to do.
+
+### 4.1 Never color alone (FR-DASH-09, FR-DATE-02)
+- Approval: label "מאושר" + check icon vs "ממתין" + empty-circle icon. Color is a third cue.
+- Effective-date override: the effective date has the text marker "אפקטיבי" and a distinct icon (calendar with arrow); the original date has the text "מקורי" when both show.
+- Income vs expense: sign (+ / −) and the column or label; refund has the chip "החזר".
+- Charity: "נותר" vs "שולם ביתר" is text; progress bars carry the number.
+- Charts: values on hover **and focus**, direct labels, and a "הצגה כטבלה" toggle on every chart (FR-DASH-09). Series differ by pattern/marker and position as well as color (see [visual-direction.md](visual-direction.md)).
+- Status chips (undone, manual, migrated, unapproved) always contain text.
+- Form errors: icon + text message under the field + the field border; the error summary is announced.
+
+### 4.2 Contrast and size
+- Text contrast at least 4.5:1 (normal) and 3:1 (large text and UI component boundaries, icons that carry meaning). The palette in the visual direction is checked against these in both light and dark.
+- Default body size 16 px; minimum 13 px for secondary text; the interface respects browser zoom to 200% without breaking layout, and the user's text-size preference.
+- Click/tap targets at least 32 x 32 px in dense mode and 40 px in comfortable mode; spacing between adjacent targets at least 4 px.
+- Respect `prefers-reduced-motion`: no non-essential animation; charts do not animate in; success moments are static.
+
+### 4.3 Structure for assistive technology
+- Real headings in order, landmarks (navigation, main), a "skip to content" link first in tab order.
+- Tables are real tables with header cells, sortable headers expose `aria-sort`, filter chips are a labelled list, row selection announces counts ("נבחרו 5 תנועות").
+- Dialogs trap focus, return focus to the trigger, close on Esc (except while a destructive request is running), and have an accessible name stating the action and its size.
+- Toasts use polite live regions; errors use assertive live regions only when they block work.
+- Language attribute and direction attribute are set from the setting on the root element and on any embedded text of another language (descriptions in Latin letters).
+
+### 4.4 Keyboard use
+- Everything reachable by Tab in visual order, which in RTL runs right to left, top to bottom. Focus ring is always visible (2 px, high contrast, offset).
+- Global: `/` focus the search/filter box of the current list; `?` open the shortcut list; `Esc` close dialog/drawer/popover.
+- Lists: `↑`/`↓` move the row focus, `Space` toggles selection, `Shift+↑/↓` extends selection, `Enter` opens the details drawer, `A` approve/unapprove the focused row (or the selection), `C` focus the category picker (see the work queue spec).
+- Arrow keys in RTL: `←` and `→` follow the visual direction of the layout (in RTL, `→` moves to the previous item), for tabs, steppers and tree expand/collapse. Up/down never change.
+- Shortcuts are optional accelerators, never the only way; letter shortcuts are disabled while typing in a field.
+- Detailed key maps are in each screen spec.
+
+## 5. RTL, mixed text and formatting rules
+
+### 5.1 Layout mirroring
+- The whole layout is mirrored in RTL: navigation on the right, the details drawer opens on the left, table columns run right to left (first column at the right), primary button at the left end of a button row (the end of reading order), "back" arrows point right.
+- Build with logical properties (start/end, not left/right) so that switching direction (FR-SET-02) mirrors everything with no per-screen rework. Wireframes in `wireframes/` demonstrate this and have an RTL/LTR toggle.
+
+### 5.2 Direction-aware icons
+| Mirror in RTL | Do not mirror |
+|---|---|
+| back/forward arrows, chevrons, "next/previous", breadcrumb separators, expand/collapse carets, undo/redo arrows, list-indent, progress and stepper direction, "send/export" arrows with a direction | check marks, clock, search (magnifier), plus/minus, warning triangle, info "i", calendar, trash, funnel (filter), lock, logos, play, currency symbols, **numerals and charts' value ordering** |
+
+### 5.3 Mixed Hebrew, Latin and numbers
+- Free text from providers (descriptions, notes, rule keywords) is rendered inside an element with `dir="auto"` (or a bidirectional isolate), so a description like `קפה PAYBOX 4412` or `AMZ Mktp IL` keeps its own order and does not scramble neighbouring cells.
+- Numbers, amounts, dates, percentages and IDs are always isolated left-to-right (`dir="ltr"` isolate) inside RTL text, so "−1,250.00 ₪" never flips its sign or digits.
+- Currency, dates and numbers are formatted by the platform's locale formatter for the current language, never by hand-built strings (FR-SET-03): Hebrew locale puts the shekel sign after the number; dates read day.month.year; thousands separator comma, decimal point. Digits are Western digits in V1.
+- Amounts: two decimals always, tabular (fixed-width) figures, aligned on the decimal point; amount columns are aligned to the end side of the cell.
+- Truncation: single-line ellipsis at the end of the text in its own direction; the full text in a tooltip and in the details drawer; never truncate numbers or dates.
+- Search and filter text boxes use `dir="auto"` so typing Latin letters in a Hebrew UI works; the keyword field of a rule shows its trailing/leading spaces visibly (a small "·" marker) because spaces change matching. **Proposal**: trim on save and tell the user ("הרווחים בקצה המילה הוסרו").
+- Sorting text uses the locale's collation (Hebrew letters sort in alphabet order; Latin after/before consistently, one rule for the whole app).
+- Category names and rule keywords may be Hebrew, Latin or mixed; never assume the first letter is Hebrew (for example for avatar initials or alphabet jump).
+
+### 5.4 Charts in RTL
+- Time runs right to left on horizontal time axes (January at the right) so the chart reads in the same direction as the table next to it; the value axis sits on the right; legends align to the right.
+- Numbers on axes and in tooltips stay left-to-right isolated; labels inside bars follow rule 5.3.
+- Horizontal bar charts (expenses by category) grow from the right edge toward the left; category labels sit at the right.
+- A direction switch to LTR mirrors all of this. See [visual-direction.md](visual-direction.md) §7.
+
+### 5.5 Dates and the date basis
+- Period selector shows month names in Hebrew, Gregorian ("דצמבר 2026"). The Hebrew calendar is not used (charity year is the Gregorian year, FR-CHR-08).
+- Dates in lists: `15.12.2026` (locale), year omitted only in a heading where the period is already stated.
+- A transaction with an effective date shows two dates on two lines (original and effective) with the labels of §4.1.
+
+### 5.6 Text length
+Hebrew is short, English is 20 to 40% longer; all buttons, chips and column headers must tolerate that growth (no fixed-width labels) so adding English does not need redesign.
+
+## 6. Layout and density rules (summary; details in the visual direction)
+
+- Desktop-sized first: design width 1280 to 1920 px; usable at 1024 px. No mobile layout in V1 (NFR-USE-01), but components should reflow gracefully, since a narrow window must never break.
+- App frame: a persistent navigation column (right in RTL), a page header with the page title, the period and date-basis controls where relevant, then content on a 12-column grid with a maximum content width of about 1440 px.
+- Density switch "תצוגה צפופה" in tables (comfortable 44 px rows, dense 32 px rows), remembered in the browser.
+- Whitespace separates groups; lines and boxes are used sparingly.
+
+## 7. Making room for personality later (no mascot designed now)
+
+The owner plans a humorous character later (PRD 3.2). V1 does not design it and keeps copy neutral. V1 does these things so the character can be added without redesign:
+
+1. **Reserved slots.** Every place where personality can live is a named, empty-by-default component with a stable key:
+
+   | Slot key | Where | V1 content | Later |
+   |---|---|---|---|
+   | `slot.empty.*` | empty states (no data yet, no results, nothing to classify, no imports) | one neutral line + the next-step button, a neutral line illustration area (200 x 140) | the character in a pose, a one-liner |
+   | `slot.loading.*` | page and long-task loading (import parsing, preview, reconciliation) | skeletons + "רגע, טוען..." | character animation, rotating one-liners |
+   | `slot.success.*` | after import, after the last unclassified item, after approving a month, after migration reconciliation with zero differences | a static check icon and one factual sentence | celebration, joke |
+   | `slot.tip.*` | a "tip of the day"/hint rail at the bottom of the Overview and on first visit to a screen | hidden in V1 (no tips) | character tips; tips can point at features |
+   | `slot.error.*` | 404, server error, offline, session expired, import failed | neutral message + actions | apologetic character |
+   | `slot.greeting` | top of the Overview | the page title only | a greeting that varies with the time of day or month state |
+   | `slot.assistant` | a persistent, dismissible help button area at the end of the navigation column | nothing | entry point to the character and, later, to AI suggestions (PRD 3.2) |
+
+2. **Copy is data.** Each of those strings has its own catalogue key and a `tone` attribute (neutral, friendly, humorous) so a later "voice" setting can switch the whole set. V1 ships only `neutral`.
+3. **Space is reserved, not decorated.** The slot containers exist in layout with a fixed size so adding an illustration does not shift anything. In V1 they hold small neutral line art in the product's icon style.
+4. **Moments are already identified.** The "month finished" moment (all accounts imported, nothing to classify, month approved) is a first-class state in the Overview (see [dashboard](screens/dashboard.md)) and is the natural home for the first bit of personality.
+5. **Behavior is not personality.** The character must never be needed to understand a screen, and never covers data. Motion obeys reduced-motion. Humor never appears on error messages about money or destructive confirmations (rule for the later designer).
+6. **Future AI suggestions** (PRD 3.2, NFR-AI-01) get a reserved visual pattern: a "suggestion" chip on a transaction row and in the work queue with accept/ignore, using a reserved neutral color role (`accent-suggest` in the visual direction). Nothing is shown in V1.
+
+## 8. Key UX decisions (referenced as UXD-nn)
+
+| ID | Decision | Why |
+|---|---|---|
+| UXD-01 | The Overview leads with a **month routine strip** derived from existing data (last imported date per account, count to classify, count to approve, charity remaining). No new data or states. | Turns four separate jobs into one guided habit; always shows the next step (P1). |
+| UXD-02 | **"To classify" is a top-level navigation item with a live badge**, and is a focused keyboard-driven queue, not just a filter of the ledger. It offers "approve as I classify" (**Proposal**, default on). | It is the most repeated work; speed here decides whether the product is pleasant. |
+| UXD-03 | One **period + date basis control** in the page header of Overview, Transactions, Charity, Cash flow; the basis is a visible two-option control, never hidden in a menu. | FR-DASH-08, FR-DATE-04: the active basis must always be visible. |
+| UXD-04 | One **impact preview** pattern for every multi-row or global change. | Consistency; satisfies FR-RUL-10, FR-APR-04, FR-APR-09, FR-IMP-13, FR-MGT-06 with one learned behavior. |
+| UXD-05 | **Details drawer** (opens on the end side) for a transaction, with tabs: Classification, Dates, Notes, History. Editing happens there or inline in the list, never on a separate page. | Keeps context; mirrors in RTL. |
+| UXD-06 | **Rule tester and "why this category"** in the rules screen and the drawer, with shadowed-rule warnings. | R-003 (order sensitivity) and trust (P5). |
+| UXD-07 | **Expenses are neutral ink, income is positive-hue, nothing money-related is red**; signs and labels always present. | Calm (P7), accessible (4.1). |
+| UXD-08 | **Charts: ranked single-hue bars for categories, no legend needed**; paired bars with a net line for income/expense; a table toggle on every chart. | Many categories (about 19 parents) make a color-per-category chart unreadable and inaccessible. |
+| UXD-09 | **Gender-neutral Hebrew** (infinitives, nouns, impersonal forms) across the UI. | Two users, possibly different genders; Hebrew imperatives are gendered. |
+| UXD-10 | **Personality slots** reserved with stable keys; V1 copy neutral. | Later mascot with no redesign (§7). |
+
+## Changelog
+- 2026-12-15: Initial draft (UX designer).
