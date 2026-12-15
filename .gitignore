@@ -1,0 +1,46 @@
+# WARNING: financial data and secrets must NEVER be committed to this repo.
+# This includes credentials, tokens, bank/card exports, and real transactions.
+# When in doubt, ignore it and ask the owner.
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Env / secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Local data and uploads
+data/
+exports/
+uploads/
+imports/
+*.sqlite
+*.sqlite3
+*.db
+
+# Spreadsheet / CSV exports (anywhere outside docs/)
+*.xlsx
+*.xls
+*.csv
+!docs/**/*.xlsx
+!docs/**/*.xls
+!docs/**/*.csv
+
+# Logs
+*.log
+
+# Generic build / cache
+node_modules/
+dist/
+build/
+__pycache__/
+.venv/
+.cache/

@@ -1,0 +1,32 @@
+# cflow documentation
+
+## Start here
+
+1. Goal: `product/goal.md` (why this exists, for whom, non-goals)
+2. PRD: `product/PRD.md` (what the product does, requirements, business rules)
+3. Architecture overview: `architecture/overview.md` (current shape of the system)
+
+Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md).
+
+## Index
+
+| Doc | Purpose | Status | Last updated |
+|-----|---------|--------|--------------|
+| `product/goal.md` | Why, for whom, non-goals | planned | - |
+| `product/PRD.md` | Living requirements, business rules, acceptance criteria | planned | - |
+| `architecture/overview.md` | Current system shape | planned | - |
+| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`) | planned | - |
+| `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | planned | - |
+| `reference/glossary.md` | Hebrew terms, transliteration, English meaning | planned | - |
+| `reference/import-formats.md` | Per-provider import structure, synthetic samples only | planned | - |
+| `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
+| `risks-and-questions.md` | Open questions (Q-NNN) and risks (R-NNN) | planned | - |
+
+Files are created only when they have real content.
+
+## Sensitive data reminder
+
+Never put credentials, account/card numbers, IDs, real names of family members,
+or real transactions/balances/export files in docs or anywhere in this repo.
+Use invented, obviously fake examples. Run `scripts/check-docs-sensitive.sh`
+before committing docs.
