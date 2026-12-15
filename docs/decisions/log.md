@@ -95,9 +95,9 @@ Rationale / consequences: FR-MIG-03, FR-MGT-01, FR-MGT-02.
 ### D-013: Single shared view for the household
 Status: proposed   Date: 2026-12-15
 Area: settings
-Decision: Owner and spouse share the same view with no per-user permissions. UI language and direction are settings: Hebrew RTL in V1, English LTR possible later. Desktop first.
+Decision: Owner and spouse share the same view in V1 with no per-user permissions; different permissions per user type (for example edit vs view-only) are expected later, so V1 actions are individually identifiable and can later be gated by permission. UI language and direction are settings: Hebrew RTL in V1, English LTR possible later. Desktop first.
 Owner's answer: As stated.
-Rationale / consequences: FR-SET-01, FR-SET-02; per-user permissions are a non-goal.
+Rationale / consequences: FR-SET-01, FR-SET-02, NFR-EXT-01; per-user permissions moved from non-goals to Later (updated 2026-12-15 after owner review).
 
 ### D-014: Security constraints for secrets
 Status: proposed   Date: 2026-12-15
@@ -139,7 +139,7 @@ Rationale / consequences: FR-IMP-08, FR-DASH-01, FR-CHR-02, FR-CHR-05, BR-19. Ho
 ### D-019: Uploaded files are not retained
 Status: proposed   Date: 2026-12-15
 Area: import
-Decision: Each uploaded file is parsed and only the resulting transactions are stored; the original file is discarded after processing (not kept on disk or in storage), even on failure. Each transaction carries an import-batch reference, and import history records metadata only (time, provider, counts of added, skipped and unparseable), never file contents.
+Decision: Each uploaded file is parsed and only the resulting transactions are stored; the original file is discarded after processing (not kept on disk or in storage), even on failure. Each transaction carries an import-batch reference, and import history records metadata only (time, provider, counts of added, skipped and unparseable, the start and end dates found in the file and, if known, the date and time the provider's system exported it), never file contents.
 Owner's answer: Files do not need to be retained.
 Rationale / consequences: Less sensitive data at rest. FR-IMP-10, FR-IMP-11, NFR-SEC-03, BR-20. Undo of an import (Q-005) must work from the batch reference, not from the file.
 
@@ -174,3 +174,40 @@ Decision: A bank credit whose description says "זיכוי" is a refund (negativ
 Critical question: How is a bank credit told apart as refund versus income?
 Owner's answer: "זיכוי" in the description means refund (e.g. a fee refund); plain "זכות" means income.
 Rationale / consequences: Builds on D-018. FR-IMP-14, BR-24. Earlier refund-rule migration wording withdrawn (FR-MIG-06 withdrawn, Q-014 withdrawn).
+
+### D-024: AI is a central later driver; V1 prepares the data
+Status: proposed   Date: 2026-12-15
+Area: other
+Decision: Later, AI analysis, smart conclusions and suggestions (including suggesting a category for unclassified transactions) are a central feature and a main driver of the project. V1 does not include AI but its data and structure must make AI analysis feasible (clean, consistent data, history, audit trail). No AI ever has access to credentials. Sending financial data to an AI provider is a privacy matter decided (what is sent, anonymization, hosting) before that feature is built.
+Owner's answer: AI is a central feature and a main driver, not a side feature.
+Rationale / consequences: Section 1 vision, section 3.2, NFR-AI-01, NFR-SEC-02, R-008.
+
+### D-025: Every displayed field is filterable and sortable
+Status: proposed   Date: 2026-12-15
+Area: dashboard
+Decision: In every table, list and view, every displayed field is filterable and sortable.
+Owner's answer: General V1 requirement for all views.
+Rationale / consequences: FR-XC-01, FR-XC-02, FR-DASH-03, FR-DASH-04, BR-28.
+
+### D-026: Effective (cash-flow) date override without losing the original date
+Status: proposed   Date: 2026-12-15
+Area: dashboard
+Decision: A transaction keeps its original date and may have an optional effective date used only in views on the effective-date basis (for example salary dated the 31st counted on the 1st of the next month in cash flow). Both dates are shown and distinguished. The transaction ID and dedupe always use the original date. Filters, sorting and grouping offer a date-basis selector (original or effective); default original, except the cash-flow view where it is effective. The legacy reconciliation always uses the original date. Charity assignment uses the original date (proposed, Q-017).
+Critical question: Which date does the cash flow use when the user overrides it, and how should the override interact with identity and filters?
+Owner's answer: The user wants to override the date for cash flow without losing the original; ID and dedupe stay on the original date.
+Rationale / consequences: FR-DATE-01..07, FR-DASH-08, FR-DASH-10, BR-25, Q-016, Q-017.
+
+### D-027: Approved transactions are protected from changes
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: Changes to rules, categories, flags and settings never alter transactions the user has approved, unless the user explicitly chooses to, with a preview. "Approved" means the user has reviewed a transaction and confirmed its classification; new imports are unapproved; transactions can be approved singly, by selection, by period or by import batch; unclassified transactions cannot be approved; the user can unapprove. Direct edits by the user of a single transaction are explicit choices and are audited.
+Critical question: How are past approved transactions protected, and what does "approved" mean?
+Owner's answer: Changes must never alter past approved transactions unless the user explicitly chooses to.
+Rationale / consequences: FR-APR-01..09, BR-26. Open details: Q-018 to Q-021 (rename/re-parent, extra percentage, migration, direct edit).
+
+### D-028: No guessing for unclassified; manual override of any automatic category
+Status: proposed   Date: 2026-12-15
+Area: classification
+Decision: A transaction that matches no rule automatically gets "unclassified"; at this stage nothing is guessed (AI suggestion is Later). The user can override any automatic category (and flag) per transaction, and an override is never overwritten later.
+Owner's answer: Matches no rule means "unclassified"; in the future AI will suggest; the user can always override.
+Rationale / consequences: FR-IMP-07, FR-RUL-02, FR-RUL-05, FR-RUL-11, BR-27.

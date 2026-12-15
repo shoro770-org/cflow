@@ -30,3 +30,7 @@ Owner: product owner (household finance)
 | זכות | zchut | Plain credit/deposit line with no refund wording: income | PRD FR-IMP-14 |
 | יתרת פתיחה | yitrat ptichah | Opening balance: optional manual starting balance per bank account/card (and charity balance); default zero | PRD FR-SET-06, FR-CHR-10 |
 | ביטול ייבוא | bitul yibu | Undo of an import: removes the whole import batch after warning and confirmation | PRD FR-IMP-13 |
+| מאושר | meushar (approved) | Transaction state meaning the user reviewed and confirmed its classification; protected from rule/category/settings changes unless the user explicitly chooses | PRD FR-APR |
+| תאריך אפקטיבי / תאריך תזרים | taarich efektivi / taarich tazrim (effective date) | Optional user override of a transaction's date for cash-flow views; the original date is always kept | PRD FR-DATE |
+| בסיס תאריך | basis taarich (date basis) | Selector for filters, sorting and grouping: original date or effective date | PRD FR-DATE-04 |
+| תזרים מזומנים | tazrim mezumanim (cash flow) | Money coming in and going out per period, viewed on the effective date | PRD FR-DASH-10 |
