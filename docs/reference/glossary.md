@@ -1,6 +1,6 @@
 # Proposed glossary rows
 
-Status: draft
+Status: accepted
 Date: 2026-12-15
 Owner: product owner (household finance)
 

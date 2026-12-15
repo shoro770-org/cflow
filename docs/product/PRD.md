@@ -1,6 +1,6 @@
 # cflow PRD
 
-Status: draft
+Status: accepted
 Date: 2026-12-15
 Owner: product owner (household finance)
 
@@ -500,6 +500,7 @@ See Q-001 to Q-024 and R-001 to R-009 in the accompanying open-questions list (t
 
 ## Changelog
 
+- 2026-12-15: Owner gave final approval of the PRD (V1 scope as drafted, including the accepted risk R-009). The PRD, the decision log (every entry formerly `proposed` is now `accepted`, the owner having approved the PRD as a whole including its decisions), the glossary and the risks/questions list are now Status accepted. Q-007 and Q-012 and risks R-001 to R-008 stay open; R-009 stays accepted. No requirement content changed.
 - 2026-12-15: Initial draft (planner session).
 - 2026-12-15: Owner answers: extra = 10% additional to ma'aser (total 20%); FR-CHR-02/03 figures fixed. SUPERSEDED: FR-CHR-04 "ma'aser and extra shown separately" wording (now one total donated, one remaining) and FR-CHR-06 allocation (withdrawn, ID retained). Added FR-CHR-10 (cumulative carry-over), FR-CHR-08 calendar year, BR-16/17/18, FR-CAT-04 internal-transfer rationale, D-016/D-017.
 - 2026-12-15: Owner fourth round: Q-017 closed, the charity period uses the original date (FR-DATE-06 and FR-CHR-08 now state a decided rule; D-041); Q-024 closed, the reason fields are optional (FR-IMP-13, FR-DATE-01, FR-RUL-11 wording; D-042); the owner reconfirmed the default date basis is the original date, with the cash-flow view on the effective date (FR-DATE-04 unchanged); D-026 and D-027 marked accepted because D-031..D-035 and D-041 cover their remaining open details.

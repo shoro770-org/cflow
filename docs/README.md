@@ -13,14 +13,14 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md).
 | Doc | Purpose | Status | Last updated |
 |-----|---------|--------|--------------|
 | `product/goal.md` | Why, for whom, non-goals | planned | - |
-| `product/PRD.md` | Living requirements, business rules, acceptance criteria | draft | 2026-12-15 |
+| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-15 |
 | `architecture/overview.md` | Current system shape | planned | - |
 | `architecture/adr/` | One technical decision per file (`NNNN-slug.md`) | planned | - |
-| `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | draft | 2026-12-15 |
-| `reference/glossary.md` | Hebrew terms, transliteration, English meaning | draft | 2026-12-15 |
+| `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-15 |
+| `reference/glossary.md` | Hebrew terms, transliteration, English meaning | accepted | 2026-12-15 |
 | `reference/import-formats.md` | Per-provider import structure, synthetic samples only | planned | - |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
-| `risks-and-questions.md` | Open questions (Q-NNN) and risks (R-NNN) | draft | 2026-12-15 |
+| `risks-and-questions.md` | Open questions (Q-NNN) and risks (R-NNN) | accepted | 2026-12-15 |
 
 Files are created only when they have real content.
 
