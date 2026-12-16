@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תנועות · cflow · Clear Ledger</title>
+<style>
+:root{
+--canvas:#F2F5F9;--surface:#FFFFFF;--sunken:#E8ECF2;--raised:#FFFFFF;--hover:#F5F8FD;
+--border:#D2D9E3;--bstrong:#7A8698;--rule:#C3CBD8;
+--t1:#0E1A2B;--t2:#3B485B;--tm:#566377;
+--accent:#1D4ED8;--accent-h:#173FB0;--asub:#E4EBFD;--onacc:#FFFFFF;
+--pos:#0B7A4B;--possub:#E0F3EA;--warn:#7A4600;--warnsub:#FFF1D6;
+--danger:#B3261E;--dsub:#FDE9E7;--dfill:#C0261B;--info:#1B5FA6;--infosub:#E4EFFA;
+--ink:#0E1A2B;--inktext:#C5CFDF;--inkmuted:#9AA8BE;--inkline:#243349;--inkhover:#18263B;--inkact:#1B2C47;
+--c-blue:#2F5FD6;--c-green:#12805A;--c-amber:#C2680A;--c-ink:#0E1A2B;--c-neutral:#9AA5B6;
+--scrim:rgba(14,26,43,.5);--sh1:0 1px 2px rgba(14,26,43,.06);--sh2:0 6px 20px rgba(14,26,43,.14);--sh3:0 18px 50px rgba(14,26,43,.28);
+--ring:#1D4ED8;color-scheme:light}
+:root[data-theme=dark]{
+--canvas:#0A101A;--surface:#111A27;--sunken:#0B121C;--raised:#182233;--hover:#152033;
+--border:#233047;--bstrong:#6A788E;--rule:#2F3E57;
+--t1:#E7EDF6;--t2:#B0BCCF;--tm:#8F9DB3;
+--accent:#7FA6FF;--accent-h:#A5C0FF;--asub:#17284D;--onacc:#0A1633;
+--pos:#4FD08A;--possub:#123325;--warn:#F2B84B;--warnsub:#352A0E;
+--danger:#FF8F85;--dsub:#3A1B19;--dfill:#D13C30;--info:#7DB6F2;--infosub:#14283F;
+--ink:#070C14;--inktext:#C5CFDF;--inkmuted:#8C9AB0;--inkline:#1B2840;--inkhover:#101A2A;--inkact:#16233B;
+--c-blue:#6C97F5;--c-green:#3DBE85;--c-amber:#E39A3B;--c-ink:#E7EDF6;--c-neutral:#5E6C82;
+--scrim:rgba(0,0,0,.62);--sh1:none;--sh2:0 6px 20px rgba(0,0,0,.5);--sh3:0 18px 50px rgba(0,0,0,.6);
+--ring:#A5C0FF;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+--canvas:#0A101A;--surface:#111A27;--sunken:#0B121C;--raised:#182233;--hover:#152033;
+--border:#233047;--bstrong:#6A788E;--rule:#2F3E57;
+--t1:#E7EDF6;--t2:#B0BCCF;--tm:#8F9DB3;
+--accent:#7FA6FF;--accent-h:#A5C0FF;--asub:#17284D;--onacc:#0A1633;
+--pos:#4FD08A;--possub:#123325;--warn:#F2B84B;--warnsub:#352A0E;
+--danger:#FF8F85;--dsub:#3A1B19;--dfill:#D13C30;--info:#7DB6F2;--infosub:#14283F;
+--ink:#070C14;--inktext:#C5CFDF;--inkmuted:#8C9AB0;--inkline:#1B2840;--inkhover:#101A2A;--inkact:#16233B;
+--c-blue:#6C97F5;--c-green:#3DBE85;--c-amber:#E39A3B;--c-ink:#E7EDF6;--c-neutral:#5E6C82;
+--scrim:rgba(0,0,0,.62);--sh1:none;--sh2:0 6px 20px rgba(0,0,0,.5);--sh3:0 18px 50px rgba(0,0,0,.6);
+--ring:#A5C0FF;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--t1);font:15px/1.5 Heebo,Assistant,"Noto Sans Hebrew","Segoe UI",system-ui,sans-serif;font-feature-settings:"tnum" 1;letter-spacing:0}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:3px}
+button{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.sm{width:15px;height:15px}.ic.lg{width:22px;height:22px}
+[dir=rtl] .mir{transform:scaleX(-1)}
+.rtl-only,.ltr-only{display:block}
+[dir=rtl] .ltr-only,[dir=ltr] .rtl-only{display:none}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;background:var(--accent);color:var(--onacc);padding:8px 12px;border-radius:4px;z-index:100}
+.skip:focus{top:8px}
+/* preview bar (mockup chrome, not part of the design) */
+.pv{background:var(--ink);color:var(--inktext);font-size:13px;display:flex;align-items:center;gap:14px;padding:6px 16px;flex-wrap:wrap;border-bottom:1px solid var(--inkline)}
+.pv b{color:#fff;font-weight:600}.pv a{color:var(--inktext);text-decoration:none;padding:2px 8px;border-radius:3px}.pv a:hover{background:var(--inkhover);color:#fff}
+.pv a[aria-current=page]{background:var(--inkact);color:#fff;font-weight:600}
+.pv .sp{flex:1}
+.pv button{background:transparent;border:1px solid var(--inkline);color:var(--inktext);border-radius:4px;padding:2px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.pv button:hover{background:var(--inkhover);color:#fff}
+/* shell */
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 38px)}
+nav.side{background:var(--ink);color:var(--inktext);position:relative}
+nav.side .sticky{position:sticky;top:0;height:100vh;overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:1px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:19px;padding:6px 10px 18px;letter-spacing:.2px}
+.logo svg{width:28px;height:28px}
+nav.side a{display:flex;align-items:center;gap:10px;padding:0 10px;min-height:38px;border-radius:4px;color:var(--inktext);text-decoration:none;font-weight:500;position:relative}
+nav.side a:hover{background:var(--inkhover);color:#fff}
+nav.side a.on{background:var(--inkact);color:#fff;font-weight:700}
+nav.side a.on::before{content:"";position:absolute;inset-block:8px;inset-inline-start:-10px;width:4px;border-radius:0 3px 3px 0;background:#7FA6FF}
+[dir=rtl] nav.side a.on::before{border-radius:3px 0 0 3px}
+nav.side a .ic{color:var(--inkmuted)}nav.side a.on .ic,nav.side a:hover .ic{color:#fff}
+nav.side .grp{font-size:12px;color:var(--inkmuted);padding:16px 10px 4px;font-weight:600}
+nav.side .badge{margin-inline-start:auto;background:#7FA6FF;color:#0A1633;border-radius:3px;font-size:12.5px;padding:0 7px;font-weight:700;min-width:24px;text-align:center}
+nav.side .grow{flex:1}
+.who{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--inkline);margin-top:8px;font-size:14px}
+.who i{width:28px;height:28px;border-radius:50%;background:var(--inkact);display:grid;place-items:center;font-style:normal;color:#fff;font-weight:600;font-size:13px}
+main{padding:20px 28px 72px;min-width:0;max-width:1480px;width:100%}
+/* page header */
+.ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:16px;border-bottom:3px double var(--rule)}
+.ph h1{font-size:26px;line-height:34px;font-weight:700}
+.ph .sub{color:var(--tm);font-size:14px}
+.sp{flex:1}
+.greet{display:flex;align-items:center;gap:10px;color:var(--t2);font-size:14px}
+.slot{display:inline-grid;place-items:center;width:34px;height:34px;border:1.5px dashed var(--bstrong);border-radius:50%;color:var(--tm);font-size:9px;line-height:1;text-align:center;direction:ltr;flex:none}
+.slot.sq{border-radius:6px;width:56px;height:56px;font-size:10px}
+/* controls */
+.btn{border:1px solid var(--bstrong);background:var(--surface);color:var(--t1);border-radius:4px;padding:0 14px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap;text-decoration:none;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--hover);border-color:var(--t2)}
+.btn:active{background:var(--sunken)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onacc);font-weight:600}
+.btn.pri:hover{background:var(--accent-h);border-color:var(--accent-h)}
+.btn.ter{border-color:transparent;background:transparent;color:var(--accent)}.btn.ter:hover{background:var(--asub)}
+.btn.dng{background:var(--dfill);border-color:var(--dfill);color:#fff;font-weight:600}.btn.dng:hover{filter:brightness(.92)}
+.btn.dngo{border-color:var(--danger);color:var(--danger);background:transparent}.btn.dngo:hover{background:var(--dsub)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13.5px}
+.btn.lg{min-height:42px;padding:0 18px;font-size:15.5px}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.6;cursor:not-allowed;background:var(--sunken);color:var(--tm);border-color:var(--border)}
+.btn.pri[disabled]{background:var(--sunken);color:var(--tm);border-color:var(--border)}
+.btn.dng[disabled]{background:var(--sunken);color:var(--tm);border-color:var(--border);filter:none}
+.seg{display:inline-flex;border:1px solid var(--bstrong);border-radius:4px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:0 12px;min-height:32px;cursor:pointer;color:var(--t2);font-weight:500;font-size:14px}
+.seg button+button{border-inline-start:1px solid var(--border)}
+.seg button:hover{background:var(--hover)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--onacc);font-weight:700}
+.seg button:focus-visible{outline-offset:-3px}
+.lbl{color:var(--tm);font-size:13.5px}
+.period{display:inline-flex;align-items:center;border:1px solid var(--bstrong);border-radius:4px;background:var(--surface);min-height:36px}
+.period button{border:0;background:transparent;width:34px;min-height:34px;cursor:pointer;display:grid;place-items:center;color:var(--t2)}
+.period button:hover{background:var(--hover)}
+.period b{padding:0 10px;min-width:112px;text-align:center;font-weight:600}
+.basis{display:inline-flex;align-items:center;gap:8px}
+.input,.select{border:1px solid var(--bstrong);background:var(--surface);color:var(--t1);border-radius:4px;min-height:36px;padding:0 10px;font:inherit;min-width:0}
+.input:hover{border-color:var(--t2)}
+.input:focus{outline:2px solid var(--ring);outline-offset:1px;border-color:var(--accent)}
+.input[aria-invalid=true]{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.input[disabled]{background:var(--sunken);color:var(--tm);border-color:var(--border)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--bstrong);border-radius:4px;background:var(--surface);padding:0 10px;min-height:36px;color:var(--tm);min-width:230px}
+.search input{border:0;background:transparent;outline:0;font:inherit;color:var(--t1);width:100%}
+.search:focus-within{outline:2px solid var(--ring);outline-offset:1px}
+kbd{font:600 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;unicode-bidi:isolate;display:inline-block;background:var(--surface);color:var(--t1);border:1px solid var(--bstrong);border-bottom-width:2px;border-radius:3px;padding:3px 6px;min-width:22px;text-align:center}
+.chk{width:18px;height:18px;accent-color:var(--accent);margin:0;cursor:pointer;vertical-align:middle}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:var(--sh1)}
+.card>header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--sunken);border-start-start-radius:6px;border-start-end-radius:6px;min-height:46px;flex-wrap:wrap}
+.card>header h2,.card>header h3{font-size:14.5px;font-weight:700}
+.card>header .sub{color:var(--tm);font-size:13px}
+.card .bd{padding:16px}
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.g-3-2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.g-1-1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:1100px){.g-3-2,.g-1-1{grid-template-columns:minmax(0,1fr)}}
+/* money */
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.cur{color:var(--tm);font-weight:400;margin-inline-start:.25em}
+.inc{color:var(--pos);font-weight:600}.exp{color:var(--t1);font-weight:500}.neu{color:var(--tm)}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:3px;padding:1px 8px;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--sunken);color:var(--t2);white-space:nowrap;line-height:20px}
+.chip .ic{width:14px;height:14px}
+.chip.ok{background:var(--possub);color:var(--pos);border-color:transparent}
+.chip.warn{background:var(--warnsub);color:var(--warn);border-color:transparent}
+.chip.err{background:var(--dsub);color:var(--danger);border-color:transparent}
+.chip.info{background:var(--infosub);color:var(--info);border-color:transparent}
+.chip.acc{background:var(--asub);color:var(--accent);border-color:transparent}
+.chip.line{background:transparent}
+.fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--asub);color:var(--t1);border-radius:3px;padding:0 4px 0 10px;min-height:28px;font-size:13.5px}
+[dir=rtl] .fchip{padding:0 10px 0 4px}
+.fchip button{border:0;background:transparent;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;color:var(--t2);border-radius:3px}
+.fchip button:hover{background:var(--surface)}
+.qv{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);color:var(--t2);border-radius:4px;min-height:32px;padding:0 10px;cursor:pointer;font-weight:500;font-size:14px}
+.qv:hover{border-color:var(--bstrong);background:var(--hover)}
+.qv[aria-pressed=true]{border-color:var(--accent);background:var(--asub);color:var(--t1);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+.qv .n{font-variant-numeric:tabular-nums;color:var(--tm);font-weight:600}.qv[aria-pressed=true] .n{color:var(--accent)}
+/* banners */
+.note{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-inline-start-width:4px;border-radius:4px;padding:10px 14px;background:var(--surface);font-size:14.5px}
+.note .ic{margin-top:2px}
+.note.info{border-color:var(--info);background:var(--infosub)}.note.info .ic{color:var(--info)}
+.note.warn{border-color:var(--warn);background:var(--warnsub);color:var(--t1)}.note.warn .ic{color:var(--warn)}
+.note.err{border-color:var(--danger);background:var(--dsub)}.note.err .ic{color:var(--danger)}
+.note.ok{border-color:var(--pos);background:var(--possub)}.note.ok .ic{color:var(--pos)}
+/* tables */
+.tw{overflow:auto;max-width:100%}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.dt th{position:sticky;top:0;background:var(--sunken);color:var(--t2);font-weight:600;font-size:13px;text-align:start;padding:0 12px;height:36px;border-bottom:1px solid var(--rule);white-space:nowrap;z-index:1}
+.dt th .th{display:inline-flex;align-items:center;gap:4px}
+.dt th button{border:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:2px 4px;border-radius:3px;color:inherit;font-weight:inherit}
+.dt th button:hover{background:var(--surface);color:var(--t1)}
+.dt th[aria-sort=ascending] button,.dt th[aria-sort=descending] button{color:var(--accent)}
+.dt td{padding:0 12px;height:var(--rowh,38px);border-bottom:1px solid var(--border);vertical-align:middle;background:var(--surface)}
+.dt tbody tr:hover td{background:var(--hover)}
+.dt td:first-child,.dt th:first-child{border-inline-start:3px solid transparent}
+.dt tr.sel td{background:var(--asub)}.dt tr.sel td:first-child{border-inline-start-color:var(--accent)}
+.dt tr.unc td:first-child{border-inline-start-color:var(--warn)}
+.dt tr.focus td{outline:0}.dt tr.focus td:first-child{box-shadow:inset 0 0 0 0 transparent}
+.dt tr.focus{outline:2px solid var(--ring);outline-offset:-2px}
+.dt td.n,.dt th.n{text-align:end}
+.dt td.nw{white-space:nowrap}
+.dt td.mut{color:var(--tm)}
+.dt tfoot td{font-weight:700;background:var(--sunken);border-top:3px double var(--rule);height:42px}
+.dt .twoLine{display:flex;flex-direction:column;line-height:1.25;padding:3px 0}
+.dt .twoLine small{color:var(--tm);font-size:12.5px}
+.dt .eff{color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:4px;font-size:13px}
+.dt.comfy{--rowh:46px}
+.tr-btn{border:0;background:transparent;cursor:pointer;color:var(--tm);width:26px;height:26px;border-radius:3px;display:inline-grid;place-items:center;vertical-align:middle}
+.tr-btn:hover{background:var(--sunken);color:var(--t1)}
+.tr-btn[aria-expanded=false] .ic{transform:rotate(-90deg)}[dir=rtl] .tr-btn[aria-expanded=false] .ic{transform:rotate(90deg)}
+tr.sub td{background:var(--canvas)}tr.sub td:first-child{padding-inline-start:44px}
+/* progress */
+.prog{height:10px;background:var(--sunken);border:1px solid var(--border);border-radius:2px;overflow:hidden;position:relative}
+.prog i{display:block;height:100%;background:var(--accent)}
+.ticks{display:flex;justify-content:space-between;color:var(--tm);font-size:12.5px;margin-top:4px}
+/* dialog */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.scrim.open{display:flex}
+.dlg{background:var(--raised);border-radius:6px;box-shadow:var(--sh3);width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;border-top:5px solid var(--danger)}
+.dlg.nd{border-top-color:var(--accent)}
+.dlg>header{display:flex;gap:12px;align-items:flex-start;padding:18px 22px 6px}
+.dlg>header .big{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--dsub);color:var(--danger);flex:none}
+.dlg h2{font-size:20px;line-height:28px}
+.dlg .bd{padding:6px 22px 12px}.dlg footer{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:14px 22px;border-top:1px solid var(--border);background:var(--sunken);flex-wrap:wrap;position:sticky;bottom:0}
+.toast{position:fixed;inset-inline-start:24px;bottom:24px;background:var(--ink);color:#fff;border-radius:5px;padding:10px 14px;box-shadow:var(--sh2);display:none;align-items:center;gap:12px;z-index:60;font-size:14.5px;max-width:calc(100vw - 48px)}
+.toast.on{display:flex}
+.toast a,.toast button{color:#A5C0FF;background:transparent;border:0;cursor:pointer;font-weight:600;text-decoration:underline;padding:0}
+details.exp>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:600;padding:8px 0}
+details.exp>summary::-webkit-details-marker{display:none}
+details.exp[open]>summary .ic.chv{transform:rotate(180deg)}
+/* charts */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:inherit;direction:ltr;unicode-bidi:plaintext;fill:var(--t2);font-size:12.5px}
+.chart .gr{stroke:var(--border);stroke-width:1;stroke-dasharray:3 3}
+.chart .z{stroke:var(--t2);stroke-width:1.5}
+.chart .cat{fill:var(--t1);font-size:13.5px}
+.chart .val{fill:var(--t1);font-weight:600;font-size:13px}
+.chart .halo{stroke:var(--surface);stroke-width:4px;paint-order:stroke;fill:var(--t1);font-weight:700}
+.chart .tipbg{fill:var(--raised);stroke:var(--bstrong);stroke-width:1}
+.chart .tip{opacity:0;pointer-events:none;transition:opacity .1s}
+.chart .tip text{fill:var(--t1);font-size:13px}
+.chart .tip .h{font-weight:700}
+.chart g.pt:hover .tip,.chart g.pt:focus .tip,.chart g.pt:focus-visible .tip{opacity:1}
+.chart g.pt{outline:0}
+.chart g.pt:focus-visible .cross,.chart g.pt:hover .cross{opacity:1}
+.chart .cross{stroke:var(--t2);stroke-width:1;opacity:0}
+.chart .hit{fill:transparent}
+.chart .bar{fill:var(--c-blue)}
+.chart g.pt:hover .bar,.chart g.pt:focus-visible .bar{fill:var(--accent-h)}
+.chart g.pt:focus-visible .hit{stroke:var(--ring);stroke-width:2;fill:none}
+.chart .line{fill:none;stroke:var(--c-ink);stroke-width:2.25;stroke-linejoin:round}
+.chart .mk{fill:var(--surface);stroke:var(--c-ink);stroke-width:2}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--t2);margin-top:10px}
+.leg span{display:inline-flex;align-items:center;gap:7px}
+.leg svg{width:22px;height:14px}
+.tbl-view{display:none}.cv.t .chart-view{display:none}.cv.t .tbl-view{display:block}
+.hero{font-size:44px;line-height:48px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;unicode-bidi:isolate;font-size:13px}
+.stripes{background-image:repeating-linear-gradient(45deg,var(--c-blue) 0 2px,transparent 2px 6px)}
+.mrg{color:var(--tm);font-size:13px}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav.side .sticky{position:static;height:auto;flex-direction:row;flex-wrap:wrap}nav.side .grp,nav.side .who,nav.side .grow{display:none}main{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.chart .bar.o{fill:var(--c-neutral)}
+.sw{display:inline-block;width:20px;height:12px;border-radius:2px;flex:none}
+.sw.g{background:var(--c-green)}.sw.b{background:var(--c-blue)}
+.sw.h{border:1.5px solid var(--c-blue);background:repeating-linear-gradient(45deg,var(--c-blue) 0 2px,var(--surface) 2px 5px)}
+[dir=ltr] .sw.h{background:repeating-linear-gradient(-45deg,var(--c-blue) 0 2px,var(--surface) 2px 5px)}
+.sw.ha{border:1.5px solid var(--c-amber);background:repeating-linear-gradient(45deg,var(--c-amber) 0 2px,var(--surface) 2px 5px)}
+[dir=ltr] .sw.ha{background:repeating-linear-gradient(-45deg,var(--c-amber) 0 2px,var(--surface) 2px 5px)}
+</style></head><body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h4l1 2h6l1-2h4"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-chevd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-4"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.5M12 17.5h.01"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-kbd" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></symbol><symbol id="i-asc" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></symbol><symbol id="i-desc" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol><symbol id="i-cols" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14M15 5v14"/></symbol><symbol id="i-dens" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-dir" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 6l3 3"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/></symbol><symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-rule" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></symbol></defs></svg>
+<div class="pv" dir="ltr"><span><b>Clear Ledger</b> · template B · mockup, fake data</span><a href="index.html">index</a><a href="dashboard.html">סקירה</a><a href="transactions.html" aria-current=page>תנועות</a><a href="work-queue.html">לסיווג</a><a href="import.html">ייבוא</a><a href="charity.html">צדקה</a><span class="sp"></span>
+<button type="button" id="thm" aria-label="Light / dark"><svg class="ic sm" aria-hidden="true" ><use href="#i-moon"/></svg><span>Light / dark</span></button><button type="button" id="dirb" aria-label="RTL / LTR"><svg class="ic sm" aria-hidden="true" ><use href="#i-dir"/></svg><span>RTL / LTR</span></button></div>
+<div class="app">
+<nav class="side" aria-label="ניווט ראשי"><div class="sticky"><div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1D4ED8"/><path d="M7 9.5h14M7 14h14M7 18.5h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="18.5" r="2.2" fill="#9FBBFF"/></svg><span>cflow</span></div><a href="dashboard.html"><svg class="ic " aria-hidden="true" ><use href="#i-home"/></svg><span>סקירה</span></a><a href="transactions.html" class=on aria-current=page><svg class="ic " aria-hidden="true" ><use href="#i-list"/></svg><span>תנועות</span></a><a href="work-queue.html"><svg class="ic " aria-hidden="true" ><use href="#i-inbox"/></svg><span>לסיווג</span><span class=badge>12</span></a><a href="charity.html"><svg class="ic " aria-hidden="true" ><use href="#i-heart"/></svg><span>צדקה</span></a><a href="#"><svg class="ic " aria-hidden="true" ><use href="#i-swap"/></svg><span>תזרים</span></a><a href="import.html"><svg class="ic " aria-hidden="true" ><use href="#i-upload"/></svg><span>ייבוא</span></a><div class="grp">ניהול</div><a href="#"><svg class="ic " aria-hidden="true" ><use href="#i-tag"/></svg><span>קטגוריות</span></a><a href="#"><svg class="ic " aria-hidden="true" ><use href="#i-rule"/></svg><span>כללי סיווג</span></a><a href="#"><svg class="ic " aria-hidden="true" ><use href="#i-gear"/></svg><span>הגדרות</span></a><a href="#"><svg class="ic " aria-hidden="true" ><use href="#i-file"/></svg><span>העברת היסטוריה</span></a><div class="grow"></div>
+<a href="#"><svg class="ic " aria-hidden="true" ><use href="#i-kbd"/></svg><span>קיצורי מקלדת</span></a><div class="who"><i>א</i><span>משתמש א׳</span></div></div></nav>
+<main id="main"><style>
+.qvs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;min-height:32px}
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--ink);color:#fff;border:1px solid #31425E;border-radius:5px;padding:8px 12px;margin-bottom:10px;position:sticky;top:8px;z-index:5;box-shadow:var(--sh2)}
+.bulk[hidden]{display:none}
+.bulk .btn{background:transparent;color:#fff;border-color:#4A5B78;min-height:30px;padding:0 10px;font-size:13.5px}
+.bulk .btn:hover{background:var(--inkhover);border-color:#8FA3C4}
+.bulk .btn.pri{background:#7FA6FF;color:#0A1633;border-color:#7FA6FF}
+.bulk a{color:#A5C0FF}
+.bulk .x{border:0;background:transparent;color:#fff;cursor:pointer;width:28px;height:28px;border-radius:3px}.bulk .x:hover{background:var(--inkhover)}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cell-ell{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.cat-p{color:var(--tm)}
+#tx th,#tx td{padding:0 8px}#tx th .th button{padding:2px 2px}
+#tx th .th button[aria-label^="סינון"]{opacity:.0;width:18px;padding:2px 0;justify-content:center}
+#tx th:hover .th button[aria-label^="סינון"],#tx th .th button[aria-label^="סינון"]:focus-visible,#tx th[aria-sort=ascending] button[aria-label^="סינון"],#tx th[aria-sort=descending] button[aria-label^="סינון"]{opacity:1}
+.foot{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:10px 16px;background:var(--sunken);border-top:3px double var(--rule);font-size:14px;border-end-start-radius:6px;border-end-end-radius:6px}
+.foot b{font-weight:700}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:440px;max-width:100vw;background:var(--raised);box-shadow:var(--sh3);z-index:40;display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .2s ease-out;visibility:hidden;border-inline-start:1px solid var(--border)}
+[dir=ltr] .drawer{transform:translateX(102%)}
+.drawer.open{transform:none;visibility:visible}
+.drawer>header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
+.drawer .bd{padding:16px 18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.drawer footer{padding:12px 18px;border-top:1px solid var(--border);background:var(--sunken);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.field label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
+.field .opt{color:var(--tm);font-weight:400}
+.field .input{width:100%}
+.tabs2{display:flex;border-bottom:1px solid var(--border);margin:0 -18px;padding:0 12px}
+.tabs2 button{border:0;background:transparent;padding:8px 12px;cursor:pointer;color:var(--t2);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs2 button[aria-selected=true]{color:var(--t1);font-weight:700;border-bottom-color:var(--accent)}
+.tg{display:inline-flex;border:1px solid var(--bstrong);border-radius:4px;overflow:hidden}
+.tg button{border:0;background:var(--surface);padding:0 12px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tg button[aria-pressed=true]{background:var(--asub);color:var(--t1);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+</style><div class="ph"><h1>תנועות</h1><div class="period" role="group" aria-label="תקופה"><button type="button" aria-label="הקודם"><svg class="ic mir" aria-hidden="true" ><use href="#i-chev"/></svg></button><b>דצמבר 2026</b><button type="button" aria-label="הבא"><svg class="ic mir" aria-hidden="true" ><use href="#i-chev"/></svg></button></div><div class="seg" role="group" aria-label="יחידת תקופה"><button type="button" aria-pressed="true">חודש</button><button type="button" aria-pressed="false">שנה</button></div><span class="sp"></span><div class="basis"><span class="lbl" id="lb">תאריך:</span><div class="seg" role="group" aria-labelledby="lb"><button type="button" aria-pressed="true">מקורי</button><button type="button" aria-pressed="false">אפקטיבי</button></div></div></div><div class="tbar" style="margin:-4px 0 14px"><label class="search"><svg class="ic " aria-hidden="true" ><use href="#i-search"/></svg><input type="search" placeholder="חיפוש בתיאור, בקטגוריה ובהערות" aria-label="חיפוש"><kbd>/</kbd></label><span class="sp"></span><button class="btn" type="button"><svg class="ic " aria-hidden="true" ><use href="#i-cols"/></svg>עמודות</button><div class="seg" role="group" aria-label="צפיפות"><button type="button" aria-pressed="true" id="dn">צפוף</button><button type="button" aria-pressed="false" id="cm">רגיל</button></div></div><div class="qvs" role="group" aria-label="תצוגות מהירות"><button class="qv" type="button" aria-pressed="true">הכול <span class="n">1,840</span></button><button class="qv" type="button" aria-pressed="false">לסיווג <span class="n">12</span></button><button class="qv" type="button" aria-pressed="false">ממתינות לאישור <span class="n">230</span></button><button class="qv" type="button" aria-pressed="false">ידניות <span class="n">41</span></button><button class="qv" type="button" aria-pressed="false">העברות פנימיות <span class="n">18</span></button><span class="sp"></span><span class="lbl">קיבוץ:</span><button class="btn sm" type="button">ללא <svg class="ic sm" aria-hidden="true" ><use href="#i-chevd"/></svg></button></div><div class="chips"><span class="fchip">תאריך: 01.12 – 15.12<button type="button" aria-label="הסרת סינון תאריך"><svg class="ic sm" aria-hidden="true" ><use href="#i-x"/></svg></button></span><span class="fchip">חשבון: כל החשבונות<button type="button" aria-label="הסרת סינון חשבון"><svg class="ic sm" aria-hidden="true" ><use href="#i-x"/></svg></button></span><span class="sp"></span><span class="lbl">מציג <b class="num" style="color:var(--t1)">13</b> מתוך <span class="num">1,840</span></span><button class="btn ter sm" type="button">נקה הכול</button></div><div class="bulk" id="bulk" role="region" aria-label="פעולות על תנועות שנבחרו"><b>נבחרו <span class="num" id="selc">2</span> תנועות</b><button class="btn pri" type="button">לסווג</button><button class="btn" type="button">לאשר</button><button class="btn" type="button">לבטל אישור</button><button class="btn" type="button">תאריך אפקטיבי</button><button class="btn" type="button">להחיל כללים</button><button class="btn" type="button">עוד <svg class="ic sm" aria-hidden="true" ><use href="#i-chevd"/></svg></button><span class="sp"></span><a href="#">לבחור את כל 13 שבסינון</a><button class="x" id="clr" type="button" aria-label="ניקוי בחירה"><svg class="ic " aria-hidden="true" ><use href="#i-x"/></svg></button></div><section class="card"><div class="tw" style="max-height:640px"><table class="dt" id="tx"><thead><tr><th><input class="chk" type="checkbox" id="all" aria-label="בחירת הכול"></th><th class="" aria-sort="none"><span class="th"><button type="button" data-k="ap">אישור<svg class="ic sm" aria-hidden="true" ><use href="#i-sort"/></svg></button><button type="button" aria-label="סינון אישור"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th class="" aria-sort="descending"><span class="th"><button type="button" data-k="d">תאריך (מקורי)<svg class="ic sm" aria-hidden="true" ><use href="#i-desc"/></svg></button><button type="button" aria-label="סינון תאריך (מקורי)"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th class="" aria-sort="none"><span class="th"><button type="button" data-k="t">תיאור<svg class="ic sm" aria-hidden="true" ><use href="#i-sort"/></svg></button><button type="button" aria-label="סינון תיאור"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th class="" aria-sort="none"><span class="th"><button type="button" data-k="p">ספק / חשבון<svg class="ic sm" aria-hidden="true" ><use href="#i-sort"/></svg></button><button type="button" aria-label="סינון ספק / חשבון"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th class="" aria-sort="none"><span class="th"><button type="button" data-k="c">קטגוריה<svg class="ic sm" aria-hidden="true" ><use href="#i-sort"/></svg></button><button type="button" aria-label="סינון קטגוריה"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th class="" aria-sort="none"><span class="th"><button type="button" data-k="f">דגל מעשר<svg class="ic sm" aria-hidden="true" ><use href="#i-sort"/></svg></button><button type="button" aria-label="סינון דגל מעשר"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th class="n" aria-sort="none"><span class="th"><button type="button" data-k="a">סכום<svg class="ic sm" aria-hidden="true" ><use href="#i-sort"/></svg></button><button type="button" aria-label="סינון סכום"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th class="" aria-sort="none"><span class="th"><button type="button" data-k="s">מקור סיווג<svg class="ic sm" aria-hidden="true" ><use href="#i-sort"/></svg></button><button type="button" aria-label="סינון מקור סיווג"><svg class="ic sm" aria-hidden="true" ><use href="#i-filter"/></svg></button></span></th><th><span class="sr" style="font-size:0">פעולות</span></th></tr></thead><tbody><tr class="" data-i="0" data-d="20261215" data-a="-212.4" data-t="מכולת הפינה" data-c="מזוןמכולת" data-ap="1" data-flag="0" data-src="לפי כלל #42" data-prov="כאל · כרטיס א׳" data-cat="מזון › מכולת" data-amt="−212.40" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת מכולת הפינה"></td><td><span class="chip ok"><svg class="ic " aria-hidden="true" ><use href="#i-check"/></svg>מאושר</span></td><td class="nw"><span class="num">15.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="מכולת הפינה">מכולת הפינה</a></td><td class="nw">כאל · כרטיס א׳</td><td class="nw"><span class="cat-p">מזון</span> › מכולת</td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num exp">−212.40<span class="cur">₪</span></span></td><td class="nw"><a href="#">לפי כלל #42</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="1" data-d="20261214" data-a="-486.0" data-t="חברת חשמל הדוגמה" data-c="חשבונותחשמל" data-ap="1" data-flag="0" data-src="לפי כלל #17" data-prov="דיסקונט · עו״ש" data-cat="חשבונות › חשמל" data-amt="−486.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת חברת חשמל הדוגמה"></td><td><span class="chip ok"><svg class="ic " aria-hidden="true" ><use href="#i-check"/></svg>מאושר</span></td><td class="nw"><span class="num">14.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="חברת חשמל הדוגמה">חברת חשמל הדוגמה</a></td><td class="nw">דיסקונט · עו״ש</td><td class="nw"><span class="cat-p">חשבונות</span> › חשמל</td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num exp">−486.00<span class="cur">₪</span></span></td><td class="nw"><a href="#">לפי כלל #17</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="unc focus" data-i="2" data-d="20261214" data-a="-54.0" data-t="קפה שמש PAYBOX" data-c="לא מסווג" data-ap="0" data-flag="0" data-src="אוטומטי: לא מסווג" data-prov="כאל · כרטיס א׳" data-cat="לא מסווג" data-amt="−54.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת קפה שמש PAYBOX"></td><td><span class="chip"><svg class="ic " aria-hidden="true" ><use href="#i-circle"/></svg>ממתין</span></td><td class="nw"><span class="num">14.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="קפה שמש PAYBOX">קפה שמש PAYBOX</a></td><td class="nw">כאל · כרטיס א׳</td><td class="nw"><span class="chip warn"><svg class="ic " aria-hidden="true" ><use href="#i-warn"/></svg>לסיווג</span> <span class="mut">לא מסווג</span></td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num exp">−54.00<span class="cur">₪</span></span></td><td class="nw"><span>אוטומטי: לא מסווג</span></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="3" data-d="20261213" data-a="18.0" data-t="זיכוי עמלת ניהול" data-c="בנקעמלות" data-ap="0" data-flag="0" data-src="לפי כלל #9" data-prov="דיסקונט · עו״ש" data-cat="בנק › עמלות" data-amt="+18.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת זיכוי עמלת ניהול"></td><td><span class="chip"><svg class="ic " aria-hidden="true" ><use href="#i-circle"/></svg>ממתין</span></td><td class="nw"><span class="num">13.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="זיכוי עמלת ניהול">זיכוי עמלת ניהול</a></td><td class="nw">דיסקונט · עו״ש</td><td class="nw"><span class="cat-p">בנק</span> › עמלות</td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num inc">+18.00<span class="cur">₪</span></span> <span class="chip ok">החזר</span></td><td class="nw"><a href="#">לפי כלל #9</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="4" data-d="20261212" data-a="4200.0" data-t="שכר דירה מהשוכר" data-c="הכנסותשכירות" data-ap="1" data-flag="0" data-src="מועבר" data-prov="דיסקונט · עו״ש" data-cat="הכנסות › שכירות" data-amt="+4,200.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת שכר דירה מהשוכר"></td><td><span class="chip ok"><svg class="ic " aria-hidden="true" ><use href="#i-check"/></svg>מאושר</span></td><td class="nw"><span class="num">12.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="שכר דירה מהשוכר">שכר דירה מהשוכר</a></td><td class="nw">דיסקונט · עו״ש</td><td class="nw"><span class="cat-p">הכנסות</span> › שכירות</td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num inc">+4,200.00<span class="cur">₪</span></span></td><td class="nw"><span>מועבר</span></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="sel" data-i="5" data-d="20261210" data-a="-320.0" data-t="תשלום לחוג ילדים" data-c="חינוךחוגים" data-ap="0" data-flag="1" data-src="ידני" data-prov="מקס · כרטיס ב׳" data-cat="חינוך › חוגים" data-amt="−320.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת תשלום לחוג ילדים" checked></td><td><span class="chip"><svg class="ic " aria-hidden="true" ><use href="#i-circle"/></svg>ממתין</span></td><td class="nw"><span class="num">10.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="תשלום לחוג ילדים">תשלום לחוג ילדים</a></td><td class="nw">מקס · כרטיס ב׳</td><td class="nw"><span class="cat-p">חינוך</span> › חוגים</td><td class="nw"><span style="color:var(--accent);font-weight:600;display:inline-flex;gap:4px;align-items:center"><svg class="ic sm" aria-hidden="true" ><use href="#i-flag"/></svg>מסומן</span></td><td class="n nw"><span class="num exp">−320.00<span class="cur">₪</span></span></td><td class="nw"><span>ידני</span></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="6" data-d="20261209" data-a="2000.0" data-t="העברה בין חשבונות" data-c="העברה" data-ap="0" data-flag="0" data-src="לפי כלל #3" data-prov="דיסקונט · עו״ש" data-cat="העברה פנימית" data-amt="+2,000.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת העברה בין חשבונות"></td><td><span class="chip"><svg class="ic " aria-hidden="true" ><use href="#i-circle"/></svg>ממתין</span></td><td class="nw"><span class="num">09.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="העברה בין חשבונות">העברה בין חשבונות</a></td><td class="nw">דיסקונט · עו״ש</td><td class="nw"><span class="mut">העברה פנימית</span> <span class="lh">· לא נכללת בסיכומים</span></td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num neu">2,000.00<span class="cur">₪</span></span></td><td class="nw"><a href="#">לפי כלל #3</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="7" data-d="20261208" data-a="-300.0" data-t="עמותת הדגמה לצדקה" data-c="צדקה" data-ap="1" data-flag="0" data-src="לפי כלל #61" data-prov="דיסקונט · עו״ש" data-cat="צדקה" data-amt="−300.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת עמותת הדגמה לצדקה"></td><td><span class="chip ok"><svg class="ic " aria-hidden="true" ><use href="#i-check"/></svg>מאושר</span></td><td class="nw"><span class="num">08.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="עמותת הדגמה לצדקה">עמותת הדגמה לצדקה</a></td><td class="nw">דיסקונט · עו״ש</td><td class="nw"><span class="cat-p">צדקה</span></td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num exp">−300.00<span class="cur">₪</span></span></td><td class="nw"><a href="#">לפי כלל #61</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="unc" data-i="8" data-d="20261207" data-a="-150.0" data-t="BIT העברה" data-c="לא מסווג" data-ap="0" data-flag="0" data-src="אוטומטי: לא מסווג" data-prov="דיסקונט · עו״ש" data-cat="לא מסווג" data-amt="−150.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת BIT העברה"></td><td><span class="chip"><svg class="ic " aria-hidden="true" ><use href="#i-circle"/></svg>ממתין</span></td><td class="nw"><span class="num">07.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="BIT העברה">BIT העברה</a></td><td class="nw">דיסקונט · עו״ש</td><td class="nw"><span class="chip warn"><svg class="ic " aria-hidden="true" ><use href="#i-warn"/></svg>לסיווג</span> <span class="mut">לא מסווג</span></td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num exp">−150.00<span class="cur">₪</span></span></td><td class="nw"><span>אוטומטי: לא מסווג</span></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="9" data-d="20261205" data-a="-245.3" data-t="תחנת דלק צפון" data-c="תחבורהדלק" data-ap="1" data-flag="0" data-src="לפי כלל #28" data-prov="כאל · כרטיס א׳" data-cat="תחבורה › דלק" data-amt="−245.30" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת תחנת דלק צפון"></td><td><span class="chip ok"><svg class="ic " aria-hidden="true" ><use href="#i-check"/></svg>מאושר</span></td><td class="nw"><span class="num">05.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="תחנת דלק צפון">תחנת דלק צפון</a></td><td class="nw">כאל · כרטיס א׳</td><td class="nw"><span class="cat-p">תחבורה</span> › דלק</td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num exp">−245.30<span class="cur">₪</span></span></td><td class="nw"><a href="#">לפי כלל #28</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="sel" data-i="10" data-d="20261203" data-a="-180.0" data-t="קורס אונליין לדוגמה" data-c="חינוךקורסים" data-ap="1" data-flag="1" data-src="לפי כלל #55" data-prov="מקס · כרטיס ב׳" data-cat="חינוך › קורסים" data-amt="−180.00" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת קורס אונליין לדוגמה" checked></td><td><span class="chip ok"><svg class="ic " aria-hidden="true" ><use href="#i-check"/></svg>מאושר</span></td><td class="nw"><span class="num">03.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="קורס אונליין לדוגמה">קורס אונליין לדוגמה</a></td><td class="nw">מקס · כרטיס ב׳</td><td class="nw"><span class="cat-p">חינוך</span> › קורסים</td><td class="nw"><span style="color:var(--accent);font-weight:600;display:inline-flex;gap:4px;align-items:center"><svg class="ic sm" aria-hidden="true" ><use href="#i-flag"/></svg>מסומן</span></td><td class="n nw"><span class="num exp">−180.00<span class="cur">₪</span></span></td><td class="nw"><a href="#">לפי כלל #55</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="11" data-d="20261202" data-a="-10.005" data-t="עמלת המרת מטבע" data-c="בנקעמלות" data-ap="0" data-flag="0" data-src="לפי כלל #9" data-prov="כאל · כרטיס א׳" data-cat="בנק › עמלות" data-amt="−10.005" data-eff=""><td><input class="chk rs" type="checkbox" aria-label="בחירת עמלת המרת מטבע"></td><td><span class="chip"><svg class="ic " aria-hidden="true" ><use href="#i-circle"/></svg>ממתין</span></td><td class="nw"><span class="num">02.12.2026</span></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="עמלת המרת מטבע">עמלת המרת מטבע</a></td><td class="nw">כאל · כרטיס א׳</td><td class="nw"><span class="cat-p">בנק</span> › עמלות</td><td class="nw"><span class="mut">לא מסומן</span></td><td class="n nw"><span class="num exp">−10.005<span class="cur">₪</span></span></td><td class="nw"><a href="#">לפי כלל #9</a></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr><tr class="" data-i="12" data-d="20261201" data-a="15000.0" data-t="משכורת לדוגמה בע״מ" data-c="הכנסותמשכורת" data-ap="1" data-flag="1" data-src="ידני" data-prov="דיסקונט · עו״ש" data-cat="הכנסות › משכורת" data-amt="+15,000.00" data-eff="30.11.2026"><td><input class="chk rs" type="checkbox" aria-label="בחירת משכורת לדוגמה בע״מ"></td><td><span class="chip ok"><svg class="ic " aria-hidden="true" ><use href="#i-check"/></svg>מאושר</span></td><td class="nw"><div class="twoLine"><span class="num mut" style="color:var(--tm)">01.12.2026 <small>מקורי</small></span><span class="eff"><svg class="ic sm" aria-hidden="true" ><use href="#i-cal"/></svg><span class="num">30.11.2026</span> אפקטיבי</span></div></td><td><a href="#" class="cell-ell op" dir="auto" style="color:var(--t1);text-decoration:none;font-weight:500" title="משכורת לדוגמה בע״מ">משכורת לדוגמה בע״מ</a></td><td class="nw">דיסקונט · עו״ש</td><td class="nw"><span class="cat-p">הכנסות</span> › משכורת</td><td class="nw"><span style="color:var(--accent);font-weight:600;display:inline-flex;gap:4px;align-items:center"><svg class="ic sm" aria-hidden="true" ><use href="#i-flag"/></svg>מסומן</span></td><td class="n nw"><span class="num inc">+15,000.00<span class="cur">₪</span></span></td><td class="nw"><span>ידני</span></td><td><button class="tr-btn" type="button" aria-label="פעולות"><svg class="ic sm" aria-hidden="true" ><use href="#i-dots"/></svg></button></td></tr></tbody></table></div><div class="foot"><span>סה״כ לפי הסינון: <b class="num">13</b> תנועות</span><span>הכנסות <span class="num inc">+19,200.00<span class="cur">₪</span></span></span><span>הוצאות נטו <span class="num exp">−1,939.705<span class="cur">₪</span></span></span><span>נטו <span class="num inc">+17,260.295<span class="cur">₪</span></span></span><span class="lh">לא כולל העברה פנימית אחת · סכומים מדויקים, בלי עיגול</span></div></section></main></div>
+<aside class="drawer" id="dr" aria-label="פרטי תנועה" role="dialog" aria-modal="false"><header><div style="flex:1;min-width:0"><h2 id="dt" style="font-size:18px;line-height:26px" dir="auto">קפה שמש PAYBOX</h2><div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="num" id="da" style="font-weight:700;font-size:18px">−54.00 ₪</span><span class="lh" id="dp">כאל · כרטיס א׳</span><span id="dap" class="chip">○ ממתין</span></div></div><button class="tr-btn" type="button" aria-label="הקודמת"><svg class="ic mir" aria-hidden="true" ><use href="#i-chev"/></svg></button><button class="tr-btn" type="button" aria-label="הבאה"><svg class="ic mir" aria-hidden="true" ><use href="#i-chev"/></svg></button><button class="tr-btn" id="dx" type="button" aria-label="סגירה"><svg class="ic " aria-hidden="true" ><use href="#i-x"/></svg></button></header><div class="bd"><div class="tabs2" role="tablist"><button role="tab" aria-selected="true">סיווג</button><button role="tab" aria-selected="false">תאריכים</button><button role="tab" aria-selected="false">הערות</button><button role="tab" aria-selected="false">היסטוריה</button></div><div class="field"><label for="dcat">קטגוריה</label><input class="input" id="dcat" value="" placeholder="להקליד אב › תת" autocomplete="off"><div class="lh" style="margin-top:4px">בשימוש לאחרונה: <a href="#">מזון › קפה ומסעדות</a> · <a href="#">בילויים</a></div></div><div class="field"><label id="dfl">דגל מעשר</label><div class="tg" role="group" aria-labelledby="dfl"><button type="button" aria-pressed="false" id="f1">מסומן</button><button type="button" aria-pressed="true" id="f0">לא מסומן</button></div><div class="lh" style="margin-top:4px">כמו בפעם הקודמת בקטגוריה הזו</div></div><div class="note info"><svg class="ic " aria-hidden="true" ><use href="#i-info"/></svg><div><b>מקור הסיווג:</b> <span id="dsrc">אוטומטי: לא מסווג</span> <br><span class="lh">אין צורך בסיבה כשעוברים מ״לא מסווג״.</span></div></div><div class="field"><label for="drs">סיבה <span class="opt">(רשות)</span></label><input class="input" id="drs" placeholder="מופיע רק כשמשנים סיווג אוטומטי" disabled></div><details class="exp"><summary><svg class="ic sm chv" aria-hidden="true" ><use href="#i-chevd"/></svg>ליצור כלל מהסיווג</summary><div class="field"><label for="dkw">מילת מפתח</label><input class="input" id="dkw" value="קפה שמש"><div class="lh" style="margin-top:4px">מתאים ל-<b>6</b> תנועות נוספות</div></div></details></div><footer><button class="btn pri" type="button" disabled aria-describedby="why">לאשר</button><span class="lh" id="why"><svg class="ic sm" aria-hidden="true" ><use href="#i-lock"/></svg> אי אפשר לאשר תנועה שלא סווגה</span><span class="sp"></span><button class="btn ter" type="button" id="dx2">סגירה</button></footer></aside>
+<script>
+(function(){var r=document.documentElement;function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var t=g('cl-theme');if(t)r.setAttribute('data-theme',t);var d=g('cl-dir');if(d)r.dir=d;
+document.getElementById('thm').onclick=function(){var dk=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);var n=dk?'light':'dark';r.setAttribute('data-theme',n);s('cl-theme',n)};
+document.getElementById('dirb').onclick=function(){r.dir=r.dir==='rtl'?'ltr':'rtl';s('cl-dir',r.dir)};
+if(parent!==window){var pv=document.querySelector('.pv');if(pv)pv.style.display='none';
+document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/\.html/.test(h)){e.preventDefault();parent.postMessage({cl:'nav',href:h},'*')}});
+addEventListener('message',function(e){var d=e.data;if(!d||!d.cl)return;if(d.theme)r.setAttribute('data-theme',d.theme);if(d.dir)r.dir=d.dir;if(d.open==='undo'&&window.openUndo)window.openUndo()})}
+document.querySelectorAll('.seg').forEach(function(sg){sg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;sg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true')})});
+document.querySelectorAll('[data-cv]').forEach(function(sg){sg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;document.getElementById(sg.dataset.cv).classList.toggle('t',b.dataset.v==='t')})});
+})();
+
+var tx=document.getElementById('tx'),bulk=document.getElementById('bulk');
+function upd(){var n=tx.querySelectorAll('tbody tr.sel').length;document.getElementById('selc').textContent=n;bulk.hidden=n===0;var all=document.getElementById('all');var tot=tx.querySelectorAll('tbody .rs').length;all.checked=n===tot;all.indeterminate=n>0&&n<tot}
+tx.querySelectorAll('.rs').forEach(function(c){c.addEventListener('change',function(){c.closest('tr').classList.toggle('sel',c.checked);upd()})});
+document.getElementById('all').addEventListener('change',function(e){tx.querySelectorAll('tbody tr').forEach(function(r){r.classList.toggle('sel',e.target.checked);r.querySelector('.rs').checked=e.target.checked});upd()});
+document.getElementById('clr').onclick=function(){tx.querySelectorAll('tbody tr').forEach(function(r){r.classList.remove('sel');r.querySelector('.rs').checked=false});upd()};
+document.querySelectorAll('.qv').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.qv').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true')})});
+document.getElementById('dn').onclick=function(){tx.classList.remove('comfy')};document.getElementById('cm').onclick=function(){tx.classList.add('comfy')};
+tx.querySelectorAll('th button[data-k]').forEach(function(b){b.addEventListener('click',function(){var th=b.closest('th'),k=b.dataset.k,dir=th.getAttribute('aria-sort')==='ascending'?'descending':'ascending';
+ tx.querySelectorAll('th').forEach(function(t){t.setAttribute('aria-sort','none');var u=t.querySelector('use');if(u&&t.querySelector('[data-k]'))u.setAttribute('href','#i-sort')});
+ th.setAttribute('aria-sort',dir);th.querySelector('use').setAttribute('href',dir==='ascending'?'#i-asc':'#i-desc');
+ var map={d:'d',t:'t',c:'c',a:'a'},key=map[k];if(!key)return;var rows=[].slice.call(tx.tBodies[0].rows);
+ rows.sort(function(x,y){var a=x.dataset[key],b=y.dataset[key];if(key==='a'||key==='d'){a=+a;b=+b;return dir==='ascending'?a-b:b-a}return dir==='ascending'?a.localeCompare(b,'he'):b.localeCompare(a,'he')});
+ rows.forEach(function(r){tx.tBodies[0].appendChild(r)})})});
+var dr=document.getElementById('dr');
+function openD(r){document.getElementById('dt').textContent=r.dataset.t;document.getElementById('da').textContent=r.dataset.amt+' ₪';document.getElementById('dp').textContent=r.dataset.prov;
+ var ap=document.getElementById('dap');ap.className='chip'+(r.dataset.ap==='1'?' ok':'');ap.textContent=r.dataset.ap==='1'?'✓ מאושר':'○ ממתין';
+ document.getElementById('dcat').value=r.dataset.c==='לא מסווג'?'':r.dataset.cat;document.getElementById('dsrc').textContent=r.dataset.src;
+ var f=r.dataset.flag==='1';document.getElementById('f1').setAttribute('aria-pressed',f);document.getElementById('f0').setAttribute('aria-pressed',!f);
+ tx.querySelectorAll('tbody tr').forEach(function(x){x.classList.remove('focus')});r.classList.add('focus');dr.classList.add('open')}
+tx.querySelectorAll('.op').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openD(a.closest('tr'))})});
+function closeD(){dr.classList.remove('open')}
+document.getElementById('dx').onclick=closeD;document.getElementById('dx2').onclick=closeD;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeD();if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();document.querySelector('.search input').focus()}});
+dr.querySelectorAll('.tg button').forEach(function(b){b.addEventListener('click',function(){dr.querySelectorAll('.tg button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true')})});
+dr.querySelectorAll('.tabs2 button').forEach(function(b){b.addEventListener('click',function(){dr.querySelectorAll('.tabs2 button').forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true')})});
+upd();
+</script></body></html>
