@@ -25,7 +25,8 @@ docs/
     import-formats.md
   milestones/
     Mn-slug.md
-  risks-and-questions.md
+  risks-and-questions.md       open questions and risks (the owner answers here)
+  risks-and-questions-archive.md   resolved/withdrawn/superseded questions (history)
 ```
 
 ## Document types
@@ -40,7 +41,8 @@ docs/
 | Glossary | Hebrew term, transliteration, English meaning, where used | Living |
 | Import-format notes | Per provider, structure only, synthetic samples | Living |
 | Milestone plan | One end-to-end slice: goal, scope, tasks, done criteria, outcome notes | Outcome notes filled after the milestone |
-| Risks and questions | `Q-NNN`, `R-NNN`, each with owner and what it blocks | Living |
+| Risks and questions | `Q-NNN`, `R-NNN`, each with owner and what it blocks; open items only | Living |
+| Questions archive | Resolved, withdrawn or superseded `Q-NNN` entries, moved unedited, IDs unchanged | Append-only |
 
 ## Where things go
 

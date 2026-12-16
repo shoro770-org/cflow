@@ -8,6 +8,11 @@ Index of "role definition and working style" documents for Claude sessions in th
 | Doc | Role / topic | Status | Last updated |
 |-----|--------------|--------|--------------|
 | [coordinator.md](coordinator.md) | coordinator: sub agent vs sub session, clean context, handoff, prompt template | accepted | 2026-12-16 |
+| [all-roles.md](all-roles.md) | Shared rules for every sub-session: question budget, reporting, no waiting, quality bar | draft | 2026-12-16 |
+| [architect.md](architect.md) | software architect: what it decides vs asks, ADR discipline, testability | draft | 2026-12-16 |
+| [qa.md](qa.md) | QA lead: PRD testability review, test cases, impact selection, data | draft | 2026-12-16 |
+| [ux.md](ux.md) | UX/UI designer: options without flooding the owner, iteration, Hebrew RTL checklist | draft | 2026-12-16 |
+| [owner-communication.md](owner-communication.md) | Owner checklist and the rules sessions follow on receiving the owner's messages | draft | 2026-12-16 |
 
 ## Rules
 - All documentation and guidelines are written in English.
@@ -18,3 +23,5 @@ Index of "role definition and working style" documents for Claude sessions in th
 ## Changelog
 - 2026-12-16: First index (coordinator.md).
 - 2026-12-16: Rewritten in English; added the language rule.
+- 2026-12-16: Added all-roles, architect, qa, ux and owner-communication (drafts).
+- 2026-12-16: coordinator.md extended (4.6, 4.7, answer sheet, question rules).
