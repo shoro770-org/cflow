@@ -87,5 +87,5 @@ Integer thresholds and set-like definitions are deterministic, identical in ever
 ## Consequences
 Two functions (`looseKey`, `classifyPair`) and a pairing routine in `packages/domain/src/identity/adoption`; test vectors above; QA cases assert the table. R-025 stays the residual risk (a wrong pair the owner confirms).
 
-## Critical question (owner)
-Are the defaults acceptable: text must contain at least 6 letters/digits and cover at least 60 percent of the longer text, with exact amount and exact date? Recommendation: yes; stricter would leave more rows to the "new" list, looser would propose riskier pairs (Q-076).
+## Decision owner
+The thresholds are a technical decision of the architect (cheap to change, and every pair needs the owner's confirmation in the preview anyway), so no owner question is asked. Stricter values would leave more rows to the "new" list, looser values would propose riskier pairs; the owner sees the effect in the compatibility check and can ask for a change.

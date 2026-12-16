@@ -47,4 +47,6 @@ QA finding QR-30 (S3) Design hooks needed to test NFR-EXT-01 and NFR-AI-01
 - 2026-12-16: Merged main's owner decisions: Q-025..Q-029 and Q-040 answered (D-050, D-060, D-051, D-052, D-061, D-059) and removed; Q-007 details added; free-language answers allowed.
 - 2026-12-16: Merged main round 3: Q-072 and Q-073 added.
 - 2026-12-16: Architect (migration, recovery, sign-in): ADR 0022 proposals attached to Q-072 and Q-073; new Q-076 (adoption thresholds) and Q-077 (migration specification confirmations).
+- 2026-12-16: Architect sync: Q-031 (answered by D-052, NFR-BAK-01), Q-054 (decided in ADR 0016), Q-061 (decided in ADR 0011), Q-076 and Q-077 (architect decisions, ADR 0021 and migration-spec) removed; Q-072 and Q-073 rewritten with the ADR 0022 options; architect input added to Q-042 and Q-047.
 - 2026-12-16: Owner answers handled: Q-007 and Q-012 (samples received, D-065), Q-042 (postponed, D-066), Q-047 (not V1, D-067), Q-072 (not V1, D-068), Q-073 (accepted, D-069) removed.
+

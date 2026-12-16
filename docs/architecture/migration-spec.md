@@ -83,8 +83,8 @@ Re-run: same rows give the same IDs and are skipped; a changed sheet adds only r
 6. Compatibility check passes for each provider with a sample.
 7. A backup was taken before the migration (automatic) and the restore drill had passed (D-050).
 
-## 12. Owner questions (plain language)
-Q-041 as listed in section 5; plus: (a) rows outside 2026 are reported and not imported (recommended); (b) the migration batch appears in the history and can be undone (recommended); both are Q-077. The legacy "bit"/"paybox" rules question (replace them by the whole-word system rules, D-062) is Q-074. Q-058 is answered by sections 2, 10 and these defaults.
+## 12. Questions and decisions
+Owner input still needed from the real sheet: the Q-041 questions of section 5 (in `product/open-questions.md`) and the [OWNER] blanks above. Decided (no owner question needed): rows dated outside 2026 are reported and not imported (D-011); the migration batch appears in the import history and can be undone as a whole (FR-IMP-10, FR-IMP-13). The legacy "bit"/"paybox" rules question is Q-074 (D-062). Q-058 is answered by sections 2, 10 and these decisions.
 
 ## Changelog
 - 2026-12-16: Initial skeleton (architect), from QA finding QR-26 and the coordinator's request.
