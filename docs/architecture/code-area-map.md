@@ -7,6 +7,7 @@ Maps code paths (project structure of ADR 0012) to the test areas of `docs/qa/te
 
 | Path pattern | Areas | Notes |
 |---|---|---|
+| `packages/domain/src/identity/adoption/**` | ID, MIG | Loose key and pair classification (ADR 0021); adds IMP, HIST, APR; golden |
 | `packages/domain/src/identity/**` | ID | Shared: normalization is also used by rule matching, so add RUL; QA 4.1 adds IMP, HIST, MIG, APR, NEG; golden |
 | `packages/domain/src/money/**` | FULL | Foundation: every number depends on it |
 | `packages/domain/src/dates/**`, `datebasis/**` | DATE | Adds DASH, CHR, XC, MIG, APR, ID; golden |

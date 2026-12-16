@@ -24,7 +24,7 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 | Q-036 | Direct edit that would unclassify an approved row (FR-APR-01) | Refuse: "unapprove first" | Owner | - | - |  |
 | Q-037 | Meaning of first and last transaction of a file (FR-IMP-10) | First and last data rows in file order | Owner | - | - |  |
 | Q-038 | Search order of lists for a credit (FR-RUL-01, FR-IMP-14) | Income list first, then expense list; first match wins | Owner | - | - |  |
-| Q-041 | Legacy sheet: refunds, transfers, totals (FR-MIG-01, FR-MIG-02, R-004) | Owner confirms from the sheet; mapping goes in the migration spec | Owner | Migration spec | [Q-041](#q-041) |  |
+| Q-041 | Legacy sheet: refunds, transfers, totals (FR-MIG-01, FR-MIG-02, R-004); questions in `architecture/migration-spec.md` section 5 | Owner confirms from the sheet; mapping goes in the migration spec | Owner | Migration spec | [Q-041](#q-041) |  |
 | Q-042 | Concurrency and stale preview (QR-09) | Confirming recomputes duplicates at commit and never leaves two rows with one ID; a concurrent edit of the same transaction is rejected as stale or both changes are audited in order | Owner | - | - |  |
 | Q-043 | Charity widget and charts versus filters (QR-10, P-08, Q-UX-09, OQ-8) | Original date, not narrowed by filters; visible label; 6 context months for chart (b) | Owner | - | [Q-043](#q-043) |  |
 | Q-044 | Category kind versus type; charity category identity (QR-11) | Fixed internal marker; no ma'aser flag on it | Owner | - | [Q-044](#q-044) |  |
@@ -47,6 +47,10 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 | Q-061 | Design hooks to test NFR-EXT-01 and NFR-AI-01 (QR-30) | Action registry, test hook to deny an action, outbound host allow-list in the design | Architect | - | - |  |
 | Q-062 | Validation gaps (QR-31) | One line each; amount, description, direction, ID immutable | Owner | - | [Q-062](#q-062) |  |
 | Q-063 | "Flags" versus one ma'aser flag (P-13, Q-UX-14) | Only the ma'aser flag in V1 | Owner | Q-UX-14 | - |  |
+| Q-072 | Recovery targets: lose at most about a day of manual work, back within about 4 hours; export also after every import (ADR 0022) | Option A: RPO 24 h, RTO 4 h, backup after each import; alternatives: export every 6 h, or pay for 7-day restore | Owner | NFR-BAK-01 numbers | - |  |
+| Q-073 | Session lifetime and re-sign-in for sensitive actions with Google sign-in (ADR 0022) | Option B: 8 hours idle, 30 days absolute, re-sign-in within 15 minutes for sensitive actions | Owner | NFR-AUTH-01 numbers | - |  |
+| Q-074 | Adoption step text comparison: at least 6 letters/digits and 60 percent coverage, exact amount and date (ADR 0021) | Accept as written | Owner | M8-06 | - |  |
+| Q-075 | Migration specification owner confirmations: rows outside 2026 reported not imported; legacy bit/paybox rules replaced by the whole-word system rules; migration batch visible and undoable (`architecture/migration-spec.md` section 12) | Yes to all three | Owner | M8-00 | - |  |
 
 ## Details (context for the marked questions)
 
@@ -122,7 +126,7 @@ These entries repeat a row of the answer sheet above and add the context that di
 - R-022: Free-tier cold starts (about one minute) and spin-down can annoy users or lose an upload preview. Mitigation: paid fallback, short previews (ADR 0002, 0006).
 - R-023: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Branch protection and required checks are also unavailable there. Mitigation: no production secret in GitHub, owner-only merges as a process rule, production deployed only by the owner's deploy button (ADR 0005, 0014).
 - R-024: Dependence on two Google accounts for sign-in. Mitigation: allow-list managed in the app, break-glass through the host's setting (ADR 0004).
-- R-025: The adoption step could pair legacy rows with the wrong provider rows. Mitigation: exact amount and date required, loose text match only as a proposal, side-by-side confirmation, audited rekey (ADR 0013).
+- R-025: The adoption step could pair legacy rows with the wrong provider rows. Mitigation: exact amount and date required, loose text match with fixed thresholds only as a proposal, ambiguous groups need per-row choice, side-by-side confirmation, audited rekey (ADR 0013, 0021).
 - R-026: Free GitHub Actions allowance (a dollar amount, about 2,000 Linux minutes per month) could run out with three-engine end-to-end runs. Mitigation: test impact selection, FULL only before merge, nightly drops to weekly first (ADR 0020).
 - R-027: Exact arithmetic with long decimals can confuse readers. Mitigation: display option A and a shared formatter (ADR 0015).
 - R-028: No staging copy in V1 (D-060): a bad release is first seen in production. Mitigation: production-like CI job with migration rehearsal, backup and control-total check around every release, owner acceptance checklist, rollback to the previous image, small releases (ADR 0014).
@@ -137,3 +141,4 @@ These entries repeat a row of the answer sheet above and add the context that di
 - 2026-12-16: Architect round 2 merged with the tidy-up: Q-025..Q-029, Q-034, Q-039, Q-040 and the new Q-064..Q-070 resolved by the owner and moved to the archive; R-010 reworded; R-020..R-027 added.
 - 2026-12-16: Architect follow-up for D-060/D-061: Q-071 and R-028 added; R-023 amended.
 - 2026-12-16: Q-071 resolved and archived; Q-049 wording changed from staging to the production-like CI job (architect).
+- 2026-12-16: Architect (migration, recovery, sign-in): Q-072..Q-075 added; Q-041 points to the migration specification skeleton; R-025 mentions ADR 0021.

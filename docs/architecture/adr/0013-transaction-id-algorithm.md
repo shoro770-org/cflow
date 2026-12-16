@@ -215,6 +215,8 @@ Installment rows (ADR 0019) need the extras `installment = n/N`, which legacy ro
 
 Owner confirmation (2026-12-16): the adoption step and the owner-run compatibility check are accepted (Q-070).
 
+See also ADR 0021 (the exact matching rules of the adoption step and the compatibility check).
+
 ## Test additions
 Scenarios S11 to S14 in `id-test-vectors.md`: legacy row equal after normalization dedupes by ID; legacy row differing by prefix is proposed for adoption and after confirmation the next import dedupes by ID; rejected adoption inserts a new row; adoption of k identical legacy rows pairs one to one.
 

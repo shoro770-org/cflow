@@ -47,6 +47,8 @@ Fallback if the owner dislikes depending on Google: B (own password + TOTP), kep
 ### Design if B is chosen
 argon2id passwords (minimum 12 characters), login throttling, mandatory TOTP with encrypted seed and backup codes, invite link without email, reset of the other user's password by the other user (audited) and owner recovery through the host console; sessions, CSRF and Actions as above.
 
+See also ADR 0022 (session lifetime, transport and throttling values, proposed defaults).
+
 ## Consequences
 The mock provider and the compiled-out dev sign-in are part of F-04. Google may change its console or terms; the allow-list and session layer stay ours, so switching to B or adding passkeys later changes only the sign-in step. Q-027 is replaced by the Google question below.
 
