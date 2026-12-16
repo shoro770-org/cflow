@@ -582,3 +582,110 @@ Owner's answer: The Amex provider is unused: not for version 1 and not in the fo
 Basis: owner, explicit
 Rationale / consequences: Resolves the open point of D-065 (whether Amex remains a V1 provider) and withdraws Q-078. PRD section 3.1, section 7, glossary; QA, UX and architecture documents to be aligned by their owners.
 
+### D-072: Data policy for sessions
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: Claude sessions only ever see invented data; the real 2026 history is loaded by the owner through an in-app upload; only small anonymized sample exports are shared for building templates.
+Critical question: Q-030.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: NFR-PRIV-02, ADR 0005, ADR 0017.
+
+### D-073: Import file handling, identity text and first-period details
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: Files of at least 10 MB and 20,000 rows are accepted; CSV encoding is detected (byte-order mark, then strict UTF-8, then Windows-1255); an upload is held at most 15 minutes. The first and last transaction of a file are the first and last data rows in file order, and the export time is stored as written. Descriptions are normalized by one fixed procedure (ADR 0013), the same for the ID, search and rule matching. The first tracked charity period is the month of the earliest transaction.
+Critical question: Q-037, Q-045, Q-046, Q-057.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-IMP-10, FR-IMP-12, FR-IMP-15, FR-CHR-10.
+
+### D-074: Rule and approval semantics
+Status: accepted   Date: 2026-12-16
+Area: classification
+Decision: Credits are matched against the income list first and then the expense list, first match winning (D-043). Rule edits never change existing transactions; clearing a manual mark re-classifies at once and is audited; a flag-only manual change marks the row manual; precedence is manual, then approved, then unchanged. An approved transaction is never unclassified: a direct edit that would unclassify it is refused (unapprove first). The seeded payment-app rule carries a system-rule label, and moving or deleting it needs an explicit confirmation.
+Critical question: Q-036, Q-038, Q-051, Q-052.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-RUL-01, FR-RUL-03, FR-RUL-04, FR-RUL-05, FR-RUL-09, FR-RUL-11, FR-APR-01, FR-APR-06, BR-37. Whether users may mark their own rules as whole word is Q-074.
+
+### D-075: Undo of an import: later files and any time
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: The undo warning also says how many of the batch's rows were present in later files (skipped there as duplicates) and lists effective-date overrides individually. Any batch can be undone at any time; an undone batch cannot be undone again.
+Critical question: Q-050.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-IMP-13, BR-38; refines D-021.
+
+### D-076: Identity of the charity category
+Status: accepted   Date: 2026-12-16
+Area: charity
+Decision: The charity category is identified by a fixed internal marker, not by name; it carries no ma'aser flag; a debit cannot be moved into an income-side category; a credit follows D-043.
+Critical question: Q-044.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-CAT-03, FR-CHR-05.
+
+### D-077: History view and restore action in V1
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: V1 has a history view of audited changes and a restore action for a single previous value, and the audit covers rules, categories, templates, settings, opening balances, accounts, import commits and undo, and sign-in and user-management events; audit entries survive an import undo.
+Critical question: Q-048.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-HIS-01, FR-HIS-02, NFR-AUD-01. The UX question of an undo toast stays in the UX file.
+
+### D-078: Date semantics and the session
+Status: accepted   Date: 2026-12-16
+Area: dashboard
+Decision: Transaction dates are calendar dates without a time or time zone. An effective date must lie within 12 months before or after the original date. The per-view date-basis choice is remembered until the user signs out.
+Critical question: Q-055.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-DATE-01, FR-DATE-04.
+
+### D-079: Accounts and cards are managed items
+Status: accepted   Date: 2026-12-16
+Area: settings
+Decision: Each bank account and card is a managed item with a nickname, provider, active flag and optional opening balance, created from the first import that carries a new identifier; no merging in V1; account and card numbers are never displayed.
+Critical question: Q-056.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-MGT-07, FR-SET-06.
+
+### D-080: Migration details and validation rules
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: The owner loads the legacy history through the in-app upload; the migration specification defines the details (duplicate rules, re-run policy, whether the migration batch appears in the history, rows outside 2026). Amount, description, direction, original date and ID of a stored transaction cannot be edited; the other value limits are validation rules of the design.
+Critical question: Q-058, Q-062.
+Owner's answer: Approved the recommended default.
+Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
+Rationale / consequences: FR-MIG-01, FR-IMP-08. The architecture's own confirmations are Q-077.
+
+### D-081: Whole-word mode is a per-rule switch
+Status: accepted   Date: 2026-12-16
+Area: classification
+Decision: Every rule has a whole-word switch, off by default for new rules; the seeded payment-app rule is in whole-word mode (D-062). The user can switch the mode on or off for any rule.
+Critical question: May the user also mark their own rules as whole word (Q-074, part 1)?
+Owner's answer: Accepted the proposal.
+Basis: owner, explicit
+Rationale / consequences: FR-RUL-02, FR-RUL-03. Refines D-005 and D-062.
+
+### D-082: Legacy payment-app rules are replaced on migration
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: The legacy sheet's own payment-app rules (the keywords "bit" and "paybox", plain substrings) are not migrated as they are: they are replaced by the seeded whole-word rule, and the replacement is listed in the clean-up report. Every other rule migrates as it is.
+Critical question: What happens on migration to the legacy payment-app rules, which are plain substrings (Q-074, part 2)?
+Owner's answer: Accepted the recommendation.
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-03. Refines D-012 (migrate as editable) with one exception.
+
+### D-083: Legacy rows of a dropped provider are migrated as history
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: Legacy rows of a provider that is no longer a provider (the American Express rows in the 2026 sheet, D-071) are migrated like every other row, as history: the provider label stays, there is no template and no future import.
+Critical question: Migrate the legacy rows of the dropped provider, or leave them out (Q-079)?
+Owner's answer: Option a: migrate them as history.
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-01, D-012, D-071.
