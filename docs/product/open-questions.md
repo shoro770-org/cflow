@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-16
 Owner: product/PRD owner
 
-Waiting for owner: 19
+Waiting for owner: 20
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
@@ -29,6 +29,7 @@ Waiting for owner: 19
 | Q-058 | Migration details (QR-26, P-11) | Define in the migration spec; owner loads via in-app upload | Migration spec | [Q-058](#q-058) | |
 | Q-062 | Validation gaps (QR-31) | One line each; amount, description, direction, ID immutable | - | [Q-062](#q-062) | |
 | Q-074 | May you also mark your own rules as "whole word", and what happens on migration to the legacy sheet's own "bit"/"paybox" rules, which are plain substrings (FR-RUL-02, FR-MIG-03, D-062)? | Yes, a per-rule "whole word" option; on migration the legacy payment-app rules are replaced by the seeded whole-word rule and listed in the clean-up report | Migration spec; rules screen | [Q-074](#q-074) | |
+| Q-078 | Is Amex still a V1 provider, now that no Amex sample is needed (D-065)? | Yes: Amex stays a V1 provider; its template is built and checked at the first real import preview (FR-IMP-04) | Amex template | [Q-078](#q-078) | |
 
 ## Details
 
@@ -182,7 +183,11 @@ QA finding QR-31 (S4) Validation gaps
 ### Q-074
 The two seeded payment-app keywords now match whole words only (D-062). Two things are not decided. (1) Whether you may also mark your own rules as whole word; recommended yes, a simple per-rule switch, off by default. (2) The legacy sheet probably has its own "bit" and "paybox" rules; they are plain substrings and would still catch words such as "orbit", and migration transfers rules as they are (FR-MIG-03, D-012). Recommended: replace the legacy payment-app rules with the seeded whole-word rule and list the replacement in the clean-up report; every other rule migrates as it is. Blocks the migration specification.
 
+### Q-078
+The owner earlier decided that all six providers are in V1 (D-010, D-070) and later said no Amex sample is needed and to remove Amex from the sample list (D-065). I read this as: Amex stays a V1 provider, with no sample requested; the first real Amex file is shown in the import preview and the template is edited until it is right (FR-IMP-04). The other reading, that Amex is dropped from V1, would remove it from the providers list, the templates and the tests. Please answer yes or no.
+
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
 - 2026-12-16: Q-034 answered (D-058) and removed; free-language answers allowed.
 - 2026-12-16: Merged main round 3: Q-051 narrowed (D-062); Q-074 added.
+- 2026-12-16: Q-078 added (Amex status after D-065).
