@@ -6,7 +6,7 @@
 2. PRD: `product/PRD.md` (what the product does, requirements, business rules)
 3. Architecture overview: `architecture/overview.md` (current shape of the system)
 
-Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md).
+Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All docs are written in English.
 
 ## Index
 

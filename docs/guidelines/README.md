@@ -1,18 +1,20 @@
-# Guidelines: תפקידים וצורת עבודה
+# Guidelines: roles and working style
 Status: accepted
 Date: 2026-12-16
 Owner: coordinator
 
-אינדקס מסמכי "הגדרת תפקיד וצורת עבודה" לסשנים של Claude בפרויקט. כל מסמך מגדיר איך תפקיד מסוים מתנהג. מסמכים חדשים נוספים לטבלה.
+Index of "role definition and working style" documents for Claude sessions in this project. Each document defines how one role behaves. New documents are added to the table.
 
-| Doc | תפקיד / נושא | Status | Last updated |
+| Doc | Role / topic | Status | Last updated |
 |-----|--------------|--------|--------------|
-| [coordinator.md](coordinator.md) | coordinator: sub agent/session, קונטקסט נקי, handoff, תבנית פרומפט | accepted | 2026-12-16 |
+| [coordinator.md](coordinator.md) | coordinator: sub agent vs sub session, clean context, handoff, prompt template | accepted | 2026-12-16 |
 
-## כללים
-- מבנה ושמות לפי [../CONVENTIONS.md](../CONVENTIONS.md): שם קובץ באנגלית באותיות קטנות, header block, changelog.
-- מסמך חדש: הוסף שורה לטבלה כאן ושורה ב-[../README.md](../README.md).
-- אל תשכפל כאן החלטות מוצר או שאלות פתוחות: הן ב-`decisions/log.md` וב-`risks-and-questions.md`.
+## Rules
+- All documentation and guidelines are written in English.
+- Structure and naming follow [../CONVENTIONS.md](../CONVENTIONS.md): lowercase English file names, header block, changelog.
+- A new document: add a row to the table here and a row in [../README.md](../README.md).
+- Do not duplicate product decisions or open questions here; they live in `decisions/log.md` and `risks-and-questions.md`.
 
 ## Changelog
-- 2026-12-16: אינדקס ראשון (coordinator.md).
+- 2026-12-16: First index (coordinator.md).
+- 2026-12-16: Rewritten in English; added the language rule.

@@ -1,9 +1,10 @@
-# cflow: הנחיות לסשן Claude
+# cflow: guidance for Claude sessions
 
-פרויקט תכנון (עדיין בלי קוד): מערכת הוצאות/הכנסות משפחתית, UI בעברית (RTL).
+Planning phase (no code yet): a household income/expense dashboard; the UI is Hebrew (RTL).
 
-- התחל מ-`docs/README.md` (אינדקס) ומ-`docs/CONVENTIONS.md` (כללי תיעוד, כולל sensitive data: אסור נתונים אמיתיים).
-- הנחיות תפקיד וצורת עבודה: `docs/guidelines/README.md`.
-- אם אתה ה-**coordinator** (מתאם sub sessions/agents): קרא `docs/guidelines/coordinator.md` לפני כל פעולה.
-- החלטות: `docs/decisions/log.md`. שאלות וסיכונים: `docs/risks-and-questions.md`.
-- לפני commit על docs: `scripts/check-docs-sensitive.sh` (חייב להדפיס `ok`).
+- All documentation and guidelines are written in English.
+- Start from `docs/README.md` (index) and `docs/CONVENTIONS.md` (doc rules, including the sensitive-data rule: no real data).
+- Role and working-style guidelines: `docs/guidelines/README.md`.
+- If you are the **coordinator** (you coordinate sub sessions/agents): read `docs/guidelines/coordinator.md` before acting.
+- Decisions: `docs/decisions/log.md`. Questions and risks: `docs/risks-and-questions.md`.
+- Before committing docs: `scripts/check-docs-sensitive.sh` must print `ok`.

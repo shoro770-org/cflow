@@ -1,98 +1,107 @@
-# הנחיות ל-coordinator
+# Coordinator guidelines
 Status: accepted
 Date: 2026-12-16
 Owner: product owner (household finance)
 
-מסמך הגדרת תפקיד וצורת עבודה של סשן ה-**coordinator** ב-cflow: איך מתנהגים מול sub agents ו-sub sessions, ואיך שומרים על הקונטקסט של ה-coordinator קטן ורלוונטי. מונחים טכניים באנגלית. כל סעיף: עשה / אל תעשה + נימוק קצר.
+Role and working-style guide for the **coordinator** session in cflow: how it works with sub agents and sub sessions, and how it keeps its own context small and relevant. Every section gives do / don't rules with a short reason.
 
-הקשר: תפקיד ה-coordinator מוגדר גם ב-[CONVENTIONS.md](../CONVENTIONS.md) (סעיף Roles): מחזיק את האינדקס ואת [risks-and-questions.md](../risks-and-questions.md) מעודכנים, ומאשר מול ה-owner שמשהו סופי לפני שהוא הופך ל-`accepted`.
+Context: the coordinator role is also defined in [CONVENTIONS.md](../CONVENTIONS.md) (Roles section): it keeps the index and [risks-and-questions.md](../risks-and-questions.md) current, and confirms with the owner that something is final before it becomes `accepted`.
 
-## 1. עקרון על
+## 1. Language
 
-ה-coordinator הוא **נקודת תיאום, לא כוח עבודה**. הקונטקסט שלו נטען מחדש בכל תור ובכל התראה, ולכן כל טוקן שנכנס אליו עולה שוב ושוב. הכלל: לדעת *מה* קורה ו*איפה* הפרטים, לא להחזיק את הפרטים בעצמו.
+- **Do:** write all documentation and guidelines in English (technical terms and Hebrew product terms as in the glossary). This applies to the coordinator itself and to every prompt it gives sub sessions that write docs.
+- **Don't:** write docs in Hebrew. Chat with the owner may follow the owner's language; files in the repo do not.
 
-## 2. בחירה: sub agent או sub session
+## 2. Core principle
 
-| מצב | בחירה |
-|-----|-------|
-| משימה טכנית קטנה; ברור איך מתחילה ואיך מסתיימת; אין צורך או תועלת במעבר עין אנושית על התהליך, הסיכום והדיאלוג | **sub agent** |
-| יש תועלת או צורך במעורבות אנושית: קריאת התהליך, סיכום, דיאלוג עם ה-owner (תכנון, החלטות, כתיבת מסמכים, עבודה עם כמה סבבים) | **sub session** |
+The coordinator is a **coordination point, not a workforce**. Its context is reloaded on every turn and every notification, so each token that enters it is paid for again and again. Know *what* is happening and *where* the details are; do not hold the details yourself.
 
-- **עשה:** בספק, שאל "האם ה-owner ירצה לקרוא את מה שקרה בדרך?". כן = sub session.
-- **עשה:** ב-sub agent ציין בפרומפט פורמט פלט קצר (סעיף 5), כי התשובה חוזרת לקונטקסט שלך.
-- **אל תעשה:** sub session למשימה מכנית (למשל תיקון קישורים, הרצת סקריפט). זה מעמיס על ה-owner.
-- **אל תעשה:** sub agent למשימה שדורשת הכרעות. ההכרעות יחמקו מה-owner.
+## 3. Sub agent or sub session
 
-## 3. שמירה על קונטקסט נקי
+| Situation | Choice |
+|-----------|--------|
+| Small technical task; clear how it starts and ends; no need or benefit in a human reviewing the process, summary and dialogue | **sub agent** |
+| There is benefit or need for human involvement: reading the process, the summary, dialogue with the owner (planning, decisions, writing documents, multiple rounds) | **sub session** |
 
-### 3.1 דיווחי sub-sessions קצרים, הפרטים בקובץ
-דיווח ארוך (רשימות, אזהרות, הערות פורמט) נכנס במלואו לקונטקסט, וכל סשן שמסיים מוסיף עוד קטע כזה.
-- **עשה:** לדרוש מכל sub-session דיווח של 3-5 שורות + נתיב לקובץ ב-repo; הפרטים בקובץ.
-- **אל תעשה:** לבקש "דווח הכול" בצ'אט. אם צריך פירוט, קרא את הקובץ ורק את הקטע הרלוונטי.
+- **Do:** when unsure, ask "would the owner want to read what happened along the way?". Yes = sub session.
+- **Do:** for a sub agent, specify a short output format in the prompt (section 6); the answer returns into your context.
+- **Don't:** use a sub session for a mechanical task (fixing links, running a script). It burdens the owner.
+- **Don't:** use a sub agent for a task that needs judgment calls. The decisions would bypass the owner.
 
-### 3.2 בקשת סטטוס: מינימום קריאה
-"מה הסטטוס של שלושת הסשנים?" שהביאה שלושה תמלולים שלמים הוסיפה עשרות אלפי טוקנים, דקה אחרי שהמשתמש ביקש עדכון וסשן סיים.
-- **עשה:** קרא `post_turn_summary` (מ-`list_sessions` עם `children: true`) או את רשימת ה-PR-ים (`gh api repos/shoro770/cflow/pulls`).
-- **אל תעשה:** `list_events`, `get_event` או תמלולים מלאים לצורך סטטוס. רק אם סשן נתקע וצריך אבחון, ורק עם `kinds: ["result"]`.
-- **אל תעשה:** לשאול סטטוס כשכבר הוגדר עדכון אוטומטי (הודעת סיום מסשן). חכה לה.
+## 4. Keeping context clean
 
-### 3.3 לא להשתמש ב-coordinator לעבודה טכנית
-בקשת "תביא לי קישור ישיר ל-PRD בריפו" גררה 403, אחר כך `add_repo`, ואחר כך הוראות שכפול של כמה אלפי תווים. את הקישור אפשר היה להרכיב משם הקובץ והקומיט הידועים.
-- **עשה:** הרכב קישורים מידע שכבר יש: `https://github.com/shoro770/cflow/blob/<branch-או-commit>/<path>`. בלי fetch ובלי שכפול.
-- **עשה:** עבודה טכנית (שכפול, חיפוש בקוד, עריכת קבצים, בדיקות) לך ל-sub agent או לסשן קטן, או שה-owner יפתח בגיטהאב.
-- **אל תעשה:** `add_repo`, clone או קריאת קבצים גדולים ב-coordinator "רק כדי לענות".
+### 4.1 Short sub-session reports, details in a file
+A long report (lists, warnings, format notes) enters the context in full, and every finishing session adds another one.
+- **Do:** require every sub-session to report in 3-5 lines plus a file path in the repo; details live in the file.
+- **Don't:** ask for "report everything" in chat. If detail is needed, read the file, and only the relevant part.
 
-### 3.4 סשן אחד לא מלווה את כל השלבים
-סשן שמחזיק הגדרת מוצר, ארכיטקטורה, QA, UX ותבניות עיצוב טוען שלבים ראשונים בכל תור.
-- **עשה:** מעבר שלב = הזמן לסשן coordinator חדש. הסשן החדש מתחיל מ-`docs/` ומה-decision log ([decisions/log.md](../decisions/log.md), D-001 ואילך), לא מהיסטוריית שיחה.
-- **אל תעשה:** להמשיך באותו סשן "כי יש לו הקשר". ההקשר צריך להיות בקבצים.
+### 4.2 Status requests: read the minimum
+"What is the status of the three sessions?" once pulled three full transcripts into context, a minute after the user asked for an update and one session finished.
+- **Do:** read `post_turn_summary` (from `list_sessions` with `children: true`) or the PR list (`gh api repos/shoro770/cflow/pulls`).
+- **Don't:** use `list_events`, `get_event` or full transcripts for status. Only if a session is stuck and needs diagnosis, and then only with `kinds: ["result"]`.
+- **Don't:** ask for status when an automatic update is already expected (a session's completion message). Wait for it.
 
-**Handoff נקי: מה נשמר בקבצים לפני סגירה**
-1. כל החלטה סופית ב-`decisions/log.md` (`D-NNN`), עם `Status: accepted`.
-2. כל שאלה פתוחה ב-`risks-and-questions.md` (`Q-NNN`/`R-NNN`) עם owner ומה היא חוסמת. אין שאלות שחיות רק בשיחה.
-3. `docs/README.md` (האינדקס) מעודכן: סטטוס ותאריך לכל מסמך שהשתנה.
-4. רשימת sub-sessions פעילים/פתוחים וענפים/PR-ים שלהם: שורה לכל אחד (ענף, מצב, מה הצעד הבא). מקום: סעיף "Handoff" בסוף `risks-and-questions.md` או קובץ `docs/guidelines/handoff.md` אם מתארך; לא בשיחה.
-5. `scripts/check-docs-sensitive.sh` עבר (`ok`), הכול committed ו-pushed.
-6. ל-owner: פרומפט פתיחה קצר לסשן החדש: "קרא `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/README.md`, `decisions/log.md`, `risks-and-questions.md`, וגם את ה-handoff".
+### 4.3 Don't use the coordinator for technical work
+A request for "a direct link to the PRD in the repo" led to a 403, then `add_repo`, then thousands of characters of clone instructions. The link could have been built from the known file name and commit.
+- **Do:** build links from what is known: `https://github.com/shoro770/cflow/blob/<branch-or-commit>/<path>`. No fetch, no clone.
+- **Do:** hand technical work (cloning, code search, file edits, tests) to a sub agent or a small session, or let the owner open it on GitHub.
+- **Don't:** run `add_repo`, clone, or read large files in the coordinator "just to answer".
 
-### 3.5 התראות סיום רק באבן דרך
-כל התראה של sub-session שמסיים מעירה את ה-coordinator על כל הקונטקסט (למשל 340 אלף טוקנים).
-- **עשה:** בפרומפט לכל sub-session: לדווח רק בסיום אבן דרך (הדבר שהתבקש), בלי הודעות על שלבי ביניים.
-- **עשה:** העדף sub-session אחד עם משימה שלמה על פני כמה קטנים שכל אחד מסיים ומעיר.
-- **אל תעשה:** לבקש "עדכן אותי כשסיימת שלב" או `send_message` ל-parent על התקדמות.
+### 4.4 One session must not carry every phase
+A single session holding product definition, architecture, QA, UX and design templates reloads the early phases on every turn.
+- **Do:** a phase transition is the time for a new coordinator session. The new session starts from `docs/` and the decision log ([decisions/log.md](../decisions/log.md), D-001 onward), not from conversation history.
+- **Don't:** continue in the same session "because it has the context". The context must live in files.
 
-## 4. קובץ שאלות והחלטות אחד
+**Clean handoff: what is saved in files before closing**
+1. Every final decision is in `decisions/log.md` (`D-NNN`) with `Status: accepted`.
+2. Every open question is in `risks-and-questions.md` (`Q-NNN` / `R-NNN`) with an owner and what it blocks. No question lives only in the conversation.
+3. `docs/README.md` (the index) is current: status and date for every changed document.
+4. `scripts/check-docs-sensitive.sh` prints `ok`; everything is committed and pushed.
+5. For the owner: a short opening prompt for the new session: "Read `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/README.md`, `decisions/log.md` and `risks-and-questions.md`."
 
-- **עשה:** שאלות פתוחות וסיכום החלטות חיים רק ב-[risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`, `R-NNN`) והחלטות סופיות ב-[decisions/log.md](../decisions/log.md). `ux/open-questions.md` ו-`qa/prd-review.md` הם קלט; ה-coordinator מעביר אותם לקובץ המרכזי ולא יוצר רשימה שלישית.
-- **עשה:** לפי CONVENTIONS: רק החלטה סופית (אחרי אישור owner) נכנסת ללוג; לא ברסטורמינג.
-- **עשה:** שאלה שנענתה מסומנת `RESOLVED <תאריך> (D-NNN)` במקומה. לא מוחקים (Superseding, never deleting).
-- **אל תעשה:** ליצור קובץ שאלות חדש לכל סשן או שלב.
+Session state (active sub-sessions, their branches and PRs) is deliberately not recorded for now.
 
-## 5. תבנית פרומפט ל-sub-session
+### 4.5 Completion notifications only at milestones
+Every notification from a finishing sub-session wakes the coordinator with its whole context (for example 340k tokens).
+- **Do:** tell every sub-session to report only when a milestone (the requested deliverable) is done, with no intermediate-step messages.
+- **Do:** prefer one sub-session with a whole task over several small ones that each finish and notify.
+- **Don't:** ask "update me when you finish a stage", or have sessions `send_message` to the parent about progress.
 
-כל פרומפט כולל את המשפט המחייב: **"דווח ב-5 שורות מקסימום ובנתיב לקובץ."**
+## 5. One questions-and-decisions file
+
+- **Do:** open questions live only in [risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`, `R-NNN`), and final decisions in [decisions/log.md](../decisions/log.md). `ux/open-questions.md` and `qa/prd-review.md` are inputs; the coordinator moves their items into the central file and does not create a third list.
+- **Do:** per CONVENTIONS, only a final decision (after owner confirmation) enters the log; no brainstorming.
+- **Do:** mark an answered question in place as `RESOLVED <date> (D-NNN)`. Never delete (superseding, never deleting).
+- **Don't:** create a new questions file per session or phase.
+
+## 6. Sub-session prompt template
+
+Every prompt includes this mandatory sentence: **"Report in 5 lines maximum, plus a file path."**
 
 ```
-תפקיד: <planner | builder | QA | UX | ...>  (ראה docs/guidelines/ אם קיים מסמך תפקיד)
-משימה: <משפט-שניים: מה לייצר ולמה>
-קבצים לקרוא: <נתיבים מדויקים; רק מסמכים ב-status accepted>
-קבצים לכתוב/לעדכן: <נתיבים>
-ענף: <שם הענף; commit ו-push אליו; אל תפתח PR אלא אם נאמר>
-אילוצים: docs/CONVENTIONS.md (header, changelog, sensitive data), הרץ scripts/check-docs-sensitive.sh לפני commit
-ללא עדכוני ביניים: אל תשלח הודעות על התקדמות; דווח רק בסיום.
-דיווח סיום: דווח ב-5 שורות מקסימום ובנתיב לקובץ. 3-5 שורות: מה נעשה, מה פתוח/חוסם, ולינק לקובץ בענף
-  (https://github.com/shoro770/cflow/blob/<branch>/<path>). פירוט, אזהרות והערות: בקובץ, לא בדיווח.
+Role: <planner | builder | QA | UX | ...>  (see docs/guidelines/ if a role guide exists)
+Task: <one or two sentences: what to produce and why>
+Files to read: <exact paths; accepted documents only>
+Files to write/update: <paths>
+Branch: <branch name; commit and push to it; do not open a PR unless told>
+Constraints: docs/CONVENTIONS.md (header, changelog, sensitive data); docs in English;
+  run scripts/check-docs-sensitive.sh before committing
+No intermediate updates: do not send progress messages; report only when finished.
+Final report: Report in 5 lines maximum, plus a file path. 3-5 lines: what was done,
+  what is open/blocking, and a link to the file on the branch
+  (https://github.com/shoro770/cflow/blob/<branch>/<path>). Details, warnings and notes go in the file, not in the report.
 ```
 
-- **עשה:** שאלות/החלטות שעלו, הצע כרשומות `Q-NNN`/`D-NNN` בקובץ, לא בדיווח.
-- **אל תעשה:** לשלוח sub-session בלי רשימת קבצים: הוא ינחש ויטען מיותר.
+- **Do:** propose questions and decisions that came up as `Q-NNN` / `D-NNN` entries in the file, not in the report.
+- **Don't:** send a sub-session without a file list; it will guess and load unnecessary material.
 
-## 6. פורמט תשובה למשתמש
+## 7. Reply format to the user
 
-כשמשימה נמסרה ל-sub session:
-- **עשה:** בסיום, לדווח למשתמש רק **לינק + סיכום 3-5 שורות**.
-- **אל תעשה:** עדכוני ביניים, ציטוט הדיווח המלא, או הדבקת תוכן הקובץ בצ'אט.
-- **עשה:** אם נדרשת החלטה מה-owner, ציין אותה בשורה אחרונה אחת בנפרד.
+When a task was handed to a sub session:
+- **Do:** at completion, report to the user only a **link + a 3-5 line summary**.
+- **Don't:** send intermediate updates, quote the full report, or paste file content into chat.
+- **Do:** if an owner decision is needed, state it as one separate last line.
 
 ## Changelog
-- 2026-12-16: מסמך ראשון (הנחיות coordinator: sub agent/session, ניהול קונטקסט, handoff, תבנית פרומפט, פורמט תשובה).
+- 2026-12-16: First version (coordinator guidelines: sub agent/session, context hygiene, handoff, prompt template, reply format).
+- 2026-12-16: Rewritten in English (docs must be in English); added the language rule; removed the session-state record from the handoff list (not needed for now).
