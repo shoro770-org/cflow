@@ -1,0 +1,10 @@
+# cflow: guidance for Claude sessions
+
+Planning phase (no code yet): a household income/expense dashboard; the UI is Hebrew (RTL).
+
+- All documentation and guidelines are written in English.
+- Start from `docs/README.md` (index) and `docs/CONVENTIONS.md` (doc rules, including the sensitive-data rule: no real data).
+- Role and working-style guidelines: `docs/guidelines/README.md`.
+- If you are the **coordinator** (you coordinate sub sessions/agents): read `docs/guidelines/coordinator.md` before acting.
+- Decisions: `docs/decisions/log.md`. Questions and risks: `docs/risks-and-questions.md`.
+- Before committing docs: `scripts/check-docs-sensitive.sh` must print `ok`.

@@ -1,0 +1,20 @@
+# Guidelines: roles and working style
+Status: accepted
+Date: 2026-12-16
+Owner: coordinator
+
+Index of "role definition and working style" documents for Claude sessions in this project. Each document defines how one role behaves. New documents are added to the table.
+
+| Doc | Role / topic | Status | Last updated |
+|-----|--------------|--------|--------------|
+| [coordinator.md](coordinator.md) | coordinator: sub agent vs sub session, clean context, handoff, prompt template | accepted | 2026-12-16 |
+
+## Rules
+- All documentation and guidelines are written in English.
+- Structure and naming follow [../CONVENTIONS.md](../CONVENTIONS.md): lowercase English file names, header block, changelog.
+- A new document: add a row to the table here and a row in [../README.md](../README.md).
+- Do not duplicate product decisions or open questions here; they live in `decisions/log.md` and `risks-and-questions.md`.
+
+## Changelog
+- 2026-12-16: First index (coordinator.md).
+- 2026-12-16: Rewritten in English; added the language rule.

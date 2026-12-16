@@ -49,6 +49,10 @@ docs/
 - Meaning of a Hebrew term: glossary.
 - Unsure: decision log; promote to an ADR only if it is technical and costly to reverse.
 
+## Language
+
+All documentation and guidelines are written in English (Hebrew product terms are explained in the glossary). Chat with the owner may use another language; files in the repo do not.
+
 ## Naming
 
 - Lowercase, hyphenated English file names.
