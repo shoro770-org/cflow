@@ -33,10 +33,12 @@ Default visible columns; all are filterable and sortable (FR-XC-01) with the fil
 |---|---|---|---|
 | (select) | checkbox | none (exception) | Space toggles |
 | אישור | `✓ מאושר` / `○ ממתין` (icon + text) | yes/no | FR-APR-01, filterable and sortable |
-| תאריך | one date. With an override: two lines: `15.12.2026` (muted, label "מקורי") and `18.12.2026` with the marker **אפקטיבי** (calendar-arrow icon + text, bold). The sort/filter basis follows the selector; the column header says "תאריך (מקורי)" or "תאריך (אפקטיבי)" per the active basis. | date range | FR-DATE-02: two dates + marker, reason shown in the tooltip and drawer; a row without override shows no marker |
+| תאריך | one date. With an override: two lines: `15.12.2026` (muted, label "מקורי") and `18.12.2026` with the marker **אפקטיבי** (calendar-arrow icon + text, bold). The sort/filter basis follows the selector; an effective date set automatically at import for an installment row (D-059, FR-DATE-08) carries the marker "אפקטיבי · אוטומטי (תשלום)" and its source ("ייבוא" or "משתמש") is shown in the tooltip and the drawer; the column header says "תאריך (מקורי)" or "תאריך (אפקטיבי)" per the active basis. | date range | FR-DATE-02: two dates + marker, reason shown in the tooltip and drawer; a row without override shows no marker |
 | תיאור | provider description, `dir="auto"`, ellipsis, full text in tooltip | text | |
 | ספק / חשבון | provider name + a user-given nickname of the account/card (e.g. "כאל · כרטיס א׳"). Card or account numbers are never displayed in full or in part | list | |
-| קטגוריה | "אב › תת", e.g. "מזון › מכולת"; "לא מסווג" with a "לסיווג" text chip | list (tree, with empty) | click opens the inline picker |
+| קטגוריה | the stored category "אב › תת", e.g. "מזון › מכולת"; "לא מסווג" with a "לסיווג" text chip; a cancelled category shows the marker `מבוטלת` | list (tree, with empty) | click opens the inline picker (active categories only) |
+| קטגוריה בדוחות | the rolled-up category used by charts and reports (the replacement of a cancelled category, ADR 0018); shown by default only when some visible row differs, otherwise available in the column chooser | list (tree, with empty) | both category columns are filterable and sortable |
+| תשלום | for installment rows: "תשלום 3 מתוך 12" (text), from the file, never editable (FR-IMP-08) | number range / text | the original date is the purchase date (D-047, D-059) |
 | דגל מעשר | `מסומן` / `לא מסומן` (flag icon + text) | yes/no | FR-CHR-01 |
 | סכום | signed, end-aligned: expense "−120.00 ₪" (neutral ink), income "+8,000.00 ₪" (positive hue), refund "+40.00 ₪" with the chip "החזר" | number range | amount stored exactly and positive, never rounded (D-044); sign is a display effect (D-018); for an unclassified credit the type is provisional and shows the chip "זמני" (D-043) |
 | סוג | הכנסה / הוצאה / החזר (text) | list | hidden by default (derived from the sign); available in the column chooser |
@@ -75,12 +77,12 @@ Tabs:
    - "מקור הסיווג" panel: "לפי כלל #42 (מילת מפתח ׳קפה׳)" with link and "למה לא כלל אחר?" (shows other matching rules greyed with their positions, uses the rule tester) / "סיווג ידני על ידי <user>, 03.12" / "מועבר מהגיליון".
    - A banner if approved: "תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת." (FR-APR-06).
    - Optional field "סיבה (רשות)" appears only when the previous category was an automatic category other than "לא מסווג" and the user changes the category (FR-RUL-11, D-039). Hidden when the current category is "לא מסווג".
-   - "ליצור כלל מהתיקון" expander: keyword (prefilled, editable), position (before/after a chosen rule, default: top of the matching list; **Q-UX-07**), live count of other matching transactions (FR-RUL-07).
+   - "ליצור כלל מהתיקון" expander: keyword (prefilled, editable), position (before/after a chosen rule, default: top of the matching list; UXD-12), live count of other matching transactions (FR-RUL-07).
    - "להחזיר לסיווג אוטומטי" (only when manual): clears the manual mark; the row follows the rules again; audited.
    - Internal-transfer and charity categories show a short explanation line.
 2. **תאריכים** (Dates)
    - "תאריך מקורי" read only with a lock icon: "מהקובץ. לא ניתן לשינוי."
-   - "תאריך אפקטיבי": date field + "ניקוי"; "סיבה (רשות)"; a short line "משפיע רק על תצוגות לפי תאריך אפקטיבי (כמו תזרים). הצדקה לפי התאריך המקורי." Existing override and its reason are shown with the marker.
+   - "תאריך אפקטיבי": date field + "ניקוי"; its **source** ("ייבוא · תשלום" when set automatically at import, FR-DATE-08, or "משתמש"); "סיבה (רשות)"; a short line "משפיע רק על תצוגות לפי תאריך אפקטיבי (כמו תזרים). הצדקה לפי התאריך המקורי." Existing override and its reason are shown with the marker.
 3. **הערות** (Notes): free text, saved on blur; "הערות לא נדרסות בייבוא".
 4. **היסטוריה** (History): the audit timeline ([global-patterns §7](global-patterns.md)) for this transaction: classification, flag, notes, effective dates, approvals.
 5. **פרטים טכניים**: transaction ID, import (link), occurrence info, effective vs original (copyable). Collapsed by default.
@@ -115,3 +117,4 @@ Every column above carries its filter and sort. The hidden computed column "ית
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).

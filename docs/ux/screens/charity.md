@@ -37,12 +37,17 @@ Drill-down panel (opens on card/row click): the list of transactions behind the 
 |---|---|
 | No flagged income in period | Hero "אין עדיין בסיס לתקופה הזו" and the explanation of how to flag income via rules; remaining = carried balance only |
 | Overpaid | Hero label changes to "שולם ביתר" with the amount; progress bar full |
+| **Negative month (D-058)** | When flagged expenses exceed flagged income, base and required are negative, exactly and with no floor. The hero shows the plain facts: "הבסיס לתקופה שלילי" with the exact negative required amount and the sentence "הסכום השלילי מקטין את מה שנותר לתרומה בתקופות הבאות." The progress bar is hidden for that period (no meaningful ratio); the cumulative balance absorbs it. |
 | Carried balance only | Period required 0, balance non-zero: shown plainly |
 | Loading / error / partial | standard; failed figure shows "לא זמין", never a wrong number |
 | Extra percentage changed | Banner for the next visit: "אחוז התוספת שונה ב-<date>. הנתונים חושבו מחדש." (optional, **Proposal**) |
+
+## 2b. Installments (D-059)
+No special case: an installment row is an ordinary transaction and counts in the charity period of its **original (purchase) date**, even though its automatic effective date is the billing date. A line in the page note repeats it when the period contains such rows: "N תשלומים נספרים לפי תאריך הקנייה". Closed years can still change when late installments arrive (R-021); the drill-down shows them like any row.
 
 ## 3. Keyboard
 Cards are buttons (`Enter` opens drill-down); toggle year/month with `←/→` visual; table standard.
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).

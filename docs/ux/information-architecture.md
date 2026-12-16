@@ -144,7 +144,7 @@ Trigger: first use; 2026 history sits in the legacy sheets.
 1. **Manage > העברת היסטוריה**: an intro explains in three lines what will be moved (rules and category mapping, 2026 transactions with category, flag and notes) and that nothing is re-classified.
 2. Step 1 **Rules and categories**: provide the source; preview shows the counts (about 300 expense rules, few income rules, about 19 parent categories) and the **clean-up report** (removed duplicates and the empty-keyword rule, each listed). Confirm.
 3. Step 2 **History**: preview count and date range; classified rows will arrive approved, unclassified arrive unapproved (said in plain words). Legacy refunds and internal transfers migrate as ordinary rows with the same ID algorithm as imports (D-048, D-049) and are counted separately. Confirm and run.
-   - Step 3 **ID compatibility check** (owner-run, FR-MIG-07): a few real legacy rows and the matching provider-export rows are run through the app to confirm the same IDs and later duplicate skipping; only pass/fail and counts are shown or recorded.
+   - Step 3 **In-app compatibility check** (owner-run dry run, FR-MIG-07, D-057): a small real export is uploaded; the app reports matches by ID, loose matches and unmatched rows; nothing is written; only pass/fail and counts are recorded. Where rows differ, the one-time **adoption step** in the import preview reconciles them.
 4. Step 4 **Reconciliation**: a month-by-category table of source vs migrated totals with zero differences highlighted by an explicit "הכול תואם" success state, or a list of differences; the note "ההשוואה תמיד לפי תאריך מקורי" is shown.
 5. Re-running is safe: the wizard says "ההעברה כבר בוצעה. הרצה נוספת לא תוסיף תנועות" and shows zero rows added.
 6. Done → link to "לסווג את מה שנשאר" (unclassified from the sheet) and to Overview.
@@ -154,7 +154,7 @@ PRD: FR-MIG-01..05, FR-MIG-07, FR-APR-07, FR-DATE-05, D-048.
 ### J-G Teaching the system (rules)
 
 1. **Manage > כללי סיווג** (or from a transaction: "ליצור כלל"). The list shows rule order, keyword, category, flag, "affects N transactions".
-2. Add a rule: keyword (live count "מתאים ל-14 תנועות. 9 מהן לא מסווגות"), category, flag, position (default: top of its list? **see open question Q-UX-07**).
+2. Add a rule: keyword (live count "מתאים ל-14 תנועות. 9 מהן לא מסווגות"), category, flag, position (default: top of its list? UXD-12: asked with a preview, default top).
 3. A shadow warning if an earlier rule already catches the keyword ("כלל #12 ‘shop’ תופס אותו קודם").
 4. Save → "להחיל על תנועות קיימות?" → impact preview limited to unapproved, non-manual transactions by default; the tick "לכלול גם מאושרות" appears only when it matters and changes the preview.
 
@@ -181,7 +181,7 @@ PRD: FR-RUL-01..03, FR-RUL-07, FR-RUL-09/10, FR-APR-03/04.
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
-- 2026-12-16: Aligned with owner decisions D-043..D-049 (migration compatibility step, pending category delete/rename).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (migration compatibility step, category lifecycle).
 
 ## Alignment note (2026-12-16)
 Aligned with the owner decisions of PRD PR #2: D-043 (credit type follows the category kind), D-044 (no rounding), D-045 (re-parent applies to all, no split parents), D-046 and D-056 (category cancel with replacement, delete only if never used, rename always allowed), D-047 (card date is the purchase date), D-048/D-049 (migration rows, owner-run ID check, reference not in the ID). Installments are decided (D-059, ADR 0019).
