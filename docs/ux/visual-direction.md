@@ -193,7 +193,7 @@ General (follows the general rules in [ux-overview §4/§5.4](ux-overview.md)):
 
 ## 8. Visual rules for money (consistency)
 
-- Amount format: sign, exact number (no rounding, D-044; display convention per Q-039), currency symbol per locale; currency symbol at the same weight but `text-secondary`.
+- Amount format: sign, exact number (D-044, D-053: at least 2 and at most 6 decimals, no trailing zeros beyond 2; transaction amounts always 2), currency symbol per locale; currency symbol at the same weight but `text-secondary`.
 - Zero is shown as `0.00`, never blank, except in matrices where blank is "–".
 - Positive/negative never rely on color alone; income `+`, expense `−`, refund `+` with chip.
 - Large numbers (hero) use `text.display`; no abbreviations like "K" in V1; thousands separators always.
@@ -209,3 +209,4 @@ Both need a fresh chart-palette validation and a contrast pass before use.
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).

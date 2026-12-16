@@ -27,6 +27,8 @@ Footer:      totals of the filtered set
 - Drill-down: clicking a month in the chart or table opens the month's transactions in the Transactions screen with the same basis; breadcrumb back to Cash flow.
 - Filters (provider, category, type, flag, status) apply like on the Overview (shared filter panel); every column of the table is sortable and filterable (FR-XC-01).
 
+- **Installments (D-059)**: installment rows carry an automatic effective date equal to the billing date, so they appear in the month the charge actually hits. They are counted in "תנועות שהוזזו" like any override; the drill-down shows the "אפקטיבי · אוטומטי (תשלום)" marker and the original (purchase) date. Charity is not affected (original date).
+
 ## 2. States
 
 | State | Behavior |
@@ -41,3 +43,4 @@ Standard table and chart keys; chart bars focusable, `Enter` drills into the mon
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).

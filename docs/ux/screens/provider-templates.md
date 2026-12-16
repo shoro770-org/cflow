@@ -25,6 +25,7 @@ Fields (FR-IMP-03):
 | פורמט תאריך | select (DD/MM/YYYY, MM/DD/YYYY) | Discount defaults to MM/DD/YYYY, others DD/MM/YYYY (display only as help text) |
 | שורות כותרת לדילוג | number | |
 | עמודת תאריך (בכרטיס אשראי: תמיד תאריך הקנייה, D-047), תיאור, סכום, מזהה כרטיס/חשבון | column pickers: by column letter or header name | |
+| עמודות לכרטיס אשראי (רשות): מספר תשלום, סך התשלומים, תאריך חיוב (D-059) | column pickers | |
 | עמודת זכות (לבנקים עם חובה וזכות בעמודות נפרדות) | column picker, optional | |
 
 Preview: the person drops a sample file (kept only transiently, never stored, FR-IMP-11) and sees the first 10 rows mapped with the parsed date, amount and sign, and unparseable rows flagged. Message: "השינוי משפיע על הייבוא הבא בלבד. תנועות קיימות לא משתנות." (FR-IMP-04 AC).
@@ -37,3 +38,4 @@ Standard. Missing template: "התבנית עוד לא מוכנה. כדי להש�
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
+- 2026-12-16: Card templates: purchase date is the date; installment number and billing date columns are mapped when the file has them (D-047, D-059).

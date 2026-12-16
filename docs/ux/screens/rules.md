@@ -38,7 +38,7 @@ Columns (all filterable and sortable, FR-XC-01; sorting by anything other than p
 | (actions) | עריכה, שכפול, העברה, מחיקה | none (exception) |
 
 - **Reorder**: drag by the handle; **or** keyboard: select the row, `Alt+↑/↓` moves one step, or "העברה למיקום..." in the row menu opens a number field. Every reorder is saved after a short debounce and shown with "הסדר נשמר". It is not applied to transactions yet (see §5).
-- **Seeded rule**: the early "bit"/"paybox" rule (FR-RUL-04) is marked `כלל מערכת` with the explanation "מסמן בכוונה תנועות מאפליקציות תשלום כלא מסווגות, כדי שיסווגו ידנית." It can be edited like any other rule, but moving it below another rule or deleting it opens a level 2 confirmation that restates this purpose (D-006).
+- **Seeded rules (D-062, FR-RUL-04)**: the early payment-app rules match the **whole words** "bit" and "paybox" (case-insensitive), not substrings, so words such as "orbit" or "debit" are not caught. They carry the tags `כלל מערכת` and `מילה שלמה`, with the explanation "מסמן בכוונה תנועות מאפליקציות תשלום כלא מסווגות, כדי שיסווגו ידנית. מתאים רק למילה שלמה." They are editable like any rule, but moving one below another rule or deleting it opens a level 2 confirmation restating the purpose (**proposal, Q-051 open**). The rest of the rules are plain substring (D-005). Whether users can mark their own rules as whole word, and how the legacy sheet's own payment-app rules migrate, are open (Q-074): no control for it is designed in V1.
 - **Shadowed rule** (UXD-06, **Proposal**): a rule whose keyword can never be the first match because an earlier rule's keyword is contained in it or equal to it is tagged `מוצל על ידי #12` with a link. This is the visible mitigation of R-003 (rule order sensitivity). The tag is an informational computation; it never changes behavior.
 - Empty keyword is rejected (FR-RUL-03): "יש להזין מילת מפתח."
 
@@ -49,7 +49,7 @@ Text box "בדיקת תיאור": paste or type a description, with an option to
 גם מתאימים (לא נבחרו):  #118 ׳קפה נמרץ׳ · #203 ׳נמרץ׳                 ← greyed, with their positions
 ```
 - If none matches: "אין התאמה. התנועה תהיה לא מסווגת."
-- Matching is case-insensitive substring (FR-RUL-02); the tester highlights the matched part inside the description and in the keyword.
+- Matching is case-insensitive substring (FR-RUL-02), except rules in whole-word mode (the seeded payment-app rules), which match only whole words and are tagged "מילה שלמה" in the result; the tester highlights the matched part inside the description and in the keyword.
 - The same card appears in the transaction drawer ("למה הקטגוריה הזו?").
 
 ## 4. Add / edit a rule (side drawer)
@@ -57,10 +57,10 @@ Fields:
 
 | Field | Control | Validation |
 |---|---|---|
-| מילת מפתח | text, `dir="auto"` | required, non-empty after trim ("יש להזין מילת מפתח."); an exact duplicate of an existing keyword in the same list is blocked with "כבר קיים כלל עם אותה מילה (#37)" and a link to it (**Proposal**, Q-UX-12; migration removes exact duplicates, so new ones should not appear) |
-| קטגוריה | combobox "אב › תת"; categories of the right kind only (income/expense) | required |
+| מילת מפתח | text, `dir="auto"` | required, non-empty after trim ("יש להזין מילת מפתח."); an exact duplicate of an existing keyword in the same list is blocked with "כבר קיים כלל עם אותה מילה (#37)" and a link to it (**Proposal**, UXD-16; migration removes exact duplicates, so new ones should not appear) |
+| קטגוריה | combobox "אב › תת"; **active** categories of the right kind only (cancelled categories are not offered, ADR 0018) | required |
 | דגל מעשר | switch with text `מסומן` / `לא מסומן`; the helper text: "הדגל נקבע לכל כלל בנפרד. כללים באותה קטגוריה יכולים להיות שונים." (FR-CHR-07, never auto-set from the category) | - |
-| מיקום | "בראש הרשימה" / "אחרי כלל..." (picker) / number | default: **Q-UX-07** |
+| מיקום | "בראש הרשימה" / "אחרי כלל..." (picker) / number | default: UXD-12: ask with a preview, default top of the list |
 
 Live feedback panel while typing the keyword: "מתאים ל-14 תנועות: 9 לא מסווגות, 4 מסווגות אחרת, 1 מאושרת." and a **shadow warning** when an earlier rule catches the same text. Save is allowed regardless.
 
@@ -92,3 +92,4 @@ Level 2: "למחוק את הכלל #42 ׳קפה׳? הוא משפיע על 31 ת�
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).

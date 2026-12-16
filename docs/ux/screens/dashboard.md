@@ -76,6 +76,7 @@ Internal transfers: a quiet line under the tiles "העברות פנימיות ל
 יתרה מצטברת שהובאה מקודם: ₪600 חייבים           (running balance, FR-CHR-10)
 ```
 - One total donated, one remaining; never donated per portion (D-016).
+- **Custom date range (D-063)**: when the page period is a custom range, the widget is still shown. It shows the **whole month or calendar year that contains the range** and says so in a visible label: "מוצגת תקופת הצדקה: דצמבר 2026 (הטווח שנבחר: 5.12 עד 20.12)". Open details (a range spanning several calendar years, narrowing by dashboard filters, chart (c) context months) are Q-043 and stay as proposed there: the widget and chart (c) use the original date and are not narrowed by the dashboard filters, and the label says "לא מושפע מהסינון".
 - Period toggle inside the widget: month | year (FR-CHR-08). Default follows the page period; year default is the current calendar year.
 - State "שולם ביתר": when donated exceeds required the big label reads "שולם ביתר ₪250" and the progress bar is full with an extra segment; the text states it (FR-CHR-04 AC).
 - Carried balance direction is text: "חייבים" / "שולם ביתר".
@@ -86,7 +87,7 @@ Internal transfers: a quiet line under the tiles "העברות פנימיות ל
 
 ### E. Chart (b): income vs expenses per month, with net (FR-DASH-09b)
 - Paired bars per month (income, expenses) and a net line with markers. Series differ by position (side by side), fill (solid vs hatched for expenses) and marker shape on the net line, as well as color. Direct labels on the latest month; others on hover/focus. Time axis runs right to left in RTL. Table toggle.
-- The range is the selected period; when the period is one month, the chart shows that month and the 5 before it for context (**Proposal**; label "6 חודשים אחרונים"), since a single bar pair is not a chart. If the owner prefers strict period only, see Q-UX-09.
+- The range is the selected period; when the period is one month, the chart shows that month and the 5 before it for context (**Proposal**; label "6 חודשים אחרונים"), since a single bar pair is not a chart. If the owner prefers strict period only, see Q-043.
 - Click a month: the page period switches to that month (breadcrumb "חזרה לשנה").
 
 ### F. Chart (c): charity per month (FR-DASH-09c)
@@ -126,3 +127,4 @@ Tabs: **קטגוריות** (default) and **חודש × קטגוריה** (FR-DASH
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
