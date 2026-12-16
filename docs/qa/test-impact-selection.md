@@ -64,7 +64,9 @@ Automated tests must carry the case id in their name (test-strategy.md section 4
 | SEC, PRIV, EXT, AI | only when auth, session, upload, logging, backup, action registry or outbound-connection code changes; EXT also re-runs every mutating area for the action-registry test |
 | PERF, BAK, PLAT | when infrastructure, query layer, backup job or browser support changes |
 
-### 4.2 Code-module map (Architect; to be filled)
+### 4.2 Code-module map (Architect: `architecture/code-area-map.md`, CI mechanics in ADR 0020)
+
+The table of 4.1 is also kept in machine-readable form in `area-dependencies.yml` (QA owns it; CI reads it; keep both in step). The Architect's PR #8 supplies the module table below as `code-area-map.md`.
 
 | Module / path pattern | Areas selected | Notes |
 |---|---|---|
@@ -125,3 +127,4 @@ Module table (4.2); how tags map to the test runner; whether CI can compute the 
 ## Changelog
 
 - 2026-12-16: Initial draft (QA lead) after the owner's request.
+- 2026-12-16: Added area-dependencies.yml; code map and CI mechanics answered by the Architect (PR #8). Test names must start with the case id and contain requirement ids; CI also checks test-name ids against tag-index.md.
