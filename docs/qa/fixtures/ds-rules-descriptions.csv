@@ -20,4 +20,4 @@ M18,income,FREELANCE Theta,2,Freelance,1,
 M19,income,Rent received Flat B,3,Rent income,0,
 M20,income,Transfer from own savings,4,Internal transfer,0,
 M21,income,Unknown Credit Source,none,Unclassified,0,income side with no rule
-M22,income,Alpha Market refund,none,Unclassified,0,"income list has no 'market' rule; expense rules are not consulted for an income row (but see QR-03 for credits)"
+M22,income,Alpha Market refund,13,Groceries,0,"a CREDIT is matched against the income list first (no match) then the expense list: rule market -> expense-side category -> refund (FR-RUL-01#2, D-043)"

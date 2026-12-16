@@ -1,23 +1,40 @@
 # 0008 Backups and recovery
-Status: draft
-Date: 2026-12-15
+Status: accepted
+Date: 2026-12-16
+Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
 
+Revised after owner feedback round 1 (free backup, free-first hosting). Replaces the 2026-12-15 text of this draft.
+
 ## Context
-NFR-BAK-01: automatic backups at least daily, documented and TESTED restore, the user can retrieve a full copy of their data.
+NFR-BAK-01: automatic backups at least daily, documented and TESTED restore, the user can retrieve a full copy. On the free database (ADR 0002) the provider's own recovery is only a 6-hour window, so the independent backup is the real protection.
+
+## Facts (read from the providers' pages on 2026-12-16)
+- Neon Free: 6-hour instant restore window, 1 manual snapshot.
+- Cloudflare R2 free tier: 10 GB-month storage, 1 million Class A and 10 million Class B operations per month, free egress to the Internet (standard storage only).
+- Backblaze B2: "First 10GB storage is always free."
+- GitHub Free: environments, environment secrets and required reviewers are NOT available for private repositories (they exist only for public ones); artifact storage 500 MB; compute allowance is a dollar amount ($12 per month on Free; Linux minutes cost $0.006 each).
+- A cflow database is a few MB per year, so a year of daily backups is far below any of these caps.
 
 ## Decision
-Three layers:
-1. Provider backups: managed Postgres automatic daily snapshots with point-in-time recovery where the plan offers it (ADR 0002).
-2. Independent encrypted off-platform copy: a scheduled job (platform cron) runs `pg_dump` nightly through a read-only database role, encrypts it with `age` using the owner's PUBLIC key (the private key is held by the owner offline, never by the platform or Claude), and uploads it with write-only credentials to object storage at a different provider in the EU. Retention: 30 daily, 12 monthly. The job logs sizes and result only.
-3. In-app full copy: an authenticated action `backup.download` produces a ZIP of CSV files (one per table) plus a JSON manifest (schema version, row counts). It satisfies "retrieve a full copy" and doubles as a portability export; it is produced in memory and streamed, not stored (Q-031).
+Four layers, all free:
+1. **In-app full copy** (`backup.download`): authenticated action producing a ZIP of CSV files (exact money strings) plus a manifest, built in memory and streamed, never stored (Q-031). The owner downloads one monthly and after big imports; the app shows the age of the last download.
+2. **Scheduled encrypted off-site copy produced by the app itself**: an endpoint `/api/jobs/backup`, callable only with a dedicated trigger token, builds the same export, encrypts it with `age` to the owner's PUBLIC key and uploads it to a free object-storage bucket (Cloudflare R2 or Backblaze B2, owner's choice) with a WRITE-ONLY key stored in the host's secret settings. Retention in the bucket: lifecycle rule keeps 30 daily and 12 monthly copies.
+   - The trigger is a free scheduler (a GitHub Actions scheduled workflow, or any free cron pinger) that sends the trigger token once a day. The token can only start a backup; leaking it cannot read data. No database URL, no storage key and no decryption key is ever placed in GitHub, so the boundary of ADR 0005 holds even though private-repository environments are unavailable on the Free plan.
+   - The trigger also wakes the sleeping free service; the run is a few seconds.
+   - The job records only the result and size in the audit/log; failure shows a banner in the app on next login.
+3. **Provider recovery**: Neon instant restore (6 hours on Free; up to 7 days on the paid Launch plan) for "I just broke something" cases.
+4. **Pre-migration dump**: before any migration that rewrites or drops data, the release step creates a backup through layer 2.
 
-Recovery: a written runbook (`docs/runbooks/restore.md`, created in the foundation task) covers restoring the managed snapshot and restoring an age-encrypted dump into a fresh database. A restore drill into a throwaway database is run before real data is loaded (M2 gate), at M9 and then every 6 months; the drill checks row counts and the checksum of the ledger, rules, categories and settings. Before every migration that rewrites data an extra dump is taken.
+Restore: runbook `docs/runbooks/restore.md` (created in task F-08): decrypt with the owner's private key, create an empty database, run the importer of the full-copy format (the same code that powers the drill). The restore DRILL into a throwaway Neon project is a hard gate: it must pass before any real file is uploaded, again at M9, and every 6 months. The drill checks row counts and a checksum of ledger, rules, categories, settings and audit.
 
-Owner responsibilities: keep the age private key safe (paper copy plus password manager); losing it makes the off-platform copies unreadable (R-018). Q-028.
+Owner's answer (2026-12-16): Cloudflare R2 for the bucket, decryption private key on paper and in a password manager. Owner responsibilities (Q-028): create the age key pair (a small guided script), keep the private key on paper and in a password manager, and never put it on the host or in GitHub. Losing it makes off-site copies unreadable (R-018); the in-app downloads (unencrypted ZIP the owner stores on their own computer) remain as the second path.
 
 ## Why
-Provider backups protect against our mistakes only if the provider is healthy; a second provider with an encrypted copy protects against account loss and vendor failure.
+It is free, needs no secret in a place Claude can modify, and uses one export format for backup, restore, drill, portability and the Later data export.
 
 ## Consequences
-About 1 to 3 USD per month extra. The restore drill is part of the definition of done for M9.
+The full-copy format becomes a tested contract (`packages/contracts`), versioned by the manifest. A scheduler outage means no daily copy; the banner and the monthly manual download cover it. If the host moves to a paid always-on plan, layer 2 can move into a native cron job without changing the format.
+
+## History
+2026-12-15 text: nightly pg_dump to a second paid-tier provider (about 1 to 3 USD per month); replaced by the free design above.

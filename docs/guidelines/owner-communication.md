@@ -11,7 +11,7 @@ Source: a review of the coordinator session (2026-12-16) that found where messag
 
 1. **One topic, or labeled topics.** Start each topic with its target: `Architect: ...`, `QA: ...`, `UX: ...`, `Coordinator: ...`. A message with several topics is fine if each is labeled and numbered.
 2. **Finish reading, then send one numbered message.** Refer to items by their ID (`Q-056`, `D-043`, "question 32"). If you must send something early, mark it `PARTIAL, do not act yet` and send `FINAL` when done. A later message replaces an earlier one only if it says so.
-3. **Approve by marking rows.** Mark each row you approve, or say "all recommended defaults except 3, 7 and 9" (only rows that have a default). There is no blanket default: a row you did not mark is never approved. Sessions will echo back the list of what was approved (section B3).
+3. **Answer in your own words.** Any clear intent is an answer; "OK" is not required. Mark each row you answer, or say "all recommended defaults except 3, 7 and 9" (only rows that have a default). There is no blanket default: a row you did not mark is never approved. Sessions will echo back the list of what was approved (section B3).
 4. **Re-read dictated messages once**, especially when they contain decisions. Dictation errors turn into wrong decisions or clarification rounds. If you cannot re-read, mark the message `DICTATED`; sessions will confirm every unusual term before acting.
 5. **Give criteria with open requests.** "Define it yourself" is good for a first draft. For anything after that, say what to compare on and how many open questions you are willing to receive (for example "one comparison table, at most 5 questions").
 6. **Answer in the file that holds the question** (the `open-questions.md` of the owning role), not in chat. Put the answer in the `Answer` column; the session that owns the file handles it and deletes the row.
@@ -28,7 +28,7 @@ Source: a review of the coordinator session (2026-12-16) that found where messag
 - When several messages overlap or correct each other, build one consolidated list (latest wins), show it as a numbered table, and ask for confirmation only if two messages truly conflict.
 
 ### B3. Approvals: no blanket default
-- Approval is only by rows the owner marked, or an explicit "all recommended defaults except ..." that covers rows with a recommended default. "Everything I did not mention is approved" is **not** accepted; unmarked rows are never approved, and rows without a default or costly to reverse always need an explicit answer.
+- The owner may answer in free language: any clear intent is an answer, and the owning session restates its interpretation in the decision record when the wording was not exact. Approval is only by rows the owner answered, or an explicit "all recommended defaults except ..." that covers rows with a recommended default. "Everything I did not mention is approved" is **not** accepted; unmarked rows are never approved, and rows without a default or costly to reverse always need an explicit answer.
 - Before the session acts, it echoes the approval once as a list: "Approved: <ID list>. Not approved / still open: <ID list>". Then, in this order: it updates the affected docs, records each decision with its basis (`Basis: owner, explicit` or `Basis: owner, approval of <date>`), and only then deletes the row. A promise to update is not enough.
 - Items the owner discussed individually are `explicit`.
 
@@ -45,3 +45,4 @@ Source: a review of the coordinator session (2026-12-16) that found where messag
 ## Changelog
 - 2026-12-16: First draft (owner checklist and session rules from the coordinator review).
 - 2026-12-16: Decentralized questions model: Part A items 3, 6, 7 and B3 (no blanket default, approval echoed as a list, handled by the owning session) and B5 (per-file "Waiting for you") aligned.
+- 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.

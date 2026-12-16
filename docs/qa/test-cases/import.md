@@ -137,8 +137,8 @@ Steps: upload ovl-2; read the preview; inspect the ledger before confirming; the
 Expect: preview shows new 5, duplicate 5, unparseable 0 and a sample of rows; before confirm the ledger still has 10 rows and the history has 1 batch; after Cancel the ledger is unchanged (10 rows), the history unchanged, and no staged data remains (TC-IMP-051).
 
 **TC-IMP-029** Preview shows identical-row groups  
-Pri: P1 | Level: E | Req: FR-IMP-12#4, R-007 | Data: imp-ident-2, then imp-ident-3  
-Expect: the preview of ident-3 lists the group "Coffee Kiosk Nu 18.00, 2026-03-02": 3 in the file, 2 already in the ledger, 1 to add, so odd counts are visible before the commit. [PROPOSED: QR-33, the PRD has no AC for this R-007 mitigation]
+Pri: P1 | Level: E | Req: FR-IMP-12#4, FR-IMP-05#3, R-007 | Data: imp-ident-2, then imp-ident-3  
+Expect: the preview of ident-3 lists the group "Coffee Kiosk Nu 18.00, 2026-03-02": 3 in the file, 2 already in the ledger, 1 to add, so odd counts are visible before the commit.
 
 **TC-IMP-030** Unparseable rows reported with row number and reason  
 Pri: P0 | Level: E+I | Req: FR-IMP-09#1 | Data: imp-bad  
@@ -171,7 +171,7 @@ Expect: each of the 15 rows carries the batch reference of the import that creat
 
 **TC-IMP-037** New rows have no effective date and are unapproved  
 Pri: P0 | Level: I | Req: FR-IMP-08#4, FR-APR-01#1 | Data: any import  
-Expect: effective date empty and approval state unapproved on every newly imported row.
+Expect: every newly imported row is unapproved; its effective date is empty, except an installment row with a billing date (automatic effective date, TC-DATE-022).
 
 **TC-IMP-038** Refund indicator never combined with income  
 Pri: P0 | Level: I | Req: FR-IMP-08#2 | Data: imp-cal-a, imp-amex-a, imp-credits-bank  
@@ -184,41 +184,42 @@ Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told the previ
 
 ## D. Credits and refunds
 
-**TC-IMP-040** Card credit is a refund  
-Pri: P0 | Level: E+I | Req: FR-IMP-14#4, FR-IMP-08#2, BR-19 | Data: imp-cal-a (-35.00 Pharmacy), imp-amex-a (-100.00 Courses)  
-Expect: a card credit is always a refund: type expense, refund indicator set, Pharmacy net 85.00 - 35.00 = 50.00; Courses net 400.00 - 100.00 = 300.00; income totals unchanged.
+**TC-IMP-040** Card credits: a rule decides; an unmatched card credit is unclassified and provisionally a refund  
+Pri: P0 | Level: E+I | Req: FR-IMP-14#2, FR-IMP-14#5, FR-IMP-08#2, BR-19, BR-24 | Data: imp-cal-a (-35.00 Pharmacy), imp-amex-a (-100.00 Courses), plus a generated card credit "Mystery Kiosk Kappa" -20.00  
+Expect (D-043, decision table rows 2 and 5): the Pharmacy credit matches expense rule "pharm" -> refund in Health/Pharmacy (type expense, refund indicator set, Pharmacy net 85.00 - 35.00 = 50.00); the Amex credit matches "course" -> refund in Courses (net 300.00); the unmatched credit is stored as Unclassified with the "unclassified" badge and counted provisionally as a refund (-20.00 on expenses, not income). Card credits are no longer refunds by text or by source alone: classified into an income-side category a card credit becomes income (TC-IMP-044).
 
-**TC-IMP-041** Bank credit with the refund wording and no matching rule: unclassified with a "refund" hint  
-Pri: P0 | Level: E+I | Req: FR-IMP-14#1, D-023 | Data: imp-credits-bank (C-2)  
-Expect (owner decision 2026-12-16 a): "זיכוי עמלת ניהול" 15.00 matches no rule, so its category is Unclassified; it carries a provisional hint "refund" taken from the wording (shown in the queue and the ledger); it is not final income or refund until classified. When the user classifies it into an expense-side category it becomes a refund (type expense, refund indicator set, effect -15.00). Whether the provisional credit counts in income or expense totals before that is open [BLOCKED: OQ-10]; the case asserts the hint and the final state only.
+**TC-IMP-041** Bank credit with the refund wording and no rule: unclassified, provisionally a refund  
+Pri: P0 | Level: E+I | Req: FR-IMP-14#3 | Data: imp-credits-bank (C-2 "זיכוי עמלת ניהול" 15.00)  
+Expect (row 3): stored in Unclassified with a visible "unclassified" badge, counted provisionally as a refund: the March expense total is lowered by 15.00 and income is unchanged; it appears in the work queue.
 
-**TC-IMP-042** Plain "זכות" credit with no matching rule: unclassified with an "income" hint  
-Pri: P0 | Level: E+I | Req: FR-IMP-14#2 | Data: imp-credits-bank (C-3)  
-Expect: "זכות Deposit Mystery" 200.00 is Unclassified with the provisional hint "income"; classified into an income-side category it becomes income (effect +200.00). Totals before classification: [BLOCKED: OQ-10].
+**TC-IMP-042** Bank credit without the refund wording and no rule: unclassified, provisionally income  
+Pri: P0 | Level: E+I | Req: FR-IMP-14#4 | Data: imp-credits-bank (C-3 "זכות Deposit Mystery" 200.00)  
+Expect (row 4): Unclassified with the badge, counted provisionally as income (+200.00 on income); in the work queue.
 
-**TC-IMP-043** The kind of the category decides refund versus income  
-Pri: P0 | Level: E+I | Req: FR-IMP-14#3, FR-IMP-08#2 | Data: imp-credits-bank (C-5 "Gamma Pharmacy" credit 40.00), then manual cases  
-Expect: C-5 matches the expense rule "pharm", an expense-side category, so it is stored as a refund in Health/Pharmacy (Pharmacy net -40.00 for that month, not income). Manual: classify C-3 (200.00) as Food/Groceries -> type expense, refund indicator set, effect -200.00; re-classify it into an income category -> type income again, no refund indicator. The decision never reads the description text once a category is known.
+**TC-IMP-043** A matching rule wins; the kind of the matched category decides; credits search income rules first  
+Pri: P0 | Level: E+I | Req: FR-IMP-14#1, FR-IMP-14#2, FR-RUL-01#2, FR-IMP-08#2 | Data: imp-credits-bank (C-5, C-6), ds-rules, generated credit "Payroll Market Alpha" 10.00  
+Expect: C-6 "Employer Payroll Alpha" 8,000.00 matches income rule "payroll" -> income, Work/Salary, flag 1 (row 1); C-5 "Gamma Pharmacy" 40.00 matches no income rule, then expense rule "pharm" -> refund in Health/Pharmacy, Pharmacy net -40.00 (row 2); "Payroll Market Alpha" matches both lists: the income list is searched first, so it is income Salary. A debit is never matched against income rules (TC-RUL-005).
 
-**TC-IMP-044** Unresolved credit goes to unclassified and follows the user's choice  
-Pri: P0 | Level: E | Req: FR-IMP-14#5 | Data: imp-credits-bank (C-2, C-3)  
-Expect: both credits appear in the work queue with their hints; the user's choice (income-side or expense-side category) decides the type, regardless of the hint (classify C-2 into an income category: it becomes income although its wording said refund); dashboard totals move accordingly.
+**TC-IMP-044** Manual classification of a credit: the category kind decides, and the screen shows the type  
+Pri: P0 | Level: E | Req: FR-IMP-14#6, FR-IMP-08#5 | Data: imp-credits-bank (C-2, C-3), imp-cal-a credit  
+Steps: classify C-3 into Food/Groceries, then into Work/Salary; classify C-2 into Work/Salary; classify the card credit (Pharmacy) into an income-side category and back.  
+Expect (row 6): next to the category picker the screen shows the resulting type before saving ("refund" for an expense-side category, "income" for an income-side one); saved type follows: C-3 in Groceries = refund (effect -200.00), in Salary = income (+200.00); C-2 in Salary = income although its wording said refund; the card credit in an income-side category is income. There is no separate income/refund switch.
 
 **TC-IMP-045** Refund wording plus a matching income rule: the rule wins  
-Pri: P0 | Level: I | Req: FR-IMP-14#1, FR-RUL-01#1 | Data: imp-credits-bank (C-4 "זיכוי Employer Payroll Alpha correction" 100.00; income rule "payroll")  
-Expect (owner decision a): a matching rule wins over the wording: stored as income, Work/Salary, flag 1, no refund indicator (the category kind is income-side). Which rule list is searched first for credits is an implementation detail covered by TC-IMP-043/046: a credit matching only an expense rule becomes a refund, a credit matching only an income rule becomes income; a credit matching both lists follows the list order defined by the design [BLOCKED: QR-03 residual, ask the Architect to state it].
+Pri: P0 | Level: I | Req: FR-IMP-14#7 | Data: imp-credits-bank (C-4 "זיכוי Employer Payroll Alpha correction" 100.00)  
+Expect (row 7): stored as income, Work/Salary, flag 1, no refund indicator; the wording is ignored.
 
-**TC-IMP-046** Salary-type credit  
-Pri: P1 | Level: E | Req: FR-IMP-14#2, FR-RUL-01#1 | Data: imp-credits-bank (C-6 8,000.00 "Employer Payroll Alpha")  
-Expect: income, Work/Salary, flag 1; income total includes 8,000.00.
+**TC-IMP-046** Provisional treatment ends once classified; the type always follows the category kind  
+Pri: P0 | Level: I | Req: FR-IMP-14#8, FR-IMP-08#5 | Data: imp-credits-bank (C-2, C-3)  
+Expect: while Unclassified the type is provisional (badge shown, counted per rows 3 and 4); after any classification the badge is gone and the type is final and equals the kind of the category (refund for expense-side, income for income-side); a later re-classification flips the type accordingly and the totals move by the signed amounts; no stored row has type income with an expense-side category or a refund indicator with an income-side category.
 
 **TC-IMP-047** Debits are never refunds  
 Pri: P1 | Level: U | Req: FR-IMP-08#2 | Data: imp-credits-bank (C-1 bank fee 15.00 debit)  
-Expect: type expense, refund indicator not set, even if the description contains refund wording.
+Expect: type expense, refund indicator not set, even if the description contains refund wording; a debit is matched only against expense rules.
 
 **TC-IMP-048** Refund effect on the flagged base and on donated  
-Pri: P0 | Level: I | Req: FR-IMP-14, FR-CHR-02#2, FR-CHR-05#2 | Data: imp-amex-a (Courses flagged 1), a card credit in the charity category  
-Expect: the Amex Courses refund (100.00, flag 1) reduces net flagged expenses by 100.00; a card credit classified into the charity category reduces donated by its amount. (Numbers in TC-CHR-005/007.)
+Pri: P0 | Level: I | Req: FR-IMP-14#2, FR-CHR-02#2, FR-CHR-05#2 | Data: imp-amex-a (Courses flagged 1), a card credit in the charity category  
+Expect: the Amex Courses refund (100.00, flag 1) reduces net flagged expenses by 100.00; a card credit that matches a rule into the charity category reduces donated by its amount. (Numbers in TC-CHR-005/007.)
 
 ## E. No retention, privacy of uploads (canary procedure: test-data.md section 6)
 
@@ -230,7 +231,7 @@ Expect: the description canary exists only as the description of the imported tr
 **TC-IMP-051** After cancel nothing remains  
 Pri: P0 | Level: I | Req: FR-IMP-11#1, FR-IMP-05#1 | Data: canary file  
 Steps: upload, preview, Cancel; scan everything.  
-Expect: no canary anywhere (not even the file name): storage, memory-backed staging area (verified by listing staged uploads = 0), logs, backups.
+Expect: no canary anywhere (not even the file name): storage, memory-backed transient holding area (verified by listing held uploads = 0), logs, backups.
 
 **TC-IMP-052** After a failed upload nothing remains  
 Pri: P0 | Level: I | Req: FR-IMP-11#1, NFR-SEC-03#2 | Data: canary file made unparseable (corrupt zip / binary content)  
@@ -263,3 +264,34 @@ Expect: previously imported rows unchanged; the next preview uses the new mappin
 Pri: P1 | Level: I+E | Req: FR-IMP-04, FR-MGT-03 | Data: invalid template edits  
 Steps: save a template with a column index that does not exist, an empty date format, a negative number of rows to skip, a date format that is not a date pattern.  
 Expect: each rejected with a message; the stored template unchanged; no import can use an invalid template.
+
+## F. Card dates and installments (D-047, D-059), preview warnings, precision (D-044)
+
+**TC-IMP-059** The card transaction date is the purchase date  
+Pri: P0 | Level: U+E | Req: FR-IMP-03#2, BR-31 | Data: imp-install2-m1, imp-install2-m2  
+Expect: for the card template the original date is the PurchaseDate column (2026-01-10 for the installment, 2026-01-12 for "Alpha Market"), never the BillingDate (02/02/2026); periods, month grouping (original basis) and charity use the purchase date: the installment is in January in the original-date matrix.
+
+**TC-IMP-060** Billing date and installment fields are typed, optional and not user-editable  
+Pri: P1 | Level: I | Req: FR-IMP-03#3, FR-IMP-08 | Data: imp-install2-m1  
+Expect: stored per transaction as typed fields: billing date 2026-02-02, installment number 1, installment total 3 for the installment; empty for the others; no screen control and no direct request changes them (rejected); they are filterable and sortable (FR-XC-01).
+
+**TC-IMP-061** Each installment row is its own transaction  
+Pri: P0 | Level: I | Req: FR-IMP-03#4, FR-IMP-12#10, D-059 | Data: imp-install2-m1, imp-install2-m2, imp-install2-m3  
+Expect: after m1, m2, m3 the ledger holds the three installments of "Gamma Appliances" (1 of 3, 2 of 3, 3 of 3; 100.00 each, purchase date 2026-01-10) as three transactions with three IDs, plus the 4 non-installment rows; re-importing any file adds 0.
+
+**TC-IMP-062** A card template cannot be saved with the billing date as the transaction date  
+Pri: P0 | Level: I+E | Req: FR-IMP-04#2, FR-MGT-03 | Data: card template edit  
+Steps: map the billing-date column as the date column and save; also via direct request.  
+Expect: refused with a clear message; the stored template unchanged; a bank template is unaffected.
+
+**TC-IMP-063** Preview warns about new rows on dates that already hold another batch  
+Pri: P1 | Level: E | Req: FR-IMP-05#2, R-013 | Data: imp-cal-a then imp-sameday-cal; also DS-LEGACY then imp-adoption-cal  
+Expect: after imp-cal-a, the preview of imp-sameday-cal says 2 of the 3 new rows fall on dates (2026-03-05, 2026-03-07) that already hold transactions of another batch, with a warning that descriptions may differ between exports; the third row (2026-03-20) is not counted; with no such rows no warning is shown; migrated history counts as "another batch".
+
+**TC-IMP-064** Preview counts rows dated in earlier months  
+Pri: P1 | Level: E | Req: FR-IMP-05#4 | Data: imp-install2-m1 then imp-install2-m2, with January approved or not  
+Expect: m2's preview states "1 row dated in earlier months" (the installment dated January while the latest imported date for the account is 2026-02-05), by month, and "0 of them in months with approved transactions"; after approving the January rows the same preview says "1 of them in months with approved transactions"; the numbers are exact and listed by month.
+
+**TC-IMP-065** Amounts with more than two decimals are rejected, never rounded  
+Pri: P0 | Level: U+E | Req: FR-IMP-09#2, NFR-MONEY-01#6, NFR-MONEY-01#2 | Data: imp-precision  
+Expect: line 2 (12.30), line 4 (12.350 = 12.35 exactly) and line 5 ("1,234.5" = 1234.50) are accepted exactly as written; line 3 (12.345) is reported unparseable with reason `amount_precision` and its line number; the other three rows can still be imported; no stored amount differs from the file text.

@@ -1,10 +1,10 @@
 # cflow data model
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
 Entities, key fields, relationships and invariants for V1. Types are logical (PostgreSQL in
-practice, ADR 0003). All examples are invented. Money is integer agorot; dates are calendar
+practice, ADR 0003). All examples are invented. Money is integer agorot (ADR 0015; derived charity values use the exact `Micro` unit, nothing is ever rounded); dates are calendar
 dates; `ts` means a timestamp with time zone.
 
 ## 1. Overview of relationships
@@ -12,7 +12,8 @@ dates; `ts` means a timestamp with time zone.
 ```
 provider 1---* import_template      provider 1---* account
 account 1---* transaction           import_batch 1---* transaction
-category(parent) 1---* category(sub) 1---* transaction (via sub; parent stored too)
+category(parent) 1---* category(sub) 1---* transaction (sub only; parent derived at read time)
+category(cancelled) ---replacement---> category (active), see ADR 0018
 category(sub) 1---* rule            rule 0..1---* transaction (classified_rule_id, provenance)
 user 1---* session                  user 1---* audit_entry (actor)
 transaction ...... audit_entry      (entity_id text, no foreign key)
@@ -37,8 +38,8 @@ Invariant: changing a template affects only later imports; the batch keeps a sna
 Invariants: a batch row is never deleted (undone batches stay in the history, FR-IMP-13); `status = undone` implies `undone_at` and `undone_by` are set; after undo no transaction references the batch; nothing else from the file is stored.
 
 ### category
-Single table for both levels. `id`, `name`, `kind` (`income` | `expense` | `transfer` | `unclassified`), `parent_id` (NULL for parent categories, FK to a parent for sub categories), `reserved_key` (nullable: `unclassified`, `internal_transfer`, `charity`), `sort_order`, `active`.
-Invariants: a sub category has exactly one parent of the same kind; depth is 2; reserved categories cannot be deleted or have their kind changed (FR-CAT-03); each reserved category is a sub category under a reserved parent of the same name so every transaction can reference a sub category; a category used by transactions or rules cannot be deleted (FR-CAT-05); `charity` is kind `expense` and its rules carry no flag.
+Single table for both levels. `id`, `name`, `kind` (`income` | `expense` | `transfer` | `unclassified`), `parent_id` (NULL for parent categories, FK to a parent for sub categories), `reserved_key` (nullable: `unclassified`, `internal_transfer`, `charity`), `sort_order`, `status` (`active` | `cancelled`), `replacement_id` (nullable FK, required when cancelled), `cancelled_at`, `cancelled_by`, `cancel_reason` (optional).
+Invariants: a sub category has exactly one parent of the same kind; depth is 2; reserved categories cannot be deleted, cancelled, used as a replacement or have their kind changed (FR-CAT-03); each reserved category is a sub category under a reserved parent of the same name so every transaction can reference a sub category; a cancelled category has an ACTIVE, non-reserved sub category of the same kind as replacement, never itself, and walking `replacement_id` never cycles nor exceeds depth 10 (trigger); a cancelled category cannot be assigned to a new transaction or be the target of a rule (ADR 0018); a category that was ever used is cancelled, not deleted; `charity` is kind `expense` and its rules carry no flag. View `category_resolved(category_id, active_category_id)` rolls cancelled categories up to their first active replacement; reports and the default category filter use it.
 
 ### rule
 `id`, `list` (`income` | `expense`), `position` (integer, UNIQUE per list, deferrable so reorder is one transaction), `keyword`, `keyword_norm`, `target_category_id` (a sub category), `maaser_flag` (boolean), `created_at/by`, `updated_at/by`.
@@ -49,19 +50,23 @@ Invariants: keyword is non-empty after normalization (FR-RUL-03); target kind ma
 |-------|-------|
 | `id` text PK | ID v1 (ADR 0013), e.g. `t1_a025...`; immutable |
 | `id_version`, `content_key`, `occurrence` | `1`; content hash without occurrence; 1-based occurrence among identical rows |
+| `identity_status` | `native` (from a provider file or collector), `legacy` (migrated, not yet matched to a provider row), `confirmed` (a legacy row matched or adopted by a provider row, ADR 0013) |
 | `import_batch_id` NOT NULL FK | every row traces to its batch; migrated rows belong to a `migration` batch (FR-IMP-08) |
 | `account_id` FK | also gives provider |
-| `original_date` date NOT NULL | from the file, immutable |
-| `effective_date` date NULL | user override; NULL means same as original (FR-DATE-01) |
+| `original_date` date NOT NULL | from the file, immutable; for card providers the PURCHASE date (D-047) |
+| `billing_date` date NULL | card billing (charge) date from the file when present; informational, never edited |
+| `installment_no`, `installment_total` smallint NULL | "n of N" from the file for installment rows (ADR 0019); filterable |
+| `effective_date` date NULL | override; NULL means same as original (FR-DATE-01) |
+| `effective_date_source` | `user` or `import` (automatic installment billing date, reason "installment", ADR 0019); NULL when no effective date |
 | `effective_date_reason` text NULL | last reason, shown beside the dates (FR-DATE-02); full history in the audit |
 | `direction` | `debit` or `credit`, from the file, immutable |
-| `amount_minor` bigint NOT NULL | >= 0 (CHECK) |
+| `amount_minor` bigint NOT NULL | agorot, >= 0 (CHECK); never rounded: a file amount with more than 2 decimals is unparseable |
 | `type` | `income` or `expense`, derived (section 3) |
 | `is_refund` boolean | derived; true only for type expense |
 | `description` text, `description_norm` text | as parsed (control characters removed); normalized text for matching and search |
-| `provider_ref` text NULL | the provider's reference when present (diagnostics, ADR 0013) |
+| `provider_ref` text NULL | the provider's reference when present (diagnostics only; not part of the ID unless proven reliable, D-049, ADR 0013) |
 | `id_extras` text NULL | normalized identity extras that were hashed |
-| `parent_category_id`, `category_id` | stored parent snapshot and sub category (D-032); the sub is NOT NULL, `unclassified` when unknown |
+| `category_id` | the stored sub category (NOT NULL, `unclassified` when unknown); the parent is derived through `category.parent_id` at read time (D-045, ADR 0018); never a parent column on the transaction |
 | `maaser_flag` boolean NOT NULL | |
 | `classification_source` | `rule`, `default` (no rule matched), `manual`, `migrated` (extendable, ADR 0007) |
 | `classified_rule_id` NULL FK ON DELETE SET NULL | the rule that produced the classification |
@@ -73,11 +78,12 @@ Invariants (database CHECK, trigger or constraint):
 1. `amount_minor >= 0`; `direction = debit` implies `type = expense` and `is_refund = false`.
 2. `is_refund` implies `type = expense`; a card credit is always `type = expense, is_refund = true`.
 3. `approval_state = approved` implies the sub category is not `unclassified` (FR-APR-01). A direct edit that would set an approved row to `unclassified` is refused ("unapprove first").
-4. An approved row's `category_id`, `parent_category_id` and `maaser_flag` change only inside a transaction that set the explicit "allow approved change" variable, which only the explicit-choice commands do (FR-APR-03/04/06); a trigger enforces it.
-5. `original_date`, `direction`, `amount_minor`, `id` never change after insert.
+4. An approved row's `category_id` and `maaser_flag` change only inside a transaction that set the explicit "allow approved change" variable, which only the explicit-choice commands do (FR-APR-03/04/06); a trigger enforces it.
+5. `original_date`, `direction`, `amount_minor` never change after insert; `id` changes only through the audited `rekey` of a `legacy` row (ADR 0013).
 6. `classification_source = manual` rows are skipped by every automatic process (FR-RUL-05).
-7. The transaction's `parent_category_id` equals its sub category's parent at the time of the last change; it may differ later for approved rows after a re-parent (D-032) and then still counts under the stored parent.
+7. Parent grouping is derived: there is no stored parent, hence no split parents; re-parenting or cancelling a category changes reports (previewed and audited) but never a transaction row.
 8. A transaction exists only while its batch is `committed`.
+9. `effective_date_source` is set exactly when `effective_date` is set; automatic setting happens only for installment rows at import.
 
 ### audit_entry (append-only, ADR 0009)
 `id` bigserial, `occurred_at` ts, `actor_user_id`, `action` (Action catalog name), `entity_type` (`transaction`, `rule`, `category`, `setting`, `template`, `import_batch`, `account`, `user`), `entity_id` text (no FK), `changes` JSON list of `{field, old, new}`, `reason` NULL, `operation_id` uuid NULL (groups a bulk operation), `details` JSON (counts and ids only).
@@ -87,30 +93,35 @@ Invariants: no UPDATE or DELETE by the application role; written in the same dat
 `key` PK, `value` JSON validated per key by a registry. Keys: `extra_percentage_hundredths` (default 1000), `ui_language` (`he`), `ui_direction` (`auto` | `rtl` | `ltr`), `opening_charity_balance_minor` (0), `currency` (`ILS`).
 
 ### user, session
-`user`: `id`, `login_name`, `display_name`, `password_hash` (argon2id), `totp_secret_encrypted` NULL, `totp_enabled`, `role` (`member`), `active`, `created_at`, `last_login_at`. `session`: `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at`. `login_attempt`: throttle data (no passwords).
+`user`: `id`, `email` (allow-list entry), `google_sub` (NULL until the first sign-in; the identity key, ADR 0004), `display_name`, `role` (`member`), `active`, `created_at`, `last_login_at`; only if the password variant is chosen also `password_hash` (argon2id), `totp_secret_encrypted`, `totp_enabled`. `session`: `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at`, `last_amr` (informational). `login_attempt`: throttle data (no secrets).
 
-## 3. Derived values (single domain function `deriveTypeAndRefund`)
+## 3. Derived values (single domain function `deriveTypeAndRefund`, D-043)
 
-| Row | Category known | Result |
-|-----|----------------|--------|
+A credit (bank or card) is income or a refund according to the KIND of the category it lands in, not by text matching:
+
+| Row | Category | Result |
+|-----|----------|--------|
 | debit (bank or card) | any | `type = expense`, `is_refund = false` |
-| card credit | any | `type = expense`, `is_refund = true` (D-018) |
-| bank credit | classified into an income category | `type = income`, `is_refund = false` |
-| bank credit | classified into an expense-side category (including charity) | `type = expense`, `is_refund = true` (FR-IMP-14) |
-| bank credit | `unclassified` and description contains "זיכוי" | provisional `expense`, `is_refund = true` |
-| bank credit | `unclassified` otherwise | provisional `income`, `is_refund = false` (Q-035) |
-| any | `internal_transfer` | follows the direction rule above; excluded from totals by category kind |
+| credit | classified into an income-side category (kind `income`) | `type = income`, `is_refund = false` |
+| credit | classified into an expense-side category (kind `expense`, including `charity`) | `type = expense`, `is_refund = true` |
+| credit | `unclassified`, card credit | provisional `expense`, `is_refund = true` |
+| credit | `unclassified`, bank credit with "זיכוי" in the description | provisional `expense`, `is_refund = true` |
+| credit | `unclassified`, any other bank credit | provisional `income`, `is_refund = false` |
+| any | `internal_transfer` | follows the direction rule (debit expense, credit income); excluded from totals by category kind |
 
-Totals use the signed effect: income +amount; expense +amount; refund -amount; rows whose sub category kind is `transfer` are excluded (FR-CAT-04). A row's type and refund indicator are recomputed whenever its category changes, in the same transaction.
+A matching rule wins over the wording; the order in which the income and expense lists are searched for a credit is Q-038 (proposed: income list first, then expense list). When the user classifies a credit, the chosen category's kind decides, with no separate switch. A cancelled category's roll-up never changes type or refund (replacements have the same kind, ADR 0018).
+
+Totals use the signed effect: income +amount; expense +amount; refund -amount; rows whose (rolled-up) category kind is `transfer` are excluded (FR-CAT-04). A row's type and refund indicator are recomputed whenever its category changes, in the same transaction.
 
 ## 4. Computed, not stored
-Category and period totals, month-by-category matrix, charity figures and running balance (ADR 0015), unclassified counts, import duplicate reports, date-basis views. Nothing aggregated is stored, so nothing goes stale.
+Category and period totals (grouped by the parent of the rolled-up category), month-by-category matrix, charity figures and running balance (exact, ADR 0015), unclassified counts, import duplicate reports, date-basis views. Nothing aggregated is stored, so nothing goes stale.
 
 ## 5. Indexes (starting set)
-`transaction(original_date)`, `(account_id, original_date)`, `(category_id)`, `(import_batch_id)`, `(approval_state)`, partial index on `category_id` where unclassified, trigram on `description_norm` if search is slow; `audit_entry(entity_type, entity_id, occurred_at)`; `rule(list, position)` unique deferrable.
+`transaction(original_date)`, `(account_id, original_date)`, `(category_id)`, `(import_batch_id)`, `(approval_state)`, partial index on `category_id` where unclassified, trigram on `description_norm` if search is slow; `audit_entry(entity_type, entity_id, occurred_at)`; `rule(list, position)` unique deferrable; `category(replacement_id)`; `transaction(identity_status)` partial index where `legacy`.
 
 ## 6. Retention and sensitivity
 Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_row`/`last_row`, `account.source_identifiers`. None is ever written to logs (ADR 0006). Uploaded files are never stored. Real data never appears in docs, seeds or tests.
 
 ## Changelog
 - 2026-12-15: Initial draft (architect).
+- 2026-12-16: Owner feedback round 1: parent derived at read time and no stored parent (D-045); category cancel with replacement (D-046, ADR 0018); credit type by category kind (D-043); exact amounts, no rounding (D-044); purchase date, billing date and installment fields (D-047, ADR 0019); `identity_status` and the audited `rekey` for migrated rows (D-048, D-049, ADR 0013); reference demoted to diagnostics.

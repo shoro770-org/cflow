@@ -1,0 +1,3 @@
+key,date,provider,account,description,type,refund,amount,parent,sub,flag,source,approved,effective,effective_reason,notes
+N01,2026-08-03,Discount,disc-main,Employer Payroll Alpha,income,0,1000.00,Work,Salary,1,rule,0,,,PRD negative-base example: income 1,000.00
+N02,2026-08-10,Cal,cal-1,Delta Course Center,expense,0,1600.00,Education,Courses,1,rule,0,,,flagged expenses 1,600.00 exceed flagged income

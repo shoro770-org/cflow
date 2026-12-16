@@ -8,7 +8,7 @@ Risks are not answered by the owner. Each risk has a status, a mitigation, a nex
 
 Status values: open | mitigation-planned | mitigation-implemented | accepted-by-owner.
 
-Counts: open 3, mitigation-planned 15, mitigation-implemented 0, accepted-by-owner 1 (total 19).
+Counts: open 3, mitigation-planned 23, mitigation-implemented 0, accepted-by-owner 2 (total 28).
 
 Question files: [architecture](architecture/open-questions.md), [QA](qa/open-questions.md), [UX](ux/open-questions.md), [product](product/open-questions.md).
 
@@ -48,8 +48,8 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Risk: Sensitive financial data hosted outside the home; privacy/backup requirements (NFR-PRIV-01, NFR-BAK-01) must be honored by architecture.
 - Status: mitigation-planned
 - Mitigation: Privacy and backup requirements (NFR-PRIV-01, NFR-BAK-01) honored by the architecture (ADR 0002, 0004, 0006, 0008).
-- Next action: Settle hosting region and security NFR acceptance criteria before build.
-- Depends on question: Q-025, Q-047
+- Next action: Settle security NFR acceptance criteria before build; hosting is decided (D-050).
+- Depends on question: Q-047
 - Owner role: architect
 
 ## R-006
@@ -85,11 +85,11 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Owner role: product
 
 ## R-010
-- Risk: Hosting vendor price or terms change. Mitigation: plain Docker plus plain PostgreSQL, off-site backups, portable (ADR 0002).
+- Risk: Hosting vendor price or terms change; free tiers are the most exposed (Render says Free is not for production; free databases may expire, as Render's does after 30 days, or pause, as Supabase's does after a week).
 - Status: mitigation-planned
-- Mitigation: Plain Docker plus plain PostgreSQL, off-site backups, portable (ADR 0002).
-- Next action: Confirm hosting choice.
-- Depends on question: Q-025
+- Mitigation: Neon plus Render Free chosen for the verified limits (D-050), plain Docker plus plain PostgreSQL, tested backups and a paid fallback (ADR 0002).
+- Next action: Re-read the providers' current free-tier terms before the first real file (gate in D-050).
+- Depends on question: -
 - Owner role: architect
 
 ## R-011
@@ -120,8 +120,8 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Risk: A provider edits rows between exports, or shows installments as identical rows; IDs may then duplicate or wrongly skip. Mitigation: identity profile per provider, check mode, duplicate-group report (ADR 0013 D3, D5).
 - Status: mitigation-planned
 - Mitigation: Identity profile per provider, check mode, duplicate-group report (ADR 0013 D3, D5).
-- Next action: Decide installment handling once samples exist.
-- Depends on question: Q-040, Q-007
+- Next action: Confirm the installment layouts once provider samples exist (installments decided, D-059, ADR 0019).
+- Depends on question: Q-007
 - Owner role: architect
 
 ## R-015
@@ -152,8 +152,8 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Risk: Losing the backup decryption key makes off-site copies unreadable. Mitigation: key custody checklist, restore drill (ADR 0008).
 - Status: mitigation-planned
 - Mitigation: Key custody checklist, restore drill (ADR 0008).
-- Next action: Owner chooses who keeps the decryption key.
-- Depends on question: Q-028
+- Next action: Key custody decided (D-052: paper and password manager); run the restore drill before the first real file.
+- Depends on question: -
 - Owner role: architect
 
 ## R-019
@@ -164,5 +164,78 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Depends on question: Q-060
 - Owner role: ux
 
+## R-020
+- Risk: Reports are not frozen: re-parenting or cancelling a category changes past reports (D-045, D-046).
+- Status: mitigation-planned
+- Mitigation: Before/after preview, audit, stored migration reconciliation snapshot (ADR 0018).
+- Next action: Implement the preview and the snapshot in the category milestone.
+- Depends on question: -
+- Owner role: architect
+
+## R-021
+- Risk: Installments arrive months after their purchase date, so original-date months and years, including closed charity years, can change when late installments arrive. Accepted by the owner (D-059).
+- Status: accepted-by-owner
+- Mitigation: Late-arrival warning in the import preview (ADR 0019).
+- Next action: Implement the warning in the import milestone.
+- Depends on question: -
+- Owner role: architect
+
+## R-022
+- Risk: Free-tier cold starts (about one minute) and spin-down can annoy users or lose an upload preview.
+- Status: mitigation-planned
+- Mitigation: Paid fallback, short previews (ADR 0002, 0006).
+- Next action: Mention in the deploy runbook; move to the paid tier if it becomes a nuisance.
+- Depends on question: -
+- Owner role: architect
+
+## R-023
+- Risk: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Branch protection and required checks are also unavailable there.
+- Status: mitigation-planned
+- Mitigation: No production secret in GitHub, owner-only merges as a process rule, production deployed only by the owner's deploy button (ADR 0005, 0014).
+- Next action: Re-read GitHub's plan limits before the first real file.
+- Depends on question: -
+- Owner role: architect
+
+## R-024
+- Risk: Dependence on two Google accounts for sign-in.
+- Status: mitigation-planned
+- Mitigation: Allow-list managed in the app, break-glass through the host's setting (ADR 0004).
+- Next action: Document the break-glass procedure in the runbook.
+- Depends on question: -
+- Owner role: architect
+
+## R-025
+- Risk: The adoption step could pair legacy rows with the wrong provider rows.
+- Status: mitigation-planned
+- Mitigation: Exact amount and date required, loose text match only as a proposal, side-by-side confirmation, audited rekey (ADR 0013).
+- Next action: Architect to define the exact comparison so QA can assert it.
+- Depends on question: -
+- Owner role: architect
+
+## R-026
+- Risk: Free GitHub Actions allowance (a dollar amount, about 2,000 Linux minutes per month) could run out with three-engine end-to-end runs.
+- Status: mitigation-planned
+- Mitigation: Test impact selection, FULL only before merge, nightly drops to weekly first (ADR 0020).
+- Next action: Watch usage after the first milestones.
+- Depends on question: -
+- Owner role: architect
+
+## R-027
+- Risk: Exact arithmetic with long decimals can confuse readers.
+- Status: mitigation-planned
+- Mitigation: Display option A and a shared formatter (ADR 0015, D-053).
+- Next action: Cover the formatter in the money tests.
+- Depends on question: -
+- Owner role: ux
+
+## R-028
+- Risk: No staging copy in V1 (D-060): a bad release is first seen in production.
+- Status: mitigation-planned
+- Mitigation: Production-like CI job with migration rehearsal, backup and control-total check around every release, owner acceptance checklist, rollback to the previous image, small releases (ADR 0014).
+- Next action: Build the production-like CI job in the deployment milestone.
+- Depends on question: -
+- Owner role: architect
+
 ## Changelog
 - 2026-12-16: Created from the risks section of the former central questions file (decentralized model); statuses assigned.
+- 2026-12-16: Merged main's risk changes: R-010 reworded; R-020..R-028 added; R-005, R-014, R-018 next actions updated after D-050, D-052, D-059.

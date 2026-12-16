@@ -51,7 +51,7 @@ Each principle is written so a reviewer can tell whether a screen obeys it.
 Three levels, applied consistently (details in [global-patterns.md](screens/global-patterns.md)):
 1. **Instant, with "undo" toast**: a single transaction edit (category, flag, notes, effective date, approve/unapprove). No dialog. The toast offers "ביטול פעולה" for 10 seconds, using the previous value the audit trail already keeps (NFR-AUD-01). **Proposal** (needs the "restore previous value" action to exist).
 2. **Impact preview + one confirm**: multi-row changes.
-3. **Impact preview + explicit tick-box + red button**: destructive and wide: undo import, include approved in a rule re-apply (category delete is pending redesign, D-046) transactions, change extra percentage across past periods.
+3. **Impact preview + explicit tick-box + red button**: destructive and wide: undo import, include approved in a rule re-apply (category deletion is limited to never-used categories, D-056) transactions, change extra percentage across past periods.
 
 ### P5 Trust through visible provenance
 - Every classified transaction can answer "why": rule number and keyword, "manual", or "migrated". Shown in the row details and as a small label in the list.

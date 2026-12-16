@@ -1,0 +1,4 @@
+TxnDate,Merchant,ChargeAmount,CardLabel
+05/03/2026,Alpha Marketplace,99.00,CARD-A
+07/03/2026,Beta Fuel Station,99.00,CARD-A
+20/03/2026,New Merchant Rho,15.00,CARD-A

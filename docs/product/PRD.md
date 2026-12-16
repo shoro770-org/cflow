@@ -47,6 +47,7 @@ V1 success criteria:
 - Data export.
 - Per-period change of the extra charity percentage.
 - Likely later: investments, a mobile app (not now; the product is a web application with no installable app), automatic deposits/transfers.
+- Per-provider setting to set the effective date of EVERY card row from its billing date (so the cash-flow view shows card spending when the money leaves the bank). Off in V1 (D-055).
 - AI as a central driver and main motivation of the project: analysis, smart conclusions and suggestions based on the household's data. Includes AI suggesting a category for transactions that match no rule (today they are simply "unclassified", with no guessing). HARD CONSTRAINT: no AI ever has access to credentials. What financial data may be sent to an AI provider (what is sent, anonymization, hosting) must be decided before this is built (R-008). V1 design constraint: NFR-AI-01.
 - Per-user-type permissions (for example edit vs view-only); in effect every action may become permission-dependent. V1 design constraint: NFR-EXT-01.
 - Comparison between periods: select different periods to compare income, expenses and categories, with suitable charts.
@@ -93,10 +94,11 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: both formats are accepted for every provider; unsupported types are rejected with a clear message and no data is changed.
 - **FR-IMP-02 Provider selection.** User picks the provider on upload. Auto-detect of provider may suggest a provider but never overrides the user's choice silently.
   - AC: upload cannot proceed without a confirmed provider; if auto-detect is wrong the user can change it before import.
-- **FR-IMP-03 Per-provider template.** Each provider has a template mapping its columns to the unified format: date, description/business, amount, card/account identifier, credit column (for banks that split debit and credit), date format, number of header/preamble rows to skip, and a bank-vs-card flag. For a card, the date mapped as the transaction's date is the PURCHASE date (the date of the deal), not the billing (charge) date (D-047).
+- **FR-IMP-03 Per-provider template.** Each provider has a template mapping its columns to the unified format: date, description/business, amount, card/account identifier, credit column (for banks that split debit and credit), date format, number of header/preamble rows to skip, and a bank-vs-card flag. For a card, the date mapped as the transaction's date is the PURCHASE date (the date of the deal), not the billing (charge) date (D-047). A card template also maps the billing date and, where the provider shows installments, the installment number and the installment total (all optional and provider-specific).
   - AC: a trimmed sample file per provider imports into the unified format with correct date, amount sign/type and description; Discount dates parse as MM/DD/YYYY and all other providers as DD/MM/YYYY.
   - AC: for every card template the mapped date is the purchase date; a card transaction's original date is never its billing date (D-047).
-  - AC: installment payments are an open question (Q-040) and are not finalized here.
+  - AC: a card template maps `purchase_date` (the original date), `billing_date`, `installment_no` and `installment_total`; the last three are optional and are stored as typed fields on the transaction, never edited by the user.
+  - AC: each installment row of a file is its own transaction; two installments of the same deal are different transactions (FR-IMP-12, D-059).
 - **FR-IMP-04 Templates are editable data.** Templates can be viewed and changed in the management page without redeploying. In a card template the transaction date is always the purchase date (D-047).
   - AC: changing a column mapping affects the next import only; past data is unchanged.
   - AC: a card template cannot be saved with the billing (charge) date as the transaction date.
@@ -104,6 +106,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: nothing is written to the ledger until the user confirms; cancel leaves the ledger unchanged.
   - AC: the preview shows how many rows that would be added fall on dates that already hold transactions of another import batch or of the migrated history, and warns when there are any (a sign that descriptions differ between exports; risk R-013).
   - AC: the preview lists every group of identical rows (two or more) with the number in the file, the number already in the ledger and the number to be added (risk R-007).
+  - AC: the preview counts rows whose original date is earlier than data already imported for the same account, by month ("N rows dated in earlier months, M of them in months with approved transactions"), as expected for installments, so nothing shifts silently.
 - **FR-IMP-06 Dedupe.** Each transaction has a unique, deterministic ID (FR-IMP-12). A row is a duplicate if its ID matches an existing transaction. (Supersedes the earlier "ID = provider + date + reference, fingerprint fallback" wording, D-020.)
   - AC: importing the same file twice adds zero rows the second time; importing two overlapping files adds only the non-overlapping rows.
   - AC: two genuinely distinct rows with identical date, amount and description within one file are both kept (see FR-IMP-12).
@@ -119,9 +122,10 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a later overlapping file containing only one of the two identical rows adds none.
   - AC: a file containing three identical rows imported after a file with two of them adds exactly one transaction.
   - AC: the algorithm is documented, and automated tests with fixed inputs assert fixed expected IDs, so that any change to the algorithm is detected.
-  - Design items (not PRD decisions): the exact algorithm is defined in the architecture (ADR 0013) and depends on the Isracard, Amex and Max sample exports (Q-007, Q-012); whether any provider's reference is reliable enough to become part of that provider's ID is decided per provider later, only if proven; installments are open (Q-040). Risk R-007 applies.
+  - Design items (not PRD decisions): the exact algorithm is defined in the architecture (ADR 0013) and depends on the Isracard, Amex and Max sample exports (Q-007, Q-012); whether any provider's reference is reliable enough to become part of that provider's ID is decided per provider later, only if proven; installments are decided in D-059. Risk R-007 applies.
   - AC: whether or not a provider file contains a reference number, the same transaction gets the same ID; a reference, when present, is stored for checking and does not change the ID.
   - AC: a legacy-sheet row without any reference gets an ID from the same algorithm as an imported row (FR-MIG-04).
+  - AC: two installments of the same deal (same purchase date, merchant and amount, different installment numbers n of N) are different transactions, and re-importing installment n of N is recognized as a duplicate (D-059).
 - **FR-IMP-13 Undo an import.** The user can undo an import per import batch. Undo removes the WHOLE batch, because if the wrong file was imported everything in it is wrong. Before it executes, the system shows a warning that lists how many rows are affected and, individually, WHICH rows of the batch the user had manually modified (category, flag or notes) or approved, and requires explicit confirmation. The undo screen has a text field for the reason for the cancellation (optional). The undone batch stays in the import history, marked "undone", with its reason (D-021, D-037).
   - AC: the warning lists each manually modified row of the batch individually (not only a count), plus the total number of rows to be removed.
   - AC: nothing is removed without explicit confirmation; cancelling leaves the ledger unchanged.
@@ -158,14 +162,15 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: every newly added row ends with a category and a flag value.
   - AC: the classification step runs only on the set of newly added rows; skipped duplicates are not passed to it.
   - AC: a new row that matches no rule is stored with category "unclassified"; no category is guessed or suggested by any other mechanism.
-- **FR-IMP-08 Unified row.** Every stored transaction has: ID, date, amount (positive), type (income/expense), refund indicator, description, provider and account/card, category (parent + sub), ma'aser flag, notes, import-batch reference, effective date (optional, FR-DATE-01), approval state (FR-APR-01).
+- **FR-IMP-08 Unified row.** Every stored transaction has: ID, date, amount (positive), type (income/expense), refund indicator, description, provider and account/card, category (parent + sub), ma'aser flag, notes, import-batch reference, effective date (optional, FR-DATE-01) with its source (import or user, FR-DATE-08), billing date, installment number and installment total (optional, from the file, never edited by the user), approval state (FR-APR-01).
   - AC: no stored row has a negative amount or a missing field in this list (notes may be empty); every row carries a batch reference: the import batch that created it, or, for rows created by the migration, the migration batch.
   - AC: a credit row that refunds an expense (for example a card credit, or a bank credit classified as an expense-side category) is stored with type "expense" and the refund indicator set; its effect is negative (net expense) and it is never type "income" (D-018).
   - AC: every stored row can be traced to the import batch that created it.
-  - AC: a newly imported row has no effective date (empty) and is unapproved.
+  - AC: a newly imported row is unapproved and has no effective date, except an installment row with a billing date, whose effective date is set automatically at import from the billing date, with source "import" (FR-DATE-08).
   - AC: the type of a credit row follows the kind of its category (FR-IMP-14); while the category is "unclassified" the type is provisional.
 - **FR-IMP-09 Error handling.** Rows that cannot be parsed are reported with row number and reason and are not silently dropped.
   - AC: the import summary lists all skipped rows; the valid rows are still importable after the user confirms.
+  - AC: an amount in a file with more than two decimals is never rounded: the row is reported as unparseable with the reason `amount_precision` (NFR-MONEY-01, D-044).
 - **FR-IMP-10 Import history.** The system records each import as metadata only: batch reference, time, provider, file name, counts of rows added, skipped as duplicates and unparseable, the start and end dates found in the file (earliest and latest transaction date), the date and time at which the provider's system exported the file (if known), and the first and the last transaction of the file in full, as they appear in the file (parsed transaction data, before any classification), for certain identification of the file's range. The file itself and any other file content are never stored (FR-IMP-11, D-019). An undone batch stays in the history, marked "undone", with the reason for the cancellation (FR-IMP-13).
   - AC: history lists every committed import with those fields.
   - AC: selecting a batch lists the transactions that carry its batch reference.
@@ -184,16 +189,28 @@ Acceptance criteria are written as testable statements. All data in examples is 
 
 - **FR-CAT-01 Two-level categories.** Each transaction has a parent category and a sub category; income categories use the same structure.
   - AC: a sub category belongs to exactly one parent; every transaction references an existing sub category.
-- **FR-CAT-02 Sub-to-parent mapping.** The mapping from sub category to parent category is data, editable by the user. Re-parenting a sub category is ALWAYS possible and applies to ALL transactions of that sub category, approved ones included (D-045). There are no split parents. Renaming a category is under redesign together with FR-CAT-05 (D-046).
+- **FR-CAT-02 Sub-to-parent mapping.** The mapping from sub category to parent category is data, editable by the user. A transaction stores only its sub category; its parent is always the current parent of that sub category. Re-parenting a sub category is ALWAYS possible and applies to ALL transactions of that sub category, approved ones included (D-045). There are no split parents. Renaming is always allowed and relabels the category everywhere (no totals change); it is audited, and the name is unique among siblings of the same kind (case-insensitive); reserved categories may be renamed in label only (D-056).
   - AC: re-parenting a sub category updates the dashboard grouping of all its transactions, approved and unapproved.
-  - AC: a sub category has exactly one parent at any time; no view shows it under two parents, and totals and the grand total are unchanged by a re-parent.
-  - AC: re-parenting needs no "include approved" option (FR-APR-04), is audited (who, when, previous parent), and the screen states how many transactions it affects (FR-MGT-06).
+  - AC: a sub category has exactly one parent at any time; no view shows it under two parents, and the grand total is unchanged by a re-parent.
+  - AC: past reports change retroactively when a sub category is re-parented; before it is applied, a preview shows, per year, the totals of the old parent and of the new parent before and after and the number of transactions affected, and explicit confirmation is required.
+  - AC: re-parenting needs no "include approved" option (FR-APR-04) and is audited (who, when, old parent, new parent, optional reason, number of transactions affected).
+  - AC: renaming a category changes no total and is refused when a sibling of the same kind already has that name (case-insensitive).
 - **FR-CAT-03 Reserved categories.** "unclassified", "internal transfer" and the charity category exist by default and cannot be deleted.
   - AC: attempts to delete them are refused with a message.
 - **FR-CAT-04 Internal transfers.** Transactions categorized "internal transfer" (bank debits paying card bills, transfers between the household's own accounts) are excluded from income/expense totals, charity base, and dashboard category totals, but remain visible in the ledger and filterable. Rationale: a transfer between the household's own accounts (for example from one bank account to another) is neither income nor expense, only money moving within the household's money; and the bank-side debit that pays a credit-card bill is not an expense, because the card's itemized statement already lists the real expenses, so counting both would double count. Excluding them keeps the cash flow correct.
   - AC: for a test set with a card-bill debit and its itemized card transactions, totals count only the itemized transactions.
-- **FR-CAT-05 Category removal and renaming (UNDER REDESIGN).** Placeholder; no final text yet. Direction decided by the owner (D-046): a category can be marked "cancelled from now on", with a replacement category used for charts and reports. The Architect is redesigning delete and rename (FR-CAT-02, FR-CAT-05). The earlier "safe delete" text is withdrawn and must not be built. The final requirement text and acceptance criteria are added after the redesign is approved. Related review items: QR-02, P-02.
-  - AC: (to be written after the redesign)
+- **FR-CAT-05 Cancel a category with a replacement; delete only if never used.** A sub category can be cancelled "from now on" with a replacement that charts and reports use; old transactions keep their original category (D-046, D-056).
+  - AC: cancelling a sub category requires a replacement: an active, non-reserved sub category of the same kind (income or expense), not the category itself; if the replacement is later cancelled, reports follow the chain to the first active category.
+  - AC: the reserved categories ("unclassified", "internal transfer", charity) cannot be cancelled and cannot be a replacement.
+  - AC: a cancelled category cannot be chosen for any new assignment (manual classification, work queue, bulk assignment, re-apply, create-rule, import classification) and cannot be the target of a new or edited rule; its existing transactions keep their category unchanged, approved ones included, and their IDs are untouched.
+  - AC: dashboards, charts, the month-by-category matrix, group-by-category, cash-flow and the default category filter use the replacement (the first active category of the chain) and its parent; the ledger shows both the stored category and the replacement used by reports.
+  - AC: type, refund indicator, flag and charity period of a transaction never change because of a cancellation or replacement.
+  - AC: the confirmation of a cancellation lists the rules whose target is the cancelled category (count and rows); on confirm they are retargeted to the replacement in the same operation, each change audited, and a reactivation offers "restore these rules" without retargeting back automatically.
+  - AC: past reports change retroactively; before a cancellation or a reactivation is applied, a preview shows the before and after figures per year and explicit confirmation is required.
+  - AC: a cancelled category can be reactivated (its replacement is cleared); reactivation is refused when an active sibling of the same kind has the same name.
+  - AC: a category can be deleted outright only if it has never been used (no transactions, no rules, not a replacement); anything used is cancelled instead, and a deletion is audited.
+  - AC: there is no separate "merge" feature: cancelling A with replacement B is the non-destructive merge; physically moving A's transactions to B is an ordinary bulk classification (approved rows only through FR-APR-04).
+  - AC: every cancellation, replacement change, reactivation, rename, re-parent and deletion is audited.
 
 ### 4.4 Classification rules (FR-RUL)
 
@@ -240,12 +257,14 @@ Acceptance criteria are written as testable statements. All data in examples is 
 - **FR-CHR-02 Base and ma'aser.** Base = sum of flagged income minus sum of flagged expenses for the period. Ma'aser due = 10% of the base (fixed). All charity figures are exact, with no rounding at any step (NFR-MONEY-01, D-044).
   - AC: with invented data of flagged income 10,000 and flagged expenses 2,000, base = 8,000 and ma'aser due = 800; internal transfers never count.
   - AC: a refund of a flagged expense reduces the flagged expenses deducted from the base (net flagged expenses); with invented flagged expenses 2,000 and a flagged refund of 500, net flagged expenses = 1,500 and base = 8,500.
+  - AC: a negative base is allowed: when flagged expenses exceed flagged income, the required amount is negative, exactly and with no floor, and the carry-over absorbs it; with invented flagged income 1,000 and flagged expenses 1,600, the base is -600, ma'aser due = -60, extra due (extra = 10) = -60 and total required = -120 (D-058).
 - **FR-CHR-03 Extra percentage.** Extra (chomesh) due = configurable percentage of the base, set in settings. It is additional to the fixed 10% ma'aser; the current value is 10, so the total required is 20% of the base.
   - AC: with the invented base of 8,000 and extra = 10, extra due = 800 and total required = 1,600 (20% of the base).
   - AC: changing the percentage in settings changes extra due and total required; the value applies to all periods (no per-period history in V1).
   - AC: because changing the percentage recalculates every period, the system shows a preview of the effect on past periods and requires explicit confirmation (FR-APR-09, D-033).
   - AC: with the invented base 100.03 and extra = 10, ma'aser due = 10.003, extra due = 10.003 and total required = 20.006 exactly (no rounding).
   - AC: two invented months with base 100.03 each have total required 20.006 each; the combined period has base 200.06 and total required 40.012, which equals both the sum of the months and 20% of the combined base exactly.
+  - AC: the extra percentage accepts at most two decimals (for example 12.34); a value with more decimals is rejected with a message (D-054).
 - **FR-CHR-04 Required, donated, remaining.** For the selected period the dashboard shows the required amount (it may be broken down into ma'aser portion, extra portion and total), a single total donated, and a single remaining-to-donate. Remaining = total required - total donated. There is no split of donations between ma'aser and extra (D-016; this supersedes the earlier "ma'aser and extra shown separately" wording).
   - AC: with invented figures total required 1,600 and donated 300, remaining = 1,300.
   - AC: when donated exceeds required, remaining is shown as a negative/"overpaid" amount.
@@ -310,11 +329,15 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: migrated rows get IDs without any provider reference.
 - **FR-MIG-05 Re-runnable safely.** Running migration twice does not duplicate data.
   - AC: second run adds zero rows.
-- **FR-MIG-07 ID compatibility check (owner-run).** Before the migration is accepted, the owner runs a compatibility check on a few real rows (D-048): a few real legacy-sheet rows and the matching rows from a real provider export, per provider where an export is available, are run through the app to confirm that they get the same IDs and that a later import skips them as duplicates. Real data is never placed in the repository, the documents or builder sessions; the check is run by the owner and only pass/fail and counts are recorded.
+- **FR-MIG-07 ID compatibility check and adoption step.** Before the migration is accepted, the owner runs a compatibility check in the app (D-048, D-057): the owner uploads a small real export for a period the legacy sheet also covers, and a dry run (nothing is written) reports the rows matched by ID, the rows matched only by a looser comparison (with the differing fields shown on screen) and the unmatched rows. Real data is never placed in the repository, the documents or builder sessions; only pass/fail and counts are recorded. Where legacy and export rows differ, a one-time adoption step inside the import preview reconciles them (D-057).
   - AC: for each provider with a real export, the owner's check shows that the sampled migrated rows and the matching imported rows are recognized as the same transactions.
   - AC: any mismatch is reported as a count of migrated rows that match no export row, and does not silently produce duplicates.
   - AC: the migration is not accepted while the check fails for any provider with an available sample (providers without samples: Q-007).
   - AC: the record of the check contains only pass/fail and counts.
+  - AC (adoption step): for an incoming row that is not a duplicate by ID, the import preview looks for an unmatched legacy row of the same provider and account, the same direction, the exact same amount and the same date, whose description matches under a looser comparison; the proposed pairs are shown side by side with the differing fields and the counts "confirmed duplicates by ID", "proposed adoptions" and "new".
+  - AC (adoption step): the owner confirms or rejects each group or all; on confirmation the incoming row is not inserted, the legacy row takes the ID the incoming row computes (an audited re-key recording old ID, new ID, batch and user), and every later re-import dedupes by ID alone.
+  - AC (adoption step): a rejected candidate is inserted as a new row; nothing is merged silently.
+  - AC (adoption step): a migrated row is marked as legacy until a provider row has matched or been adopted into it; installment rows, which lack the installment number in the legacy data, are always handled by adoption.
 
 ### 4.8 Settings, language, RTL (FR-SET)
 
@@ -323,7 +346,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 - **FR-SET-02 Direction.** Text direction (RTL/LTR) follows the language setting and can be set explicitly.
   - AC: with direction switched, layout mirrors and tables/columns/icons remain correct.
 - **FR-SET-03 Number, date and currency formatting.** Formats follow the locale; currency is the local currency in V1.
-  - AC: dates display per locale; amounts are displayed according to the display convention (open item, Q-039); amounts are stored and calculated exactly, with no rounding (NFR-MONEY-01).
+  - AC: dates display per locale; amounts are displayed with as many decimals as needed, at least 2 and at most 6 (NFR-MONEY-01, D-053); amounts are stored and calculated exactly, with no rounding (NFR-MONEY-01).
 - **FR-SET-04 Mixed-direction text.** Descriptions mixing Hebrew and Latin/digits display readably in RTL.
   - AC: sample mixed descriptions render with correct order.
 - **FR-SET-06 Optional opening balances.** For each provider account (each bank account and each card) the user can optionally set a manual opening balance, for example the amount in a bank account at the start. The default is zero and the setting is optional; opening balances are not required in V1 and matter later for the cash-flow forecast (D-022).
@@ -342,6 +365,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: with invented data, a salary dated 31 March with effective date 1 April keeps 31 March as its original date.
   - AC: setting or clearing an effective date changes no amount, category, flag or ID.
   - AC: when the user sets or changes an effective date, a field to enter the reason for the change is offered; the reason is optional (D-042) and is stored with the audit entry.
+  - AC: every effective date records its source: "import" when it was set automatically at import (FR-DATE-08) or "user" when a user set or changed it; clearing it by a user keeps it cleared.
 - **FR-DATE-02 Both dates visible and distinguished.** Wherever a transaction is shown, the user sees the original date and, when an override exists, the effective date, clearly distinguished: every effective date is clearly marked as such and shows the original date information, and the reason for the change is shown next to the dates.
   - AC: a row with an override shows both dates with a visible text marker (not color alone) that identifies the effective date as an override.
   - AC: a row without an override shows no override marker.
@@ -359,9 +383,17 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the reconciliation report gives the same result whatever the user's current date-basis selection and ignores overrides.
 - **FR-DATE-06 Charity uses the original date.** The charity period assignment (FR-CHR-08) uses the original date (decided, D-041).
   - AC: a transaction dated 31 December with an effective date in January counts in the December/year-end charity period.
-- **FR-DATE-07 Traceability.** Setting, changing and clearing an effective date are recorded (who, when, previous value, reason) per NFR-AUD-01.
+- **FR-DATE-07 Traceability.** Setting, changing and clearing an effective date are recorded (who, when, previous value, reason, source) per NFR-AUD-01.
   - AC: the previous effective date is visible after a change.
   - AC: the reason given when the effective date was set or changed is stored with the audit entry and visible after later changes.
+  - AC: an effective date set automatically at import is audited like a user change (actor: the importing user, action: import commit).
+- **FR-DATE-08 Installment rows get an automatic effective date.** At import, a row that is an installment (it has an installment number) and has a billing date gets its effective date set automatically to the billing date, with source "import" and the reason "installment" (D-059). Only installment rows get an automatic effective date: setting it for every card row is a per-provider setting that is Later and off in V1 (D-055). Installments behave exactly like any other transaction otherwise: the charity period follows the original date (the purchase date) as for every transaction (FR-DATE-06, D-041), and the billing-date effective date affects only the cash-flow view and the date-basis selector, as any effective date does.
+  - AC: an installment row with a billing date is stored with effective date = billing date, source "import" and reason "installment"; its original date is the purchase date.
+  - AC: a card row that is not an installment gets no automatic effective date.
+  - AC: if the user edits or clears an automatic effective date, its source becomes "user" and a cleared date stays cleared; a later re-import never restores it (a skipped duplicate never changes it, FR-IMP-06).
+  - AC: an installment row without a billing date keeps its effective date empty and is listed in the import report as "installment without billing date".
+  - AC: the charity period of an installment is assigned by its original date, exactly as for any other transaction; no special case.
+  - AC: in the cash-flow view (effective-date basis) each installment appears in its billing month.
 
 ### 4.10 Approval of transactions (FR-APR)
 
@@ -373,10 +405,11 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a bulk approval shows how many transactions will be approved and how many are skipped because they are unclassified (listed), and requires explicit confirmation.
   - AC: skipped unclassified rows do not block the approval of the rest of the scope.
   - AC: approving a period always uses the original date, whatever date basis the screen is showing; the dialog states this.
-- **FR-APR-03 Default protection.** Changes to rules (add, edit, reorder, remove, flag change), categories (removal; see FR-CAT-05, under redesign), re-apply of rules, and settings that affect classification never alter approved transactions by default; they affect only new and unapproved transactions. Re-parenting a sub category is not subject to this protection: it applies to all transactions, approved ones included (FR-CAT-02, D-045).
+- **FR-APR-03 Default protection.** Changes to rules (add, edit, reorder, remove, flag change), re-apply of rules, and settings that affect classification never alter approved transactions by default; they affect only new and unapproved transactions. Category changes do not rewrite any transaction: re-parenting a sub category applies to all transactions, approved ones included (FR-CAT-02, D-045), and cancelling a category leaves every transaction's stored category unchanged (FR-CAT-05, D-056).
   - AC: after editing a rule and re-applying rules to a selection containing approved and unapproved rows, only unapproved, non-manual rows change; the summary reports the approved rows skipped.
   - AC: after a sub category is re-parented, all its transactions, approved and unapproved, are under the new parent (FR-CAT-02).
   - AC: no automatic process changes the category or flag of an approved transaction; a re-parent is an explicit user action (FR-CAT-02).
+  - AC: cancelling a category, or changing its replacement, changes no stored category of any transaction, approved or not.
 - **FR-APR-04 Explicit application to approved history.** The user can choose to apply a change to approved transactions by an explicit option ("include approved transactions"). Before it executes, a preview lists the approved transactions that would change (count and rows, before and after, as in FR-RUL-10), and explicit confirmation is required. The changed transactions stay approved, and the change is audited with before and after values.
   - AC: without the explicit option no approved transaction changes.
   - AC: the preview count equals the number of approved transactions actually changed on confirm.
@@ -445,6 +478,9 @@ Acceptance criteria are written as testable statements. All data in examples is 
 | BR-30 | Re-parenting a sub category is always possible and applies to all its transactions, approved ones included; there are no split parents. | One parent per sub category in every view. | D-045 |
 | BR-31 | For card transactions the transaction date is the purchase date, not the billing date. | Periods, charity months and reconciliation follow when the purchase happened. | D-047 |
 | BR-32 | Legacy rows get IDs from the same algorithm as future imports; refunds and internal transfers stored as rows in the legacy sheet migrate as they are. | Later imports must recognize migrated history as duplicates. | D-048, D-049 |
+| BR-33 | Each installment is its own transaction with its own identity (installment number n of N); its original date is the purchase date; its effective date is set automatically to the billing date at import; otherwise it behaves like any other transaction (charity period by the original date). | Installments must not be lost as duplicates, and cash flow should show when money leaves. | D-059 |
+| BR-34 | A negative charity base is allowed: the required amount is negative, exact, with no floor; the carry-over absorbs it. | Matches the formula and keeps periods exact. | D-058 |
+| BR-35 | A category is cancelled with a replacement (reports roll up to it), never rewritten; a never-used category can be deleted. | Traceability without rewriting history. | D-056 |
 | BR-15 | A duplicate row on import is skipped and the existing record stays untouched (no re-classification, no reset, manual category/flag/notes preserved); only new rows are classified. | Protects manual work and the deliberate "bit"/"paybox" handling on overlapping re-imports. | D-015 |
 
 ## 6. Non-functional requirements
@@ -466,9 +502,12 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: amounts read from provider files are taken exactly as written (no rounding on import).
   - AC: the invented examples of FR-CHR-03 (base 100.03 gives ma'aser 10.003, extra 10.003, total required 20.006; two such months give 40.012) hold exactly.
   - AC: ma'aser portion + extra portion equals the total required exactly, and the running balance of FR-CHR-10 is identical in the monthly and the yearly view.
-  - Open item: the display convention (how a value with more than two decimals is shown) is being redesigned by the Architect (Q-039); the display never changes a stored or calculated value.
-- **NFR-BAK-01 Backup and recovery.** Data is backed up automatically at least daily, restore is documented and tested, and the user can retrieve a full copy of their data.
+  - AC: the display convention is as many decimals as needed (minimum 2, maximum 6, no trailing zeros beyond 2); transaction amounts always show 2 decimals; a non-zero fraction is never hidden or dropped on screen (D-053).
+  - AC: an amount in a provider file with more than two decimals is rejected as unparseable with the reason `amount_precision`, never rounded (FR-IMP-09).
+- **NFR-BAK-01 Backup and recovery.** Data is backed up automatically at least daily to a free, independent, encrypted off-site copy (Cloudflare R2 by default; Backblaze B2 is acceptable); restore is documented and tested, and the user can retrieve a full copy of their data. The owner keeps the decryption key on paper and in a password manager, never on the host or in the repository (D-052).
   - AC: a restore test recovers the ledger, rules, categories and settings.
+  - AC: the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only by the owner.
+  - AC: the application shows the age of the last full-copy download and a banner when the daily copy fails.
 - **NFR-AUD-01 Change traceability.** Changes (classification, flags, notes, effective dates, approvals, undo) record who/when/previous value (user is owner or spouse) to allow undoing mistakes.
   - AC: the previous category of a transaction can be seen after a change.
   - AC: changes to classification, flags, notes, effective dates, approval state and import undo record who, when and previous value, and are retained as an audit trail (history is never silently overwritten).
@@ -478,6 +517,15 @@ Acceptance criteria are written as testable statements. All data in examples is 
 - **NFR-PLAT-01 Web application, nothing to install.** The product is a web application (a website) used in a browser. There is nothing to install and no installable app. Consequently it is a hosted service reachable from the household's browsers, with access control (NFR-PRIV-01, NFR-SEC-01), server-held data with backups (NFR-BAK-01), and uploads over the web (NFR-SEC-03). The supported browsers are the current and previous major versions of the mainstream desktop browsers (D-040); the supported list is Chrome, Edge, Firefox and Safari (macOS) on desktop, each in its current and previous major version, as recorded in ADR 0010 and the architecture overview.
   - AC: every V1 function works in a browser with no installation step on the user's device.
   - AC: the supported browsers and minimum versions are listed in the architecture overview and the V1 acceptance run uses them.
+- **NFR-HOST-01 Free-first hosting with two gates.** V1 runs on free hosting (a free web service and a free PostgreSQL database in Frankfurt) for real data, at about zero cost per month, with a paid fallback of about 7 to 12 USD per month if the gates fail or the limits hurt (D-050). Two hard gates apply before the first real file is imported.
+  - AC: before the first real file, a restore drill has passed (a backup restored into a throwaway database).
+  - AC: before the first real file, the providers' current free-tier terms, privacy policy and data-processing terms have been re-read and the date recorded.
+  - AC: no real file is imported while either gate is not recorded as passed.
+  - AC: V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061).
+- **NFR-AUTH-01 Sign-in.** Access is by Sign in with Google, limited to an allow-list of the two household Google accounts; cflow stores no passwords. The owner turns on Google 2-Step Verification on both accounts. A fallback of own passwords plus an authenticator-app code stays specified in the architecture and is not built unless needed (D-051).
+  - AC: a Google account that is not on the allow-list gets a "not authorized" page and no data.
+  - AC: adding or removing an allow-listed account is an audited action.
+  - AC: unauthenticated requests return no data (NFR-PRIV-01).
 - **NFR-EXT-01 Permission-ready design.** Today every user may do everything, but different permissions per user type (for example edit vs view-only) are expected later. V1 must not hard-code the assumption that every user may do every action.
   - AC: every user action (for example import, undo import, classify, approve, change rules, change settings, set effective date) is a distinctly identifiable action that a permission check can be attached to without changing the feature itself.
   - AC: audit entries record which user performed each action (NFR-AUD-01).
@@ -503,7 +551,7 @@ Sources:
 - Banks: Discount, Poalei Agudat Israel (debit/credit may be split into two columns).
 - Cards: Cal, Isracard, Max, Amex (the transaction date is the purchase date, not the billing date).
 - Legacy sheets (data, rules, mapping, settings) for the 2026 migration.
-- Sample exports: available for banks and Cal as needed; Isracard, Amex and Max samples are not yet available (Q-007). Real exports must never be committed to docs or repositories.
+- Sample exports: available for banks and Cal as needed; Isracard, Amex and Max samples are not yet available (Q-007; the sample request list for the cards, including installment samples, is in [architecture/open-questions.md](../architecture/open-questions.md) under Q-007 and is not blocking). Real exports must never be committed to docs or repositories.
 
 ## 8. Milestone outline
 
@@ -540,6 +588,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 - Q-019: resolved (D-033).
 - Q-020: resolved (D-034).
 - Q-021: resolved (D-035).
+- Q-025, Q-026, Q-028, Q-029, Q-034, Q-039, Q-040, Q-064..Q-070: resolved in the 2026-12-16 owner decisions on the architecture round 2 (D-050..D-061).
 - Q-012 exact ID algorithm and reliable provider fields (design item, now partly designed in ADR 0013; depends on Q-007; trimmed or anonymized sample exports will be requested from the owner in the architecture phase).
 - Q-006: resolved (D-019).
 - Q-007 missing sample files (Isracard, Amex, Max) block those templates only.
@@ -553,13 +602,14 @@ Open questions live with their owning role, one question in exactly one file: [p
 - R-007 an export cut mid-day may contain only part of a group of identical rows.
 - R-008 sending financial data to an AI provider is a privacy matter to decide before building AI features.
 - R-009 V1 scope grew with the owner review notes (approval, effective date, universal filter/sort, charts, cash-flow view); the owner accepted this (D-036); milestone slicing (section 8) is the mitigation.
-- 2026-12-16 round: Q-038 (search order for credits), Q-039 (display convention for exact amounts), Q-040 (installments), Q-041 (how the legacy sheet represents refunds) and Q-042..Q-063 (QA and UX review items, each with a proposed default) were listed in the then-central questions file (now in the per-role open-questions files).
+- 2026-12-16 round: Q-038 (search order for credits), Q-039 (display convention for exact amounts, resolved by D-053), Q-040 (installments, resolved by D-059), Q-041 (how the legacy sheet represents refunds) and Q-042..Q-063 (QA and UX review items, each with a proposed default) were listed in the then-central questions file (now in the per-role open-questions files).
 
 ## Changelog
 
 - 2026-12-15: Owner gave final approval of the PRD (V1 scope as drafted, including the accepted risk R-009). The PRD, the decision log (every entry formerly `proposed` is now `accepted`, the owner having approved the PRD as a whole including its decisions), the glossary and the risks/questions list are now Status accepted. Q-007 and Q-012 and risks R-001 to R-008 stay open; R-009 stays accepted. No requirement content changed.
 - 2026-12-15: Initial draft (planner session).
 - 2026-12-15: Owner answers: extra = 10% additional to ma'aser (total 20%); FR-CHR-02/03 figures fixed. SUPERSEDED: FR-CHR-04 "ma'aser and extra shown separately" wording (now one total donated, one remaining) and FR-CHR-06 allocation (withdrawn, ID retained). Added FR-CHR-10 (cumulative carry-over), FR-CHR-08 calendar year, BR-16/17/18, FR-CAT-04 internal-transfer rationale, D-016/D-017.
+- 2026-12-16: Owner decisions on the architecture round 2 (branch `prd/owner-feedback-2`): no staging copy and no custom domain in V1 (D-060, D-061, NFR-HOST-01 note); free-first hosting with two hard gates, NFR-HOST-01 (D-050); Sign in with Google, NFR-AUTH-01 (D-051); free encrypted daily backup, key custody, NFR-BAK-01 (D-052); display option A and amount_precision, NFR-MONEY-01, FR-SET-03, FR-IMP-09 (D-053); extra percentage at most two decimals, FR-CHR-03 (D-054); card effective date from billing date for all rows off in V1, section 3.2 (D-055); category cancel with replacement, final FR-CAT-05, FR-CAT-02, FR-APR-03 (D-056, refines D-046); adoption step and in-app compatibility check, FR-MIG-07 (D-057); negative charity month allowed, FR-CHR-02 (D-058); installments, FR-IMP-03, FR-IMP-05, FR-IMP-08, FR-IMP-12, FR-DATE-01/07, new FR-DATE-08 (D-059; D-047 installment point resolved; the charity period follows the original date, FR-DATE-06 unchanged); BR-33..BR-35. SUPERSEDED: the "under redesign" placeholder of FR-CAT-05, the open installment AC of FR-IMP-03, the open display convention of NFR-MONEY-01.
 - 2026-12-16: Owner decisions round 1 (branch `prd/owner-feedback-1`): credit vs refund decided by the kind of the category the credit lands in, decision table, FR-IMP-14 rewritten, FR-RUL-01, BR-19, BR-24 (D-043, supersedes D-023, QA QR-03); no rounding anywhere, NFR-MONEY-01 added, FR-CHR-02/03 and FR-SET-03 amended (D-044; display convention open, Q-039); re-parenting always applies to all transactions, FR-CAT-02 amended, split parents removed, FR-APR-03 amended (D-045, supersedes D-032, QA QR-01); FR-CAT-05 marked under redesign, no final text (D-046); card date is the purchase date, FR-IMP-03/04 (D-047), installments open (Q-040); legacy refunds and internal transfers migrate as rows, reconciliation lists them, same ID algorithm, owner-run compatibility check, FR-MIG-01/02/04 amended and FR-MIG-07 added (D-048, QR-05, QR-08); provider reference optional and not part of the ID, FR-IMP-12 (D-049, supersedes D-020 and D-009); stale wording fixed (BR-09, section 7, FR-MIG-04, glossary); editorial findings from the QA and UX reviews applied (FR-IMP-05, FR-IMP-08, FR-RUL-11, FR-APR-02, FR-XC-01/02, FR-SET-06, NFR-PLAT-01); remaining findings listed as open questions Q-042..Q-063 with proposed defaults. SUPERSEDED wording: the D-032 re-parent semantics, the D-023 credit wording, and the reference in the ID in D-020.
 - 2026-12-15: Owner fourth round: Q-017 closed, the charity period uses the original date (FR-DATE-06 and FR-CHR-08 now state a decided rule; D-041); Q-024 closed, the reason fields are optional (FR-IMP-13, FR-DATE-01, FR-RUL-11 wording; D-042); the owner reconfirmed the default date basis is the original date, with the cash-flow view on the effective date (FR-DATE-04 unchanged); D-026 and D-027 marked accepted because D-031..D-035 and D-041 cover their remaining open details.
 - 2026-12-15: Owner third review round: reasons for undo (stored with the undone batch, which stays in the history), for effective-date changes and for overriding an automatic category (optional; none needed when the previous category is "unclassified") (FR-IMP-13, FR-IMP-10, FR-DATE-01/02/07, FR-RUL-06, FR-RUL-11, NFR-AUD-01; D-037..D-039; Q-022 resolved; Q-024 new); supported browsers decided (NFR-PLAT-01, D-040, Q-023 resolved); Q-017 still open (default: original date); Q-012 note on sample exports. APPROVAL STATUS: the owner stated that anything he has not addressed in review so far is considered accepted. This records approval without explicit objection for the drafted content; the document stays Status draft, and the formal `accepted` marking waits for the owner's final approval of the PRD.

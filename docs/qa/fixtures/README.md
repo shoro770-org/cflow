@@ -170,7 +170,7 @@ Because nothing is rounded, a range computed from its own base and the sum of it
 
 ## 6 Provider-style import files (invented layouts)
 
-For cards, the date column of every card-style file is the PURCHASE date (owner decision 2026-12-16 e). Installment handling is still under design: the installment fixtures stay [BLOCKED].
+For cards, the date column of every card-style file is the PURCHASE date (owner decision 2026-12-16 e). Installments are decided (D-059, ADR 0019); the installment fixtures are in section 10.
 
 | File | Layout | Expected parse |
 |---|---|---|
@@ -243,3 +243,24 @@ These cannot be stored as plain text; the test setup generates them from the CSV
 3. Renamed copies of `imp-cal-a.csv` with the names `a.csv`, `export (1).csv`, and a name containing a unique canary string (see test-data.md section 6) for the "file name never in logs" tests.
 4. Oversized and malformed files: a text file renamed .csv, a .xlsx with a corrupted zip, a file larger than the documented limit, an .xls renamed .xlsx.
 5. A "canary content" copy of `imp-cal-a.csv` whose merchant column holds a unique canary string, for the no-retention scans.
+
+## 10 Added 2026-12-16 (owner decisions D-043 to D-059, PRD round 2)
+
+Exact charity vectors (ADR 0015 C1 to C6; extra = 10 unless stated):
+- `ds-chr-neg.csv` (August 2026): flagged income 1,000.00, flagged expenses 1,600.00 -> base -600.00, ma'aser -60.00, extra -60.00, total required -120.00 (FR-CHR-02#3, D-058). Running balance end of August (opening 0): -120.00 (negative = overpaid).
+- `ds-chr-c3.csv` (September 2026, extra 12.34): base 1,234.56 -> ma'aser 123.456000, extra 152.344704, total 275.800704 (vector C3). Shown with option A as 275.800704.
+- `ds-chr-c45.csv` (October and November 2026, extra 10): October flagged income 1,000.00, flagged expenses 3,000.00 -> base -2,000.00, ma'aser -200.00, extra -200.00, required -400.00 (C4); donation 300.00 in October -> running balance -700.00; November base 500.00 -> required 100.00 (C5), balance -600.00; October and November as one period: base -1,500.00, required -300.00 = -400.00 + 100.00 (C6).
+- Existing: `ds-chr-round.csv` gives the FR-CHR-03#4/#5 cases (100.03 -> 10.003, 10.003, 20.006; two months 40.012).
+
+Installments (card layout with a billing date and installment columns; PurchaseDate DD/MM/YYYY):
+- `imp-install2-m1.csv` (3 rows): installment 1 of 3 of "Gamma Appliances" (purchase 10/01/2026, billing 02/02/2026, 100.00), a non-installment "Alpha Market" 50.00 (purchase 12/01, billing 02/02), a non-installment "Beta Fuel" 200.00 (purchase 05/02, billing 02/03). Expected: 3 added; the installment row has original date 2026-01-10, effective date 2026-02-02, source "import", reason "installment"; the two other rows have NO effective date although they have a billing date.
+- `imp-install2-m2.csv` (2 rows): installment 2 of 3 (purchase 10/01/2026, billing 02/03/2026) and an "Alpha Market" 70.00 (06/03). After m1: 2 added; installment 2 has original date 2026-01-10, effective 2026-03-02; the preview says "1 row dated in earlier months" (January, earlier than the latest imported date 2026-02-05 of this card) and counts how many of those fall in months with approved transactions.
+- `imp-install2-m3.csv` (1 row): installment 3 of 3 without a billing date: added with an empty effective date and listed in the report as "installment without billing date".
+- Re-importing m1 after m2: 0 added (3 duplicates). Two installments of one deal (1 of 3, 2 of 3) never share an ID; the legacy installment `legacy-sheet-install.csv` (one row, no installment number) is handled only by the adoption step.
+- The older `imp-install-m1.csv` / `imp-install-m2.csv` (Notes column only) are superseded by these files and kept for history.
+
+Adoption and precision:
+- `imp-adoption-cal.csv` (after migrating DS-LEGACY): "Alpha Market Branch 3" 500.00 on 05/03/2026 (candidate for legacy L16), "GAMMA PHARMACY LTD" 60.00 on 29/03/2026 (candidate for legacy L24), "Parking Iota" 41.00 on 12/03/2026 (amount differs from L20 40.00: no candidate). Preview: confirmed duplicates by ID 0, proposed adoptions 2, new 1. Confirm all: the two legacy rows are re-keyed (audited old/new ID), nothing inserted for them, 1 new row, ledger 25 rows. Reject all: 3 rows inserted, ledger 27 rows, legacy rows still marked legacy.
+- `imp-sameday-cal.csv` (after `imp-cal-a.csv`): 3 new rows; two fall on dates (05/03, 07/03) that already hold rows of the earlier batch: the preview warns "2 of 3 rows fall on dates that already hold transactions of another batch".
+- `imp-precision.csv`: "12.30" and "12.350" (= 12.35 exactly) and "1,234.5" (= 1234.50) are accepted; "12.345" on line 3 is rejected as unparseable with reason `amount_precision`; nothing rounded.
+- Reconciliation report extras for DS-LEGACY (section 7): refunds listed per month: February count 1, total 35.00 (L10); internal transfers listed per month outside the category totals: January count 1, total 1,185.75 (L06), March count 1, total 1,000.00 (L23); unclassified own lines: February 150.00 (L12), March 77.00 (L21).

@@ -87,7 +87,7 @@ Several PRs with notes such as "merge after ..." generate extra conversations.
 - **Don't:** keep, merge, copy or archive questions in the coordinator. There is no central list and no archive of answered questions; a question that touches several roles stays in one file (the session whose work needs it most) and the others reference it by ID.
 - **Do:** per CONVENTIONS, only a final decision (after owner confirmation) enters the log; no brainstorming.
 - **Do:** make sure the session that receives an answer handles it itself: it updates its docs, records the decision (Basis: `owner, explicit` or `owner, approval of <date>`) and only then deletes the row. Never reuse an ID; closed IDs stay referenced from the decision log.
-- **Do:** accept approval only for rows the owner marked, or an explicit "all recommended defaults except ..." (rows with a default only); echo it back to the owner as a list before it is recorded (see owner-communication.md section B3). No blanket default: unmarked rows are never approved.
+- **Do:** accept free-language answers (any clear intent; the owning session restates its interpretation in the decision record), approval only for rows the owner answered, or an explicit "all recommended defaults except ..." (rows with a default only); echo it back to the owner as a list before it is recorded (see owner-communication.md section B3). No blanket default: unmarked rows are never approved.
 - **Don't:** create a new questions file per session or phase, and do not open the same question again in a second sub-session; sessions check the decision log and all four files first.
 
 ## 6. Sub-session prompt template
@@ -129,3 +129,4 @@ When a task was handed to a sub session:
 - 2026-12-16: Added 4.6 (iteration stays in the sub-session), 4.7 (merge order up front), answer sheet and decision basis in section 5, question rules in the prompt template, routing line and "Waiting for you" line in section 7; linked all-roles.md and owner-communication.md (from the coordinator review).
 - 2026-12-16: Section 5: answer sheet has a `Details below` column; answered questions move to an archive in the same commit (later removed: no archive in the decentralized model) (tidy-up of the questions file).
 - 2026-12-16: Section 5 rewritten for the decentralized questions model: per-role open-questions files, coordinator holds none and reports "Waiting for you" per file, no archive, no blanket default; handoff checklist and section 7 updated.
+- 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.

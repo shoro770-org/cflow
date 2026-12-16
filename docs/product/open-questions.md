@@ -4,15 +4,14 @@ Status: draft
 Date: 2026-12-16
 Owner: product/PRD owner
 
-Waiting for owner: 19
+Waiting for owner: 18
 
-**How to answer.** Write your answer in the `Answer` column of the row. Mark every row you approve: `OK` accepts the recommended default, or write your own text. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
+**How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
 | Q-030 | Data policy: sessions see only invented data (ADR 0005, 0017) | Confirm as written | - | [Q-030](#q-030) | |
 | Q-033 | Legacy and provider sample rows for the ID compatibility check (FR-MIG-07, D-048, R-013) | Owner runs the check (FR-MIG-07) | M8-05; R-013 | [Q-033](#q-033) | |
-| Q-034 | Negative monthly charity obligation allowed? (QA QR-07, ADR 0015, FR-CHR-02) | Yes, it reduces later months; confirm on one legacy sample month | QA cases TC-CHR-027/028 | [Q-034](#q-034) | |
 | Q-036 | Direct edit that would unclassify an approved row (FR-APR-01) | Refuse: "unapprove first" | - | [Q-036](#q-036) | |
 | Q-037 | Meaning of first and last transaction of a file (FR-IMP-10) | First and last data rows in file order | - | [Q-037](#q-037) | |
 | Q-038 | Search order of lists for a credit (FR-RUL-01, FR-IMP-14) | Income list first, then expense list; first match wins | - | - | |
@@ -39,15 +38,6 @@ Confirm the data policy: Claude sessions only ever see invented data; the real 2
 
 ### Q-033
 To check that migrated rows will dedupe against later exports, a few trimmed legacy-sheet rows and the matching rows from the provider file are needed (see the sample list). Now a PRD requirement: FR-MIG-07, an owner-run compatibility check (D-048). Blocks M8-05. (R-013)
-
-### Q-034
-RESOLVED in part 2026-12-16: the rounding part is superseded by D-044 (no rounding, ever). STILL OPEN (QA QR-07): may the charity obligation of a month be negative when flagged expenses exceed flagged income (periods are exact, nothing is floored)? PROPOSED DEFAULT: negative months are allowed and reduce later months, as the formula reads; confirm against the legacy sheet for one sample month. (ADR 0015, FR-CHR-02)
-
-QA finding QR-07 (S2) Negative base and related edges
-
-- **Where:** FR-CHR-02/03/10.
-- **Problem:** when flagged expenses exceed flagged income in a month (or a flagged refund occurs in a month with no flagged expense), is the obligation negative, zero, or carried as a credit? The Architect's ADR 0015 assumes linear (no floor) and asks Q-034. A halachic and financial choice for the owner.
-- **Fix:** owner decision recorded as a D-entry and an AC with numbers (base -600.00 -> required ...). Tests TC-CHR-027/028 stay blocked. OQ-3.
 
 ### Q-036
 QA finding QR-32 (S3) Approval invariants
@@ -87,7 +77,7 @@ QA finding QR-12 (S2) Input-format gaps
 
 - **Where:** FR-IMP-01/03/05, NFR-SEC-03.
 - **Missing (each needs a stated rule, otherwise tests cannot assert):** text encoding of CSV (UTF-8, BOM, Windows-1255) and delimiter; thousands separators, decimal comma, parentheses and trailing minus; sign convention per provider; xlsx date and number cells; foreign-currency rows (which amount); the provider's own category column (ignored?); size and row limits; the transient-file timeout; what a mismatched provider produces (all rows unparseable, or a warning) and an upper bound of unparseable rows before blocking the import; zero-amount rows.
-- **Fix:** add a "file handling" requirement listing these rules (the Architect's ADR 0017 already decides several: BOM, strict UTF-8 then Windows-1255, 15-minute staging); move the per-provider ones to `reference/import-formats.md`. QA proposes limits of at least 10 MB and 20,000 rows. Tests TC-IMP-012..015, 033, 053, TC-SEC-004.
+- **Fix:** add a "file handling" requirement listing these rules (the Architect's ADR 0017 already decides several: BOM, strict UTF-8 then Windows-1255, 15-minute transient holding of the upload); move the per-provider ones to `reference/import-formats.md`. QA proposes limits of at least 10 MB and 20,000 rows. Tests TC-IMP-012..015, 033, 053, TC-SEC-004.
 
 Smaller QA note (QA PRD review, section 4): FR-IMP-05 sample size and the timeout are unspecified.
 
@@ -190,3 +180,4 @@ QA finding QR-31 (S4) Validation gaps
 
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
+- 2026-12-16: Q-034 answered (D-058) and removed; free-language answers allowed.

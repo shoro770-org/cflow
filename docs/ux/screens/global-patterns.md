@@ -125,7 +125,7 @@ Provenance label vocabulary used in lists: `לפי כלל #42`, `ידני`, `מ�
 | Delete a reserved category (FR-CAT-03; other category delete/rename pending, D-046) | "הקטגוריה ׳לא מסווג׳ היא קטגוריה קבועה של המערכת ואי אפשר למחוק אותה." | Reserved category; cannot be deleted. |
 | Unsupported file type (FR-IMP-01) | "אפשר לייבא רק קבצי xlsx או csv. לא בוצע שום שינוי בנתונים." | Only xlsx or csv; no data was changed. |
 | Empty keyword (FR-RUL-03) | "יש להזין מילת מפתח." | A keyword is required. |
-| Category in use (FR-CAT-05) | PENDING: the earlier "reassign first" message is withdrawn (D-046); text to be defined with the Architect's redesign | |
+| Category in use (FR-CAT-05) | PENDING UX text: the earlier "reassign first" message is withdrawn (D-046); the rule is decided (D-056: cancel with a replacement, delete only if never used), the message text is still to be written by UX | |
 | Approved row edit (FR-APR-06) | "תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת." | Approved. The change will be recorded and it stays approved. |
 | Duplicate skipped (FR-IMP-06) | "38 תנועות כבר קיימות ודולגו. התנועות הקיימות לא שונו." | Existing transactions were not touched. |
 | Stale preview | "הנתונים השתנו מאז שנפתחה התצוגה המקדימה. יש לרענן אותה לפני ההחלה." | Data changed; refresh preview before applying. |

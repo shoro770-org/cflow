@@ -1,0 +1,4 @@
+PurchaseDate,Business,OriginalAmount,OriginalCurrency,ChargeAmount,BillingDate,InstNo,InstTotal,CardLabel
+10/01/2026,Gamma Appliances,300.00,ILS,100.00,02/02/2026,1,3,CARD-B
+12/01/2026,Alpha Market,50.00,ILS,50.00,02/02/2026,,,CARD-B
+05/02/2026,Beta Fuel,200.00,ILS,200.00,02/03/2026,,,CARD-B

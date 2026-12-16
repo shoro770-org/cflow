@@ -6,11 +6,11 @@ Owner: QA lead
 
 Waiting for owner: 3
 
-**How to answer.** Write your answer in the `Answer` column of the row. Mark every row you approve: `OK` accepts the recommended default, or write your own text. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
+**How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
-| Q-049 | Performance measurement definition (QR-17) | Reference ledger of 5,000 rows, reference file of 2,000 rows, p95 of 10 runs in staging; import measured from the upload click to completed commit | - | [Q-049](#q-049) | |
+| Q-049 | Performance measurement definition (QR-17) | Reference ledger of 5,000 rows, reference file of 2,000 rows, p95 of 10 runs in the production-like CI job on the production image (there is no staging, D-060); import measured from the upload click to completed commit | - | [Q-049](#q-049) | |
 | Q-059 | Acceptance criteria tied to later milestones (QR-27) | Progressive gating per `qa/acceptance-plan.md` section 2; no PRD change | - | [Q-059](#q-059) | |
 | Q-060 | Accessibility and minimum window (QR-28) | WCAG 2.1 AA on key screens; 1024x768 | - | [Q-060](#q-060) | |
 
@@ -23,7 +23,7 @@ QA finding QR-17 (S3) Performance NFR lacks a measurement definition
 
 - **Where:** NFR-PERF-01.
 - **Problem:** "several thousand transactions", "current desktop browser", "representative dataset", no machine, network, cold/warm cache, statistic; "import under 30 seconds" does not say from which click to which state.
-- **Fix:** define: reference ledger of 5,000 rows (and 10,000 headroom), reference file of 2,000 rows (fixtures/README section 8), staging environment, p95 of 10 runs, first render of the yearly dashboard, import = upload click to completed commit. Tests TC-PERF-001..004.
+- **Fix:** define: reference ledger of 5,000 rows (and 10,000 headroom), reference file of 2,000 rows (fixtures/README section 8), the production-like CI job of ADR 0014 (production image, throwaway database), p95 of 10 runs, first render of the yearly dashboard, import = upload click to completed commit. Tests TC-PERF-001..004.
 
 ### Q-059
 QA finding QR-27 (S3) Stale text and milestone mapping
@@ -43,3 +43,4 @@ QA finding QR-28 (S3) Accessibility, minimum window, subjective RTL criteria
 
 ## Changelog
 - 2026-12-16: Created from the former central questions file and from the QA PRD review (which was removed; its open findings are in Details).
+- 2026-12-16: Q-049 wording follows D-060 (production-like CI job instead of staging); free-language answers allowed.

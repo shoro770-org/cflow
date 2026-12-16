@@ -8,7 +8,7 @@ Hebrew name: **קטגוריות** (under ניהול). Wireframe: [categories.htm
 
 **Purpose.** Maintain the two-level category tree (parent / sub) for income and expenses, understand where each is used, and change structure without surprises.
 
-**PRD coverage.** FR-CAT-01..04, FR-CAT-05 (under redesign, pending), FR-MGT-01, FR-MGT-06, FR-XC-01, D-045, D-046, BR-18. Aligned with the owner decisions of 2026-12-16 (PRD PR #2).
+**PRD coverage.** FR-CAT-01..04, FR-CAT-05 (decided: D-056, ADR 0018; UX screens pending), FR-MGT-01, FR-MGT-06, FR-XC-01, D-045, D-046, BR-18. Aligned with the owner decisions of 2026-12-16 (PRD PR #2).
 
 ## 1. Layout
 
@@ -33,8 +33,8 @@ Tree table:  ⠿ | שם | סוג | תנועות | כללים | מאושרות | 
 ### Add
 Parent: name (required, unique within kind). Sub: name, parent (picker), kind inherited. Inline row creation; `Enter` saves, `Esc` cancels. Duplicate names get "כבר קיימת קטגוריה בשם הזה".
 
-### Rename: PENDING (D-046)
-**PENDING (D-046, FR-CAT-05 under redesign by the Architect).** Rename is being redesigned together with delete. Placeholder in the UI: the row menu shows "שינוי שם" disabled with the text "בתכנון" and a tooltip "הפעולה בתכנון ותתווסף בהמשך". Do not design or build the final behavior until the Architect's design is approved. Known direction only: a category can be marked "מבוטלת מעכשיו" with a **replacement category** that charts and reports use (new transactions can no longer be assigned to it). UX needs from that design: how a cancelled category appears in lists, pickers (hidden for new assignment, still shown on old rows), the Overview (reports use the replacement) and in history.
+### Rename: UX spec pending (decided in D-056)
+**UX SPEC PENDING (rules decided: D-056, ADR 0018; renaming is always allowed and relabels everywhere).** Placeholder in the UI: the row menu shows "שינוי שם" disabled with the text "בתכנון" and a tooltip "הפעולה בתכנון ותתווסף בהמשך". Final screens are still to be specified by UX. Decided behavior: a category can be marked "מבוטלת מעכשיו" with a **replacement category** that charts and reports use (new transactions can no longer be assigned to it). UX needs from that design: how a cancelled category appears in lists, pickers (hidden for new assignment, still shown on old rows), the Overview (reports use the replacement) and in history.
 
 ### Re-parent a sub category (D-045, FR-CAT-02)
 Always possible, and it applies to **all** transactions of the sub category, approved ones included. There are no split parents.
@@ -42,8 +42,8 @@ Always possible, and it applies to **all** transactions of the sub category, app
 - The primary button repeats the size: "להעביר 392 תנועות". Approved transactions stay approved, and the change is audited with before and after (NFR-AUD-01).
 - Result summary: "האב של 392 תנועות שונה."
 
-### Delete and merge: PENDING (D-046)
-**PENDING (D-046, FR-CAT-05 under redesign by the Architect).** The earlier "safe delete" (reassign usages first, FR-CAT-05) is withdrawn and must not be built. Placeholder in the UI: "מחיקה" and "מיזוג" are disabled with the text "בתכנון". The reserved categories still cannot be removed or renamed. A cancelled-from-now-on category with a replacement (D-046) is the intended direction; screens for it (the cancel dialog, the replacement picker, the display of cancelled categories) are specified only after the Architect's design is approved.
+### Delete and merge: UX spec pending (decided in D-056)
+**UX SPEC PENDING (rules decided: D-056, ADR 0018: cancel with a replacement, delete only if never used, no merge).** The earlier "safe delete" (reassign usages first, FR-CAT-05) is withdrawn and must not be built. Placeholder in the UI: "מחיקה" and "מיזוג" are disabled with the text "בתכנון". The reserved categories still cannot be removed or renamed. A cancelled-from-now-on category with a replacement (D-046, D-056) is the decided behavior; its screens (the cancel dialog, the replacement picker, the display of cancelled categories) are still to be specified by UX.
 
 ## 3. Fields (add / edit drawer)
 

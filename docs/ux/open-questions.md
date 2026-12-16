@@ -4,9 +4,9 @@ Status: draft
 Date: 2026-12-16
 Owner: UX designer
 
-Waiting for owner: 17
+Waiting for owner: 16
 
-**How to answer.** Write your answer in the `Answer` column of the row. Mark every row you approve: `OK` accepts the recommended default, or write your own text. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
+**How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
@@ -23,7 +23,6 @@ Waiting for owner: 17
 | Q-UX-13 | Can the permanent categories be renamed? | no in V1 (the product's texts refer to them by name); revisit with the English version. | UX screen specs | [Q-UX-13](#q-ux-13) | |
 | Q-UX-15 | Dark mode? | include both; the design is done and it costs little if built with role-based colors from the start. | UX screen specs | [Q-UX-15](#q-ux-15) | |
 | Q-UX-16 | How much "next step" guidance on the Overview? | show it. It is the answer to "what should I do now". | UX screen specs | [Q-UX-16](#q-ux-16) | |
-| Q-039 | Display of exact amounts, no rounding (D-044, NFR-MONEY-01) | Exact value; two decimals only when it has no more | - | [Q-039](#q-039) | |
 | Q-043 (incl. Q-UX-09) | Charity widget and charts versus filters (QR-10, P-08, Q-UX-09, OQ-8) | Original date, not narrowed by filters; visible label; 6 context months for chart (b) | - | [Q-043](#q-043) | |
 | Q-053 | Overlapping filters and mixed totals (QR-21) | Separate filters for category state and classification source; show income, net expenses and net separately | - | [Q-053](#q-053) | |
 | Q-063 (incl. Q-UX-14) | "Flags" versus one ma'aser flag (P-13, Q-UX-14) | Only the ma'aser flag in V1 | Q-UX-14 | [Q-063](#q-063) | |
@@ -108,9 +107,6 @@ The "month routine" strip (imported up to which date per account, how many to cl
 - **Hide it, only the numbers and charts.**
 Recommendation: show it. It is the answer to "what should I do now".
 
-### Q-039
-QA note OQ-9: how are exact values with more than two decimals (for example 10.005) displayed: all digits, or two decimals for reading while the stored value stays exact? QA recommendation: show two decimals for reading (display only, never fed back) and the full exact value on hover/detail; the owner must confirm because it can look like rounding. (Source: QA finding QR-04, resolved by D-044; display convention left open.)
-
 ### Q-043
 (QR-10, P-08, Q-UX-09, OQ-8): The charity widget and chart (c) versus dashboard filters, custom range and chart (b) context months. PROPOSED DEFAULT: the widget and chart (c) always use the original date, are not narrowed by the dashboard filters, and show the month or year containing the selected period with a visible label; chart (b) may show 6 months of context while the table follows the selected period.
 
@@ -143,3 +139,4 @@ UX question Q-UX-14 is the same question and is folded into this row. Brief list
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049. Reshaped to the per-role format: one table, Q-UX-05 removed (D-045), resolved or editorially fixed P-items removed (outcomes are in the PRD and decisions/log.md), open P-items folded into the PRD questions they map to (Q-048, Q-051, Q-056, Q-058; P-08 and Q-UX-09 into Q-043; P-13 and Q-UX-14 into Q-063).
+- 2026-12-16: Q-039 answered (D-053) and removed; free-language answers allowed.
