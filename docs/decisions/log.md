@@ -516,3 +516,49 @@ Critical question: Is it acceptable that production deploys only when the owner 
 Owner's answer: Yes (relayed by the coordinator; recorded here retroactively because it had no decision entry).
 Basis: owner, explicit
 Rationale / consequences: ADR 0014. Combined with D-060 (no staging), the manual deploy and the acceptance checklist are the release safeguard.
+
+### D-065: Isracard and Max samples received; Amex sample not needed
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: The owner supplied sample exports for Isracard and Max (full real files, kept outside the repository). No Amex sample is needed. The provider reference stays optional (D-049): Isracard has a voucher number (stored for checking, not part of the ID), Max has none. Remaining unknowns (credits, installments, foreign currency, overlap, CSV) are verified on the first real import preview and the compatibility check, not by asking the owner again.
+Critical question: Q-007 (samples) and Q-012 (ID details that depend on real formats).
+Owner's answer: Isracard and Max attached; remove Amex from the list, no need for it; Q-012 is tied to the samples.
+Basis: owner, explicit
+Rationale / consequences: `reference/import-formats.md`, ADR 0013 profiles. Whether Amex remains a V1 provider is for the PRD session (the owner said no sample is needed).
+
+### D-066: Concurrency and stale preview acceptance criteria are postponed
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: The acceptance criteria for concurrent imports and stale previews (QA QR-09) are postponed (not in V1). The design keeps the per-provider advisory lock and the unique ID constraint (ADR 0013, 0017) as engineering safeguards.
+Critical question: Q-042.
+Owner's answer: Postponed ("נדחית").
+Basis: owner, explicit
+Rationale / consequences: No PRD AC in V1; QA cases TC-IMP-039, TC-NEG-010..012, TC-APR-022, TC-ID-025 become non-V1 or exploratory.
+
+### D-067: Additional security requirements with acceptance criteria are not in V1
+Status: accepted   Date: 2026-12-16
+Area: security
+Decision: No additional security NFR acceptance criteria (NFR-SEC-04 and following) are added for V1. The mechanisms in ADR 0004, 0005, 0006 and 0022 stay as design; the existing NFR-SEC-01..03 and NFR-AUTH-01 remain the requirements.
+Critical question: Q-047.
+Owner's answer: Not for V1.
+Basis: owner, explicit
+Rationale / consequences: QA security cases beyond the existing requirements are non-V1.
+
+### D-068: No recovery-point or recovery-time requirement in V1
+Status: accepted   Date: 2026-12-16
+Area: backup
+Decision: V1 states no RPO or RTO acceptance criteria. NFR-BAK-01 (daily encrypted off-site copy, tested restore, full copy download) stays; ADR 0022 section A (about a day of loss, about 4 hours) remains non-binding design guidance, including the automatic backup after every import.
+Critical question: Q-072.
+Owner's answer: Not for V1.
+Basis: owner, explicit
+Rationale / consequences: Restore drill still gates real data (D-050); no numeric targets are tested.
+
+### D-069: Sign-in session, transport and throttling parameters accepted (ADR 0022 option B)
+Status: accepted   Date: 2026-12-16
+Area: security
+Decision: The architect's recommendation is accepted: stay signed in 8 hours without use and at most 30 days in a row; Google asks to confirm again when the last sign-in is older than 15 minutes for sensitive actions (undo import, user management, backup download, change of the extra percentage, large category changes); HTTPS only with HSTS; repeated failed attempts are slowed down with the limits of ADR 0022.
+Critical question: Q-073.
+Owner's answer: Accepted the recommendation.
+Basis: owner, explicit
+Rationale / consequences: ADR 0022 section B accepted; replaces the 14 and 90 day example of ADR 0004; NFR-AUTH-01 can take these values (PRD session).
+
