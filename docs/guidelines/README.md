@@ -18,10 +18,11 @@ Index of "role definition and working style" documents for Claude sessions in th
 - All documentation and guidelines are written in English.
 - Structure and naming follow [../CONVENTIONS.md](../CONVENTIONS.md): lowercase English file names, header block, changelog.
 - A new document: add a row to the table here and a row in [../README.md](../README.md).
-- Do not duplicate product decisions or open questions here; they live in `decisions/log.md` and `risks-and-questions.md`.
+- Do not duplicate product decisions or open questions here; they live in `decisions/log.md`, the per-role `open-questions.md` files and `risks.md` (see "Questions and risks" in [../CONVENTIONS.md](../CONVENTIONS.md)).
 
 ## Changelog
 - 2026-12-16: First index (coordinator.md).
 - 2026-12-16: Rewritten in English; added the language rule.
 - 2026-12-16: Added all-roles, architect, qa, ux and owner-communication (drafts).
 - 2026-12-16: coordinator.md extended (4.6, 4.7, answer sheet, question rules).
+- 2026-12-16: Decentralized questions model: coordinator.md, all-roles.md and owner-communication.md updated (no central questions file, no archive).

@@ -8,7 +8,7 @@ Rules that apply to every role (architect, QA, UX, planner, builder). Role guide
 ## 1. Before you start
 
 - Read `CLAUDE.md`, [../CONVENTIONS.md](../CONVENTIONS.md), your role guide, and only the accepted documents your task names.
-- **Check [../decisions/log.md](../decisions/log.md) and [../risks-and-questions.md](../risks-and-questions.md) before asking anything.** Do not ask a question that already has a decision (`D-NNN`), and do not re-open one. If you disagree with a decision, say so once, as a proposal to supersede it, with the reason.
+- **Check [../decisions/log.md](../decisions/log.md) and the four open-questions files ([architecture](../architecture/open-questions.md), [QA](../qa/open-questions.md), [product](../product/open-questions.md), [UX](../ux/open-questions.md)) before asking anything.** Do not ask a question that already has a decision (`D-NNN`), and do not re-open one. If you disagree with a decision, say so once, as a proposal to supersede it, with the reason.
 - Several sessions may work on the same topic in parallel (for example three UX templates). Questions about shared product rules are **not** repeated per variant: the variants share one question list (see section 3).
 
 ## 2. Ask the owner as little as possible
@@ -21,9 +21,13 @@ The owner's attention is the scarcest resource in the project.
 - **Every question carries:** a stable ID, the question in plain language (no jargon), the options (at most 3), a **recommended default**, what it blocks, and an empty `Answer` field.
 - **Open-ended freedom is not a license to return open decisions.** When the prompt says "define it yourself", return a decision, not a menu.
 
-## 3. One place for questions, one table for comparisons
+## 3. Each role keeps its own questions; one table for comparisons
 
-- Questions live in [../risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`); the owner answers in its answer sheet (columns: ID, question, recommended default, who decides, blocks, details below, answer; resolved questions are in `risks-and-questions-archive.md`). Role-specific input files (`ux/open-questions.md`, `qa/prd-review.md`) are inputs that the coordinator merges; do not create another list.
+- **Where.** Your open questions live in your role's file: `architecture/open-questions.md`, `qa/open-questions.md`, `product/open-questions.md` or `ux/open-questions.md`. Do not create another list, and do not keep a central one. Risks go in [../risks.md](../risks.md); they are not owner-answered.
+- **Format.** A `Waiting for owner: N` line (keep it accurate), then one table: ID, Question, Recommended default, Blocks, Details, Answer. A question that needs more than a row has a Details entry, and its `Details` cell links to it; otherwise the cell is `-`.
+- **One question, one file.** Before adding, check `decisions/log.md` and all four files, and take the next free number after the highest `Q-NNN` and the highest `Q-UX-nn` (grep both families across the four files and the log); never reuse an ID. If another role already owns the question, reference it by ID in `Blocks`; never copy it. For a cross-session question, the owner of the file is the session whose work needs the answer most.
+- **Handling an answer.** The session that gets the answer handles it itself: it updates the affected docs, records the decision in `decisions/log.md` (Basis: `owner, explicit` or `owner, approval of <date>`), and only then deletes the row. A promise to update is not enough. There is no archive of answered questions; the history is the decision log.
+- **Approval.** The owner may answer several rows in one pass, but there is no blanket default: an unmarked row is never approved. The owner may answer in free language, not only "OK": any clear intent is an answer, and when the wording was not exact you restate your interpretation in the decision record. An unmarked row is never approved; an explicit "all recommended defaults except ..." (for rows that have a default) is also valid; echo the approved IDs back as a list before acting (see [owner-communication.md](owner-communication.md) B3).
 - When a task produces several variants, return **one comparison table** (variants as columns, criteria as rows) and **one consolidated, deduplicated question list**. Do not return one list per variant.
 - The owner answers in the file; sessions read the answer from the file, not from chat.
 
@@ -37,7 +41,7 @@ The owner's attention is the scarcest resource in the project.
 ## 5. Do not sit waiting
 
 - If you need an approval (a tool, an environment change, a decision), ask for **all of them in one batch, at the start**, then continue with every part of the work that does not depend on them.
-- If you are blocked at the end, say exactly what you wait for and who must act, in one line. The coordinator lists it in its "waiting for you" line.
+- If you are blocked at the end, say exactly what you wait for and who must act, in one line. The coordinator derives its "Waiting for you" line from the `Waiting for owner:` line of each open-questions file.
 - A session blocked for a long time keeps its whole context alive and costs money: if the owner cannot answer soon, finish what you can, write the blocked part down in the file, and end the turn.
 
 ## 6. Quality bar for any document
@@ -50,3 +54,5 @@ The owner's attention is the scarcest resource in the project.
 ## Changelog
 - 2026-12-16: First version (shared rules extracted from the coordinator guide and the owner-communication review).
 - 2026-12-16: Section 3: answer-sheet columns include `details below`; archive pointer (questions file tidy-up).
+- 2026-12-16: Section 1 and 3 rewritten for the decentralized questions model (per-role files, no archive, handled by the session that gets the answer, no blanket default).
+- 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.

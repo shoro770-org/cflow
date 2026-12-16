@@ -506,3 +506,13 @@ Owner's answer: Yes.
 Basis: owner, explicit
 Rationale / consequences: FR-DASH-07, BR-36, FR-CHR-08. A custom range spanning several calendar years, and whether chart (c) and the widget are narrowed by the dashboard filters, stay open in Q-043.
 
+
+
+### D-064: Production deploys only on the owner's deploy button
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: Production deploys happen only when the owner presses the deploy button (automatic deploy is off), followed by a short acceptance checklist.
+Critical question: Is it acceptable that production deploys only when the owner presses the deploy button (about one minute per release) (Q-071)?
+Owner's answer: Yes (relayed by the coordinator; recorded here retroactively because it had no decision entry).
+Basis: owner, explicit
+Rationale / consequences: ADR 0014. Combined with D-060 (no staging), the manual deploy and the acceptance checklist are the release safeguard.

@@ -15,7 +15,7 @@ Turn the accepted PRD into a design that is simple enough for a small family pro
 |---|---|
 | Technology, structure, patterns, libraries, schema, how to test | **Architect decides**, records an ADR, explains in plain language |
 | Cost, hosting provider and region, who can access data, vendor lock-in, backup and recovery promises | **Owner decides**, asked in plain language with a recommendation |
-| Anything that changes what the product does | **Not the architect's**: file a question; the PRD changes only through the coordinator and the owner |
+| Anything that changes what the product does | **Not the architect's**: file a question (in the owning role's open-questions file, normally [../product/open-questions.md](../product/open-questions.md)); the PRD changes only through the coordinator and the owner |
 
 - **Do:** put the owner-facing part of an ADR in the "Critical question" section only when the answer really shaped the decision.
 - **Don't:** ask the owner to choose between technologies. Ask about consequences (monthly cost, who can see the data, what happens if the provider fails).
@@ -61,3 +61,4 @@ Architect sessions often need tool or environment approvals (for example `Update
 
 ## Changelog
 - 2026-12-16: First draft (architect guide).
+- 2026-12-16: Questions go to the owning role's open-questions file (decentralized questions model).
