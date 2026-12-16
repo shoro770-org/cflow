@@ -16,7 +16,7 @@ the effective date or any user edit.
 
 Two facts shape the design:
 
-1. Real provider samples are not available for Isracard, Amex and Max (Q-007), and no
+1. Real provider samples are not available for Isracard and Max (Q-007; Amex is not a provider, D-071), and no
    sample has been checked for a reliable per-row reference number. The algorithm must
    therefore work with NO provider reference and treat the reference as optional.
 2. FR-MIG-04 requires migrated 2026 rows to get IDs that match later provider imports.
@@ -186,7 +186,7 @@ exactly how installments appear.
 |---|----------|-------|
 | D1 | Is there a reference column, is it reliable, which `reference_mode` | every provider sample, two overlapping exports |
 | D2 | Which column is the PURCHASE date for each card provider (decided: purchase date, D-047) and which is the billing date | card samples |
-| D3 | Installment representation (ADR 0019: identity extra `installment=n/N`), where n and N appear | Isracard, Max, Cal, Amex samples with installment rows |
+| D3 | Installment representation (ADR 0019: identity extra `installment=n/N`), where n and N appear | Isracard, Max, Cal samples with installment rows |
 | D4 | How debit/credit is expressed (sign, two columns, wording) and how zero amounts appear | bank and card samples |
 | D5 | Whether the description or amount of a row changes between exports (pending vs posted, foreign currency settlement) | two exports of the same period at different times |
 | D6 | Whether the legacy sheet descriptions equal export descriptions after normalization | migration comparison sample |
