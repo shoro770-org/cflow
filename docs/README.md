@@ -25,6 +25,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md).
 | `reference/import-formats.md` | Per-provider import structure, synthetic samples only | planned | - |
 | `ux/` | UX overview, information architecture, screen specs, wireframes, visual direction, UX open questions | draft | 2026-12-16 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability, PRD testability review | draft | 2026-12-16 |
+| `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator first) | accepted | 2026-12-16 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
 | `risks-and-questions.md` | Open questions (Q-NNN) and risks (R-NNN) | accepted | 2026-12-16 |
 
