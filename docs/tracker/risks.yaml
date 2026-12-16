@@ -1,0 +1,269 @@
+# Risks (source of truth). Edit here, never the generated md/html.
+# Contract: docs/tracker/SCHEMA.md. Build views with: python3 scripts/rq.py build
+
+risks:
+  - id: R-001
+    title: "Provider export format drift"
+    text: |-
+      Provider export formats may have changed or change without notice; templates must be editable (FR-IMP-04) and errors visible (FR-IMP-09).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Templates must be editable (FR-IMP-04) and errors visible (FR-IMP-09).
+    next_action: "Confirm FR-IMP-04 and FR-IMP-09 are covered in the import milestone plan"
+    owner_role: architect
+    refs: ["FR-IMP-04", "FR-IMP-09"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-002
+    title: "Unstable provider reference field"
+    text: |-
+      Reference field may be missing or unstable for some providers, weakening the ID; the provider reference is therefore optional and not part of the ID (D-049); the content-based ID with occurrence numbers may over- or under-dedupe if a provider edits rows.
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      The provider reference is optional and not part of the ID (D-049).
+    next_action: "Check over- and under-dedupe behaviour of the content-based ID against sample exports before import is built"
+    owner_role: architect
+    refs: ["D-049"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-003
+    title: "Rule order sensitivity"
+    text: |-
+      Rule order sensitivity can cause silent misclassification; mitigated by preview (FR-RUL-10) and traceability (NFR-AUD-01).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Preview (FR-RUL-10) and traceability (NFR-AUD-01).
+    next_action: "Confirm preview and traceability are scheduled in the rules milestone"
+    owner_role: architect
+    refs: ["FR-RUL-10", "NFR-AUD-01"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-004
+    title: "Legacy sheet reconciliation quirks"
+    text: |-
+      Legacy sheet quirks may prevent exact reconciliation; mitigate with a difference report (FR-MIG-02).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      A difference report (FR-MIG-02).
+    next_action: "Confirm the difference report is scheduled in the migration milestone"
+    owner_role: architect
+    refs: ["FR-MIG-02"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-005
+    title: "Off-site sensitive data hosting"
+    text: |-
+      Sensitive financial data hosted outside the home; privacy/backup requirements (NFR-PRIV-01, NFR-BAK-01) must be honored by architecture.
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Privacy and backup requirements (NFR-PRIV-01, NFR-BAK-01) must be honored by architecture.
+    next_action: "Confirm the architecture honors NFR-PRIV-01 and NFR-BAK-01"
+    owner_role: owner
+    refs: ["NFR-PRIV-01", "NFR-BAK-01"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-006
+    title: "Automatic pull versus secrets"
+    text: |-
+      Later automatic pull conflicts with the secrets constraint unless designed up front (NFR-SEC-02).
+    status: open
+    status_confirmed: false
+    mitigation: |-
+      none recorded
+    next_action: "Design the later automatic pull up front so it fits the secrets constraint (NFR-SEC-02)"
+    owner_role: architect
+    refs: ["NFR-SEC-02"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-007
+    title: "Partial-day export counts"
+    text: |-
+      An export cut mid-day may contain only part of a group of identical rows, so occurrence counts can differ between exports (a later full export adds the missing ones; an earlier partial export never overcounts). Mitigation: the import report shows counts per date/group so odd counts are visible; documented algorithm and fixed-ID tests (FR-IMP-12).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      The import report shows counts per date/group so odd counts are visible; documented algorithm and fixed-ID tests (FR-IMP-12).
+    next_action: "Confirm FR-IMP-12 tests and the per-date/group counts in the import report are scheduled"
+    owner_role: architect
+    refs: ["FR-IMP-12"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-008
+    title: "AI provider data privacy"
+    text: |-
+      Sending financial data to an AI provider (planned central later feature) is a privacy matter. What is sent, whether it is anonymized, and where it is hosted must be decided before the feature is built; credentials are never accessible to AI (NFR-SEC-02).
+    status: open
+    status_confirmed: false
+    mitigation: |-
+      none recorded
+    next_action: "Decide what is sent, whether it is anonymized, and where it is hosted before the feature is built"
+    owner_role: owner
+    refs: ["NFR-SEC-02"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-009
+    title: "Enlarged V1 scope"
+    text: |-
+      ACCEPTED by the owner (D-036). The owner review notes enlarged V1 (approval, effective date with date basis, filter/sort on every field, basic charts, minimal cash-flow view). Mitigation: milestone slicing (M1..M9, PRD section 8) and a scope re-check at each milestone close.
+    status: accepted
+    status_confirmed: true
+    mitigation: |-
+      Milestone slicing (M1..M9, PRD section 8) and a scope re-check at each milestone close.
+    next_action: "none"
+    owner_role: owner
+    refs: ["D-036"]
+    raised_on: ""
+    last_reviewed: 2026-12-16
+
+  - id: R-010
+    title: "Hosting vendor changes"
+    text: |-
+      Hosting vendor price or terms change. Mitigation: plain Docker plus plain PostgreSQL, off-site backups, portable (ADR 0002).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Plain Docker plus plain PostgreSQL, off-site backups, portable (ADR 0002).
+    next_action: "none recorded as a separate step; keep ADR 0002 portability in force"
+    owner_role: owner
+    refs: ["ADR 0002"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-011
+    title: "AI-written code isolation"
+    text: |-
+      Claude writes code that eventually runs with production data and, later, bank credentials; isolation is procedural plus technical, not absolute. Mitigation: no production access for sessions, owner-approved production deploys, separate collector secret scope, independent security review (ADR 0005).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      No production access for sessions, owner-approved production deploys, separate collector secret scope, independent security review (ADR 0005).
+    next_action: "Schedule the independent security review (ADR 0005) before production data or bank credentials are used"
+    owner_role: architect
+    refs: ["ADR 0005"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-012
+    title: "Preview staging loss on deploy"
+    text: |-
+      Preview staging is in memory on a single instance; a deploy during a preview loses it. Accepted; user re-uploads (ADR 0006).
+    status: accepted
+    status_confirmed: true
+    mitigation: |-
+      Accepted; user re-uploads (ADR 0006).
+    next_action: "none"
+    owner_role: owner
+    refs: ["ADR 0006"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-013
+    title: "Legacy description mismatch"
+    text: |-
+      Legacy sheet descriptions may differ from export descriptions, so migrated rows would not dedupe against later imports (duplicate history). Mitigation: sample comparison before M8, preview warning, undo (ADR 0013 D6).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Sample comparison before M8, preview warning, undo (ADR 0013 D6).
+    next_action: "Run the sample comparison before M8"
+    owner_role: architect
+    refs: ["ADR 0013 D6"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-014
+    title: "Provider row edits and installments"
+    text: |-
+      A provider edits rows between exports, or shows installments as identical rows; IDs may then duplicate or wrongly skip. Mitigation: identity profile per provider, check mode, duplicate-group report (ADR 0013 D3, D5).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Identity profile per provider, check mode, duplicate-group report (ADR 0013 D3, D5).
+    next_action: "Define the identity profile per provider (ADR 0013 D3, D5)"
+    owner_role: architect
+    refs: ["ADR 0013 D3, D5"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-015
+    title: "Untrusted uploaded files"
+    text: |-
+      Spreadsheet and CSV files are untrusted input: parser vulnerabilities, odd encodings (windows-1255). Mitigation: limits, worker, signature checks, upload fuzz tests (ADR 0006, 0017).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Limits, worker, signature checks, upload fuzz tests (ADR 0006, 0017).
+    next_action: "Schedule upload fuzz tests (ADR 0006, 0017)"
+    owner_role: qa
+    refs: ["ADR 0006, 0017"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-016
+    title: "Approval protection gaps"
+    text: |-
+      Approval protection is cross-cutting; a missed code path could alter approved history. Mitigation: database trigger, central repository path, property tests (ADR 0003).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Database trigger, central repository path, property tests (ADR 0003).
+    next_action: "Schedule property tests for approval protection (ADR 0003)"
+    owner_role: qa
+    refs: ["ADR 0003"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-017
+    title: "Unattended bank pull feasibility"
+    text: |-
+      Unattended bank pull may be blocked by one-time passwords, bank terms or fragile scraping; needs a feasibility ADR before any build (ADR 0005).
+    status: open
+    status_confirmed: false
+    mitigation: |-
+      none recorded; a feasibility ADR is needed before any build
+    next_action: "Write the feasibility ADR before any build (ADR 0005)"
+    owner_role: architect
+    refs: ["ADR 0005"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-018
+    title: "Backup key loss"
+    text: |-
+      Losing the backup decryption key makes off-site copies unreadable. Mitigation: key custody checklist, restore drill (ADR 0008).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Key custody checklist, restore drill (ADR 0008).
+    next_action: "Create the key custody checklist and schedule a restore drill (ADR 0008)"
+    owner_role: owner
+    refs: ["ADR 0008"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16
+
+  - id: R-019
+    title: "Mixed-text RTL regressions"
+    text: |-
+      Hebrew/Latin/digit mixed text and RTL layout regressions. Mitigation: logical CSS, RTL/LTR screenshot tests, mixed-text fixtures (FR-SET-04).
+    status: mitigated-planned
+    status_confirmed: false
+    mitigation: |-
+      Logical CSS, RTL/LTR screenshot tests, mixed-text fixtures (FR-SET-04).
+    next_action: "Schedule RTL/LTR screenshot tests and mixed-text fixtures (FR-SET-04)"
+    owner_role: ux
+    refs: ["FR-SET-04"]
+    raised_on: 2026-12-15
+    last_reviewed: 2026-12-16

@@ -23,9 +23,10 @@ The owner's attention is the scarcest resource in the project.
 
 ## 3. One place for questions, one table for comparisons
 
-- Questions live in [../risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`); the owner answers in its answer sheet (columns: ID, question, recommended default, who decides, blocks, details below, answer; resolved questions are in `risks-and-questions-archive.md`). Role-specific input files (`ux/open-questions.md`, `qa/prd-review.md`) are inputs that the coordinator merges; do not create another list.
+- Questions and risks live in `docs/tracker/questions.yaml` and `risks.yaml` (schema: [../tracker/SCHEMA.md](../tracker/SCHEMA.md)); [../risks-and-questions.md](../risks-and-questions.md) and `.html` are generated views. The owner answers on the HTML page; resolved questions are in `risks-and-questions-archive.md`. Role-specific input files (`ux/open-questions.md`, `qa/prd-review.md`) are inputs that the coordinator merges; do not create another list.
 - When a task produces several variants, return **one comparison table** (variants as columns, criteria as rows) and **one consolidated, deduplicated question list**. Do not return one list per variant.
-- The owner answers in the file; sessions read the answer from the file, not from chat.
+- The owner's answers are applied to the YAML by the coordinator; sessions read the answer from there, not from chat.
+- **To raise a question or risk:** append one record to the YAML with every required field (see SCHEMA.md; pick the `group`, set `bulk_ok` only per its rules), get the ID from `python3 scripts/rq.py next-id`, then run `python3 scripts/rq.py check` and `python3 scripts/rq.py build`. Never hand-edit the generated `.md` / `.html`. Respect the question budget (section 2), use no personal names (roles only) and no real data.
 
 ## 4. Reporting
 
@@ -50,3 +51,4 @@ The owner's attention is the scarcest resource in the project.
 ## Changelog
 - 2026-12-16: First version (shared rules extracted from the coordinator guide and the owner-communication review).
 - 2026-12-16: Section 3: answer-sheet columns include `details below`; archive pointer (questions file tidy-up).
+- 2026-12-16: Section 3: questions and risks are raised by appending to the tracker YAML; generated views are never hand-edited (owner-approved tracker design).

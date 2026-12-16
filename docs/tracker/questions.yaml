@@ -1,0 +1,958 @@
+# Open questions (source of truth). Edit here, never the generated md/html.
+# Schema and rules: docs/tracker/SCHEMA.md. Regenerate views with `python3 scripts/rq.py build`.
+questions:
+- id: Q-007
+  title: "Provider sample exports"
+  text: >-
+    Trimmed Isracard, Amex, Max sample exports (pending from the owner)
+  default: >-
+    Owner supplies trimmed, anonymized samples
+  decider: owner
+  group: owner-material
+  bulk_ok: false
+  blocks: >-
+    Those three provider templates and their acceptance tests
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: []
+  details: ""
+  raised_by: ""
+  raised_on: ""
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-012
+  title: "ID algorithm provider details"
+  text: >-
+    ID algorithm details that depend on real provider formats
+  default: >-
+    Content-based ID with occurrence numbers; confirm D1..D8 once samples exist
+  decider: architect
+  group: architect-owned
+  bulk_ok: false
+  blocks: >-
+    Depends on Q-007
+  needed_by: ""
+  status: blocked
+  blocked_by: [Q-007]
+  refs: ["ADR 0013"]
+  details: >-
+    (PARTLY DESIGNED 2026-12-15: algorithm in ADR 0013 and
+    `architecture/id-test-vectors.md`; works without any provider reference; what still
+    depends on real samples is listed in ADR 0013 "What depends on real provider
+    formats" D1..D8) (original text:) The exact ID algorithm, the normalization of
+    descriptions, and which fields of each provider are reliable references. Depends on
+    Q-007 (Isracard, Amex, Max samples). Proposed default: use the provider reference
+    when present and stable, otherwise rely only on provider, account/card, date,
+    amount, normalized description plus occurrence number. NOTE: when the architecture
+    phase designs the ID algorithm, small trimmed or anonymized sample exports from each
+    provider will be requested from the owner, because the legacy settings only show the
+    date/description/amount/card column positions, not reference-number fields. Nothing
+    is needed from the owner now.
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-025
+  title: "Hosting region and cost"
+  text: >-
+    Hosting region and monthly cost ceiling (ADR 0002)
+  default: >-
+    EU managed PaaS, about 15-30 USD/month
+  decider: owner
+  group: cost-security
+  bulk_ok: false
+  blocks: >-
+    Hosting set-up F-07
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0002"]
+  details: >-
+    Hosting region and monthly cost ceiling. Options: EU managed PaaS about 15-30
+    USD/month (recommended), Israel region about 30-60 USD, own EU server about 8-15 EUR
+    (more upkeep). Blocks: hosting set-up F-07. (ADR 0002)
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-026
+  title: "Staging copy"
+  text: >-
+    Staging copy with invented data only (ADR 0014); about 10-15 USD/month while it
+    exists
+  default: >-
+    Yes, switched off between milestones
+  decider: owner
+  group: cost-security
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0014"]
+  details: ""
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-027
+  title: "Authenticator-app login"
+  text: >-
+    Authenticator-app code at login in addition to the password (ADR 0004)
+  default: >-
+    Yes
+  decider: owner
+  group: cost-security
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0004"]
+  details: ""
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-028
+  title: "Off-site encrypted backup"
+  text: >-
+    Off-site encrypted backup at a second provider (about 1-3 USD/month) and who keeps
+    the decryption key (ADR 0008)
+  default: >-
+    Yes; owner keeps the key offline
+  decider: owner
+  group: cost-security
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0008"]
+  details: ""
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-029
+  title: "Custom domain name"
+  text: >-
+    Custom domain name (about 10-15 USD/year) or the host's address
+  default: >-
+    Buy a custom domain
+  decider: owner
+  group: cost-security
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: []
+  details: ""
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-030
+  title: "Invented-data-only policy"
+  text: >-
+    Data policy: sessions see only invented data (ADR 0005, 0017)
+  default: >-
+    Confirm as written
+  decider: owner
+  group: cost-security
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0005", "ADR 0017"]
+  details: >-
+    Confirm the data policy: Claude sessions only ever see invented data; the real 2026
+    history is loaded by the owner through an in-app upload; only small anonymized
+    sample exports are shared for templates. (ADR 0005, 0017)
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-031
+  title: "Full-copy data download"
+  text: >-
+    Full-copy data download in V1 (NFR-BAK-01) while data export is Later
+  default: >-
+    Technical download (ZIP of CSV plus manifest), not a polished export
+  decider: owner
+  group: cost-security
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["NFR-BAK-01"]
+  details: ""
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-033
+  title: "Legacy ID compatibility samples"
+  text: >-
+    Legacy and provider sample rows for the ID compatibility check (FR-MIG-07, D-048,
+    R-013)
+  default: >-
+    Owner runs the check (FR-MIG-07)
+  decider: owner
+  group: owner-material
+  bulk_ok: false
+  blocks: >-
+    M8-05
+  needed_by: M8
+  status: open
+  blocked_by: []
+  refs: ["D-048", "FR-MIG-07", "R-013"]
+  details: >-
+    To check that migrated rows will dedupe against later exports, a few trimmed
+    legacy-sheet rows and the matching rows from the provider file are needed (see the
+    sample list). Now a PRD requirement: FR-MIG-07, an owner-run compatibility check
+    (D-048). Blocks M8-05. (R-013)
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-034
+  title: "Negative charity obligation"
+  text: >-
+    Negative monthly charity obligation allowed? (QA QR-07, ADR 0015, FR-CHR-02)
+  default: >-
+    Yes, it reduces later months; confirm on one legacy sample month
+  decider: owner
+  group: owner-material
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0015", "D-044", "FR-CHR-02", "QR-07"]
+  details: >-
+    RESOLVED in part 2026-12-16: the rounding part is superseded by D-044 (no rounding,
+    ever). STILL OPEN (QA QR-07): may the charity obligation of a month be negative when
+    flagged expenses exceed flagged income (periods are exact, nothing is floored)?
+    PROPOSED DEFAULT: negative months are allowed and reduce later months, as the
+    formula reads; confirm against the legacy sheet for one sample month. (ADR 0015,
+    FR-CHR-02)
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-036
+  title: "Edit of approved row"
+  text: >-
+    Direct edit that would unclassify an approved row (FR-APR-01)
+  default: >-
+    Refuse: "unapprove first"
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["FR-APR-01"]
+  details: ""
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-037
+  title: "First and last transaction"
+  text: >-
+    Meaning of first and last transaction of a file (FR-IMP-10)
+  default: >-
+    First and last data rows in file order
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["FR-IMP-10"]
+  details: ""
+  raised_by: "architect"
+  raised_on: "2026-12-15"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-038
+  title: "Credit search order"
+  text: >-
+    Search order of lists for a credit (FR-RUL-01, FR-IMP-14)
+  default: >-
+    Income list first, then expense list; first match wins
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["FR-RUL-01", "FR-IMP-14"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-039
+  title: "Exact amount display"
+  text: >-
+    Display of exact amounts, no rounding (D-044, NFR-MONEY-01)
+  default: >-
+    Exact value; two decimals only when it has no more
+  decider: architect
+  group: architect-owned
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["D-044", "NFR-MONEY-01"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-040
+  title: "Installments handling"
+  text: >-
+    Installments (QA QR-06)
+  default: >-
+    Architect's proposal (own transaction, number in the ID, billing-date effective
+    date) after samples
+  decider: owner
+  group: owner-material
+  bulk_ok: false
+  blocks: >-
+    Installment handling
+  needed_by: ""
+  status: blocked
+  blocked_by: [Q-007]
+  refs: ["ADR 0013", "QR-06"]
+  details: >-
+    Installments (QA QR-06). The Architect proposes: each installment is its own
+    transaction, its identity includes the installment number, and its effective date is
+    set automatically to the billing date. NOT FINALIZED. PROPOSED DEFAULT: adopt the
+    Architect's proposal once the Isracard, Amex and Max samples show how installments
+    appear (Q-007, ADR 0013 D3).
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-041
+  title: "Legacy sheet semantics"
+  text: >-
+    Legacy sheet: refunds, transfers, totals (FR-MIG-01, FR-MIG-02, R-004)
+  default: >-
+    Owner confirms from the sheet; mapping goes in the migration spec
+  decider: owner
+  group: owner-material
+  bulk_ok: false
+  blocks: >-
+    Migration spec
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["FR-MIG-01", "FR-MIG-02", "R-004"]
+  details: >-
+    How does the legacy sheet represent refunds and internal transfers (negative amount,
+    credit column, income row), and do its monthly totals include internal transfers and
+    unclassified rows? PROPOSED DEFAULT: the owner confirms from the sheet; the
+    migration specification records the mapping to (type, refund indicator) before
+    migration (FR-MIG-01, FR-MIG-02). Related: R-004.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-042
+  title: "Concurrency and stale preview"
+  text: >-
+    Concurrency and stale preview (QR-09)
+  default: >-
+    Confirming recomputes duplicates at commit and never leaves two rows with one ID; a
+    concurrent edit of the same transaction is rejected as stale or both changes are
+    audited in order
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-09"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-043
+  title: "Charity widget versus filters"
+  text: >-
+    Charity widget and charts versus filters (QR-10, P-08, Q-UX-09, OQ-8)
+  default: >-
+    Original date, not narrowed by filters; visible label; 6 context months for chart
+    (b)
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-10", "Q-UX-09", "P-08", "OQ-8"]
+  details: >-
+    (QR-10, P-08, Q-UX-09, OQ-8): The charity widget and chart (c) versus dashboard
+    filters, custom range and chart (b) context months. PROPOSED DEFAULT: the widget and
+    chart (c) always use the original date, are not narrowed by the dashboard filters,
+    and show the month or year containing the selected period with a visible label;
+    chart (b) may show 6 months of context while the table follows the selected period.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-044
+  title: "Category kind and charity identity"
+  text: >-
+    Category kind versus type; charity category identity (QR-11)
+  default: >-
+    Fixed internal marker; no ma'aser flag on it
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["D-043", "QR-11"]
+  details: >-
+    (QR-11): Category kind versus transaction type and the identity of the charity
+    category. PROPOSED DEFAULT: the charity category is identified by a fixed internal
+    marker, not by name; it rejects the ma'aser flag; a debit cannot be moved into an
+    income-side category; a credit follows D-043.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-045
+  title: "File handling gaps"
+  text: >-
+    File handling gaps (QR-12)
+  default: >-
+    Add a requirement; limits of at least 10 MB and 20,000 rows
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0017", "QR-12"]
+  details: >-
+    (QR-12): File handling gaps (encoding, delimiter, sign convention, foreign currency,
+    size and row limits, timeout, zero-amount rows). PROPOSED DEFAULT: add a
+    file-handling requirement; per-provider details go to `reference/import-formats.md`;
+    limits of at least 10 MB and 20,000 rows; ADR 0017 already decides several points.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-046
+  title: "Normalized description in PRD"
+  text: >-
+    Normalized description in the PRD (QR-13)
+  default: >-
+    Summarize ADR 0013 in the PRD and require the same normalization for the ID, search
+    and rule matching
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0013", "QR-13"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-047
+  title: "Thin security NFRs"
+  text: >-
+    Thin security NFRs (QR-14)
+  default: >-
+    Add NFR-SEC-04.. with measurable acceptance criteria (ADR 0004, 0006, 0008)
+  decider: owner
+  group: product-default
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0004", "ADR 0006", "ADR 0008", "NFR-SEC-04", "QR-14"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-048
+  title: "Audit scope and restore"
+  text: >-
+    Audit scope, history view, restore action (QR-15, P-12, Q-UX-04)
+  default: >-
+    Extend NFR-AUD-01, add history view and restore action in V1
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: >-
+    Q-UX-04
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["NFR-AUD-01", "QR-15", "Q-UX-04", "P-12"]
+  details: >-
+    (QR-15, P-12, Q-UX-04): Audit scope, a screen to view the trail, retention after
+    undo, and a "restore previous value" action. PROPOSED DEFAULT: extend the NFR-AUD-01
+    list, add a history view, keep audit entries after an undo (ids and changed values
+    only), and add the restore action in V1.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-049
+  title: "Performance measurement definition"
+  text: >-
+    Performance measurement definition (QR-17)
+  default: >-
+    Reference ledger of 5,000 rows, reference file of 2,000 rows, p95 of 10 runs in
+    staging; import measured from the upload click to completed commit
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-17"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-050
+  title: "Undo gaps"
+  text: >-
+    Undo gaps (QR-18)
+  default: >-
+    Warn about skipped duplicates; undo any batch at any time
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-18"]
+  details: >-
+    (QR-18): Undo gaps. PROPOSED DEFAULT: the warning also says how many of the batch's
+    rows were skipped as duplicates in later files, lists effective-date overrides
+    individually, and any batch can be undone at any time.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-051
+  title: "Bit and paybox rules"
+  text: >-
+    "bit"/"paybox" rule matching (QR-19, P-07, OQ-6)
+  default: >-
+    Whole-word match for these two seeded rules; "system rule" label; moving or deleting
+    needs explicit confirmation
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-19", "P-07", "OQ-6"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-052
+  title: "Rule edit semantics"
+  text: >-
+    Rule edit semantics (QR-20)
+  default: >-
+    Edits never change existing rows; manual, then approved, then unchanged
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-20"]
+  details: >-
+    (QR-20): Rule semantics. PROPOSED DEFAULT: rule edits never change existing rows;
+    clearing the manual mark re-classifies at once and is audited; a flag-only edit
+    marks the row manual; precedence manual, then approved, then unchanged.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-053
+  title: "Overlapping filters and totals"
+  text: >-
+    Overlapping filters and mixed totals (QR-21)
+  default: >-
+    Separate filters for category state and classification source; show income, net
+    expenses and net separately
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-21"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-054
+  title: "Filter and sort semantics"
+  text: >-
+    Filter and sort semantics (QR-22)
+  default: >-
+    Column registry; case-insensitive; empty last; tie-break date then ID
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-22"]
+  details: >-
+    (QR-22): Filter and sort semantics and the field inventory. PROPOSED DEFAULT:
+    publish a column registry in the design; locale-aware case-insensitive collation,
+    empty values last, tie-break by date then ID.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-055
+  title: "Date-only semantics"
+  text: >-
+    Date-only semantics, effective-date range, session (QR-23)
+  default: >-
+    Date-only; within 12 months; session until logout
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-23"]
+  details: >-
+    (QR-23): Date-only semantics, valid range of an effective date, the meaning of
+    "session", and Hebrew date/number formats. PROPOSED DEFAULT: dates are date-only; an
+    effective date within 12 months of the original; "session" is until logout.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-056
+  title: "Accounts as entity"
+  text: >-
+    Accounts as a managed entity (QR-24, P-04)
+  default: >-
+    Add FR-MGT-07 (list, nickname, provider, active flag, opening balance); never
+    display account numbers
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["FR-MGT-07", "QR-24", "P-04"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-057
+  title: "First period and time zone"
+  text: >-
+    First tracked period; export time zone (QR-25, with Q-037)
+  default: >-
+    First tracked month = month of the earliest transaction; export time stored as
+    written; first and last transaction in file order (Q-037)
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-25"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-058
+  title: "Migration details"
+  text: >-
+    Migration details (QR-26, P-11)
+  default: >-
+    Define in the migration spec; owner loads via in-app upload
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: >-
+    Migration spec
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["ADR 0017", "QR-26", "P-11"]
+  details: >-
+    (QR-26, P-11): Migration details (what counts as a duplicate rule, re-run policy,
+    whether the migration batch appears in the history, rows outside 2026, how the
+    migration data reaches the app). PROPOSED DEFAULT: define each in the migration
+    specification; the owner loads the data through an in-app upload (Q-030, ADR 0017);
+    no real data in builder sessions.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-059
+  title: "Acceptance gating by milestone"
+  text: >-
+    Acceptance criteria tied to later milestones (QR-27)
+  default: >-
+    Progressive gating per `qa/acceptance-plan.md` section 2; no PRD change
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-27"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-060
+  title: "Accessibility and minimum window"
+  text: >-
+    Accessibility and minimum window (QR-28)
+  default: >-
+    WCAG 2.1 AA on key screens; 1024x768
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-28"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-061
+  title: "Design hooks for NFR tests"
+  text: >-
+    Design hooks to test NFR-EXT-01 and NFR-AI-01 (QR-30)
+  default: >-
+    Action registry, test hook to deny an action, outbound host allow-list in the design
+  decider: architect
+  group: architect-owned
+  bulk_ok: false
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["NFR-EXT-01", "NFR-AI-01", "QR-30"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-062
+  title: "Validation gaps"
+  text: >-
+    Validation gaps (QR-31)
+  default: >-
+    One line each; amount, description, direction, ID immutable
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: ""
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["QR-31"]
+  details: >-
+    (QR-31): Validation gaps (zero amounts, extra percentage range, opening-balance sign
+    and maximum, immutable fields). PROPOSED DEFAULT: one line each in the relevant
+    requirement; amount, description, direction and ID immutable.
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""
+- id: Q-063
+  title: "Flags versus ma'aser flag"
+  text: >-
+    "Flags" versus one ma'aser flag (P-13, Q-UX-14)
+  default: >-
+    Only the ma'aser flag in V1
+  decider: owner
+  group: product-default
+  bulk_ok: true
+  blocks: >-
+    Q-UX-14
+  needed_by: ""
+  status: open
+  blocked_by: []
+  refs: ["Q-UX-14", "P-13"]
+  details: ""
+  raised_by: "coordinator"
+  raised_on: "2026-12-16"
+  answer:
+    value: ""
+    note: ""
+    basis: ""
+    date: ""

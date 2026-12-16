@@ -14,7 +14,17 @@ Source: a review of the coordinator session (2026-12-16) that found where messag
 3. **Approve by exception, with a list.** Prefer "I approve all the recommended defaults except 3, 7 and 9". Avoid "anything I did not mention is approved". The answer page supports this directly ("OK all eligible except ..."; eligible = items marked `bulk_ok`). Sessions will echo back the list of what was approved (section B3).
 4. **Re-read dictated messages once**, especially when they contain decisions. Dictation errors turn into wrong decisions or clarification rounds. If you cannot re-read, mark the message `DICTATED`; sessions will confirm every unusual term before acting.
 5. **Give criteria with open requests.** "Define it yourself" is good for a first draft. For anything after that, say what to compare on and how many open questions you are willing to receive (for example "one comparison table, at most 5 questions").
-6. **Answer in the question file**, not in chat, when there is one. Put the answer in the `Answer` column.
+6. **Answer on the generated HTML page** (`docs/risks-and-questions.html`), or in chat with the quick-answer block the page produces (plain text, one item per line). Use this vocabulary; add a note for `other` and `discuss`:
+
+   | Answer | Meaning |
+   |--------|---------|
+   | `ok` | Accept the recommended default |
+   | `approve` | Approve the proposal as written |
+   | `reject` | Do not approve |
+   | `discuss` | Talk first; the item stays open |
+   | `other` | A different answer, written in the note |
+
+   The page is generated from `docs/tracker/*.yaml` (see [../tracker/SCHEMA.md](../tracker/SCHEMA.md)); never edit it by hand.
 7. **Check what is waiting for you** (sessions in "waiting for you" state) at least a few times a day. The coordinator lists them at the end of each reply.
 
 ## Part B. Rules for sessions receiving the owner's message
@@ -28,9 +38,9 @@ Source: a review of the coordinator session (2026-12-16) that found where messag
 - When several messages overlap or correct each other, build one consolidated list (latest wins), show it as a numbered table, and ask for confirmation only if two messages truly conflict.
 
 ### B3. Blanket approvals
-- "Everything I did not mention is approved" is accepted only for items that carry a recommended default, and **never** for questions that have no default or for decisions that are costly to reverse.
-- Before items become `accepted`, the coordinator echoes them once: "Approved by your blanket approval: <ID list>. Exceptions: <ID list>". It then records each as a decision with the basis noted (`Basis: owner, explicit` or `Basis: owner, blanket approval of <date>`).
-- Items the owner discussed individually are `explicit`.
+- A blanket approval ("OK all eligible", or "everything I did not mention is approved") applies only to items with `bulk_ok: true` (a recommended default exists and it is cheap to reverse). It **never** covers `owner-material` or `cost-security` items, questions without a default, or decisions that are costly to reverse.
+- A bulk answer arrives tagged `blanket` in the quick-answer block; the tag becomes the decision basis. Before items become `accepted`, the coordinator echoes them once, in the format printed by `python3 scripts/rq.py apply-answers`: "Approved by blanket: <ID list>. Exceptions: <ID list>". It then records each as a decision with the basis noted (`Basis: owner, explicit` or `Basis: owner, blanket approval of <date>`).
+- Items the owner answered individually (no `blanket` tag) or discussed are `explicit`.
 
 ### B4. Dictation and unclear terms
 - Treat a word that is not in the glossary, the PRD, or ordinary Hebrew usage in context as a possible dictation error. Do not build a decision on it.
@@ -44,3 +54,4 @@ Source: a review of the coordinator session (2026-12-16) that found where messag
 
 ## Changelog
 - 2026-12-16: First draft (owner checklist and session rules from the coordinator review).
+- 2026-12-16: A3, A6 and B3 aligned with the tracker workflow (answers on the generated HTML page, answer vocabulary, blanket limited to `bulk_ok` items, `blanket` tag as the basis); reason: owner-approved move of questions and risks to structured YAML.
