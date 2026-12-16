@@ -12,14 +12,12 @@ The owner answers here, in the `Answer` column; this table is the one place for 
 
 When an answer arrives, the coordinator marks the entry `RESOLVED <date> (D-NNN)`, adds the decision to [decisions/log.md](decisions/log.md) with its basis (`owner, explicit` or `owner, blanket approval of <date>`; see [guidelines/owner-communication.md](guidelines/owner-communication.md) section B3), moves the entry to the archive in the same commit, and removes the row. New open questions get a row here, and a Details entry only if a row is not enough. Sub-session files such as `ux/open-questions.md` and `qa/prd-review.md` are inputs, not a second list. Q-UX questions with owner-only product content stay in `ux/open-questions.md` until the coordinator merges them.
 
-Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-027, Q-028, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070.
+Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-026, Q-027, Q-028, Q-029, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070.
 
 | ID | Question | Recommended default | Who decides | Blocks | Details below | Answer |
 |----|----------|---------------------|-------------|--------|---------------|--------|
 | Q-007 | Trimmed Isracard, Amex, Max sample exports (pending from the owner) | Owner supplies trimmed, anonymized samples | Owner | Those three provider templates and their acceptance tests | [Q-007](#q-007) |  |
 | Q-012 | ID algorithm details that depend on real provider formats | Content-based ID with occurrence numbers; confirm D1..D8 once samples exist | Architect | Depends on Q-007 | [Q-012](#q-012) |  |
-| Q-026 | Staging copy with invented data only (ADR 0014); about 10-15 USD/month while it exists | Yes, switched off between milestones | Owner | - | - |  |
-| Q-029 | Custom domain name (about 10-15 USD/year) or the host's address | Buy a custom domain | Owner | - | - |  |
 | Q-030 | Data policy: sessions see only invented data (ADR 0005, 0017) | Confirm as written | Owner | - | [Q-030](#q-030) |  |
 | Q-031 | Full-copy data download in V1 (NFR-BAK-01) while data export is Later | Technical download (ZIP of CSV plus manifest), not a polished export | Owner | - | - |  |
 | Q-033 | Legacy and provider sample rows for the ID compatibility check (FR-MIG-07, D-048, R-013) | Owner runs the check (FR-MIG-07) | Owner | M8-05 | [Q-033](#q-033) |  |
@@ -125,4 +123,5 @@ These entries repeat a row of the answer sheet above and add the context that di
 - 2026-12-16: Owner decisions round 1: Q-032, Q-035 resolved, Q-034 narrowed, Q-018 re-parent part superseded, Q-033 became FR-MIG-07; Q-038..Q-063 added; QA/UX findings dispositioned; R-002 wording fixed.
 - 2026-12-16: Added the answer sheet (ID, question, recommended default, who decides, blocks, answer) as the single place where the owner answers; entries below stay the detailed source.
 - 2026-12-16: Tidy-up (owner approved): resolved, withdrawn and superseded entries and the QA/UX disposition block moved unedited to [risks-and-questions-archive.md](risks-and-questions-archive.md); every open question now has one row; a `Details below` column links the 17 questions whose entry adds context; risks grouped in one section. Reason: the file was hard to work with (duplicates, resolved items mixed with open ones).
-- 2026-12-16: Owner decisions on the architecture round 2 (branch `prd/owner-feedback-2`): Q-025, Q-028, Q-034, Q-039, Q-040 resolved and Q-027 superseded (rows and details moved to the archive); Q-064..Q-070 recorded as resolved in the archive; Q-007 details added with the sample request list for the cards. Q-026 and Q-029 stay open.
+- 2026-12-16: Owner decisions on the architecture round 2 (branch `prd/owner-feedback-2`): Q-025, Q-028, Q-034, Q-039, Q-040 resolved and Q-027 superseded (rows and details moved to the archive); Q-064..Q-070 recorded as resolved in the archive; Q-007 details added with the sample request list for the cards. Q-026 and Q-029 resolved afterwards (D-060, D-061) and archived.
+- 2026-12-16: Q-026 (no staging copy in V1, D-060) and Q-029 (no custom domain in V1, D-061) resolved and moved to the archive.

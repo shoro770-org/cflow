@@ -468,3 +468,21 @@ Owner's answer: Installments behave exactly like any other non-charity transacti
 Basis: owner, explicit
 Rationale / consequences: FR-IMP-03, FR-IMP-08, FR-IMP-12, FR-DATE-08, BR-33, R-021 (closed charity years can still change when late installments arrive). Resolves the installment point left open by D-047.
 
+### D-060: No separate staging copy in V1
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: V1 has no separate staging copy of the application before production. Releases are verified by the automated tests and the owner's acceptance steps; a staging copy can be reconsidered later.
+Critical question: Should there be a separate staging copy (with invented data only) before production (Q-026)?
+Owner's answer: Not in V1.
+Basis: owner, explicit
+Rationale / consequences: Removes one hosting service and its upkeep. Architecture documents that assume a staging environment (ADR 0014, ADR 0002, the build plan) need to be aligned by the Architect; the restore drill of D-050 still needs a throwaway database.
+
+### D-061: No custom domain in V1
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: V1 uses the host-provided web address; there is no custom domain. A custom domain can be added later without changing the product.
+Critical question: Buy a custom domain name or use the host's address (Q-029)?
+Owner's answer: Not in V1; use the host-provided address.
+Basis: owner, explicit
+Rationale / consequences: Saves the yearly domain cost. The sign-in redirect address (D-051) is the host-provided one.
+

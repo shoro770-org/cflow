@@ -33,8 +33,10 @@ Rule: when the coordinator marks a question `RESOLVED <date> (D-NNN)` (or withdr
 
 Partly resolved questions stay in the main file until fully resolved: Q-012 (the part designed by ADR 0013 and `architecture/id-test-vectors.md`, 2026-12-15) and Q-034 (the rounding part, superseded by D-044, 2026-12-16). Their full history is kept there, unedited.
 - Q-025: RESOLVED 2026-12-16 (D-050): free-first hosting (a free web service and a free PostgreSQL database in Frankfurt) for real data, with two hard gates before the first real file: the restore drill passes and the providers' current free-tier terms are re-read.
+- Q-026: RESOLVED 2026-12-16 (D-060): no separate staging copy in V1.
 - Q-027: SUPERSEDED 2026-12-16 by Q-066 (D-051): login is Sign in with Google.
 - Q-028: RESOLVED 2026-12-16 (D-052): free encrypted daily backups to Cloudflare R2 (Backblaze B2 acceptable); the decryption key on paper and in a password manager.
+- Q-029: RESOLVED 2026-12-16 (D-061): no custom domain in V1; the host-provided address is used.
 - Q-034: RESOLVED 2026-12-16 (D-058): a negative charity month is allowed, exact, with no floor.
 - Q-039: RESOLVED 2026-12-16 (D-053): display option A, as many decimals as needed (minimum 2, maximum 6).
 - Q-040: RESOLVED 2026-12-16 (D-059, ADR 0019): installments are their own transactions; identity includes the installment number; effective date set automatically to the billing date.
@@ -58,3 +60,4 @@ Resolved by the owner's decisions or fixed as editorial changes in this change s
 ## Changelog
 - 2026-12-16: Created. Moved the resolved, withdrawn and superseded entries and the QA/UX disposition block out of risks-and-questions.md, unedited, to make the owner's file shorter.
 - 2026-12-16: Added Q-025, Q-027, Q-028, Q-034, Q-039, Q-040 and Q-064..Q-070 (owner decisions on the architecture round 2).
+- 2026-12-16: Added Q-026 and Q-029.
