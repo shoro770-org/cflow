@@ -14,6 +14,9 @@ FR-XC-01/02, FR-DASH-03/04/08, FR-DATE-04: every displayed field of every table 
 - Category has two columns: `category` (stored) and `category_rollup` (after the replacement chain, ADR 0018), plus the derived `parent_category`; each is filterable and sortable, the default category filter and every aggregate use the roll-up.
 - Pagination is server-side (default 200 rows) with totals over the whole filtered set; grouping returns group rows with subtotals and loads rows on expansion.
 
+### Defaults for sorting and filtering (decided here, Q-054)
+Text sort uses locale-aware, case-insensitive collation (Hebrew locale, Latin letters mixed in); empty values sort last in both directions; the tie-break is the date used then the transaction ID, so the order is stable; amounts sort by exact stored value (signed effect where the column is the signed effect); text filter "contains" is case-insensitive on the normalized text; ordered lists whose order is meaningful (rules) can be sorted by any column for viewing but show a visible marker that the stored order is the one that counts. The published registry is the field inventory that QA generates tests from.
+
 ## Why
 One mechanism gives FR-XC-01 for current and future fields, and removes a whole class of "table total differs from chart" bugs.
 
