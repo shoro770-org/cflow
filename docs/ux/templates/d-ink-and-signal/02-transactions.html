@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תנועות · cflow · Ink &amp; Signal</title>
+<style>
+:root,[data-theme=dark]{
+ --canvas:#0D0E0C;--surface:#161714;--raised:#1F211C;--sunken:#090A08;--hair:#2C2E28;--rule:#F2F0E8;--bstrong:#85877D;
+ --t1:#F2F0E8;--t2:#C4C2B8;--tm:#A4A298;--signal:#D7FF3D;--on-signal:#0D0E0C;--sigsub:#20270E;--acc-text:#D7FF3D;
+ --pos:#D7FF3D;--danger:#FF7B6B;--dsub:#2E1411;--dfill:#FF6B5B;--on-dfill:#0D0E0C;--warn:#FFC247;--wsub:#2A2108;--info:#7CC4FF;
+ --focus:#D7FF3D;--scrim:rgba(0,0,0,.66);--c-inc:#D7FF3D;--c-exp:#F2F0E8;--c-line:#F2F0E8;--c-neutral:#9C9A90;--c-edge:transparent;--btn-edge:transparent;--shadow:0 18px 60px rgba(0,0,0,.6);
+ color-scheme:dark}
+[data-theme=light]{
+ --canvas:#F5F4EE;--surface:#FFFFFF;--raised:#FFFFFF;--sunken:#EBEAE2;--hair:#CFCDC2;--rule:#0D0E0C;--bstrong:#6F7066;
+ --t1:#0D0E0C;--t2:#3D3E38;--tm:#5A5B53;--signal:#D7FF3D;--on-signal:#0D0E0C;--sigsub:#EDF8B8;--acc-text:#2D5A00;
+ --pos:#2D5A00;--danger:#B3261E;--dsub:#FBE6E3;--dfill:#B3261E;--on-dfill:#FFFFFF;--warn:#7A4F00;--wsub:#FFF1CC;--info:#0B5CAD;
+ --focus:#0D0E0C;--scrim:rgba(13,14,12,.55);--c-inc:#D7FF3D;--c-exp:#FFFFFF;--c-line:#0D0E0C;--c-neutral:#6F7066;--c-edge:#0D0E0C;--btn-edge:#0D0E0C;--shadow:0 18px 50px rgba(13,14,12,.28);
+ color-scheme:light}
+:root{--serif:"Frank Ruhl Libre","David Libre","Noto Serif Hebrew","FreeSerif","Times New Roman",serif;
+ --sans:"Heebo","Assistant","Noto Sans Hebrew","DejaVu Sans",system-ui,"Segoe UI",sans-serif;
+ --r-sm:2px;--r-md:4px;--r-lg:6px;--row:36}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--t1);font:400 15px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+body.comfy{--row:46}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+button,input,select{font:inherit;color:inherit}
+.n{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+.ser{font-family:var(--serif)}
+.muted{color:var(--tm)}.t2{color:var(--t2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+[dir=rtl] .flip{transform:scaleX(-1)}
+/* mock toolbar */
+.mock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 20px;background:var(--sunken);border-bottom:1px solid var(--hair);font-size:13px;color:var(--tm)}
+.mock b{color:var(--t1);font-weight:700}.mock .sp{flex:1}
+.mock button,.mock a.mk{background:transparent;border:1px solid var(--bstrong);border-radius:var(--r-sm);padding:2px 10px;cursor:pointer;color:var(--t1);text-decoration:none;font-size:13px;min-height:28px;display:inline-flex;align-items:center;gap:6px}
+.mock button:hover,.mock a.mk:hover{background:var(--signal);color:var(--on-signal);border-color:var(--signal)}
+/* masthead */
+.mast{border-bottom:2px solid var(--rule);background:var(--canvas);position:sticky;top:0;z-index:20}
+.mast-in{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:stretch;gap:28px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--serif);text-decoration:none;letter-spacing:-.01em}
+.brand i{width:14px;height:14px;background:var(--signal);border:1.5px solid var(--rule);display:inline-block;transform:rotate(45deg)}
+nav.tabs{display:flex;gap:2px;flex:1;overflow-x:auto}
+nav.tabs a{display:flex;align-items:center;gap:8px;padding:0 14px;text-decoration:none;color:var(--t2);font-weight:500;position:relative;white-space:nowrap;min-height:56px}
+nav.tabs a:hover{color:var(--t1);background:var(--surface)}
+nav.tabs a[aria-current=page]{color:var(--t1);font-weight:700}
+nav.tabs a[aria-current=page]::after{content:"";position:absolute;inset-inline:10px;bottom:-2px;height:6px;background:var(--signal);border:1.5px solid var(--rule);border-block-start:0}
+.badge{background:var(--signal);color:var(--on-signal);font-weight:700;font-size:12.5px;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 7px;border:1px solid var(--btn-edge)}
+.mast-end{display:flex;align-items:center;gap:10px;color:var(--tm);font-size:13.5px}
+.kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border:1px solid var(--bstrong);border-bottom-width:2px;border-radius:3px;font:600 12.5px/1 var(--sans);color:var(--t1);background:var(--surface)}
+/* page */
+.page{max-width:1320px;margin:0 auto;padding:28px 24px 80px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;justify-content:space-between;padding-bottom:18px}
+.kicker{font-size:13.5px;color:var(--tm);display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.kicker b{color:var(--t1)}
+h1{font:700 46px/1.05 var(--serif);margin:0;letter-spacing:-.015em}
+h2{font:700 21px/1.25 var(--serif);margin:0}
+h3{font:700 16px/1.3 var(--sans);margin:0}
+.ctrls{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.lab{font-size:13.5px;color:var(--tm)}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:var(--r-md);border:1.5px solid var(--bstrong);background:transparent;color:var(--t1);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--raised);border-color:var(--t1)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--signal);color:var(--on-signal);border-color:var(--btn-edge, transparent)}
+.btn.pri:hover{background:#E6FF7A;border-color:var(--btn-edge, transparent)}
+[data-theme=light] .btn.pri:hover{background:#C4EE1C}
+.btn.dng{background:var(--dfill);color:var(--on-dfill);border-color:var(--dfill)}
+.btn.dng:hover{filter:brightness(1.1)}
+.btn.ghost{border-color:transparent}
+.btn.ghost:hover{border-color:var(--hair)}
+.btn.sm{min-height:32px;padding:0 12px;font-size:14px}
+.btn[disabled],.btn[aria-disabled=true]{opacity:1;color:var(--tm);background:var(--sunken);border-color:var(--hair);border-style:dashed;cursor:not-allowed;transform:none}
+.btn.pri.big{min-height:48px;padding:0 24px;font-size:17px}
+.seg{display:inline-flex;border:1.5px solid var(--bstrong);border-radius:var(--r-md);overflow:hidden}
+.seg button{background:transparent;border:0;padding:0 14px;min-height:34px;cursor:pointer;font-weight:500;color:var(--t2)}
+.seg button+button{border-inline-start:1.5px solid var(--bstrong)}
+.seg button:hover{background:var(--raised);color:var(--t1)}
+.seg button[aria-pressed=true]{background:var(--signal);color:var(--on-signal);font-weight:700}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[disabled]{cursor:not-allowed;color:var(--tm);background:var(--sunken)}
+.field{display:flex;flex-direction:column;gap:4px}
+input[type=text],input[type=number],input[type=search],select{min-height:40px;border:1.5px solid var(--bstrong);background:var(--surface);border-radius:var(--r-md);padding:0 12px;min-width:0}
+input:hover,select:hover{border-color:var(--t1)}
+input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--t1)}
+input.err{border-color:var(--danger)}
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.5px solid var(--bstrong);background:var(--surface);border-radius:3px;display:inline-grid;place-items:center;margin:0;cursor:pointer;flex:none;vertical-align:middle}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:hover,input[type=radio]:hover{border-color:var(--t1)}
+input[type=checkbox]:checked,input[type=radio]:checked{background:var(--signal);border-color:var(--btn-edge, var(--signal))}
+[data-theme=dark] input:checked{border-color:var(--signal)}
+input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border-left:2.5px solid var(--on-signal);border-bottom:2.5px solid var(--on-signal);transform:rotate(-45deg) translate(1px,-1px)}
+input[type=checkbox]:indeterminate::after{content:"";width:10px;height:2.5px;background:var(--on-signal)}
+input[type=checkbox]:indeterminate{background:var(--signal)}
+input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-signal)}
+input:disabled{border-style:dashed;cursor:not-allowed;background:var(--sunken)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border:1.5px solid var(--bstrong);border-radius:999px;font-size:13.5px;font-weight:500;white-space:nowrap;background:transparent;color:var(--t1)}
+.chip.sig{background:var(--signal);color:var(--on-signal);border-color:var(--btn-edge, var(--signal));font-weight:700}
+.chip.warn{border-color:var(--warn);color:var(--warn)}
+.chip.dang{border-color:var(--danger);color:var(--danger)}
+.chip.ok{border-color:var(--hair);color:var(--t2)}
+.chip.dash{border-style:dashed;color:var(--tm)}
+button.chip{cursor:pointer}button.chip:hover{border-color:var(--t1);background:var(--raised)}
+button.chip[aria-pressed=true]{background:var(--t1);color:var(--canvas);border-color:var(--t1)}
+.chip .x{margin-inline-start:2px;background:none;border:0;padding:0;cursor:pointer;display:inline-grid;place-items:center;color:inherit}
+.hl{background:var(--signal);color:var(--on-signal);padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hlb{background:var(--signal);color:var(--on-signal);padding:0 6px}
+/* layout */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:0 28px}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:span 12}.c6{grid-column:span 6}.c4{grid-column:span 4}.c8{grid-column:span 8}
+@media(max-width:1000px){.c7,.c5,.c6,.c4,.c8{grid-column:span 12}}
+.sec{border-top:2px solid var(--rule);padding:16px 0 28px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec-h .meta{font-size:13.5px;color:var(--tm)}
+.panel{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r-md);padding:18px}
+.vr{border-inline-start:1px solid var(--hair)}
+/* strip */
+.strip{display:grid;grid-template-columns:repeat(4,1fr) auto;border:1.5px solid var(--rule);border-radius:var(--r-md);background:var(--surface);margin-bottom:26px}
+.step{padding:14px 18px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:start;text-decoration:none;position:relative}
+.step+.step{border-inline-start:1px solid var(--hair)}
+.step:hover{background:var(--raised)}
+.step .no{font:700 40px/1 var(--serif);grid-row:span 3;color:var(--tm)}
+.step .st{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.step .tt{font-weight:700;font-size:16px}
+.step .ds{font-size:13.5px;color:var(--t2);line-height:1.4}
+.step.now{background:var(--sigsub)}
+.step.now .no{color:var(--t1);background:var(--signal);color:var(--on-signal);padding:0 7px;align-self:start;line-height:1.15}
+
+.strip .go{display:flex;align-items:center;padding:0 18px;border-inline-start:1.5px solid var(--rule)}
+@media(max-width:1000px){.strip{grid-template-columns:1fr 1fr}.strip .go{grid-column:span 2;padding:14px;border-inline-start:0;border-top:1.5px solid var(--rule)}}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-block:2px solid var(--rule);margin-bottom:26px}
+.kpi{padding:16px 22px 18px;text-decoration:none;display:block}
+.kpi+.kpi{border-inline-start:1px solid var(--hair)}
+.kpi:hover{background:var(--surface)}
+.kpi .l{font-size:14px;color:var(--t2);display:flex;gap:6px;align-items:center}
+.kpi .v{font:700 44px/1.1 var(--serif);letter-spacing:-.02em;margin-top:2px}
+.kpi .v small{font:600 20px var(--sans);color:var(--tm);margin-inline-end:4px}
+.kpi .s{font-size:13.5px;color:var(--tm)}
+.kpi.warn .v{text-decoration:underline wavy var(--warn);text-underline-offset:6px;text-decoration-thickness:2px}
+@media(max-width:1000px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-inline-start:0}.kpi:nth-child(n+3){border-top:1px solid var(--hair)}}
+/* charts */
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:var(--sans);fill:var(--t2);font-size:12.5px}
+.chart text.v{fill:var(--t1);font-weight:700;paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+.chart .grid-l{stroke:var(--hair);stroke-dasharray:3 4}
+.chart .zero{stroke:var(--t1);stroke-width:1.5}
+.chart .bar{cursor:pointer}
+.chart .bar rect{transition:fill .12s}
+.chart g.bar:hover rect.fillm,.chart g.bar:focus rect.fillm,.chart g.bar:focus-visible rect.fillm{fill:var(--signal);stroke:var(--c-edge)}
+.chart g.bar:focus-visible{outline:none}.chart g.bar:focus-visible .ring{stroke:var(--focus);stroke-width:2}
+.chart .ring{fill:none;stroke:transparent}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--t2);margin-top:8px}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+.sw{width:16px;height:12px;display:inline-block;border:1.5px solid var(--c-edge)}
+.tabsw{display:inline-flex;gap:0;border:1.5px solid var(--bstrong);border-radius:var(--r-md);overflow:hidden}
+.tabsw button{background:none;border:0;padding:0 12px;min-height:28px;cursor:pointer;font-size:13.5px;color:var(--t2)}
+.tabsw button+button{border-inline-start:1.5px solid var(--bstrong)}
+.tabsw button[aria-pressed=true]{background:var(--t1);color:var(--canvas);font-weight:700}
+.tabsw button:hover{background:var(--raised)}.tabsw button[aria-pressed=true]:hover{background:var(--t1)}
+.pane[hidden]{display:none}
+/* tables */
+table{border-collapse:collapse;width:100%}
+th{font-weight:700;font-size:13.5px;text-align:start;color:var(--t2);padding:0 12px;height:38px;border-bottom:2px solid var(--rule);white-space:nowrap;background:var(--canvas)}
+td{padding:0 12px;height:var(--row);border-bottom:1px solid var(--hair);font-size:14.5px;vertical-align:middle}
+td.num,th.num{text-align:end}
+tbody tr:hover td{background:var(--surface)}
+th button.sort{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:6px 0}
+th button.sort:hover{color:var(--t1)}
+th button.sort:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+th button.sort svg{width:14px;height:14px;opacity:.55}
+th[aria-sort=ascending] button.sort svg,th[aria-sort=descending] button.sort svg{opacity:1}
+th[aria-sort=descending] button.sort svg{transform:rotate(180deg)}
+tr.sel td{background:var(--sigsub)!important}
+tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--signal)}
+[dir=rtl] tr.sel td:first-child{box-shadow:inset -4px 0 0 var(--signal)}
+tr.unc td{background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,194,71,.07) 7px 8px)}
+tr.xfer td{color:var(--tm)}
+tr.focusrow td{outline:none}
+tr.sub td{background:var(--surface);color:var(--t2);font-size:14px}
+.tw{overflow-x:auto}
+.nw td,.nw th{white-space:nowrap}
+.amt{font-weight:600}
+.amt.in{color:var(--pos)}
+.amt.exp{color:var(--t1)}
+.dt{display:flex;flex-direction:column;line-height:1.25}
+.dt .o{font-size:12.5px;color:var(--tm)}
+.eff{display:inline-flex;gap:5px;align-items:center;font-weight:700;font-size:12.5px;background:var(--signal);color:var(--on-signal);padding:0 6px;border-radius:2px;width:max-content;margin-top:1px}
+.eff svg{width:14px;height:14px}
+body[data-basis=eff] .dt.has{flex-direction:column-reverse}
+.ind{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;white-space:nowrap}
+.tog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:2px;border-radius:2px}
+.tog:focus-visible{outline:2px solid var(--focus)}
+/* bulk bar */
+.bulk{position:sticky;top:64px;z-index:10;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--signal);color:var(--on-signal);border:1.5px solid var(--btn-edge,transparent);border-radius:var(--r-md);padding:8px 14px;margin:10px 0}
+.bulk .btn{border-color:var(--on-signal);color:var(--on-signal);min-height:32px;font-size:14px}
+.bulk .btn:hover{background:var(--on-signal);color:var(--signal)}
+.bulk b{font-size:15px}
+.bulk[hidden]{display:none}
+/* drawer & dialog */
+.drawer{position:fixed;inset-block:0;inset-inline-start:0;width:440px;max-width:100%;background:var(--surface);border-inline-end:2px solid var(--rule);z-index:40;box-shadow:var(--shadow);padding:22px;overflow:auto;transform:none}
+.drawer[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}
+.scrim[hidden]{display:none}
+.dlg{background:var(--surface);border:1.5px solid var(--rule);border-radius:var(--r-lg);width:min(760px,100%);box-shadow:var(--shadow);margin:auto}
+.dlg.l3{border-top:8px solid var(--dfill)}
+.dlg-h{padding:20px 24px 4px}.dlg-b{padding:8px 24px 8px;max-height:60vh;overflow:auto}.dlg-f{padding:16px 24px 22px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--hair);flex-wrap:wrap}
+.callout{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--warn);border-radius:var(--r-md);background:var(--wsub);color:var(--t1);margin:10px 0}
+.callout svg{color:var(--warn);margin-top:2px}
+.callout.dng{border-color:var(--danger);background:var(--dsub)}.callout.dng svg{color:var(--danger)}
+.callout.ok{border-color:var(--hair);background:var(--surface)}.callout.ok svg{color:var(--acc-text)}
+.callout.inf{border-color:var(--info);background:transparent}.callout.inf svg{color:var(--info)}
+.toast{position:fixed;inset-block-end:22px;inset-inline-start:22px;background:var(--t1);color:var(--canvas);padding:12px 16px;border-radius:var(--r-md);display:flex;gap:14px;align-items:center;z-index:60;box-shadow:var(--shadow);font-weight:500}
+.toast[hidden]{display:none}.toast button{background:none;border:0;border-bottom:2px solid var(--signal);color:inherit;cursor:pointer;font-weight:700;padding:0}
+.prog{height:10px;background:var(--sunken);border:1px solid var(--hair);position:relative}
+.prog i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--signal);border-inline-end:2px solid var(--rule)}
+.eq{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;color:var(--t2)}
+.eq b{color:var(--t1)}
+.slot{border:1.5px dashed var(--bstrong);border-radius:var(--r-md);display:grid;place-items:center;text-align:center;color:var(--tm);font-size:13px;padding:16px}
+.stamp{width:72px;height:72px;border-radius:50%;border:3px double var(--rule);display:grid;place-items:center;transform:rotate(-8deg);background:var(--signal);color:var(--on-signal)}
+.stamp svg{width:34px;height:34px;stroke-width:2.5}
+.shortcut{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;color:var(--t2);font-size:13.5px}
+.shortcut span{display:inline-flex;gap:6px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:720px){h1{font-size:34px}.page{padding-inline:16px}.mast-in{padding-inline:12px;gap:12px}.kpis{grid-template-columns:1fr}.kpi+.kpi{border-inline-start:0;border-top:1px solid var(--hair)}.strip{grid-template-columns:1fr}.strip .go{grid-column:auto}.step+.step{border-inline-start:0;border-top:1px solid var(--hair)}.drawer{width:100%}}
+
+[dir=ltr] .rtl-v{display:none}[dir=rtl] .ltr-v{display:none}
+:root,[data-theme=dark]{--c-net:#7CC4FF;--c-expbg:#2E2F2A;--c-expl:#B9B7AD}
+[data-theme=light]{--c-net:#0B5CAD;--c-expbg:#E4E3DA;--c-expl:#3D3E38}
+</style></head>
+<body data-basis="orig" >
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol><symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol><symbol id="i-dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-chevd" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15h6M13 12.5l2.5 2.5-2.5 2.5"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9.5 16.5h-19zM12 10v4.5M12 17.5v.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.5"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol><symbol id="i-kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol><symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></symbol><symbol id="i-rule" viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h5"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a5 5 0 01-4-2l-3-4a1.4 1.4 0 012-2l2 2"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol></svg>
+<div class="mock" dir="ltr"><b>Template D · Ink &amp; Signal</b><span>mockup 2/5 · fake data</span><a class="mk" href="index.html">all screens</a><span class="sp"></span>
+<button data-act="theme" type="button"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg><span>מצב בהיר</span></button><button data-act="dir" type="button"><span>LTR</span></button><button data-act="dens" type="button" aria-pressed="false">density</button></div>
+<header class="mast"><div class="mast-in"><a class="brand" href="01-dashboard.html"><i></i>cflow</a>
+<nav class="tabs" aria-label="ראשי"><a href="01-dashboard.html">סקירה</a><a href="02-transactions.html" aria-current="page">תנועות</a><a href="03-work-queue.html">לסיווג<span class="badge" id="navbadge" aria-label="4 לא מסווגות">4</span></a><a href="04-import.html">ייבוא</a><a href="05-charity.html">צדקה</a></nav>
+<div class="mast-end"><span>חיפוש</span><span class="kbd">/</span></div></div></header>
+<main class="page">
+<div class="head"><div><div class="kicker"><span>ספר התנועות</span><span class="n">נובמבר 2026</span></div><h1>תנועות</h1></div>
+<div class="ctrls">
+<div class="ctrls" style="gap:4px"><button class="btn sm ghost" aria-label="תקופה קודמת"><svg class="i flip" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button><b class="ser" style="font-size:20px;min-width:110px;text-align:center">נובמבר 2026</b><button class="btn sm ghost" aria-label="תקופה הבאה"><span style="display:inline-block;transform:scaleX(-1)"><svg class="i flip" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button></div>
+<select aria-label="יחידת תקופה" style="min-height:34px"><option>חודש</option><option>שנה</option><option>טווח מותאם</option></select>
+<div class="field"><div class="ctrls" style="gap:8px"><span class="lab" id="basislab">תאריך:</span>
+<div class="seg" data-seg="basis" role="group" aria-labelledby="basislab"><button type="button" data-v="orig" aria-pressed="true">מקורי</button><button type="button" data-v="eff" aria-pressed="false">אפקטיבי</button></div></div></div>
+</div></div>
+<div class="ctrls" style="margin-bottom:14px;justify-content:space-between">
+ <div class="ctrls"><div class="field" style="position:relative"><input type="search" placeholder="חיפוש בתיאור או בסכום" aria-label="חיפוש" style="min-width:300px;padding-inline-end:40px"><span class="kbd" style="position:absolute;inset-inline-end:10px;top:9px">/</span></div>
+ <button class="btn sm"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-filter"/></svg>עוד מסננים</button><button class="btn sm">עמודות</button></div>
+ <div class="ctrls"><span class="lab">קיבוץ:</span><select aria-label="קיבוץ" style="min-height:34px"><option>ללא</option><option>קטגוריה</option><option>ספק</option><option>חודש</option></select></div>
+</div>
+<div class="ctrls" id="qv" style="margin-bottom:12px" role="group" aria-label="תצוגות מהירות">
+<button class="chip" data-q="all" aria-pressed="true" type="button">הכול <b class="n">36</b></button>
+<button class="chip" data-q="unc" aria-pressed="false" type="button"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg>לסיווג <b class="n">4</b></button>
+<button class="chip" data-q="pend" aria-pressed="false" type="button">ממתינות לאישור <b class="n">15</b></button>
+<button class="chip" data-q="man" aria-pressed="false" type="button">ידניות <b class="n">4</b></button>
+<button class="chip" data-q="xfer" aria-pressed="false" type="button">העברות פנימיות <b class="n">2</b></button>
+<span class="sp" style="flex:1"></span>
+<span class="chip">חודש: נובמבר 2026<button class="x" aria-label="הסרת מסנן חודש"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></span><span class="muted" style="font-size:13.5px">מציג <b id="shown" class="n">36</b> מתוך <span class="n">36</span></span><button class="btn sm ghost">נקה הכול</button></div>
+
+<div class="bulk" id="bulk" role="region" aria-label="פעולות על הנבחרות"><b>נבחרו <span class="n" id="selc">3</span> תנועות</b>
+<button class="btn">לסווג</button><button class="btn">לאשר</button><button class="btn">לבטל אישור</button><button class="btn"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cal"/></svg>תאריך אפקטיבי</button><button class="btn">להחיל כללים</button><button class="btn">עוד <svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevd"/></svg></button>
+<span style="flex:1"></span><button class="btn" id="selall">לבחור את כל <span class="n">36</span></button><button class="btn" id="selclear" aria-label="ביטול בחירה"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+
+<div class="tw"><table id="tx"><thead><tr>
+<th style="width:44px"><input type="checkbox" id="all" aria-label="בחירת כל התנועות הנראות"></th>
+<th class="" ><button class="sort" data-sort="appr">אישור<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th class="" aria-sort="descending"><button class="sort" data-sort="date">תאריך (<span data-basis-lab>מקורי</span>)<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th class="" ><button class="sort" data-sort="desc">תיאור<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th class="" ><button class="sort" data-sort="acc">ספק / חשבון<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th class="" ><button class="sort" data-sort="cat">קטגוריה<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th>דגל מעשר</th><th class="num" ><button class="sort" data-sort="amt">סכום<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th class="" ><button class="sort" data-sort="src">מקור סיווג<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th><span class="sr">פעולות</span></th></tr></thead>
+<tbody><tr class="xfer" data-id="36" data-qv="xfer" data-amt="1000" data-date="1130" data-desc="העברה בין חשבונות" data-orig="30.11.2026" data-eff="" data-cat="העברה פנימית › העברה פנימית" data-src="לפי כלל #1" data-acc="פועלי אגודת ישראל · חשבון ב׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: העברה בין חשבונות"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">30.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="36" style="font-weight:600;text-align:start">העברה בין חשבונות</button></td>
+<td class="t2">פועלי אגודת ישראל · חשבון ב׳</td><td><span class="muted">העברה פנימית · לא נכללת בסיכומים</span></td><td><span class="muted">–</span></td><td class="num"><span class="amt exp"><span class="n">+1,000.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #1</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="xfer" data-id="35" data-qv="xfer" data-amt="-1000" data-date="1130" data-desc="העברה בין חשבונות" data-orig="30.11.2026" data-eff="" data-cat="העברה פנימית › העברה פנימית" data-src="לפי כלל #1" data-acc="דיסקונט · חשבון משותף" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: העברה בין חשבונות"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">30.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="35" style="font-weight:600;text-align:start">העברה בין חשבונות</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td><span class="muted">העברה פנימית · לא נכללת בסיכומים</span></td><td><span class="muted">–</span></td><td class="num"><span class="amt exp"><span class="n">−1,000.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #1</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="34" data-qv="pend" data-amt="40" data-date="1129" data-desc="החזר – סופר השכונה" data-orig="29.11.2026" data-eff="" data-cat="מזון › מכולת" data-src="לפי כלל #12" data-acc="כאל · כרטיס א׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: החזר – סופר השכונה"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">29.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="34" style="font-weight:600;text-align:start">החזר – סופר השכונה</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>מזון › <b>מכולת</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt in"><span class="n">+40.00 ₪</span></span> <span class="chip ok" style="min-height:22px">החזר</span></td><td class="t2" style="font-size:13.5px">לפי כלל #12</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="33" data-qv="pend" data-amt="-389.9" data-date="1128" data-desc="בגדי חורף" data-orig="28.11.2026" data-eff="02.12" data-cat="קניות › ביגוד" data-src="לפי כלל #27" data-acc="כאל · כרטיס א׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: בגדי חורף"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt has"><span class="o">28.11.2026 · מקורי</span><span><b class="n">02.12.2026</b></span><span class="eff"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cal"/></svg>אפקטיבי</span></div></td><td dir="auto"><button class="tog" data-open="33" style="font-weight:600;text-align:start">בגדי חורף</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>קניות › <b>ביגוד</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−389.90 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #27</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="unc" data-id="32" data-qv="unc" data-amt="-214" data-date="1127" data-desc="חיוב כרטיס – מסגרת" data-orig="27.11.2026" data-eff="" data-cat="לא מסווג" data-src="אוטומטי: לא מסווג" data-acc="כאל · כרטיס ב׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: חיוב כרטיס – מסגרת"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">27.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="32" style="font-weight:600;text-align:start">חיוב כרטיס – מסגרת</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td><span class="chip warn"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span> <a href="03-work-queue.html" class="chip sig" style="text-decoration:none">לסיווג</a></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−214.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">אוטומטי: לא מסווג</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="31" data-qv="pend" data-amt="-264.3" data-date="1127" data-desc="סופר השכונה" data-orig="27.11.2026" data-eff="" data-cat="מזון › מכולת" data-src="לפי כלל #12" data-acc="כאל · כרטיס א׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: סופר השכונה"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">27.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="31" style="font-weight:600;text-align:start">סופר השכונה</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>מזון › <b>מכולת</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−264.30 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #12</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="30" data-qv="pend" data-amt="-132.6" data-date="1126" data-desc="תאגיד המים" data-orig="26.11.2026" data-eff="" data-cat="דיור › חשמל ומים" data-src="לפי כלל #5" data-acc="דיסקונט · חשבון משותף" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תאגיד המים"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">26.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="30" style="font-weight:600;text-align:start">תאגיד המים</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>דיור › <b>חשמל ומים</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−132.60 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #5</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="unc" data-id="29" data-qv="unc" data-amt="-85" data-date="1125" data-desc="תשלום באפליקציה – חבר" data-orig="25.11.2026" data-eff="" data-cat="לא מסווג" data-src="אוטומטי: לא מסווג" data-acc="דיסקונט · חשבון משותף" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תשלום באפליקציה – חבר"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">25.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="29" style="font-weight:600;text-align:start">תשלום באפליקציה – חבר</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td><span class="chip warn"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span> <a href="03-work-queue.html" class="chip sig" style="text-decoration:none">לסיווג</a></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−85.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">אוטומטי: לא מסווג</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="28" data-qv="pend man" data-amt="-218" data-date="1124" data-desc="ארוחת שישי – מסעדה" data-orig="24.11.2026" data-eff="" data-cat="מזון › מסעדות וקפה" data-src="ידני" data-acc="כאל · כרטיס ב׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: ארוחת שישי – מסעדה"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">24.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="28" style="font-weight:600;text-align:start">ארוחת שישי – מסעדה</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td>מזון › <b>מסעדות וקפה</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−218.00 ₪</span></span></td><td class="t2" style="font-size:13.5px"><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hand"/></svg>ידני</span></td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="27" data-qv="pend" data-amt="-100" data-date="1123" data-desc="תחבורה ציבורית – טעינה" data-orig="23.11.2026" data-eff="" data-cat="תחבורה › תחבורה ציבורית" data-src="לפי כלל #19" data-acc="כאל · כרטיס ב׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תחבורה ציבורית – טעינה"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">23.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="27" style="font-weight:600;text-align:start">תחבורה ציבורית – טעינה</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td>תחבורה › <b>תחבורה ציבורית</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−100.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #19</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="26" data-qv="pend" data-amt="-452" data-date="1122" data-desc="קניות לבית" data-orig="22.11.2026" data-eff="" data-cat="קניות › בית" data-src="לפי כלל #26" data-acc="כאל · כרטיס א׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: קניות לבית"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">22.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="26" style="font-weight:600;text-align:start">קניות לבית</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>קניות › <b>בית</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−452.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #26</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="25" data-qv="pend" data-amt="-200" data-date="1121" data-desc="תרומה – עמותה ב׳" data-orig="21.11.2026" data-eff="" data-cat="צדקה › תרומות" data-src="לפי כלל #30" data-acc="דיסקונט · חשבון משותף" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תרומה – עמותה ב׳"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">21.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="25" style="font-weight:600;text-align:start">תרומה – עמותה ב׳</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>צדקה › <b>תרומות</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−200.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #30</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="24" data-qv="pend man" data-amt="480" data-date="1120" data-desc="החזר מס" data-orig="20.11.2026" data-eff="" data-cat="הכנסות › הכנסה אחרת" data-src="ידני" data-acc="דיסקונט · חשבון משותף" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: החזר מס"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">20.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="24" style="font-weight:600;text-align:start">החזר מס</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>הכנסות › <b>הכנסה אחרת</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt in"><span class="n">+480.00 ₪</span></span></td><td class="t2" style="font-size:13.5px"><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hand"/></svg>ידני</span></td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="23" data-qv="pend" data-amt="-300" data-date="1120" data-desc="תרומה – עמותה א׳" data-orig="20.11.2026" data-eff="" data-cat="צדקה › תרומות" data-src="לפי כלל #30" data-acc="דיסקונט · חשבון משותף" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תרומה – עמותה א׳"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">20.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="23" style="font-weight:600;text-align:start">תרומה – עמותה א׳</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>צדקה › <b>תרומות</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−300.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #30</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="sel" data-id="22" data-qv="pend" data-amt="-341.2" data-date="1119" data-desc="סופר השכונה" data-orig="19.11.2026" data-eff="" data-cat="מזון › מכולת" data-src="לפי כלל #12" data-acc="כאל · כרטיס א׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: סופר השכונה" checked></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">19.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="22" style="font-weight:600;text-align:start">סופר השכונה</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>מזון › <b>מכולת</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−341.20 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #12</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="sel" data-id="21" data-qv="pend" data-amt="-160" data-date="1118" data-desc="מרכז תרבות עירוני" data-orig="18.11.2026" data-eff="" data-cat="בילוי › תרבות" data-src="לפי כלל #24" data-acc="כאל · כרטיס ב׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: מרכז תרבות עירוני" checked></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">18.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="21" style="font-weight:600;text-align:start">מרכז תרבות עירוני</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td>בילוי › <b>תרבות</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−160.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #24</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="20" data-qv="pend" data-amt="-289.5" data-date="1117" data-desc="תחנת דלק צפון" data-orig="17.11.2026" data-eff="" data-cat="תחבורה › דלק" data-src="לפי כלל #17" data-acc="כאל · כרטיס א׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תחנת דלק צפון"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">17.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="20" style="font-weight:600;text-align:start">תחנת דלק צפון</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>תחבורה › <b>דלק</b></td><td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg>מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−289.50 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #17</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="sel" data-id="19" data-qv="pend man" data-amt="-329" data-date="1116" data-desc="בגדי ילדים" data-orig="16.11.2026" data-eff="" data-cat="ילדים › בגדים" data-src="ידני" data-acc="כאל · כרטיס א׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: בגדי ילדים" checked></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">16.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="19" style="font-weight:600;text-align:start">בגדי ילדים</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>ילדים › <b>בגדים</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−329.00 ₪</span></span></td><td class="t2" style="font-size:13.5px"><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hand"/></svg>ידני</span></td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="18" data-qv="pend" data-amt="-36.5" data-date="1115" data-desc="מאפיית הבוקר" data-orig="15.11.2026" data-eff="" data-cat="מזון › מסעדות וקפה" data-src="לפי כלל #9" data-acc="כאל · כרטיס ב׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: מאפיית הבוקר"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">15.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="18" style="font-weight:600;text-align:start">מאפיית הבוקר</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td>מזון › <b>מסעדות וקפה</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−36.50 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #9</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="unc" data-id="17" data-qv="unc" data-amt="-10.005" data-date="1114" data-desc="רכישה מקוונת בחו״ל (2.75 USD)" data-orig="14.11.2026" data-eff="" data-cat="לא מסווג" data-src="אוטומטי: לא מסווג" data-acc="כאל · כרטיס ב׳" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: רכישה מקוונת בחו״ל (2.75 USD)"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">14.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="17" style="font-weight:600;text-align:start">רכישה מקוונת בחו״ל (2.75 USD)</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td><span class="chip warn"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span> <a href="03-work-queue.html" class="chip sig" style="text-decoration:none">לסיווג</a></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−10.005 ₪</span></span></td><td class="t2" style="font-size:13.5px">אוטומטי: לא מסווג</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="unc" data-id="16" data-qv="unc" data-amt="-150" data-date="1113" data-desc="ביט – תשלום באפליקציה" data-orig="13.11.2026" data-eff="" data-cat="לא מסווג" data-src="אוטומטי: לא מסווג" data-acc="דיסקונט · חשבון משותף" data-appr="0">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: ביט – תשלום באפליקציה"></td>
+<td><span class="ind muted"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>ממתין</span></td><td><div class="dt"><span class="n">13.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="16" style="font-weight:600;text-align:start">ביט – תשלום באפליקציה</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td><span class="chip warn"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span> <a href="03-work-queue.html" class="chip sig" style="text-decoration:none">לסיווג</a></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−150.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">אוטומטי: לא מסווג</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="15" data-qv="" data-amt="-275.9" data-date="1112" data-desc="תחנת דלק צפון" data-orig="12.11.2026" data-eff="" data-cat="תחבורה › דלק" data-src="לפי כלל #17" data-acc="כאל · כרטיס א׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תחנת דלק צפון"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">12.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="15" style="font-weight:600;text-align:start">תחנת דלק צפון</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>תחבורה › <b>דלק</b></td><td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg>מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−275.90 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #17</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="14" data-qv="" data-amt="-640" data-date="1111" data-desc="חוגי שחייה לילדים" data-orig="11.11.2026" data-eff="" data-cat="ילדים › חוגים" data-src="לפי כלל #22" data-acc="כאל · כרטיס א׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: חוגי שחייה לילדים"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">11.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="14" style="font-weight:600;text-align:start">חוגי שחייה לילדים</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>ילדים › <b>חוגים</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−640.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #22</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="13" data-qv="" data-amt="-86.3" data-date="1110" data-desc="בית מרקחת השכונה" data-orig="10.11.2026" data-eff="" data-cat="בריאות › תרופות" data-src="לפי כלל #18" data-acc="כאל · כרטיס א׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: בית מרקחת השכונה"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">10.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="13" style="font-weight:600;text-align:start">בית מרקחת השכונה</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>בריאות › <b>תרופות</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−86.30 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #18</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="12" data-qv="" data-amt="6350" data-date="1110" data-desc="משכורת – מעסיק ב׳" data-orig="10.11.2026" data-eff="" data-cat="הכנסות › משכורת" data-src="לפי כלל #1" data-acc="פועלי אגודת ישראל · חשבון ב׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: משכורת – מעסיק ב׳"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">10.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="12" style="font-weight:600;text-align:start">משכורת – מעסיק ב׳</button></td>
+<td class="t2">פועלי אגודת ישראל · חשבון ב׳</td><td>הכנסות › <b>משכורת</b></td><td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg>מסומן</span></td><td class="num"><span class="amt in"><span class="n">+6,350.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #1</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="11" data-qv="" data-amt="-54.9" data-date="1109" data-desc="סטרימינג בית" data-orig="09.11.2026" data-eff="" data-cat="בילוי › סטרימינג" data-src="לפי כלל #21" data-acc="כאל · כרטיס ב׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: סטרימינג בית"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">09.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="11" style="font-weight:600;text-align:start">סטרימינג בית</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td>בילוי › <b>סטרימינג</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−54.90 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #21</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="10" data-qv="" data-amt="-120" data-date="1108" data-desc="מכולת הפינה" data-orig="08.11.2026" data-eff="" data-cat="מזון › מכולת" data-src="לפי כלל #13" data-acc="כאל · כרטיס א׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: מכולת הפינה"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">08.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="10" style="font-weight:600;text-align:start">מכולת הפינה</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>מזון › <b>מכולת</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−120.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #13</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="9" data-qv="" data-amt="-198.75" data-date="1107" data-desc="סופר השכונה" data-orig="07.11.2026" data-eff="" data-cat="מזון › מכולת" data-src="לפי כלל #12" data-acc="כאל · כרטיס א׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: סופר השכונה"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">07.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="9" style="font-weight:600;text-align:start">סופר השכונה</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>מזון › <b>מכולת</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−198.75 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #12</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="8" data-qv="" data-amt="-418.3" data-date="1106" data-desc="חברת חשמל" data-orig="06.11.2026" data-eff="10.11" data-cat="דיור › חשמל ומים" data-src="לפי כלל #5" data-acc="דיסקונט · חשבון משותף" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: חברת חשמל"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt has"><span class="o">06.11.2026 · מקורי</span><span><b class="n">10.11.2026</b></span><span class="eff"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cal"/></svg>אפקטיבי</span></div></td><td dir="auto"><button class="tog" data-open="8" style="font-weight:600;text-align:start">חברת חשמל</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>דיור › <b>חשמל ומים</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−418.30 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #5</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="7" data-qv="" data-amt="-42" data-date="1105" data-desc="קפה בוקר" data-orig="05.11.2026" data-eff="" data-cat="מזון › מסעדות וקפה" data-src="לפי כלל #9" data-acc="כאל · כרטיס ב׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: קפה בוקר"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">05.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="7" style="font-weight:600;text-align:start">קפה בוקר</button></td>
+<td class="t2">כאל · כרטיס ב׳</td><td>מזון › <b>מסעדות וקפה</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−42.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #9</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="6" data-qv="man" data-amt="-310" data-date="1105" data-desc="ביטוח בריאות משלים" data-orig="05.11.2026" data-eff="" data-cat="בריאות › ביטוח" data-src="ידני" data-acc="דיסקונט · חשבון משותף" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: ביטוח בריאות משלים"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">05.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="6" style="font-weight:600;text-align:start">ביטוח בריאות משלים</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>בריאות › <b>ביטוח</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−310.00 ₪</span></span></td><td class="t2" style="font-size:13.5px"><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hand"/></svg>ידני</span></td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="5" data-qv="" data-amt="-312.6" data-date="1104" data-desc="תחנת דלק צפון" data-orig="04.11.2026" data-eff="" data-cat="תחבורה › דלק" data-src="לפי כלל #17" data-acc="כאל · כרטיס א׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: תחנת דלק צפון"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">04.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="5" style="font-weight:600;text-align:start">תחנת דלק צפון</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>תחבורה › <b>דלק</b></td><td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg>מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−312.60 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #17</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="4" data-qv="" data-amt="-287.4" data-date="1103" data-desc="סופר השכונה" data-orig="03.11.2026" data-eff="" data-cat="מזון › מכולת" data-src="לפי כלל #12" data-acc="כאל · כרטיס א׳" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: סופר השכונה"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">03.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="4" style="font-weight:600;text-align:start">סופר השכונה</button></td>
+<td class="t2">כאל · כרטיס א׳</td><td>מזון › <b>מכולת</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−287.40 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #12</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="3" data-qv="" data-amt="-612.5" data-date="1102" data-desc="ארנונה – עירייה" data-orig="02.11.2026" data-eff="" data-cat="דיור › ארנונה" data-src="לפי כלל #4" data-acc="דיסקונט · חשבון משותף" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: ארנונה – עירייה"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">02.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="3" style="font-weight:600;text-align:start">ארנונה – עירייה</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>דיור › <b>ארנונה</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−612.50 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #4</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="2" data-qv="" data-amt="-5200" data-date="1101" data-desc="שכירות דירה" data-orig="01.11.2026" data-eff="" data-cat="דיור › שכירות" data-src="לפי כלל #3" data-acc="דיסקונט · חשבון משותף" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: שכירות דירה"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">01.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="2" style="font-weight:600;text-align:start">שכירות דירה</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>דיור › <b>שכירות</b></td><td><span class="ind muted">לא מסומן</span></td><td class="num"><span class="amt exp"><span class="n">−5,200.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #3</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr><tr class="" data-id="1" data-qv="" data-amt="10400" data-date="1101" data-desc="משכורת – מעסיק א׳" data-orig="01.11.2026" data-eff="" data-cat="הכנסות › משכורת" data-src="לפי כלל #2" data-acc="דיסקונט · חשבון משותף" data-appr="1">
+<td style="width:44px"><input type="checkbox" aria-label="בחירת תנועה: משכורת – מעסיק א׳"></td>
+<td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>מאושר</span></td><td><div class="dt"><span class="n">01.11.2026</span></div></td><td dir="auto"><button class="tog" data-open="1" style="font-weight:600;text-align:start">משכורת – מעסיק א׳</button></td>
+<td class="t2">דיסקונט · חשבון משותף</td><td>הכנסות › <b>משכורת</b></td><td><span class="ind"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg>מסומן</span></td><td class="num"><span class="amt in"><span class="n">+10,400.00 ₪</span></span></td><td class="t2" style="font-size:13.5px">לפי כלל #2</td>
+<td><button class="btn sm ghost" aria-label="פעולות" style="padding:0 6px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kebab"/></svg></button></td></tr></tbody></table></div>
+<div class="panel" style="margin-top:0;border-radius:0;display:flex;gap:28px;flex-wrap:wrap;justify-content:space-between;border-top:2px solid var(--rule)">
+ <span>סה״כ לפי הסינון: <b class="n">34</b> תנועות</span><span>הכנסות <b><span class="n">₪17,230.00</span></b></span><span>הוצאות נטו <b><span class="n">₪12,190.655</span></b></span><span>נטו (עודף) <b><span class="n">₪5,039.345</span></b></span><span class="muted">לא כולל <span class="n">2</span> העברות פנימיות</span></div>
+<p class="shortcut" style="margin-top:14px"><span><span class="kbd">↑</span><span class="kbd">↓</span> שורה</span><span><span class="kbd">Space</span> בחירה</span><span><span class="kbd">Enter</span> פרטים</span><span><span class="kbd">A</span> אישור</span><span><span class="kbd">C</span> סיווג</span><span><span class="kbd">D</span> תאריך אפקטיבי</span></p>
+
+<aside class="drawer" id="drawer" hidden aria-label="פרטי תנועה" role="dialog">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted" style="font-size:13.5px" id="d-acc"></div><h2 id="d-desc" style="margin:2px 0 6px"></h2><div class="ser" style="font-size:34px;font-weight:700" id="d-amt"></div></div><button class="btn sm" id="d-close" aria-label="סגירה"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <div class="ctrls" style="margin:14px 0"><span class="chip" id="d-appr"></span><span class="chip" id="d-src"></span></div>
+ <div class="seg" data-seg="dt" style="margin-bottom:14px"><button type="button" aria-pressed="true">סיווג</button><button type="button" aria-pressed="false">תאריכים</button><button type="button" aria-pressed="false">הערות</button><button type="button" aria-pressed="false">היסטוריה</button></div>
+ <div class="field"><label for="d-cat" class="lab">קטגוריה</label><input type="text" id="d-cat"></div>
+ <div class="callout inf" style="margin-top:14px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg><span id="d-note">תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת.</span></div>
+ <div class="field" style="margin-top:12px"><label for="d-reason" class="lab">סיבה (רשות)</label><input type="text" id="d-reason" placeholder="למשל: הסיווג האוטומטי לא התאים"></div>
+ <div style="margin:16px 0;padding:12px;border:1px solid var(--hair)"><div class="lab">תאריך מקורי <svg class="i " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg></div><b class="n" id="d-orig"></b> <span class="muted" style="font-size:13px">מהקובץ. לא ניתן לשינוי.</span><div class="lab" style="margin-top:8px">תאריך אפקטיבי</div><b class="n" id="d-eff"></b></div>
+ <div class="ctrls"><button class="btn pri">לאשר</button><button class="btn">ביטול</button></div>
+</aside>
+</main>
+<script>
+(function(){
+var root=document.documentElement;
+function $(s,c){return (c||document).querySelector(s)}function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+window.$=$;window.$$=$$;
+try{var th=localStorage.getItem('cflow-d-theme');if(th)root.setAttribute('data-theme',th);var dr=localStorage.getItem('cflow-d-dir');if(dr)root.setAttribute('dir',dr)}catch(e){}
+function sync(){var t=root.getAttribute('data-theme');$$('[data-act=theme]').forEach(function(b){b.querySelector('span').textContent=t==='dark'?'מצב בהיר':'מצב כהה'});$$('[data-act=dir]').forEach(function(b){b.querySelector('span').textContent=root.getAttribute('dir')==='rtl'?'LTR':'RTL'})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
+ if(a==='theme'){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('cflow-d-theme',n)}catch(_){}sync()}
+ if(a==='dir'){var d=root.getAttribute('dir')==='rtl'?'ltr':'rtl';root.setAttribute('dir',d);try{localStorage.setItem('cflow-d-dir',d)}catch(_){}sync()}
+ if(a==='dens'){document.body.classList.toggle('comfy');b.setAttribute('aria-pressed',document.body.classList.contains('comfy'))}
+});
+sync();
+/* chart/table toggle */
+$$('.tabsw').forEach(function(t){t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('button',t).forEach(function(x){x.setAttribute('aria-pressed',x===b)});var box=t.closest('[data-chart]');$$('.pane',box).forEach(function(p){p.hidden=p.dataset.pane!==b.dataset.show})})});
+/* seg generic */
+$$('.seg[data-seg]').forEach(function(s){s.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;$$('button',s).forEach(function(x){x.setAttribute('aria-pressed',x===b)});if(s.dataset.seg==='basis'){document.body.setAttribute('data-basis',b.dataset.v);$$('[data-basis-lab]').forEach(function(l){l.textContent=b.dataset.v==='eff'?'אפקטיבי':'מקורי'})}})});
+/* expand rows */
+$$('[data-exp]').forEach(function(b){b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);$$('tr[data-parent="'+b.dataset.exp+'"]').forEach(function(r){r.hidden=o})})});
+})();
+</script>
+<script>
+(function(){
+var tb=$('#tx tbody'),rows=function(){return $$('tr',tb)};
+function vis(){return rows().filter(function(r){return !r.hidden})}
+function upd(){var s=rows().filter(function(r){return $('input',r).checked});$('#selc').textContent=s.length;$('#bulk').hidden=s.length===0;var v=vis();$('#shown').textContent=v.length;var a=$('#all');var n=v.filter(function(r){return $('input',r).checked}).length;a.checked=n===v.length&&n>0;a.indeterminate=n>0&&n<v.length}
+tb.addEventListener('change',function(e){if(e.target.type==='checkbox'){e.target.closest('tr').classList.toggle('sel',e.target.checked);upd()}});
+$('#all').addEventListener('change',function(e){vis().forEach(function(r){$('input',r).checked=e.target.checked;r.classList.toggle('sel',e.target.checked)});upd()});
+$('#selall').onclick=function(){rows().forEach(function(r){$('input',r).checked=true;r.classList.add('sel')});upd()};
+$('#selclear').onclick=function(){rows().forEach(function(r){$('input',r).checked=false;r.classList.remove('sel')});upd()};
+$('#qv').addEventListener('click',function(e){var b=e.target.closest('button[data-q]');if(!b)return;$$('button[data-q]',this).forEach(function(x){x.setAttribute('aria-pressed',x===b)});var q=b.dataset.q;rows().forEach(function(r){r.hidden=!(q==='all'||(r.dataset.qv||'').split(' ').indexOf(q)>-1)});upd()});
+/* sorting */
+$$('th button.sort').forEach(function(b){b.addEventListener('click',function(){var th=b.closest('th');var cur=th.getAttribute('aria-sort');var dir=cur==='ascending'?'descending':'ascending';$$('th[aria-sort]').forEach(function(t){t.removeAttribute('aria-sort')});th.setAttribute('aria-sort',dir);var k=b.dataset.sort;var map={amt:'amt',date:'date',desc:'desc',acc:'acc',cat:'cat',src:'src',appr:'appr'};var f=map[k];var rs=rows();rs.sort(function(a,c){var x=a.dataset[f],y=c.dataset[f];if(f==='amt'||f==='date'||f==='appr'){x=parseFloat(x);y=parseFloat(y)}return (x>y?1:x<y?-1:0)*(dir==='ascending'?1:-1)});rs.forEach(function(r){tb.appendChild(r)})})});
+/* drawer */
+function open(id){var r=$('tr[data-id="'+id+'"]');var d=r.dataset;$('#d-desc').textContent=d.desc;$('#d-acc').textContent=d.acc;var a=parseFloat(d.amt);var t=Math.abs(a).toString();$('#d-amt').innerHTML='<span class="n">'+(a<0?'−':'+')+Math.abs(a).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' ₪</span>';$('#d-appr').textContent=d.appr==='1'?'✓ מאושר':'○ ממתין';$('#d-src').textContent=d.src;$('#d-cat').value=d.cat;$('#d-orig').textContent=d.orig;$('#d-eff').textContent=d.eff?d.eff+'.2026':'לא נקבע (זהה למקורי)';$('#drawer').hidden=false;$('#d-close').focus();$$('tr.focusrow').forEach(function(x){x.classList.remove('focusrow')});r.classList.add('focusrow')}
+tb.addEventListener('click',function(e){var b=e.target.closest('[data-open]');if(b)open(b.dataset.open)});
+$('#d-close').onclick=function(){$('#drawer').hidden=true};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('#drawer').hidden=true});
+upd();
+})();
+</script>
+</body></html>
