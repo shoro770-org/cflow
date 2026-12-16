@@ -38,4 +38,5 @@ Owner: product owner (household finance)
 | סיבה / סיבת ביטול | siba / sibat bitul (reason) | Free-text reason recorded with an undone import, an effective-date change or a category override | PRD FR-IMP-13, FR-DATE-01, FR-RUL-11 |
 | תאריך רכישה / תאריך חיוב | taarich rechisha / taarich chiyuv | Purchase date / billing date of a card transaction; the transaction date is the purchase date | PRD FR-IMP-03, D-047 |
 | תשלומים | tashlumim (installments) | Installment payments of one card deal; each installment is its own transaction with its own number n of N, dated by the purchase date, with the billing date as its automatic effective date | PRD FR-IMP-03, FR-DATE-08, D-059 |
+| מילה שלמה | milah shlema (whole word) | A rule matching mode: the keyword matches only when it is not part of a longer word (used by the payment-app rule: "orbit" does not match "bit") | PRD FR-RUL-02, FR-RUL-04, D-062 |
 
