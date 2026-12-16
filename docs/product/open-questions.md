@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-16
 Owner: product/PRD owner
 
-Waiting for owner: 4
+Waiting for owner: 2
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
@@ -12,8 +12,6 @@ Waiting for owner: 4
 |----|----------|---------------------|--------|---------|--------|
 | Q-033 | Legacy and provider sample rows for the ID compatibility check (FR-MIG-07, D-048, R-013) | Owner runs the check (FR-MIG-07) | M8-05; R-013 | [Q-033](#q-033) | |
 | Q-041 | Legacy sheet: refunds, transfers, totals (FR-MIG-01, FR-MIG-02, R-004); questions in `architecture/migration-spec.md` section 5 | Owner confirms from the sheet; mapping goes in the migration spec | Migration spec; R-004 | [Q-041](#q-041) | |
-| Q-074 | May you also mark your own rules as "whole word", and what happens on migration to the legacy sheet's own "bit"/"paybox" rules, which are plain substrings (FR-RUL-02, FR-MIG-03, D-062)? | Yes, a per-rule "whole word" option; on migration the legacy payment-app rules are replaced by the seeded whole-word rule and listed in the clean-up report | Migration spec; rules screen | [Q-074](#q-074) | |
-| Q-079 | The legacy sheet has 2026 rows from American Express, a provider you dropped (D-071). Migrate them as history, or leave them out? | Migrate them as history: the provider label stays on the rows, there is no template and no future import | Migration spec | [Q-079](#q-079) | |
 
 ## Details
 
@@ -36,15 +34,10 @@ QA finding QR-08 (S1) Reconciliation basis and the legacy representation
   3. FR-IMP-08 requires an amount >= 0 plus type and refund indicator on every stored row; the PRD does not say how a legacy row becomes (type, refund indicator) when the sheet has a signed amount.
 - **Fix:** define the reconciliation exactly: key = (sub category, calendar month of the original date); value = signed net sum (income positive, expense positive, refund negative), computed identically on both sides; internal transfer and unclassified rows are included in the report; the dashboard matrix shows or omits internal transfers by a documented rule; add the legacy-to-unified mapping (sign/columns -> type, refund indicator) to FR-MIG-01 as an AC with the quirks the owner knows (R-004). The final acceptance run is executed by the owner on real data (acceptance-plan.md). OQ-4.
 
-### Q-074
-The two seeded payment-app keywords now match whole words only (D-062). Two things are not decided. (1) Whether you may also mark your own rules as whole word; recommended yes, a simple per-rule switch, off by default. (2) The legacy sheet probably has its own "bit" and "paybox" rules; they are plain substrings and would still catch words such as "orbit", and migration transfers rules as they are (FR-MIG-03, D-012). Recommended: replace the legacy payment-app rules with the seeded whole-word rule and list the replacement in the clean-up report; every other rule migrates as it is. Blocks the migration specification.
-
-### Q-079
-Your example rows for the legacy sheet include an American Express row dated in March 2026. D-071 removed Amex as a provider for imports (not in V1 and not in the foreseeable future), but the history to migrate contains such rows. Options: (a) migrate them like every other row, keeping the provider label as history; no template and no future import for it (recommended: "migrate as it is", D-012); (b) leave them out of the migration (the 2026 totals would no longer match the sheet).
-
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
 - 2026-12-16: Q-034 answered (D-058) and removed; free-language answers allowed.
 - 2026-12-16: Merged main round 3: Q-051 narrowed (D-062); Q-074 added.
 - 2026-12-16: Q-078 added (Amex status after D-065), then answered and removed (D-071: Amex is not a provider).
 - 2026-12-16: 16 questions answered (D-072..D-080) and removed; Q-041 received the owner's examples; Q-079 added (legacy rows of a dropped provider).
+- 2026-12-16: Q-074 (D-081, D-082) and Q-079 (D-083) answered by the owner and removed.

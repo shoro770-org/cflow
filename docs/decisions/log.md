@@ -662,3 +662,30 @@ Critical question: Q-058, Q-062.
 Owner's answer: Approved the recommended default.
 Basis: owner, explicit (approved the recommended defaults of 16 product questions by an exception list, 2026-12-16)
 Rationale / consequences: FR-MIG-01, FR-IMP-08. The architecture's own confirmations are Q-077.
+
+### D-081: Whole-word mode is a per-rule switch
+Status: accepted   Date: 2026-12-16
+Area: classification
+Decision: Every rule has a whole-word switch, off by default for new rules; the seeded payment-app rule is in whole-word mode (D-062). The user can switch the mode on or off for any rule.
+Critical question: May the user also mark their own rules as whole word (Q-074, part 1)?
+Owner's answer: Accepted the proposal.
+Basis: owner, explicit
+Rationale / consequences: FR-RUL-02, FR-RUL-03. Refines D-005 and D-062.
+
+### D-082: Legacy payment-app rules are replaced on migration
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: The legacy sheet's own payment-app rules (the keywords "bit" and "paybox", plain substrings) are not migrated as they are: they are replaced by the seeded whole-word rule, and the replacement is listed in the clean-up report. Every other rule migrates as it is.
+Critical question: What happens on migration to the legacy payment-app rules, which are plain substrings (Q-074, part 2)?
+Owner's answer: Accepted the recommendation.
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-03. Refines D-012 (migrate as editable) with one exception.
+
+### D-083: Legacy rows of a dropped provider are migrated as history
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: Legacy rows of a provider that is no longer a provider (the American Express rows in the 2026 sheet, D-071) are migrated like every other row, as history: the provider label stays, there is no template and no future import.
+Critical question: Migrate the legacy rows of the dropped provider, or leave them out (Q-079)?
+Owner's answer: Option a: migrate them as history.
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-01, D-012, D-071.
