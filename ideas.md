@@ -2,7 +2,7 @@
 
 Personal running list of development ideas, grouped by theme. Within a group, newest at the bottom.
 Not a source of truth for builders. Ideas that get accepted move to the decision log or the PRD.
-Rules for sessions that maintain this file: see `ideas-guidelines.md`.
+Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 
 ## Working with agents
 
