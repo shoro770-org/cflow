@@ -29,6 +29,9 @@ The queue shows all unclassified transactions regardless of period by default (t
 - Flag: the ma'aser flag matters for the charity base and is deliberately not uniform inside a category (FR-CHR-07), so it must never be set invisibly. The flag control sits next to the category picker and shows its value in text (`מסומן` / `לא מסומן`). After a category is chosen, the control is **preset to the flag most recently used with that category** (rule or manual) and says so under the control ("כמו בפעם הקודמת בקטגוריה הזו"); the person can flip it with `F`. It is a remembered default, not a guess about the transaction, and it is always visible before and after assigning. Open question Q-UX-03 (alternative: force an explicit choice per row).
 - Assigning applies immediately: no reason is asked (D-039), the row leaves the queue with a short collapse (no animation under reduced motion), the count and the nav badge update, and an undo toast appears ("סווג ל׳מכולת׳. ביטול פעולה").
 
+## 2b. Credits in the queue (D-043)
+A credit row that no rule matched is in the queue with the label "זיכוי · נספר זמנית כהחזר/הכנסה" (text). The category the person picks decides its type, shown next to the picker as it will be recorded: an income-side category records income ("יירשם כהכנסה"), an expense-side category records a refund ("יירשם כהחזר"). No separate income/refund switch exists.
+
 ## 3. Approve while classifying (UXD-02, Proposal)
 - Header toggle "לאשר גם כשמסווגים" (default **on**). When on, assigning a category also approves the transaction (the person has just reviewed it). The toast says "סווג ואושר".
 - Rationale: in the monthly routine the person looks at each row once; asking twice (classify, then approve) doubles the clicks. Approval remains a separate state and is audited separately.
@@ -82,3 +85,4 @@ Focus after assigning moves to the next row's category cell, so the person can c
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

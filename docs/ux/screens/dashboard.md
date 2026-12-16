@@ -99,7 +99,6 @@ Tabs: **קטגוריות** (default) and **חודש × קטגוריה** (FR-DASH
 - **Matrix**: rows categories (parent expandable), columns months of the period/year, last column total; cells are numbers, empty cells "–". Cell click filters Transactions to that category and month. Follows the date basis (FR-DATE-05). The legacy reconciliation is in the Migration screen, not here.
 - Totals row follows the filtered set (FR-XC-02); group subtotals sum to the total.
 - Internal transfers are not in these tables (excluded, FR-CAT-04) but the quiet line links to them.
-- If a sub category appears under two parents (approved rows keep the old parent, D-032), the table shows both with a note icon and the text "חלק מהתנועות המאושרות נשארו תחת האב הקודם" (see Q-UX-05).
 
 ## 3. States
 
@@ -116,7 +115,7 @@ Tabs: **קטגוריות** (default) and **חודש × קטגוריה** (FR-DASH
 ## 4. Interaction details
 - Changing period, basis or filters updates every widget together; a thin progress bar shows recomputation, and numbers are not replaced by spinners (they dim).
 - Basis switching animates nothing (reduced motion); changed values are briefly outlined (not only highlighted by color) – a small "עודכן" live-region message is announced.
-- Numbers use the formatting rules of the overview (§5.3). Percentages one decimal.
+- Numbers use the formatting rules of the overview (§5.3). Amounts follow the display convention (exact values, never rounded; see overview §5.3). Percentage labels (shares, progress) are display-only ratios, not amounts: they are never used in any calculation, and the exact figures sit beside them.
 - Everything on the page has a keyboard path: strip steps, tiles, chart toggles, bars, table tree (`←/→` expand/collapse follow RTL visual direction).
 
 ## 5. Acceptance hooks (UX-level)
@@ -126,3 +125,4 @@ Tabs: **קטגוריות** (default) and **חודש × קטגוריה** (FR-DASH
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

@@ -31,7 +31,7 @@ Sections, in order:
 ```
 צדקה
  מעשר (קבוע)            10%   (text, lock; not editable)
- תוספת (חומש)           [ 10 ]%    ← editable number, 0 to 100, integer or one decimal
+ תוספת (חומש)           [ 10 ]%    ← editable number, 0 to 100; the value is exact as typed
  סה״כ נדרש מהבסיס       20%   (live: 10% + the field)
  [ לצפות בהשפעה ]  (appears only when the value differs from the saved one; primary)
 ```
@@ -78,3 +78,4 @@ Standard form navigation; `Enter` in the percentage field opens the preview; dia
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

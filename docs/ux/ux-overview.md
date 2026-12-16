@@ -44,14 +44,14 @@ Each principle is written so a reviewer can tell whether a screen obeys it.
 
 ### P3 Show the effect before it happens, and say how big it is
 - Any action that touches more than one transaction opens the same **impact preview**: "N will change, M will be skipped (and why)", an expandable before/after list, then a button that repeats the size ("להחיל על 14 תנועות").
-- Used by: re-apply rules, re-parent category, include-approved, approve many, undo import, change extra percentage, migration. (FR-MGT-06, FR-RUL-10, FR-APR-02/04, FR-IMP-13, FR-APR-09.)
+- Used by: re-apply rules, re-parent category (all transactions, D-045), include-approved (re-apply rules), approve many, undo import, change extra percentage, migration. (FR-MGT-06, FR-RUL-10, FR-APR-02/04, FR-IMP-13, FR-APR-09.)
 - The count in the preview equals the count applied (an acceptance criterion in several FRs). The UI computes both from one source.
 
 ### P4 Mistakes are cheap to undo, and the severity of the confirmation matches the damage
 Three levels, applied consistently (details in [global-patterns.md](screens/global-patterns.md)):
 1. **Instant, with "undo" toast**: a single transaction edit (category, flag, notes, effective date, approve/unapprove). No dialog. The toast offers "ביטול פעולה" for 10 seconds, using the previous value the audit trail already keeps (NFR-AUD-01). **Proposal** (needs the "restore previous value" action to exist).
 2. **Impact preview + one confirm**: multi-row changes.
-3. **Impact preview + explicit tick-box + red button**: destructive and wide: undo import, delete category with reassign, include approved transactions, change extra percentage across past periods.
+3. **Impact preview + explicit tick-box + red button**: destructive and wide: undo import, include approved in a rule re-apply (category delete is pending redesign, D-046) transactions, change extra percentage across past periods.
 
 ### P5 Trust through visible provenance
 - Every classified transaction can answer "why": rule number and keyword, "manual", or "migrated". Shown in the row details and as a small label in the list.
@@ -148,7 +148,7 @@ Target: WCAG 2.2 AA for everything, AAA for body text contrast where cheap. Hous
 - Free text from providers (descriptions, notes, rule keywords) is rendered inside an element with `dir="auto"` (or a bidirectional isolate), so a description like `קפה PAYBOX 4412` or `AMZ Mktp IL` keeps its own order and does not scramble neighbouring cells.
 - Numbers, amounts, dates, percentages and IDs are always isolated left-to-right (`dir="ltr"` isolate) inside RTL text, so "−1,250.00 ₪" never flips its sign or digits.
 - Currency, dates and numbers are formatted by the platform's locale formatter for the current language, never by hand-built strings (FR-SET-03): Hebrew locale puts the shekel sign after the number; dates read day.month.year; thousands separator comma, decimal point. Digits are Western digits in V1.
-- Amounts: two decimals always, tabular (fixed-width) figures, aligned on the decimal point; amount columns are aligned to the end side of the cell.
+- **Amounts are exact, never rounded (D-044, NFR-MONEY-01).** The UI must not round, truncate or "approximate" any amount, total, balance or charity figure, and must never show a total that is a sum of rounded parts. Display convention (default while Q-039 is open with the Architect): show the exact value; use two decimals only when the value has no more; a value with more than two decimals is shown in full (in the details view always the exact value; in a dense table cell it may be visually shortened only with an ellipsis marker and the full value in the tooltip, never by rounding). Fixed-width (tabular) figures, aligned on the decimal point; amount columns aligned to the end side of the cell. Percentage labels (shares, progress) are display-only ratios, never inputs to any calculation.
 - Truncation: single-line ellipsis at the end of the text in its own direction; the full text in a tooltip and in the details drawer; never truncate numbers or dates.
 - Search and filter text boxes use `dir="auto"` so typing Latin letters in a Hebrew UI works; the keyword field of a rule shows its trailing/leading spaces visibly (a small "·" marker) because spaces change matching. **Proposal**: trim on save and tell the user ("הרווחים בקצה המילה הוסרו").
 - Sorting text uses the locale's collation (Hebrew letters sort in alphabet order; Latin after/before consistently, one rule for the whole app).
@@ -214,3 +214,4 @@ The owner plans a humorous character later (PRD 3.2). V1 does not design it and 
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

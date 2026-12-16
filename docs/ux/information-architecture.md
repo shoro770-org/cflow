@@ -44,7 +44,7 @@ Naming rules:
 | צדקה | Charity | J4 | FR-CHR-01..10, FR-DASH-07 |
 | תזרים | Cash flow | J9 | FR-DASH-10, FR-DATE |
 | ייבוא | Import | J1, J7 | FR-IMP |
-| ניהול > קטגוריות | Categories | J8 | FR-CAT, FR-MGT-01 |
+| ניהול > קטגוריות | Categories (rename and delete pending redesign, D-046) | J8 | FR-CAT, FR-MGT-01 |
 | ניהול > כללי סיווג | Rules | J8 | FR-RUL, FR-MGT-02 |
 | ניהול > תבניות ספקים | Provider templates | rare | FR-IMP-03/04, FR-MGT-03 |
 | ניהול > הגדרות | Settings | J10 | FR-SET, FR-MGT-04, FR-CHR-03, FR-APR-09 |
@@ -143,12 +143,13 @@ Trigger: first use; 2026 history sits in the legacy sheets.
 
 1. **Manage > העברת היסטוריה**: an intro explains in three lines what will be moved (rules and category mapping, 2026 transactions with category, flag and notes) and that nothing is re-classified.
 2. Step 1 **Rules and categories**: provide the source; preview shows the counts (about 300 expense rules, few income rules, about 19 parent categories) and the **clean-up report** (removed duplicates and the empty-keyword rule, each listed). Confirm.
-3. Step 2 **History**: preview count and date range; classified rows will arrive approved, unclassified arrive unapproved (said in plain words). Confirm and run.
-4. Step 3 **Reconciliation**: a month-by-category table of source vs migrated totals with zero differences highlighted by an explicit "הכול תואם" success state, or a list of differences; the note "ההשוואה תמיד לפי תאריך מקורי" is shown.
+3. Step 2 **History**: preview count and date range; classified rows will arrive approved, unclassified arrive unapproved (said in plain words). Legacy refunds and internal transfers migrate as ordinary rows with the same ID algorithm as imports (D-048, D-049) and are counted separately. Confirm and run.
+   - Step 3 **ID compatibility check** (owner-run, FR-MIG-07): a few real legacy rows and the matching provider-export rows are run through the app to confirm the same IDs and later duplicate skipping; only pass/fail and counts are shown or recorded.
+4. Step 4 **Reconciliation**: a month-by-category table of source vs migrated totals with zero differences highlighted by an explicit "הכול תואם" success state, or a list of differences; the note "ההשוואה תמיד לפי תאריך מקורי" is shown.
 5. Re-running is safe: the wizard says "ההעברה כבר בוצעה. הרצה נוספת לא תוסיף תנועות" and shows zero rows added.
 6. Done → link to "לסווג את מה שנשאר" (unclassified from the sheet) and to Overview.
 
-PRD: FR-MIG-01..05, FR-APR-07, FR-DATE-05.
+PRD: FR-MIG-01..05, FR-MIG-07, FR-APR-07, FR-DATE-05, D-048.
 
 ### J-G Teaching the system (rules)
 
@@ -180,3 +181,7 @@ PRD: FR-RUL-01..03, FR-RUL-07, FR-RUL-09/10, FR-APR-03/04.
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (migration compatibility step, pending category delete/rename).
+
+## Alignment note (2026-12-16)
+Aligned with the owner decisions of PRD PR #2: D-043 (credit type follows the category kind), D-044 (no rounding), D-045 (re-parent applies to all, no split parents), D-046 (category delete/rename pending redesign), D-047 (card date is the purchase date), D-048/D-049 (migration rows, owner-run ID check, reference not in the ID). Installments (Q-040) are a pending item only.

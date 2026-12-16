@@ -8,7 +8,7 @@ Hebrew name: **קטגוריות** (under ניהול). Wireframe: [categories.htm
 
 **Purpose.** Maintain the two-level category tree (parent / sub) for income and expenses, understand where each is used, and change structure without surprises.
 
-**PRD coverage.** FR-CAT-01..05, FR-MGT-01, FR-MGT-06, FR-APR-03, FR-XC-01, D-032, BR-18.
+**PRD coverage.** FR-CAT-01..04, FR-CAT-05 (under redesign, pending), FR-MGT-01, FR-MGT-06, FR-XC-01, D-045, D-046, BR-18. Aligned with the owner decisions of 2026-12-16 (PRD PR #2).
 
 ## 1. Layout
 
@@ -33,23 +33,17 @@ Tree table:  ⠿ | שם | סוג | תנועות | כללים | מאושרות | 
 ### Add
 Parent: name (required, unique within kind). Sub: name, parent (picker), kind inherited. Inline row creation; `Enter` saves, `Esc` cancels. Duplicate names get "כבר קיימת קטגוריה בשם הזה".
 
-### Rename (D-032: relabel everywhere)
-Inline edit. Effect text beside the field: "השינוי משנה רק את השם, בכל מקום. הסכומים לא משתנים." Applies immediately (level 1, undo toast). Approved transactions are unaffected because they reference the category, not its text.
+### Rename: PENDING (D-046)
+**PENDING (D-046, FR-CAT-05 under redesign by the Architect).** Rename is being redesigned together with delete. Placeholder in the UI: the row menu shows "שינוי שם" disabled with the text "בתכנון" and a tooltip "הפעולה בתכנון ותתווסף בהמשך". Do not design or build the final behavior until the Architect's design is approved. Known direction only: a category can be marked "מבוטלת מעכשיו" with a **replacement category** that charts and reports use (new transactions can no longer be assigned to it). UX needs from that design: how a cancelled category appears in lists, pickers (hidden for new assignment, still shown on old rows), the Overview (reports use the replacement) and in history.
 
-### Re-parent a sub category (D-032, FR-APR-03)
-Drag a sub onto another parent, or "העברה לאב אחר..." from the menu → impact preview (level 2):
-- "מ-׳מזון׳ ל-׳בית׳": `יעברו 120 תנועות לא מאושרות` · `ייוותרו תחת האב הקודם 1,100 תנועות מאושרות`.
-- Explanation in plain words: "תנועות מאושרות שומרות את האב שהיה להן כדי שהדוחות שלהן לא ישתנו."
-- Option "לכלול גם תנועות מאושרות" (off by default) with before/after list and the red button when on (FR-APR-04).
-- After apply, the sub category with a split shows a status tag "מפוצלת בין אבות" and a link "לראות תנועות תחת האב הקודם". Q-UX-05 documents why this can confuse and proposes a banner on the Overview table.
+### Re-parent a sub category (D-045, FR-CAT-02)
+Always possible, and it applies to **all** transactions of the sub category, approved ones included. There are no split parents.
+- Drag a sub onto another parent, or "העברה לאב אחר..." from the menu → impact preview (level 2, [global patterns §3](global-patterns.md)): "מ-׳מזון׳ ל-׳בילויים׳: ישתנה האב של 392 תנועות (52 לא מאושרות, 340 מאושרות)." It shows the effect on category totals per period (before/after of the two parents) so the person sees what moves in the reports. There is no "include approved" option here, because the change always applies to all.
+- The primary button repeats the size: "להעביר 392 תנועות". Approved transactions stay approved, and the change is audited with before and after (NFR-AUD-01).
+- Result summary: "האב של 392 תנועות שונה."
 
-### Delete (FR-CAT-05, safe delete)
-- If unused: simple level 2 confirm "למחוק את הקטגוריה ׳חיות׳? לא בשימוש."
-- If used: dialog "הקטגוריה בשימוש ב-120 תנועות וב-4 כללים. לפני המחיקה צריך להעביר אותם." with a picker "להעביר ל..." (same kind; parent shown) and an impact preview: transactions by status (unapproved N, approved M, manual K). Approved ones are protected by default (FR-APR-03: "category remove" counts as a change that doesn't alter approved transactions). So to delete a used category, the person must either include approved transactions (explicit, level 3) or first reassign them elsewhere. The dialog states "כדי למחוק צריך להעביר גם את 30 התנועות המאושרות" and the tick "להעביר גם תנועות מאושרות (יישארו מאושרות)" is required to proceed. This tension is listed as PRD issue P-02 in open-questions.
-- Deleting a parent with subs: the dialog first asks what to do with the subs (move them to another parent or delete them following the same rules).
-
-### Merge (FR-APR-03 mentions "merge")
-"מיזוג עם..." is a menu item for a sub category: choose the target, impact preview as for delete-with-reassign, source removed afterwards. Offered because the PRD lists merge among changes protecting approved rows.
+### Delete and merge: PENDING (D-046)
+**PENDING (D-046, FR-CAT-05 under redesign by the Architect).** The earlier "safe delete" (reassign usages first, FR-CAT-05) is withdrawn and must not be built. Placeholder in the UI: "מחיקה" and "מיזוג" are disabled with the text "בתכנון". The reserved categories still cannot be removed or renamed. A cancelled-from-now-on category with a replacement (D-046) is the intended direction; screens for it (the cancel dialog, the replacement picker, the display of cancelled categories) are specified only after the Architect's design is approved.
 
 ## 3. Fields (add / edit drawer)
 
@@ -67,10 +61,12 @@ Drag a sub onto another parent, or "העברה לאב אחר..." from the menu �
 | Search no results | standard |
 | Loading / error / partial | standard, counts column may show "..." |
 | Reserved action attempted | message of FR-CAT-03 inline |
+| Rename, delete, merge | disabled with "בתכנון" (pending, D-046) |
 | Success | "הקטגוריה נוספה" toast; changes appear in the dashboard immediately (FR-MGT-01 AC, no refresh) |
 
 ## 5. Keyboard
-`↑/↓` focus · `←/→` collapse/expand (visual direction) · `F2` rename · `Enter` open edit · `Delete` delete · `Alt+↑/↓` reorder within parent (order is for display only; sorting alphabetically is available as a toggle).
+`↑/↓` focus · `←/→` collapse/expand (visual direction) · `Enter` open edit · `Alt+↑/↓` reorder within parent (order is for display only; sorting alphabetically is available as a toggle).
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
