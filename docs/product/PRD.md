@@ -28,7 +28,7 @@ V1 success criteria:
 ## 3. Scope
 
 ### 3.1 V1 in
-- Providers: banks (Discount, Poalei Agudat Israel) and cards (Cal, Isracard, Max, Amex).
+- Providers: banks (Discount, Poalei Agudat Israel) and cards (Cal, Isracard, Max). Amex is not a provider: not in V1 and not in the foreseeable future (D-071).
 - File-upload intake with per-provider templates; dedupe.
 - Unified ledger with parent/sub categories, ma'aser flag, notes.
 - Keyword rules (income and expense lists), ordered, editable; retroactive correction.
@@ -97,11 +97,15 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: both formats are accepted for every provider; unsupported types are rejected with a clear message and no data is changed.
 - **FR-IMP-02 Provider selection.** User picks the provider on upload. Auto-detect of provider may suggest a provider but never overrides the user's choice silently.
   - AC: upload cannot proceed without a confirmed provider; if auto-detect is wrong the user can change it before import.
-- **FR-IMP-03 Per-provider template.** Each provider has a template mapping its columns to the unified format: date, description/business, amount, card/account identifier, credit column (for banks that split debit and credit), date format, number of header/preamble rows to skip, and a bank-vs-card flag. For a card, the date mapped as the transaction's date is the PURCHASE date (the date of the deal), not the billing (charge) date (D-047). A card template also maps the billing date and, where the provider shows installments, the installment number and the installment total (all optional and provider-specific).
-  - AC: a trimmed sample file per provider imports into the unified format with correct date, amount sign/type and description; Discount dates parse as MM/DD/YYYY and all other providers as DD/MM/YYYY.
+- **FR-IMP-03 Per-provider template.** Each provider has a template mapping its columns to the unified format: date, description/business, amount, card/account identifier, credit column (for banks that split debit and credit), date pattern (provider files hold dates as text in a provider-specific pattern, including two-digit years where the provider uses them), the header row (its number or a text marker), a footer stop rule (the file has a preamble above the header and a footer such as a totals row or legal text, neither of which is data), where the account identifier is found (a column of every row, or a named cell of the preamble), and a bank-vs-card flag. For a card, the date mapped as the transaction's date is the PURCHASE date (the date of the deal), not the billing (charge) date (D-047). A card template also maps the billing date and, where the provider shows installments, the installment number and the installment total (all optional and provider-specific).
+  - AC: a trimmed sample file per provider imports into the unified format with correct date, amount sign/type and description; each provider's date pattern is the one recorded in its template (BR-11), and no pattern is assumed for a provider whose template is not yet verified.
   - AC: for every card template the mapped date is the purchase date; a card transaction's original date is never its billing date (D-047).
   - AC: a card template maps `purchase_date` (the original date), `billing_date`, `installment_no` and `installment_total`; the last three are optional and are stored as typed fields on the transaction, never edited by the user.
   - AC: each installment row of a file is its own transaction; two installments of the same deal are different transactions (FR-IMP-12, D-059).
+  - AC: rows above the header row and from the footer onward are never imported as transactions.
+  - AC: a template never reads, stores or logs a card holder's name or any other personal detail found in a file's preamble; the card number is used only through its last four digits to map to the household's account, and is not displayed.
+  - AC: a provider's own category column, where a file has one, is ignored by classification and is not stored on the transaction in V1.
+  - AC: the structure of each provider's file (columns, preamble, footer, reference column or its absence) is recorded, with invented examples only, in `reference/import-formats.md`; the template follows it.
 - **FR-IMP-04 Templates are editable data.** Templates can be viewed and changed in the management page without redeploying. In a card template the transaction date is always the purchase date (D-047).
   - AC: changing a column mapping affects the next import only; past data is unchanged.
   - AC: a card template cannot be saved with the billing (charge) date as the transaction date.
@@ -125,7 +129,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a later overlapping file containing only one of the two identical rows adds none.
   - AC: a file containing three identical rows imported after a file with two of them adds exactly one transaction.
   - AC: the algorithm is documented, and automated tests with fixed inputs assert fixed expected IDs, so that any change to the algorithm is detected.
-  - Design items (not PRD decisions): the exact algorithm is defined in the architecture (ADR 0013) and depends on the Isracard, Amex and Max sample exports (Q-007, Q-012); whether any provider's reference is reliable enough to become part of that provider's ID is decided per provider later, only if proven; installments are decided in D-059. Risk R-007 applies.
+  - Design items (not PRD decisions): the exact algorithm is defined in the architecture (ADR 0013) and was checked against the Isracard and Max samples (D-065; Isracard has a voucher number that is stored for checking and is not part of the ID, Max has no per-row reference), and the remaining unknowns are verified on the first real import preview (Q-012); whether any provider's reference is reliable enough to become part of that provider's ID is decided per provider later, only if proven; installments are decided in D-059. Risk R-007 applies.
   - AC: whether or not a provider file contains a reference number, the same transaction gets the same ID; a reference, when present, is stored for checking and does not change the ID.
   - AC: a legacy-sheet row without any reference gets an ID from the same algorithm as an imported row (FR-MIG-04).
   - AC: two installments of the same deal (same purchase date, merchant and amount, different installment numbers n of N) are different transactions, and re-importing installment n of N is recognized as a duplicate (D-059).
@@ -464,7 +468,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 | BR-08 | Internal transfers are excluded from totals. | Avoids double counting card bills against itemized card rows. | D-008 |
 | BR-09 | Transaction ID comes from the deterministic algorithm of FR-IMP-12 (provider, account/card, date, direction, amount, normalized description, occurrence number); the provider reference is optional and not part of the ID unless proven reliable; imports dedupe. | Overlapping exports are routine; legacy rows have no reference. | D-049 (supersedes D-009, D-020) |
 | BR-10 | Intake is by file upload with per-provider templates; the user picks the provider. | Detection by header words was unreliable. | D-010 |
-| BR-11 | Discount dates are MM/DD/YYYY; all others DD/MM/YYYY. | Observed export formats. | D-010 |
+| BR-11 | Provider files hold dates as text in a provider-specific pattern recorded in the template: Discount MM/DD/YYYY, Isracard dd.mm.yy (two-digit year read as 20yy), Max dd-mm-yyyy; the other providers' patterns are verified at their first import; no pattern is assumed for an unverified provider. | Observed export formats (the earlier "all others DD/MM/YYYY" was wrong). | D-070 (supersedes D-010) |
 | BR-12 | V1 migrates 2026 only; acceptance is matching per-category per-month totals. | Bounded scope with objective check. | D-011 |
 | BR-13 | Rules and categories are editable data; existing rules migrate as editable. | Owner maintains classification. | D-012 |
 | BR-14 | Per-period change of the extra percentage is deferred. | Not needed now. | D-002 |
@@ -516,6 +520,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a restore test recovers the ledger, rules, categories and settings.
   - AC: the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only by the owner.
   - AC: the application shows the age of the last full-copy download and a banner when the daily copy fails.
+  - AC: V1 has no numeric recovery-point or recovery-time requirement (D-068); the daily encrypted copy, the tested restore and the restore-drill gate of NFR-HOST-01 are the requirement.
 - **NFR-AUD-01 Change traceability.** Changes (classification, flags, notes, effective dates, approvals, undo) record who/when/previous value (user is owner or spouse) to allow undoing mistakes.
   - AC: the previous category of a transaction can be seen after a change.
   - AC: changes to classification, flags, notes, effective dates, approval state and import undo record who, when and previous value, and are retained as an audit trail (history is never silently overwritten).
@@ -534,6 +539,9 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a Google account that is not on the allow-list gets a "not authorized" page and no data.
   - AC: adding or removing an allow-listed account is an audited action.
   - AC: unauthenticated requests return no data (NFR-PRIV-01).
+  - AC: a user stays signed in for 8 hours without use and at most 30 days in a row (D-069).
+  - AC: for sensitive actions (undo of an import, user management, backup download, change of the extra percentage, large category changes) the user is asked to confirm with Google again when the last sign-in is older than 15 minutes.
+  - AC: the application is reachable over HTTPS only, with HSTS; repeated failed sign-in attempts are slowed down within the limits of ADR 0022.
 - **NFR-EXT-01 Permission-ready design.** Today every user may do everything, but different permissions per user type (for example edit vs view-only) are expected later. V1 must not hard-code the assumption that every user may do every action.
   - AC: every user action (for example import, undo import, classify, approve, change rules, change settings, set effective date) is a distinctly identifiable action that a permission check can be attached to without changing the feature itself.
   - AC: audit entries record which user performed each action (NFR-AUD-01).
@@ -557,9 +565,9 @@ Entities (structure only):
 
 Sources:
 - Banks: Discount, Poalei Agudat Israel (debit/credit may be split into two columns).
-- Cards: Cal, Isracard, Max, Amex (the transaction date is the purchase date, not the billing date).
+- Cards: Cal, Isracard, Max (the transaction date is the purchase date, not the billing date).
 - Legacy sheets (data, rules, mapping, settings) for the 2026 migration.
-- Sample exports: available for banks and Cal as needed; Isracard, Amex and Max samples are not yet available (Q-007; the sample request list for the cards, including installment samples, is in [architecture/open-questions.md](../architecture/open-questions.md) under Q-007 and is not blocking). Real exports must never be committed to docs or repositories.
+- Sample exports: the owner supplied real sample files for Isracard and Max (they stay outside the repository; only their structure is recorded, with invented examples, in `reference/import-formats.md`); Amex is not a provider (D-071); the other providers as needed. Provider facts: Isracard has the purchase date per row but no billing date per row, the last four card digits only in the preamble (which also holds the holder's name, never to be read or stored) and a voucher number per row; Max has both dates and the last four digits per row, its own category column and no reference. Real exports must never be committed to docs or repositories.
 
 ## 8. Milestone outline
 
@@ -598,9 +606,11 @@ Open questions live with their owning role, one question in exactly one file: [p
 - Q-021: resolved (D-035).
 - Q-025, Q-026, Q-028, Q-029, Q-034, Q-039, Q-040, Q-064..Q-070: resolved in the 2026-12-16 owner decisions on the architecture round 2 (D-050..D-061).
 - Q-072 (recovery targets for backups and restore), Q-073 (sign-in session, transport and throttling requirements) and Q-074 (whole-word option for user rules; legacy payment-app rules on migration) are open with recommendations in `risks-and-questions.md`; Q-051 and Q-043 are narrowed (D-062, D-063).
-- Q-012 exact ID algorithm and reliable provider fields (design item, now partly designed in ADR 0013; depends on Q-007; trimmed or anonymized sample exports will be requested from the owner in the architecture phase).
+- Q-012: exact ID algorithm details; checked against the Isracard and Max samples (D-065), remaining unknowns are verified on the first real import preview; open in the architecture file.
+- Q-042, Q-047, Q-072, Q-073: decided by D-066, D-067, D-068, D-069 (postponed or not in V1, and the sign-in parameters).
+- Amex was removed as a provider by the owner (D-071); Q-078 was withdrawn.
 - Q-006: resolved (D-019).
-- Q-007 missing sample files (Isracard, Amex, Max) block those templates only.
+- Q-007: resolved (D-065): Isracard and Max samples received; Amex was removed as a provider (D-071).
 - Q-009: resolved (D-018).
 - R-001 export formats change without notice.
 - R-002 ambiguous reference field makes ID unreliable.
@@ -615,6 +625,8 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-16: Owner decision: the Amex provider is dropped, not in V1 and not in the foreseeable future; removed from the providers list (section 3.1), the card sources (section 7) and the glossary; D-071; Q-078 withdrawn. QA, UX and architecture documents that mention Amex are to be aligned by their owners.
+- 2026-12-16: Owner decisions D-065..D-069 and the Isracard/Max samples: dates are provider-specific text patterns, BR-11 corrected (D-070, supersedes D-010); FR-IMP-03 gains header row, footer stop rule, account identifier location, and the rule that a holder name in a preamble is never read or stored; provider facts in section 7 (details in `reference/import-formats.md`); NFR-AUTH-01 takes the D-069 values; NFR-BAK-01 has no RPO/RTO (D-068); FR-IMP-12 and section 9 updated for D-065; Amex consistency checked and one question added (Q-078). SUPERSEDED: "DD/MM/YYYY for all others" (BR-11, FR-IMP-03).
 - 2026-12-15: Owner gave final approval of the PRD (V1 scope as drafted, including the accepted risk R-009). The PRD, the decision log (every entry formerly `proposed` is now `accepted`, the owner having approved the PRD as a whole including its decisions), the glossary and the risks/questions list are now Status accepted. Q-007 and Q-012 and risks R-001 to R-008 stay open; R-009 stays accepted. No requirement content changed.
 - 2026-12-15: Initial draft (planner session).
 - 2026-12-15: Owner answers: extra = 10% additional to ma'aser (total 20%); FR-CHR-02/03 figures fixed. SUPERSEDED: FR-CHR-04 "ma'aser and extra shown separately" wording (now one total donated, one remaining) and FR-CHR-06 allocation (withdrawn, ID retained). Added FR-CHR-10 (cumulative carry-over), FR-CHR-08 calendar year, BR-16/17/18, FR-CAT-04 internal-transfer rationale, D-016/D-017.

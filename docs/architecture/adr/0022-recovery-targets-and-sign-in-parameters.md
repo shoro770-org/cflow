@@ -1,7 +1,8 @@
 # 0022 Recovery targets (RPO and RTO) and sign-in session, transport and throttling parameters
-Status: draft
+Status: accepted
 Date: 2026-12-16
 Owner: software architect
+Accepted: 2026-12-16 (D-069 for section B; section A is not a V1 requirement, D-068, and stays as non-binding guidance)
 Refines: ADR 0008 (backups), ADR 0004 (Google sign-in). Answers QA findings QR-14 and QR-16.
 
 ## Context

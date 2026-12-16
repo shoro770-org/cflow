@@ -73,7 +73,8 @@ Owner's answer: As above.
 Rationale / consequences: FR-IMP-06, FR-MIG-04.
 
 ### D-010: Intake by upload with per-provider templates
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-070
 Area: import
 Decision: Intake is by file upload (.xlsx or .csv). Each provider has a template mapping its columns to one unified format. Providers: Discount, Poalei Agudat Israel (banks); Cal, Isracard, Max, Amex (cards), all in V1. Discount dates are MM/DD/YYYY; others DD/MM/YYYY. Provider detection is designed explicitly (user picks the provider, optional auto-detect), not by header words.
 Critical question: How should the provider be identified, given blank header identity terms for Max and Isracard?
@@ -516,3 +517,68 @@ Critical question: Is it acceptable that production deploys only when the owner 
 Owner's answer: Yes (relayed by the coordinator; recorded here retroactively because it had no decision entry).
 Basis: owner, explicit
 Rationale / consequences: ADR 0014. Combined with D-060 (no staging), the manual deploy and the acceptance checklist are the release safeguard.
+
+### D-065: Isracard and Max samples received; Amex sample not needed
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: The owner supplied sample exports for Isracard and Max (full real files, kept outside the repository). No Amex sample is needed. The provider reference stays optional (D-049): Isracard has a voucher number (stored for checking, not part of the ID), Max has none. Remaining unknowns (credits, installments, foreign currency, overlap, CSV) are verified on the first real import preview and the compatibility check, not by asking the owner again.
+Critical question: Q-007 (samples) and Q-012 (ID details that depend on real formats).
+Owner's answer: Isracard and Max attached; remove Amex from the list, no need for it; Q-012 is tied to the samples.
+Basis: owner, explicit
+Rationale / consequences: `reference/import-formats.md`, ADR 0013 profiles. Whether Amex remains a V1 provider is for the PRD session (the owner said no sample is needed).
+
+### D-066: Concurrency and stale preview acceptance criteria are postponed
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: The acceptance criteria for concurrent imports and stale previews (QA QR-09) are postponed (not in V1). The design keeps the per-provider advisory lock and the unique ID constraint (ADR 0013, 0017) as engineering safeguards.
+Critical question: Q-042.
+Owner's answer: Postponed ("נדחית").
+Basis: owner, explicit
+Rationale / consequences: No PRD AC in V1; QA cases TC-IMP-039, TC-NEG-010..012, TC-APR-022, TC-ID-025 become non-V1 or exploratory.
+
+### D-067: Additional security requirements with acceptance criteria are not in V1
+Status: accepted   Date: 2026-12-16
+Area: security
+Decision: No additional security NFR acceptance criteria (NFR-SEC-04 and following) are added for V1. The mechanisms in ADR 0004, 0005, 0006 and 0022 stay as design; the existing NFR-SEC-01..03 and NFR-AUTH-01 remain the requirements.
+Critical question: Q-047.
+Owner's answer: Not for V1.
+Basis: owner, explicit
+Rationale / consequences: QA security cases beyond the existing requirements are non-V1.
+
+### D-068: No recovery-point or recovery-time requirement in V1
+Status: accepted   Date: 2026-12-16
+Area: backup
+Decision: V1 states no RPO or RTO acceptance criteria. NFR-BAK-01 (daily encrypted off-site copy, tested restore, full copy download) stays; ADR 0022 section A (about a day of loss, about 4 hours) remains non-binding design guidance, including the automatic backup after every import.
+Critical question: Q-072.
+Owner's answer: Not for V1.
+Basis: owner, explicit
+Rationale / consequences: Restore drill still gates real data (D-050); no numeric targets are tested.
+
+### D-069: Sign-in session, transport and throttling parameters accepted (ADR 0022 option B)
+Status: accepted   Date: 2026-12-16
+Area: security
+Decision: The architect's recommendation is accepted: stay signed in 8 hours without use and at most 30 days in a row; Google asks to confirm again when the last sign-in is older than 15 minutes for sensitive actions (undo import, user management, backup download, change of the extra percentage, large category changes); HTTPS only with HSTS; repeated failed attempts are slowed down with the limits of ADR 0022.
+Critical question: Q-073.
+Owner's answer: Accepted the recommendation.
+Basis: owner, explicit
+Rationale / consequences: ADR 0022 section B accepted; replaces the 14 and 90 day example of ADR 0004; NFR-AUTH-01 can take these values (PRD session).
+
+### D-070: Provider files hold dates as text with provider-specific patterns
+Status: accepted   Date: 2026-12-16
+Area: import
+Supersedes: D-010
+Decision: Intake is by file upload (.xlsx or .csv); each provider has a template mapping its columns to one unified format; the user picks the provider on upload. Providers: Discount and Poalei Agudat Israel (banks); Cal, Isracard and Max (cards), all in V1; Amex was dropped by the owner (D-071). Provider files hold dates as text in a provider-specific pattern recorded in the template: Discount MM/DD/YYYY, Isracard dd.mm.yy (two-digit year read as 20yy), Max dd-mm-yyyy; the other providers' patterns are verified at their first import. Files have a preamble above the header and a footer, so a template has a header row and a footer stop rule. A card holder's name found in a preamble is never read, stored or logged.
+Critical question: Which date patterns do the providers use (the earlier "DD/MM/YYYY for all the others" was an assumption)?
+Owner's answer: The Isracard and Max sample files showed the real patterns (D-065).
+Basis: owner, explicit
+Rationale / consequences: FR-IMP-03, BR-11, `reference/import-formats.md`. Amex is not a provider (D-071).
+
+### D-071: Amex is not a provider
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: Amex is not a provider: not in V1 and not in the foreseeable future. It is removed from the list of providers, the templates and the tests. The providers are Discount and Poalei Agudat Israel (banks) and Cal, Isracard and Max (cards).
+Critical question: Is Amex still a V1 provider, now that no sample is needed (Q-078)?
+Owner's answer: The Amex provider is unused: not for version 1 and not in the foreseeable future; it can be removed from the providers list and the tests.
+Basis: owner, explicit
+Rationale / consequences: Resolves the open point of D-065 (whether Amex remains a V1 provider) and withdraws Q-078. PRD section 3.1, section 7, glossary; QA, UX and architecture documents to be aligned by their owners.
+

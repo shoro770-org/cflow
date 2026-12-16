@@ -186,3 +186,4 @@ The two seeded payment-app keywords now match whole words only (D-062). Two thin
 - 2026-12-16: Created from the former central questions file (decentralized model).
 - 2026-12-16: Q-034 answered (D-058) and removed; free-language answers allowed.
 - 2026-12-16: Merged main round 3: Q-051 narrowed (D-062); Q-074 added.
+- 2026-12-16: Q-078 added (Amex status after D-065), then answered and removed (D-071: Amex is not a provider).
