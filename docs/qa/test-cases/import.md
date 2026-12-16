@@ -105,7 +105,7 @@ Expect: 0 added, 8 duplicates. Every field of every stored row (category, parent
 **TC-IMP-022** Payment-app row manually classified stays so after re-import  
 Pri: P0 | Level: E+I | Req: FR-RUL-05#3, FR-IMP-06#4, D-015 | Data: imp-payapp  
 Steps: import (rows 1 and 2 become unclassified by the early rule); classify "bit transfer Mu" manually as Food/Groceries; re-import the same file.  
-Expect: re-import: 0 added, 4 duplicates; "bit transfer Mu" remains Groceries/manual; "PAYBOX Alpha Market" and "Orbit Cafe" remain unclassified; none re-derived by rules.
+Expect: re-import: 0 added, 6 duplicates; "bit transfer Mu" remains Groceries/manual; "PAYBOX Alpha Market" and "Orbit Cafe" remain unclassified; none re-derived by rules.
 
 **TC-IMP-023** Report lists duplicates separately, with the matching existing ID per row  
 Pri: P1 | Level: E | Req: FR-IMP-06#5 | Data: imp-ovl-1, imp-ovl-2  

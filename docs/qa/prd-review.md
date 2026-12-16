@@ -52,6 +52,11 @@ The PRD now states most of what this review asked for. QA re-checked the new tex
 
 Owner questions answered in this round: OQ-3 (negative base allowed), OQ-9 (display option A), OQ-10 (unclassified credits count provisionally), OQ-11 (installments decided), OQ-12 (category cancel/replace decided). Still open: OQ-4b (partly answered: the report lists transfers and unclassified separately), OQ-5 (NFR-BAK-01 keeps "retrieve a full copy", treated as yes), OQ-6 (whole-word "bit"/"paybox"), OQ-8 (charity widget on a custom range).
 
+## 1d Owner answers of 2026-12-16 (round 3)
+
+- **OQ-6 = yes:** the seeded payment-app rules "bit" and "paybox" match WHOLE WORDS only ("Orbit", "debit", "Bitan" are not caught). QA's boundary definition (to be confirmed by the PRD/Architect): a boundary is any character that is not a letter or digit in any script, or the start or end of the text; case-insensitive; letters or digits touching the keyword (including a Hebrew letter next to Latin "bit") remove the boundary. Cases TC-RUL-011/012/037 and fixtures M10, M11, M23 to M33. QR-19 is resolved for the matching; still open: whether a user-created rule can opt into whole-word matching (TC-RUL-037), whether the seeded rules also exist in the income list (TC-RUL-014), and how the migrated legacy "bit"/"paybox" rules (plain substring in the sheet) merge with the seeded whole-word ones (TC-RUL-038, blocked).
+- **OQ-8 = yes:** the charity widget on a custom dashboard range shows the whole month or year containing it, labelled. QR-10 is resolved for the widget; still open: the period shown when a range spans several months (QA proposes the calendar year) or two years (TC-CHR-035 [PROPOSED]).
+
 ## 2 Summary table
 
 | ID | Sev | Topic | PRD location | Blocks (milestone) |
@@ -297,8 +302,8 @@ Still open:
 | OQ-3 | A month where flagged expenses exceed flagged income: negative obligation (reducing later months) or zero? | Match what the old sheet does; with exact arithmetic the linear (negative) rule is simplest | QR-07 |
 | OQ-4b | Do the old sheet's monthly category totals include internal transfers and unclassified rows? | Owner confirms from the sheet; the reconciliation includes them either way | QR-08 |
 | OQ-5 | Is "download a full copy of my data" part of V1 (backup requirement) although "data export" is Later? | Yes | QR-16 |
-| OQ-6 | Should "bit"/"paybox" match whole words only ("Orbit", "debit" are caught today)? | Whole words for these two seeded rules | QR-19 |
-| OQ-8 | Charity widget on a custom dashboard range: show the whole month/year containing it, labelled? | Yes | QR-10 |
+| OQ-6 | ANSWERED YES (2026-12-16): "bit"/"paybox" match whole words only ("Orbit", "debit" were caught under plain substring) | Whole words for these two seeded rules | QR-19 |
+| OQ-8 | ANSWERED YES (2026-12-16): charity widget on a custom range shows the whole month/year containing it, labelled | Yes, with a visible label of the period actually used |
 | OQ-9 | How are exact values with more than two decimals (for example 10.005) displayed: all digits, or two decimals for reading while the stored value stays exact? | Show two decimals for reading (display only, never fed back) and the full exact value on hover/detail; the owner must confirm because it can look like rounding | QR-04 |
 | OQ-10 | Until a credit is classified, does its provisional wording hint count in the income/expense totals? | Count nothing until classified, but show the unclassified credits as a separate line so no money is invisible | QR-03 |
 | OQ-11 | Installments: how are they identified (Architect proposal pending) | Decide with the first real card sample | QR-06 |
@@ -309,3 +314,4 @@ Still open:
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Owner decisions a to g applied (section 1b); owner questions section rewritten.
 - 2026-12-16: Round 2 (D-043..D-061) checked against the new PRD (section 1c).
+- 2026-12-16: Round 3: OQ-6 and OQ-8 answered (section 1d).
