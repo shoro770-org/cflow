@@ -18,7 +18,7 @@ Owner: product owner (household finance)
 | בנק / כרטיס אשראי | bank / kartis ashrai | Bank account / credit card (provider type) | PRD 4.2 |
 | דיסקונט | Discount | Bank provider | PRD 4.2 |
 | פועלי אגודת ישראל | Poalei Agudat Israel | Bank provider | PRD 4.2 |
-| כאל / ישראכרט / מקס / אמקס | Cal / Isracard / Max / Amex | Card providers | PRD 4.2 |
+| כאל / ישראכרט / מקס | Cal / Isracard / Max | Card providers | PRD 4.2 |
 | ביט / פייבוקס | bit / paybox | Payment apps; their transfers are deliberately left unclassified | PRD 4.4 |
 | טביעת אצבע | tvi'at etzba | Retired term (formerly "fingerprint = date + amount + description"). Duplicates are now recognized by the deterministic transaction ID of FR-IMP-12 (D-049) | PRD FR-IMP-12 |
 | יתרת מעשר מצטברת | yitrat ma'aser mitztaberet | Cumulative charity balance: over/under-donation carried forward across periods and years | PRD FR-CHR-10 |

@@ -11,7 +11,7 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 - Test cases: **457** (P0: 253, P1: 149, P2: 50, P3: 5). Levels counted per case (a case may have several): unit 65, integration 260, end-to-end 263, manual 20.
 - Cases per area: AI 3, APR 25, AUD 8, AUTH 3, BAK 6, CAT 20, CHR 42, DASH 34, DATE 28, EXT 4, HIST 22, HOST 4, I18N 7, ID 35, IMP 64, MGT 8, MIG 32, MONEY 6, NEG 20, PERF 4, PLAT 4, PRIV 3, RUL 38, SEC 10, SET 9, XC 18.
 - Requirement ids in the PRD: **103**; with at least one case: **103** (100%); with at least one firm case: 103 (100%).
-- Acceptance criteria: **286**; with at least one case: **279** (98%); with at least one firm case: 276 (97%); covered only by blocked, proposed or manual cases: 3.
+- Acceptance criteria: **286**; with at least one case: **286** (100%); with at least one firm case: 280 (98%); covered only by blocked, proposed or manual cases: 6.
 - Business rules BR-01..BR-28: all mapped in section 4.
 
 ## 2 Requirement and acceptance-criterion matrix
@@ -34,9 +34,9 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-DASH-06** | Unclassified indicator | F | TC-DASH-018, TC-DASH-019, TC-RUL-019 |
 | FR-DASH-06#1 | count equals the number of transactions with category "unclassified" in the period. | F | TC-DASH-018, TC-DASH-019, TC-RUL-019 |
 | **FR-DASH-07** | Charity widget | F | TC-CHR-020, TC-CHR-035, TC-CHR-036, TC-DASH-020 |
-| FR-DASH-07#1 | with a custom range inside one calendar month, the widget shows that whole month; with a custom range insid... | - |  |
-| FR-DASH-07#2 | the widget always displays a visible label naming the period it actually shows, whatever the dashboard peri... | - |  |
-| FR-DASH-07#3 | a custom range that spans more than one calendar year is open (Q-043); until it is decided, the widget is s... | - |  |
+| FR-DASH-07#1 | with a custom range inside one calendar month, the widget shows that whole month; with a custom range insid... | C | TC-CHR-035 |
+| FR-DASH-07#2 | the widget always displays a visible label naming the period it actually shows, whatever the dashboard peri... | C | TC-CHR-035 |
+| FR-DASH-07#3 | a custom range that spans more than one calendar year is open (Q-043); until it is decided, the widget is s... | C | TC-CHR-035 |
 | **FR-DASH-08** | Date basis in the dashboard | F | TC-DASH-021, TC-DASH-022, TC-DATE-011 |
 | FR-DASH-08#1 | the active date basis is visible next to the period selector in every dashboard view. | F | TC-DASH-021 |
 | **FR-DASH-09** | Basic charts (V1; split accepted, D-030) | F | TC-DASH-024, TC-DASH-025, TC-DASH-026, TC-DASH-027, TC-DASH-028, TC-I18N-003, TC-PLAT-004 |
@@ -156,14 +156,14 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-RUL-02** | Matching | F | TC-IMP-026, TC-NEG-013, TC-RUL-001, TC-RUL-002, TC-RUL-003, TC-RUL-004, TC-RUL-006, TC-RUL-009, TC-RUL-012, TC-RUL-036, TC-RUL-037 |
 | FR-RUL-02#1 | with rules [A: "shop", B: "shop x"] a description "SHOP X ltd" gets A's category; reordering B above A chan... | F | TC-RUL-001, TC-RUL-002 |
 | FR-RUL-02#2 | a transaction that matches no rule is classified "unclassified" automatically; there is no guessing at this... | F | TC-IMP-026, TC-RUL-006 |
-| FR-RUL-02#3 | a rule in whole-word mode matches its keyword only when the keyword is not part of a longer word; a word is... | - |  |
-| FR-RUL-02#4 | every rule is plain substring unless it is in whole-word mode; the seeded payment-app rules of FR-RUL-04 ar... | - |  |
+| FR-RUL-02#3 | a rule in whole-word mode matches its keyword only when the keyword is not part of a longer word; a word is... | F | TC-RUL-012 |
+| FR-RUL-02#4 | every rule is plain substring unless it is in whole-word mode; the seeded payment-app rules of FR-RUL-04 ar... | F | TC-RUL-012 |
 | **FR-RUL-03** | Rule editing | F | TC-MGT-002, TC-NEG-014, TC-NEG-019, TC-RUL-002, TC-RUL-007, TC-RUL-008, TC-RUL-013, TC-RUL-033, TC-RUL-037, TC-XC-017 |
 | FR-RUL-03#1 | saved order is exactly what the user set and is used on the next classification run. | F | TC-RUL-002, TC-RUL-007 |
 | **FR-RUL-04** | Payment-app rule | F | TC-RUL-010, TC-RUL-011, TC-RUL-012, TC-RUL-013, TC-RUL-014, TC-RUL-037, TC-RUL-038 |
-| FR-RUL-04#1 | with invented descriptions, "BIT transfer", "pay via bit", "bit-123" and "PayBox 2026" are classified "uncl... | F | TC-RUL-010, TC-RUL-011, TC-RUL-012 |
-| FR-RUL-04#2 | with invented descriptions, "Orbit Cafe", "habit store" and "card bill debit" are not caught by this rule a... | - |  |
-| FR-RUL-04#3 | a description matching both this rule and a later keyword rule is "unclassified". | - |  |
+| FR-RUL-04#1 | with invented descriptions, "BIT transfer", "pay via bit", "bit-123" and "PayBox 2026" are classified "uncl... | F | TC-RUL-010, TC-RUL-012 |
+| FR-RUL-04#2 | with invented descriptions, "Orbit Cafe", "habit store" and "card bill debit" are not caught by this rule a... | F | TC-RUL-012 |
+| FR-RUL-04#3 | a description matching both this rule and a later keyword rule is "unclassified". | F | TC-RUL-011 |
 | **FR-RUL-05** | Manual classification sticks | F | TC-IMP-021, TC-IMP-022, TC-NEG-016, TC-RUL-015, TC-RUL-016, TC-RUL-017, TC-RUL-027, TC-RUL-032 |
 | FR-RUL-05#1 | after a manual change, re-importing an overlapping file and re-applying all rules leave that transaction un... | F | TC-RUL-015 |
 | FR-RUL-05#2 | re-importing a file that contains a manually classified transaction (category, flag or notes set by the use... | F | TC-IMP-021, TC-RUL-016 |
@@ -416,7 +416,7 @@ Requirements without an acceptance criterion in the PRD (FR-DASH-07, FR-MGT-03, 
 
 ### 3.1 Acceptance criteria with no case
 
-FR-DASH-07#1, FR-DASH-07#2, FR-DASH-07#3, FR-RUL-02#3, FR-RUL-02#4, FR-RUL-04#2, FR-RUL-04#3
+None: every AC has at least one case.
 
 ### 3.2 Acceptance criteria covered only by conditional cases (blocked, proposed or manual)
 
@@ -424,6 +424,9 @@ These ACs cannot yet gate a milestone with a firm automated test. For each, the 
 
 | AC | Cases | Reason | Released by |
 |---|---|---|---|
+| FR-DASH-07#1 | TC-CHR-035 | follows a proposed rule | owner/Architect decision (see the open-questions files) |
+| FR-DASH-07#2 | TC-CHR-035 | follows a proposed rule | owner/Architect decision (see the open-questions files) |
+| FR-DASH-07#3 | TC-CHR-035 | follows a proposed rule | owner/Architect decision (see the open-questions files) |
 | FR-MIG-01#6 | TC-MIG-025 | manual by nature | owner run in the private environment (acceptance-plan.md) |
 | NFR-HOST-01#2 | TC-HOST-002 | manual by nature | owner run in the private environment (acceptance-plan.md) |
 | NFR-HOST-01#4 | TC-HOST-004 | manual by nature | owner run in the private environment (acceptance-plan.md) |

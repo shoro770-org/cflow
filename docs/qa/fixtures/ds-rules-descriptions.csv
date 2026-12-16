@@ -32,3 +32,7 @@ M30,expense,Bitan Market,13,Groceries,0,Bitan starts with bit but is a longer wo
 M31,expense,Supermarket Beta,13,Groceries,0,ordinary rules stay substring rules (market inside Supermarket)
 M32,expense,Rabbit Hole Fuel,10,Fuel,0,rabbit contains bit: no match; fuel matches
 M33,expense,(bit) Lambda,1,Unclassified,0,parentheses are boundaries
+M34,expense,pay via bit,1,Unclassified,0,PRD FR-RUL-04#1 example
+M35,expense,habit store,none,Unclassified,0,"PRD FR-RUL-04#2 example: not caught (no other rule matches here, so unclassified by default)"
+M36,expense,bit-123,1,Unclassified,0,PRD FR-RUL-04#1 example
+M37,expense,PayBox 2026,2,Unclassified,0,PRD FR-RUL-04#1 example

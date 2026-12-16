@@ -19,12 +19,12 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `architecture/data-model.md` | Entities, fields, invariants | draft | 2026-12-16 |
 | `architecture/build-plan.md` | Technical task sequencing aligned to M1-M9 | draft | 2026-12-16 |
 | `architecture/id-test-vectors.md` | Fixed-ID test vectors and dedupe scenarios (synthetic) | draft | 2026-12-16 |
+| `reference/import-formats.md` | Per-provider import structure (Isracard, Max), invented examples | draft | 2026-12-16 |
 | `architecture/migration-spec.md` | Migration specification skeleton (2026 history, mapping, reconciliation, compatibility check) | draft | 2026-12-16 |
 | `architecture/code-area-map.md` | Code paths to test areas, for test impact selection | draft | 2026-12-16 |
 | `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0022 (0002, 0004, 0008, 0013, 0014, 0015, 0018, 0019, 0020 accepted; others draft) | draft | 2026-12-16 |
 | `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-16 |
 | `reference/glossary.md` | Hebrew terms, transliteration, English meaning | accepted | 2026-12-16 |
-| `reference/import-formats.md` | Per-provider import structure, synthetic samples only | planned | - |
 | `ux/` | UX overview, information architecture, screen specs, wireframes, visual direction | draft | 2026-12-16 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability | draft | 2026-12-16 |
 | `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator accepted; all-roles, architect, QA, UX, owner-communication drafts) | accepted | 2026-12-16 |
