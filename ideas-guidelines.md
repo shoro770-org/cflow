@@ -35,6 +35,8 @@ The main session does not do the list work itself. For every request about the l
 
 The sub-agent does the reading, the edit, and any commit or push. It reports back only the result the owner asked for: the added lines, the matching ideas, or the requested list. The main session relays that report and does not copy the full file into its own context.
 
+Always start these sub-agents on the `haiku` model (pass `model: "haiku"` to the Agent tool). Do not use another model for them unless the owner asks.
+
 Exception: if the owner asks a question about these guidelines themselves, the main session may answer directly.
 
 ## Sensitive data
