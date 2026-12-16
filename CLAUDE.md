@@ -6,5 +6,5 @@ Planning phase (no code yet): a household income/expense dashboard; the UI is He
 - Start from `docs/README.md` (index) and `docs/CONVENTIONS.md` (doc rules, including the sensitive-data rule: no real data).
 - Role and working-style guidelines: `docs/guidelines/README.md`.
 - If you are the **coordinator** (you coordinate sub sessions/agents): read `docs/guidelines/coordinator.md` before acting.
-- Decisions: `docs/decisions/log.md`. Questions and risks: `docs/risks-and-questions.md`.
+- Decisions: `docs/decisions/log.md`. Open questions live with their owning role (one question, one file): `docs/architecture/open-questions.md`, `docs/qa/open-questions.md`, `docs/product/open-questions.md`, `docs/ux/open-questions.md`. Risks: `docs/risks.md`. See "Questions and risks" in `docs/CONVENTIONS.md`.
 - Before committing docs: `scripts/check-docs-sensitive.sh` must print `ok`.

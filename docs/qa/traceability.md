@@ -334,9 +334,9 @@ These ACs cannot yet gate a milestone with a firm automated test. For each, the 
 
 | AC | Cases | Reason | Released by |
 |---|---|---|---|
-| FR-IMP-14#1 | TC-IMP-041, TC-IMP-045 | expected result blocked by an open decision | owner/Architect decision (see prd-review.md) |
-| FR-CAT-05#1 | TC-APR-021, TC-CAT-010, TC-NEG-019 | expected result blocked by an open decision | owner/Architect decision (see prd-review.md) |
-| FR-MGT-01#1 | TC-CAT-002, TC-MGT-001 | expected result blocked by an open decision | owner/Architect decision (see prd-review.md) |
+| FR-IMP-14#1 | TC-IMP-041, TC-IMP-045 | expected result blocked by an open decision | owner/Architect decision (see the open-questions files) |
+| FR-CAT-05#1 | TC-APR-021, TC-CAT-010, TC-NEG-019 | expected result blocked by an open decision | owner/Architect decision (see the open-questions files) |
+| FR-MGT-01#1 | TC-CAT-002, TC-MGT-001 | expected result blocked by an open decision | owner/Architect decision (see the open-questions files) |
 
 ### 3.3 Requirements whose cases are mostly conditional
 
@@ -344,7 +344,7 @@ FR-CAT-05, FR-MGT-01
 
 ### 3.4 Behaviors the PRD does not state, tested by QA proposal
 
-Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the findings QR-01..QR-33 of `prd-review.md`. They are not coverage of a PRD criterion until the PRD (or the owner) states the rule; they are listed here so that no one mistakes a passing proposal case for accepted behavior.
+Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA PRD-review findings QR-01..QR-33 (the unresolved ones are in [open-questions.md](open-questions.md); the rest are recorded in decisions/log.md). They are not coverage of a PRD criterion until the PRD (or the owner) states the rule; they are listed here so that no one mistakes a passing proposal case for accepted behavior.
 
 ### 3.5 Things no test case can prove
 
@@ -395,3 +395,4 @@ Cases whose `Req:` cites only a risk, a decision or a requirement without a spec
 ## Changelog
 
 - 2026-12-15: Initial draft, generated from the case files (QA lead).
+- 2026-12-16: Section 3 references now point to the per-role open-questions files (decentralized questions model).

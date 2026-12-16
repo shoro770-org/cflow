@@ -7,7 +7,7 @@ Role and working-style guide for the **coordinator** session in cflow: how it wo
 
 Shared rules for every sub-session are in [all-roles.md](all-roles.md); how to handle the owner's messages is in [owner-communication.md](owner-communication.md). Role guides: [architect.md](architect.md), [qa.md](qa.md), [ux.md](ux.md).
 
-Context: the coordinator role is also defined in [CONVENTIONS.md](../CONVENTIONS.md) (Roles section): it keeps the index and [risks-and-questions.md](../risks-and-questions.md) current, and confirms with the owner that something is final before it becomes `accepted`.
+Context: the coordinator role is also defined in [CONVENTIONS.md](../CONVENTIONS.md) (Roles section): it keeps the index current, holds no questions itself, and confirms with the owner that something is final before it becomes `accepted`.
 
 ## 1. Language
 
@@ -55,11 +55,11 @@ A single session holding product definition, architecture, QA, UX and design tem
 - **Don't:** continue in the same session "because it has the context". The context must live in files.
 
 **Clean handoff: what is saved in files before closing**
-1. Every final decision is in `decisions/log.md` (`D-NNN`) with `Status: accepted` and its basis (`owner, explicit` or `owner, blanket approval of <date>`).
-2. Every open question is in `risks-and-questions.md` (`Q-NNN` / `R-NNN`) with an owner and what it blocks. No question lives only in the conversation.
+1. Every final decision is in `decisions/log.md` (`D-NNN`) with `Status: accepted` and its basis (`owner, explicit` or `owner, approval of <date>`).
+2. Every open question is in the open-questions file of its owning role (`Q-NNN`) with a recommended default and what it blocks; every risk is in [../risks.md](../risks.md) (`R-NNN`). No question lives only in the conversation.
 3. `docs/README.md` (the index) is current: status and date for every changed document.
 4. `scripts/check-docs-sensitive.sh` prints `ok`; everything is committed and pushed.
-5. For the owner: a short opening prompt for the new session: "Read `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/README.md`, `decisions/log.md` and `risks-and-questions.md`."
+5. For the owner: a short opening prompt for the new session: "Read `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/README.md`, `decisions/log.md`, the four `open-questions.md` files and `risks.md`."
 
 Session state (active sub-sessions, their branches and PRs) is deliberately not recorded for now.
 
@@ -80,13 +80,15 @@ Several PRs with notes such as "merge after ..." generate extra conversations.
 - **Do:** when work is opened as dependent PRs, write the merge order once, in the coordinator's reply that announces them (a numbered list of PRs), and keep it current when it changes.
 - **Don't:** leave the order as a note inside each PR only.
 
-## 5. One questions-and-decisions file
+## 5. Questions live with their owners; the coordinator holds none
 
-- **Do:** open questions live only in [risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`, `R-NNN`), and final decisions in [decisions/log.md](../decisions/log.md). The owner answers in the **answer sheet** at the top of `risks-and-questions.md` (columns: ID, question, recommended default, who decides, blocks, details below, answer); the coordinator only keeps it current. A question that needs more context than a row also has an entry in the Details section, and its `Details below` cell links to it; otherwise the cell is `-`. `ux/open-questions.md` and `qa/prd-review.md` are inputs; the coordinator moves their items into the central file and does not create a third list.
+- **Do:** each role keeps its own open questions: [architecture](../architecture/open-questions.md), [QA](../qa/open-questions.md), [product](../product/open-questions.md), [UX](../ux/open-questions.md); risks are in [../risks.md](../risks.md); final decisions are in [decisions/log.md](../decisions/log.md). The owner answers in the file that holds the question. Format and handling rules: "Questions and risks" in [CONVENTIONS.md](../CONVENTIONS.md) and [all-roles.md](all-roles.md) section 3.
+- **Do:** report, per owning file, how many items wait for the owner (the `Waiting for owner:` line of each file), as one short list with links, for example: "Waiting for you: Architect (n), QA (n), Product (n), UX (n)".
+- **Don't:** keep, merge, copy or archive questions in the coordinator. There is no central list and no archive of answered questions; a question that touches several roles stays in one file (the session whose work needs it most) and the others reference it by ID.
 - **Do:** per CONVENTIONS, only a final decision (after owner confirmation) enters the log; no brainstorming.
-- **Do:** mark an answered question `RESOLVED <date> (D-NNN)` (or withdrawn / superseded) and, in the same commit, move its entry unedited to [risks-and-questions-archive.md](../risks-and-questions-archive.md); add its ID to the "Archived IDs" line and remove its answer-sheet row. Never delete and never reuse an ID (superseding, never deleting).
-- **Do:** record the basis of each decision (`owner, explicit` or `owner, blanket approval of <date>`), and echo a blanket approval back to the owner as a list before it is recorded (see owner-communication.md section B3).
-- **Don't:** create a new questions file per session or phase, and do not open the same question again in a second sub-session.
+- **Do:** make sure the session that receives an answer handles it itself: it updates its docs, records the decision (Basis: `owner, explicit` or `owner, approval of <date>`) and only then deletes the row. Never reuse an ID; closed IDs stay referenced from the decision log.
+- **Do:** accept approval only for rows the owner marked, or an explicit "all recommended defaults except ..." (rows with a default only); echo it back to the owner as a list before it is recorded (see owner-communication.md section B3). No blanket default: unmarked rows are never approved.
+- **Don't:** create a new questions file per session or phase, and do not open the same question again in a second sub-session; sessions check the decision log and all four files first.
 
 ## 6. Sub-session prompt template
 
@@ -119,10 +121,11 @@ When a task was handed to a sub session:
 - **Don't:** send intermediate updates, quote the full report, or paste file content into chat. Pass links and at most one comparison table; never copy a sub-session's report into the reply (each fact would enter the context twice).
 - **Do:** if an owner decision is needed, state it as one separate last line.
 - **Do:** when a message of the owner covers several topics, first reply with one line per target session (`Architect: items 1-3; QA: 4`) so a misrouting is caught at once.
-- **Do:** end every reply with one line, `Waiting for you: ...`, naming the sessions or questions blocked on the owner (an approval, an unanswered question), or `nothing`. Re-check this list at the start of each turn.
+- **Do:** end every reply with one line, `Waiting for you: Architect (n), QA (n), Product (n), UX (n)` (counts from the `Waiting for owner:` line of each open-questions file, with links; plus any pending approval), or `nothing`. Re-check this list at the start of each turn.
 
 ## Changelog
 - 2026-12-16: First version (coordinator guidelines: sub agent/session, context hygiene, handoff, prompt template, reply format).
 - 2026-12-16: Rewritten in English (docs must be in English); added the language rule; removed the session-state record from the handoff list (not needed for now).
 - 2026-12-16: Added 4.6 (iteration stays in the sub-session), 4.7 (merge order up front), answer sheet and decision basis in section 5, question rules in the prompt template, routing line and "Waiting for you" line in section 7; linked all-roles.md and owner-communication.md (from the coordinator review).
-- 2026-12-16: Section 5: answer sheet has a `Details below` column; answered questions move to `risks-and-questions-archive.md` in the same commit (tidy-up of the questions file).
+- 2026-12-16: Section 5: answer sheet has a `Details below` column; answered questions move to an archive in the same commit (later removed: no archive in the decentralized model) (tidy-up of the questions file).
+- 2026-12-16: Section 5 rewritten for the decentralized questions model: per-role open-questions files, coordinator holds none and reports "Waiting for you" per file, no archive, no blanket default; handoff checklist and section 7 updated.

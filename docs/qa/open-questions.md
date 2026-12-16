@@ -32,7 +32,7 @@ QA finding QR-27 (S3) Stale text and milestone mapping
 - **Problems:** superseded wording left in the rules table; ACs assigned to a milestone that cannot satisfy them (FR-DASH-05 AC#1 needs M8; FR-DASH-06's link needs M3; FR-DASH-07 needs M4; FR-DASH-03/04 need the date basis of M5; FR-XC-01 covers views delivered in M2, M3, M4).
 - **Fix:** mark BR-09 superseded by BR-21/D-020; remove "fingerprint" or define it as the content key; add a milestone column to each AC or adopt the progressive gating of acceptance-plan.md section 2 (an AC is tested when its dependencies exist and re-tested when later ones land).
 
-Residual QA notes (prd-review section 4), not owner questions: BR-14 and D-033: "per-period percentage" is Later; the preview in FR-APR-09 lists "affected periods": define as every month in which required changes. PRD M1 mentions "seeded categories" without listing them; the QA taxonomy (qa/fixtures/README section 1) is a stand-in. Real-layout fixtures need the "structure-only synthetic copy" procedure (qa/test-data.md section 1 rule 3).
+Residual QA notes (QA PRD review, section 4), not owner questions: BR-14 and D-033: "per-period percentage" is Later; the preview in FR-APR-09 lists "affected periods": define as every month in which required changes. PRD M1 mentions "seeded categories" without listing them; the QA taxonomy (qa/fixtures/README section 1) is a stand-in. Real-layout fixtures need the "structure-only synthetic copy" procedure (qa/test-data.md section 1 rule 3).
 
 ### Q-060
 QA finding QR-28 (S3) Accessibility, minimum window, subjective RTL criteria
@@ -42,4 +42,4 @@ QA finding QR-28 (S3) Accessibility, minimum window, subjective RTL criteria
 - **Fix:** name a target (for example WCAG 2.1 AA for the key screens), a minimum window (1024x768), and replace "correct" by reviewed golden images and a checklist (TC-I18N-001..005, TC-SET-005).
 
 ## Changelog
-- 2026-12-16: Created from the former central file and from prd-review.md (which was removed; its open findings are in Details).
+- 2026-12-16: Created from the former central questions file and from the QA PRD review (which was removed; its open findings are in Details).

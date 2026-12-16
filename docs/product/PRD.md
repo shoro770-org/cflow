@@ -522,7 +522,7 @@ M8 may run earlier if the owner wants to validate with real history sooner. The 
 
 ## 9. Open questions and risks
 
-See Q-001 to Q-063 and R-001 to R-019 in `risks-and-questions.md`, which is the full current list of open items; resolved, withdrawn and superseded questions and the disposition of the QA and UX review findings are in `risks-and-questions-archive.md`. Summary of the items that were open when this section was written:
+Open questions live with their owning role, one question in exactly one file: [product](open-questions.md), [architecture](../architecture/open-questions.md), [QA](../qa/open-questions.md), [UX](../ux/open-questions.md). Risks (R-NNN) are in [../risks.md](../risks.md). Answered questions are deleted once handled; the decision is recorded in [../decisions/log.md](../decisions/log.md). Summary of the items that were open when this section was written:
 - Q-001, Q-002, Q-003, Q-008: resolved (D-002, D-016, D-017).
 - Q-005: resolved (D-021).
 - Q-010: resolved (D-022).
@@ -553,7 +553,7 @@ See Q-001 to Q-063 and R-001 to R-019 in `risks-and-questions.md`, which is the 
 - R-007 an export cut mid-day may contain only part of a group of identical rows.
 - R-008 sending financial data to an AI provider is a privacy matter to decide before building AI features.
 - R-009 V1 scope grew with the owner review notes (approval, effective date, universal filter/sort, charts, cash-flow view); the owner accepted this (D-036); milestone slicing (section 8) is the mitigation.
-- 2026-12-16 round: Q-038 (search order for credits), Q-039 (display convention for exact amounts), Q-040 (installments), Q-041 (how the legacy sheet represents refunds) and Q-042..Q-063 (QA and UX review items, each with a proposed default) are listed in `risks-and-questions.md`.
+- 2026-12-16 round: Q-038 (search order for credits), Q-039 (display convention for exact amounts), Q-040 (installments), Q-041 (how the legacy sheet represents refunds) and Q-042..Q-063 (QA and UX review items, each with a proposed default) were listed in the then-central questions file (now in the per-role open-questions files).
 
 ## Changelog
 
@@ -570,4 +570,4 @@ See Q-001 to Q-063 and R-001 to R-019 in `risks-and-questions.md`, which is the 
 - 2026-12-15: Owner decision Q-004: deterministic unique transaction IDs with occurrence numbers (FR-IMP-12 added, FR-IMP-06 reworded: the "provider + date + reference, fingerprint fallback" wording is SUPERSEDED), BR-21, D-020, R-007, Q-012 (open design item). Q-004 closed.
 - 2026-12-15: Owner answers Q-009 and Q-006: refunds are net expense (FR-IMP-08 extended, FR-DASH-01 / FR-CHR-02 / FR-CHR-05 ACs, BR-19, D-018); uploaded files not retained (FR-IMP-05 note, FR-IMP-10 reworded to metadata only, FR-IMP-11 added, NFR-SEC-03 reworded, BR-20, D-019). Q-004 and Q-005 stay open with proposed defaults; Q-011 added.
 - 2026-12-15: Owner clarification on duplicates: FR-IMP-06 and FR-IMP-07 extended; FR-RUL-05 extended; BR-15 and D-015 added.
-- 2026-12-16: Section 9 pointer updated: resolved questions moved to risks-and-questions-archive.md (questions file tidy-up).
+- 2026-12-16: Section 9 pointer updated for the decentralized questions model (per-role open-questions files, risks.md, decisions log; no central list or archive).

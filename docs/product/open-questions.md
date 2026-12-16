@@ -57,7 +57,7 @@ QA finding QR-32 (S3) Approval invariants
 - **Fix:** state the invariant "an approved row is never unclassified" and the answers. Tests TC-APR-016/024.
 
 ### Q-037
-Smaller QA note (prd-review section 4): FR-IMP-10 AC "each history entry shows the first and the last transaction in full (date, amount, description, provider/account or card, reference when present)": the reference is a per-row identifier from the provider; keep it only in the history snapshot (it is not part of the ID by default); confirm it is not sensitive enough to exclude.
+Smaller QA note (QA PRD review, section 4): FR-IMP-10 AC "each history entry shows the first and the last transaction in full (date, amount, description, provider/account or card, reference when present)": the reference is a per-row identifier from the provider; keep it only in the history snapshot (it is not part of the ID by default); confirm it is not sensitive enough to exclude.
 
 ### Q-041
 How does the legacy sheet represent refunds and internal transfers (negative amount, credit column, income row), and do its monthly totals include internal transfers and unclassified rows? PROPOSED DEFAULT: the owner confirms from the sheet; the migration specification records the mapping to (type, refund indicator) before migration (FR-MIG-01, FR-MIG-02). Related: R-004.
@@ -89,7 +89,7 @@ QA finding QR-12 (S2) Input-format gaps
 - **Missing (each needs a stated rule, otherwise tests cannot assert):** text encoding of CSV (UTF-8, BOM, Windows-1255) and delimiter; thousands separators, decimal comma, parentheses and trailing minus; sign convention per provider; xlsx date and number cells; foreign-currency rows (which amount); the provider's own category column (ignored?); size and row limits; the transient-file timeout; what a mismatched provider produces (all rows unparseable, or a warning) and an upper bound of unparseable rows before blocking the import; zero-amount rows.
 - **Fix:** add a "file handling" requirement listing these rules (the Architect's ADR 0017 already decides several: BOM, strict UTF-8 then Windows-1255, 15-minute staging); move the per-provider ones to `reference/import-formats.md`. QA proposes limits of at least 10 MB and 20,000 rows. Tests TC-IMP-012..015, 033, 053, TC-SEC-004.
 
-Smaller QA note (prd-review section 4): FR-IMP-05 sample size and the timeout are unspecified.
+Smaller QA note (QA PRD review, section 4): FR-IMP-05 sample size and the timeout are unspecified.
 
 ### Q-046
 QA finding QR-13 (S2) "Normalized description" is undefined
@@ -189,4 +189,4 @@ QA finding QR-31 (S4) Validation gaps
 - **Fix:** one line each in the relevant FR. Tests TC-NEG-004/005/006, TC-CHR-032, TC-DATE-003.
 
 ## Changelog
-- 2026-12-16: Created from the former central risks-and-questions file (decentralized model).
+- 2026-12-16: Created from the former central questions file (decentralized model).

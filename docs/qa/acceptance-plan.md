@@ -1,14 +1,14 @@
 # Acceptance plan: milestones M1-M9 and the V1 acceptance run
 
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: QA lead
 
 For each milestone: entry checks, the tests that gate it (case ids from `test-cases/` and `id-algorithm-test-vectors.md`), exit criteria, and what is deliberately deferred. The final section describes the V1 acceptance run, including the migration reconciliation against the legacy sheet. The milestone outline is PRD section 8; the Architect's task sequencing is `architecture/build-plan.md` (Phase F, M1-M9) and this plan adds the gates to it.
 
 ## 1 Gate rules (apply to every milestone)
 
-1. **Entry.** The previous milestone is closed; the PRD, decision log and architecture documents the milestone depends on are `accepted`; the open items in `prd-review.md` that the milestone depends on (column "Blocks") are resolved or explicitly waived by the owner in writing (a decision-log entry); the synthetic seed and fixtures it needs exist.
+1. **Entry.** The previous milestone is closed; the PRD, decision log and architecture documents the milestone depends on are `accepted`; the open questions that block the milestone (column "Blocks" in the [architecture](../architecture/open-questions.md), [product](../product/open-questions.md), [QA](open-questions.md) and [UX](../ux/open-questions.md) open-questions files) are resolved or explicitly waived by the owner in writing (a decision-log entry); the synthetic seed and fixtures it needs exist.
 2. **Exit (all must hold).** (a) Every gate case listed for the milestone passes in CI on the built application; (b) the regression set of section 4 passes; (c) no open defect of severity D1 or D2 (test-strategy.md section 6) unless the owner waives a D2 in writing; (d) `traceability.md` regenerated: every AC the milestone owns has at least one passing firm case, and every remaining gap is listed with a reason; (e) the milestone's outcome notes are written and the architecture overview/ADRs updated; (f) a scope re-check against R-009 is recorded; (g) no real data, credential or file name appears in the repository, logs or test output (G0 scan clean).
 3. **Progressive gating.** An AC that depends on a later milestone (for example FR-DASH-05#1 needs migration, FR-DASH-07 needs charity, FR-DASH-03/04 need the date basis) is tested for the part that exists and re-tested when its dependency lands; the matrix records both runs.
 4. **Conditional cases.** A case tagged `[PROPOSED]` or `[BLOCKED]` gates a milestone only after the decision it depends on is recorded; until then it runs as informational and failures are reported but do not block.
@@ -224,3 +224,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
+- 2026-12-16: Open-item references now point to the per-role open-questions files (decentralized questions model).

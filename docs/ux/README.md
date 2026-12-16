@@ -1,7 +1,7 @@
 # cflow UX documents
 
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: UX designer
 
 Index of the UX design for V1 (all drafts; the PRD stays the source of truth).
@@ -13,9 +13,10 @@ Index of the UX design for V1 (all drafts; the PRD stays the source of truth).
 | [screens/](screens/) | One spec per screen or flow: [dashboard](screens/dashboard.md), [transactions](screens/transactions.md), [work-queue](screens/work-queue.md), [import](screens/import.md), [import-history-undo](screens/import-history-undo.md), [rules](screens/rules.md), [categories](screens/categories.md), [settings](screens/settings.md), [cash-flow](screens/cash-flow.md), [charity](screens/charity.md), [approval](screens/approval.md), [migration](screens/migration.md), [provider-templates](screens/provider-templates.md), [global-patterns](screens/global-patterns.md) |
 | [visual-direction.md](visual-direction.md) | Three style directions, recommendation, design tokens (light and dark), typography, charts |
 | [wireframes/index.html](wireframes/index.html) | Static low-fidelity wireframes (open in a browser; RTL/LTR and light/dark toggles; fake data) |
-| [open-questions.md](open-questions.md) | Questions for the owner (Q-UX-nn) and PRD issues found (P-nn) |
+| [open-questions.md](open-questions.md) | UX open questions for the owner (Q-UX-nn and shared Q-nnn; one question, one file) |
 
 Interactive prototype of the dashboard and transactions list (private link, owner access only): https://claude.ai/artifact/PpwGE752gKkpikZdtYUnk8
 
 ## Changelog
 - 2026-12-15: Initial index (UX designer).
+- 2026-12-16: open-questions.md row updated (decentralized questions model).

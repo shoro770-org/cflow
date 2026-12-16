@@ -31,7 +31,7 @@ Selection, notes, refinements and applying the choice to the remaining screens a
 
 - The owner's selection reaches the coordinator in one line ("option X chosen"); the notes go to the UX session (or its follow-up) directly or through the review file, not through the coordinator's context.
 - When the style is fixed and many screens remain, one UX session splits the screens (dashboard, transactions, classification queue, import, rules, categories, settings, charity, migration, ...) into small sub-sessions. Each reports **3 lines plus a file path**.
-- Use a single review file per round (`ux/template-review.md` or similar) with one row per open question: ID, question, recommendation, answer. The owner answers in the file.
+- Keep the UX questions in one file, [../ux/open-questions.md](../ux/open-questions.md) (one row per open question: ID, question, recommended default, blocks, answer; no second review file). The owner answers in the file; the UX session handles each answer (updates the specs, logs the decision, deletes the row).
 
 ## 5. Screen spec template
 
@@ -66,3 +66,4 @@ Fake, obviously invented merchants, amounts and names only. No real transactions
 
 ## Changelog
 - 2026-12-16: First draft (UX/UI guide).
+- 2026-12-16: Questions live in ux/open-questions.md (decentralized questions model); no per-round review file.

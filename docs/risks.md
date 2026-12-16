@@ -165,4 +165,4 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Owner role: ux
 
 ## Changelog
-- 2026-12-16: Created from the risks section of the former central risks-and-questions file (decentralized model); statuses assigned.
+- 2026-12-16: Created from the risks section of the former central questions file (decentralized model); statuses assigned.

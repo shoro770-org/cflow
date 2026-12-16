@@ -63,7 +63,7 @@ QA finding QR-14 (S2) Security NFRs are thin
 - **Problem:** only "authentication required" and "no hardcoded shared token" are stated. Missing and untestable as written: transport security, session lifetime and logout, brute-force protection, password/second-factor policy, individual accounts (needed for "who" in the audit), encryption at rest, secrets management for system secrets, dependency/vulnerability management, error-message leakage, log content, backup protection, account recovery.
 - **Fix:** add NFR-SEC-04.. with measurable ACs (examples in TC-SEC-001..010) or point to a named baseline (for example "meets the Level 1 requirements of a recognised web application security standard"). The Architect's ADR 0004/0006/0008 already choose mechanisms; they need ACs.
 
-Smaller QA note (prd-review section 4): NFR-AUD-01 "user is owner or spouse" implies individual accounts; with a shared login the "who" is meaningless.
+Smaller QA note (QA PRD review, section 4): NFR-AUD-01 "user is owner or spouse" implies individual accounts; with a shared login the "who" is meaningless.
 
 ### Q-054
 (QR-22): Filter and sort semantics and the field inventory. PROPOSED DEFAULT: publish a column registry in the design; locale-aware case-insensitive collation, empty values last, tie-break by date then ID.
@@ -82,4 +82,4 @@ QA finding QR-30 (S3) Design hooks needed to test NFR-EXT-01 and NFR-AI-01
 - **Fix:** require these as part of the design (Architect's action catalog and route registration test cover the first); tests TC-EXT-001..004, TC-PRIV-003, TC-AI-003.
 
 ## Changelog
-- 2026-12-16: Created from the former central risks-and-questions file (decentralized model).
+- 2026-12-16: Created from the former central questions file (decentralized model).
