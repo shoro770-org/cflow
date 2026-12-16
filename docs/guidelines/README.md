@@ -13,7 +13,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [qa.md](qa.md) | QA lead: PRD testability review, test cases, impact selection, data | draft | 2026-12-16 |
 | [ux.md](ux.md) | UX/UI designer: options without flooding the owner, iteration, Hebrew RTL checklist | draft | 2026-12-16 |
 | [owner-communication.md](owner-communication.md) | Owner checklist and the rules sessions follow on receiving the owner's messages | draft | 2026-12-16 |
-| [pr-owner-brief.md](pr-owner-brief.md) | PR owner brief: what the owner should look at in a PR (Hebrew), critical areas incl. charity logic | accepted | 2026-12-16 |
+| [pr-owner-brief.md](pr-owner-brief.md) | PR owner brief: what the owner should look at in a PR (English in the PR, owner's language in chat), critical areas incl. charity logic | accepted | 2026-12-16 |
 | [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, commits) | accepted | 2026-12-16 |
 
 ## Rules
