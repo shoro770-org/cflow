@@ -80,9 +80,9 @@ Pri: P2 | Level: E | Req: FR-IMP-05#1, FR-IMP-11#4 | Data: imp-cal-a
 Steps: reload the preview page; use the browser back button after confirming; open the confirm link of an expired preview.  
 Expect: reload of the preview either restores it from the transient store or returns to the upload step with a message; back after confirm does not re-submit the import (no duplicate batch); an expired preview shows "expired" and the ledger is unchanged.
 
-**TC-NEG-019** Deleting or editing data that other records reference [category part BLOCKED: category delete/rename redesign, owner 2026-12-16 d; the rule part is firm]  
-Pri: P1 | Level: I | Req: FR-CAT-05#1, FR-RUL-03 | Data: DS-CORE, ds-rules  
-Expect: deleting a category used by a rule or a transaction is refused until reassigned; deleting a rule that classified existing rows leaves those rows unchanged (their category is data, not a live link) and their classification source still shows the provenance.
+**TC-NEG-019** Deleting or editing data that other records reference  
+Pri: P1 | Level: I | Req: FR-CAT-05#9, FR-RUL-03 | Data: DS-CORE, ds-rules  
+Expect: deleting a category that has been used (transactions, rules, or as a replacement) is refused and cancellation is offered; deleting a rule that classified existing rows leaves those rows unchanged (their category is data, not a live link) and their classification source still shows the provenance.
 
 **TC-NEG-020** Clock and time-zone edges  
 Pri: P2 | Level: I | Req: FR-CHR-08, FR-DASH-02 | Data: controllable clock set to 2026-12-31 23:59 and 2027-01-01 00:01 in different time zones  

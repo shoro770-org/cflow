@@ -31,7 +31,7 @@ Pri: P0 | Level: I | Req: FR-MIG-02#1 | Data: DS-LEGACY with L08 amount changed 
 Expect: the report shows exactly one difference: Groceries 2026-02 source 1,107.81 vs migrated 1,107.80, difference 0.01; the second variant shows the missing row's category-month with the difference equal to its amount; every other cell reads 0.00; verdict "differences found" with their count.
 
 **TC-MIG-007** Reconciliation ignores the date basis and effective dates  
-Pri: P0 | Level: I+E | Req: FR-MIG-02#2, FR-DATE-05#2 | Data: DS-LEGACY  
+Pri: P0 | Level: I+E | Req: FR-MIG-02#5, FR-DATE-05#2 | Data: DS-LEGACY  
 Steps: set an effective date 2026-04-01 on L18 (bonus dated 2026-03-31); set the dashboard basis to effective; run the reconciliation again.  
 Expect: the report is byte-identical to TC-MIG-005 (Salary March still 10,000.00, no April column); the report states "original date basis".
 
@@ -98,3 +98,45 @@ Expect: the ID of migrated row L01 equals the ID the same transaction receives f
 Pri: P0 | Level: I+E | Req: FR-MIG-04#1, FR-IMP-12#1 | Data: DS-LEGACY migrated, then imp-legacy-overlap-cal, imp-legacy-overlap-cal-refund, imp-legacy-overlap-discount  
 Steps: after the migration import each of the three files (accounts mapped: CARD-A -> cal-1, disc-main).  
 Expect (owner decision 2026-12-16 f): the legacy sheet stored refunds and internal transfers as rows, and migrated rows get IDs from the same algorithm as imports, so: the Cal refund row L10 (-35.00, 14/02/2026) is a duplicate; the Discount rows L06 (1,185.75) and L23 (1,000.00) are duplicates; with imp-legacy-overlap-cal 5 duplicates and 1 added; ledger afterwards 25 rows; no migrated row changes (category, approval, notes). The provider reference of an export row, when present, plays no part in the match (decision g).
+
+## Round 2 (D-048, D-049, D-057, FR-MIG-07)
+
+**TC-MIG-023** The reconciliation report lists internal transfers, refunds and unclassified rows separately  
+Pri: P0 | Level: I+E | Req: FR-MIG-02#2, FR-MIG-02#3, FR-MIG-02#4, FR-MIG-02#1 | Data: DS-LEGACY  
+Expect: besides the per sub-category per-month table of TC-MIG-005 (zero differences) the report lists: internal transfers per month outside the category totals (January count 1, total 1,185.75; March count 1, total 1,000.00); refunds per month with count and total (February count 1, total 35.00, in addition to their net effect on Pharmacy); unclassified rows as their own line (February 150.00, March 77.00). The sheet can be compared with and without transfers.
+
+**TC-MIG-024** Legacy refunds and internal transfers migrate as rows, not dropped, merged or reclassified  
+Pri: P0 | Level: I | Req: FR-MIG-01#5, D-048 | Data: DS-LEGACY  
+Expect: L10 (-35.00 Pharmacy) is a refund row (type expense, refund indicator set, amount 35.00) in Pharmacy; L06 and L23 are rows in Internal transfer (excluded from dashboard totals, visible in the ledger); all 24 rows exist; no merge of L08 and L09.
+
+**TC-MIG-025** The sign/column mapping is written down before migration  
+Pri: P1 | Level: M | Req: FR-MIG-01#6 | Data: migration specification  
+Expect: a migration specification document exists before the run and states how the sheet's signs and columns map to (type, refund indicator); the case checks each DS-LEGACY row type against it (L10 negative expense -> refund).
+
+**TC-MIG-026** A legacy row and the matching provider row get identical IDs; no reference needed  
+Pri: P0 | Level: U | Req: FR-MIG-04#2, FR-MIG-04#3, FR-IMP-12#9, FR-IMP-12#8 | Data: fixed inputs (L01 and imp-legacy-overlap-cal line 2)  
+Expect: ID(L01) = ID(file row 05/01/2026 Alpha Market 420.50) exactly; the legacy row has no reference and none is stored; adding a reference to the file row does not change its ID.
+
+**TC-MIG-027** Compatibility check, dry run  
+Pri: P0 | Level: I+M | Req: FR-MIG-07#1, FR-MIG-07#2, FR-MIG-07#4 | Data: imp-legacy-overlap-cal after migration (synthetic stand-in for the owner's real export)  
+Expect: the dry run writes nothing; it reports rows matched by ID (5), rows matched only by a looser comparison (0 here) with the differing fields on screen, and unmatched rows (1: Alpha Market 99.00); a variant file with changed descriptions reports the count of migrated rows that match no export row and produces no silent duplicates; the stored record contains only pass/fail and counts.
+
+**TC-MIG-028** The migration is not accepted while a provider's check fails  
+Pri: P1 | Level: I | Req: FR-MIG-07#3 | Data: two providers, one failing check  
+Expect: acceptance is refused while the check fails for any provider with an available sample; providers without a sample (Q-007) do not block and are named in the acceptance record.
+
+**TC-MIG-029** Adoption step: preview proposals  
+Pri: P0 | Level: I+E | Req: FR-MIG-07#5, FR-IMP-05#2 | Data: DS-LEGACY migrated, imp-adoption-cal  
+Expect: the preview shows "confirmed duplicates by ID 0, proposed adoptions 2, new 1": pairs shown side by side with differing fields: "Alpha Market Branch 3" vs L16 "Alpha Market" (500.00, 2026-03-05) and "GAMMA PHARMACY LTD" vs L24 "Gamma Pharmacy" (60.00, 2026-03-29); "Parking Iota" 41.00 has no candidate (amount differs from L20 40.00).
+
+**TC-MIG-030** Adoption: confirm re-keys the legacy row; later re-import dedupes by ID alone  
+Pri: P0 | Level: I | Req: FR-MIG-07#6, FR-MIG-07#8, FR-APR-07#1 | Data: as TC-MIG-029, confirm all  
+Expect: the two incoming rows are not inserted; L16 and L24 take the IDs the incoming rows compute (audited re-key: old ID, new ID, batch, user); one new row inserted: ledger 25 rows; L16 and L24 keep category, approval, notes; they are no longer marked legacy; re-importing imp-adoption-cal adds 0 (3 duplicates by ID alone).
+
+**TC-MIG-031** Adoption: reject inserts the rows as new; nothing merged silently  
+Pri: P0 | Level: I | Req: FR-MIG-07#7 | Data: as TC-MIG-029, reject all  
+Expect: all 3 incoming rows inserted as new (ledger 27 rows); L16 and L24 remain, still marked legacy; no row changed; a mixed decision (confirm one, reject one) works per group.
+
+**TC-MIG-032** Installment rows are always handled by adoption  
+Pri: P0 | Level: I | Req: FR-MIG-07#8, FR-IMP-12#10 | Data: legacy-sheet-install.csv migrated, then imp-install2-m1  
+Expect: the legacy row L90 (Gamma Appliances 100.00, 2026-01-10, no installment number) is proposed for adoption by the installment 1 of 3 row (always adoption); confirm: L90 is re-keyed and takes the installment fields; ledger 3 rows (L90 + Alpha Market + Beta Fuel); reject: 4 rows. Installments 2 and 3 of later files are new rows.

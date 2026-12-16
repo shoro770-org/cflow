@@ -41,6 +41,13 @@ for cid,c in cases.items():
             else: rq[t].append(cid)
 def firm(cid): return not cases[cid]['cond'] and cases[cid]['lvl']!='M'
 def fmt(l): return ', '.join(sorted(set(l)))
+# ---- validate Req tokens against the PRD
+for _cid,_c in cases.items():
+    for _t in _c['req']:
+        if _t.startswith(('FR-','NFR-')):
+            _r=_t.split('#')[0]
+            assert _r in reqs, (_cid,_t,'unknown requirement')
+            if '#' in _t: assert int(_t.split('#')[1])<=len(reqs[_r]['acs']), (_cid,_t,'unknown acceptance criterion')
 # stats
 area=collections.Counter(cid.split('-')[1] for cid in cases)
 pri=collections.Counter(c['pri'] for c in cases.values())
@@ -136,9 +143,9 @@ print(len(cases),len(req_cov),len(req_firm),nac,len(acs_cov),len(acs_firm),len(c
 print(pri,lvl)
 
 # ---- tag index
-AREA_RISK={'DASH':'money','CHR':'money','IMP':'data','ID':'data','HIST':'data','APR':'data','AUD':'data','BAK':'data','NEG':'data','RUL':'classification','CAT':'classification','DATE':'date','MIG':'migration','SEC':'privacy','PRIV':'privacy','EXT':'privacy','AI':'privacy','XC':'ux','MGT':'ux','SET':'ux','I18N':'ux','PLAT':'ux','PERF':'perf'}
+AREA_RISK={'DASH':'money','CHR':'money','IMP':'data','ID':'data','HIST':'data','APR':'data','AUD':'data','BAK':'data','NEG':'data','RUL':'classification','CAT':'classification','DATE':'date','MIG':'migration','SEC':'privacy','PRIV':'privacy','EXT':'privacy','AI':'privacy','AUTH':'privacy','HOST':'data','MONEY':'money','XC':'ux','MGT':'ux','SET':'ux','I18N':'ux','PLAT':'ux','PERF':'perf'}
 SMOKE='TC-DASH-001 TC-DASH-004 TC-IMP-017 TC-IMP-021 TC-ID-004 TC-RUL-001 TC-RUL-011 TC-CHR-001 TC-APR-007 TC-HIST-008 TC-DATE-009 TC-CAT-006 TC-PRIV-001 TC-SEC-010 TC-AUD-001'.split()
-GOLD=('TC-DASH-001 TC-DASH-003 TC-DASH-004 TC-DASH-006 TC-DASH-015 TC-DASH-016 TC-DASH-022 TC-CHR-001 TC-CHR-005 TC-CHR-007 TC-CHR-008 TC-CHR-018 TC-CHR-019 TC-CHR-024 TC-CHR-025 TC-CHR-033 TC-CHR-034 TC-CHR-039 TC-IMP-016 TC-IMP-018 TC-IMP-019 TC-IMP-020 '+' '.join('TC-ID-%03d'%i for i in list(range(1,10))+[20])+' TC-MIG-005 TC-MIG-022 TC-APR-007 TC-HIST-008 TC-RUL-001 TC-RUL-002 TC-RUL-011 TC-RUL-024').split()
+GOLD=('TC-DASH-001 TC-DASH-003 TC-DASH-004 TC-DASH-006 TC-DASH-015 TC-DASH-016 TC-DASH-022 TC-CHR-001 TC-CHR-005 TC-CHR-007 TC-CHR-008 TC-CHR-018 TC-CHR-019 TC-CHR-024 TC-CHR-025 TC-CHR-033 TC-CHR-034 TC-CHR-039 TC-IMP-016 TC-IMP-018 TC-IMP-019 TC-IMP-020 '+' '.join('TC-ID-%03d'%i for i in list(range(1,10))+[20])+' TC-CHR-040 TC-CHR-041 TC-MONEY-001 TC-MONEY-004 TC-MIG-005 TC-MIG-022 TC-MIG-023 TC-MIG-030 TC-APR-007 TC-HIST-008 TC-RUL-001 TC-RUL-002 TC-RUL-011 TC-RUL-024').split()
 # data tags need the Data: line; re-read
 data={}
 for f in files:

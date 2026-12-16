@@ -25,9 +25,9 @@ Expect: "Alpha MARKET" -> Groceries; "FUEL STATION" and "fUeL 24h" -> Fuel; "×ª×
 Pri: P2 | Level: U | Req: FR-RUL-02 | Data: rule "market"; descriptions "Supermarket Beta", "MARKETING Fee"  
 Expect: both match "market" (substring, not whole word), as the PRD states; documented here so that a change to whole-word matching is a conscious decision (see TC-RUL-012).
 
-**TC-RUL-005** Income and expense lists are separate  
-Pri: P0 | Level: U+E | Req: FR-RUL-01#1, BR-05 | Data: ds-rules M17, M18, M21, M22  
-Expect: an income row "Employer Payroll Alpha" matches the income list (Salary, flag 1); an income row "Alpha Market refund" does not match the expense rule "market" (stays unclassified, income side); an expense row "Employer Payroll Alpha" does not match the income rule (stays unclassified); an expense and an income row with the same description each use only their own list. (Credits: see TC-IMP-043.)
+**TC-RUL-005** Debits use expense rules only; credits search income rules, then expense rules  
+Pri: P0 | Level: U+E | Req: FR-RUL-01#1, FR-RUL-01#2, BR-05 | Data: ds-rules M17, M18, M21, M22  
+Expect: an expense debit "Employer Payroll Alpha" does not match the income rule "payroll" (stays Unclassified); a debit "Alpha Market" -> Groceries; a credit "Employer Payroll Alpha" -> income Salary (income list first); a credit "Alpha Market refund" -> no income rule, then expense rule "market" -> refund in Groceries (M22); a credit "Unknown Credit Source" -> Unclassified (M21). The first match wins across the two lists in that order; the kind of the matched category decides income versus refund (TC-IMP-043).
 
 **TC-RUL-006** No match gives unclassified, no guessing  
 Pri: P0 | Level: U+E | Req: FR-RUL-02#2, FR-IMP-07#3 | Data: ds-rules M12, M21  

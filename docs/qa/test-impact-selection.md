@@ -17,7 +17,7 @@ Owner wish: for any change (code, component, business behavior) know which areas
 
 | Tag | Values | Source |
 |---|---|---|
-| `area:` | DASH, XC, IMP, ID, HIST, RUL, CAT, CHR, MGT, SET, I18N, MIG, DATE, APR, AUD, SEC, PRIV, EXT, AI, PERF, BAK, PLAT, NEG | the case id prefix |
+| `area:` | DASH, XC, IMP, ID, HIST, RUL, CAT, CHR, MONEY, MGT, SET, I18N, MIG, DATE, APR, AUD, SEC, PRIV, AUTH, EXT, AI, PERF, BAK, HOST, PLAT, NEG | the case id prefix |
 | `req:` | requirement ids and acceptance criteria, for example `FR-IMP-06#3`, `NFR-SEC-03` | the `Req:` line |
 | `risk:` | `money` (totals, charity), `data` (loss, duplicates, undo, approval, audit, backup), `privacy` (security, privacy, secrets, AI), `classification`, `date`, `migration`, `ux` (display, filters, settings, RTL, platform), `perf` | derived from the area (table in section 3) |
 | `tier:` | `smoke`, `golden`, `core` (P0/P1), `full` (all) | section 5 |
@@ -30,12 +30,12 @@ Automated tests must carry the case id in their name (test-strategy.md section 4
 
 | risk | areas |
 |---|---|
-| money | DASH, CHR |
-| data | IMP, ID, HIST, APR, AUD, BAK, NEG |
+| money | DASH, CHR, MONEY |
+| data | IMP, ID, HIST, APR, AUD, BAK, NEG, HOST |
 | classification | RUL, CAT |
 | date | DATE |
 | migration | MIG |
-| privacy | SEC, PRIV, EXT, AI |
+| privacy | SEC, PRIV, EXT, AI, AUTH |
 | ux | XC, MGT, SET, I18N, PLAT |
 | perf | PERF |
 
@@ -61,10 +61,14 @@ Automated tests must carry the case id in their name (test-strategy.md section 4
 | MGT / SET | CAT, RUL, IMP (templates), CHR (percentage, opening balance), I18N |
 | I18N (language, direction) | every UI area (visual smoke), XC |
 | AUD (audit trail) | every mutating area: IMP, HIST, RUL, CAT, APR, DATE, MGT, SET |
+| MONEY (exact arithmetic, display, precision) | DASH, CHR, IMP, MIG, XC (any code that parses, sums or formats money) |
+| AUTH, HOST | SEC, PRIV, AUD (sign-in); BAK (hosting gates) |
 | SEC, PRIV, EXT, AI | only when auth, session, upload, logging, backup, action registry or outbound-connection code changes; EXT also re-runs every mutating area for the action-registry test |
 | PERF, BAK, PLAT | when infrastructure, query layer, backup job or browser support changes |
 
-### 4.2 Code-module map (Architect; to be filled)
+### 4.2 Code-module map (Architect: `architecture/code-area-map.md`; CI mechanics: ADR 0020)
+
+The table of 4.1 is also kept in machine-readable form in `area-dependencies.yml` (QA owns it; CI reads it; keep both in step).
 
 | Module / path pattern | Areas selected | Notes |
 |---|---|---|
@@ -78,7 +82,7 @@ TC-DASH-001, TC-DASH-004, TC-IMP-017, TC-IMP-021, TC-ID-004, TC-RUL-001, TC-RUL-
 
 **Golden numbers** (cases whose expected values are exact worked numbers from the fixtures; runs whenever a change touches areas with risk money, data or migration, and always before merge):
 
-TC-DASH-001, 003, 004, 006, 015, 016, 022; TC-CHR-001, 005, 007, 008, 018, 019, 024, 025, 033, 034, 039; TC-IMP-016, 018, 019, 020; TC-ID-001 to 009 and 020; TC-MIG-005, 022; TC-APR-007; TC-HIST-008; TC-RUL-001, 002, 011, 024.
+TC-DASH-001, 003, 004, 006, 015, 016, 022; TC-CHR-001, 005, 007, 008, 018, 019, 024, 025, 033, 034, 039, 040, 041; TC-MONEY-001, 004; TC-IMP-016, 018, 019, 020; TC-ID-001 to 009 and 020; TC-MIG-005, 022, 023, 030; TC-APR-007; TC-HIST-008; TC-RUL-001, 002, 011, 024.
 
 **Core**: all P0 and P1 cases. **Full**: everything.
 
@@ -125,3 +129,4 @@ Module table (4.2); how tags map to the test runner; whether CI can compute the 
 ## Changelog
 
 - 2026-12-16: Initial draft (QA lead) after the owner's request.
+- 2026-12-16: New areas MONEY, AUTH, HOST; golden set extended (round 2); machine-readable `area-dependencies.yml` added next to this file.

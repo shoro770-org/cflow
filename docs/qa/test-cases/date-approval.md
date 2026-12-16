@@ -73,7 +73,7 @@ Pri: P1 | Level: E+I | Req: FR-DATE-05#1 | Data: DS-CORE
 Expect: basis effective: Salary 2026-03 = 8,000.00, 2026-04 = 10,000.00; basis original: 10,000.00 and 8,000.00; all other cells unchanged.
 
 **TC-DATE-016** Reconciliation uses the original basis  
-Pri: P0 | Level: I | Req: FR-DATE-05#2, FR-MIG-02#2 | Data: DS-LEGACY  
+Pri: P0 | Level: I | Req: FR-DATE-05#2, FR-MIG-02#5 | Data: DS-LEGACY  
 Expect: see TC-MIG-007.
 
 **TC-DATE-017** Charity uses the original date  
@@ -185,10 +185,9 @@ Expect: see TC-HIST-006 and TC-HIST-021.
 Pri: P0 | Level: E | Req: FR-APR-09#1, FR-APR-09#2 | Data: DS-CORE  
 Expect: see TC-CHR-012 and TC-CHR-013.
 
-**TC-APR-021** Category delete with reassign when approved rows use it [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]  
-Pri: P0 | Level: E+I | Req: FR-CAT-05#1, FR-APR-03 [QR-02] | Data: DS-CORE with C03 (Fuel, 250.00) approved, C14 unapproved  
-Steps: delete sub "Fuel" and reassign to Parking.  
-Expect: the dialog lists the approved row; per the owner's decision either (a) the reassign requires the explicit "include approved" choice and, without it, deletion is blocked, or (b) approved rows are reassigned with a preview and audit. The case asserts the decision; in no case does an approved row silently lose its category or reference a deleted category.
+**TC-APR-021** Cancelling a category changes no stored category, approved or not  
+Pri: P0 | Level: E+I | Req: FR-APR-03#4, FR-CAT-05#3 | Data: DS-CORE with C03 (Fuel 250.00) approved  
+Expect: after cancelling Fuel with replacement Parking (TC-CAT-010) C03 is still approved with stored category Fuel (byte-identical row apart from nothing: no field changed), no audit entry per transaction; only reports roll up.
 
 **TC-APR-022** Concurrent approval and re-apply  
 Pri: P1 | Level: I | Req: FR-APR-03#3 [QR-09] | Data: DS-LV1 N=5,000  
@@ -202,3 +201,38 @@ Expect: both can be approved; approval does not remove the manual mark or the ef
 **TC-APR-024** Period approval uses the original date  
 Pri: P1 | Level: E | Req: FR-APR-02 | Data: DS-CORE  
 Expect: approving period 2026-04 (original date) covers C31, C32, C33 only and not C27 (original 2026-03-31, effective 2026-04-01).
+
+## Installments and effective-date source (D-059, FR-DATE-08)
+
+**TC-DATE-022** An installment row gets its effective date from the billing date at import  
+Pri: P0 | Level: I+E | Req: FR-DATE-08#1, FR-DATE-01#6, FR-IMP-08#4 | Data: imp-install2-m1, imp-install2-m2  
+Expect: installment 1 of 3: original date 2026-01-10 (purchase), effective date 2026-02-02 (billing), source "import", reason "installment"; installment 2 of 3: effective 2026-03-02. Both dates are shown and labelled (TC-DATE-006).
+
+**TC-DATE-023** A card row that is not an installment gets no automatic effective date  
+Pri: P0 | Level: I | Req: FR-DATE-08#2 | Data: imp-install2-m1 ("Alpha Market" and "Beta Fuel" rows have billing dates)  
+Expect: both have an empty effective date; the setting that would set it for every card row is off in V1 (D-055) and not offered.
+
+**TC-DATE-024** User edit or clear of an automatic date; re-import never restores it  
+Pri: P0 | Level: I | Req: FR-DATE-08#3, FR-DATE-01#6, FR-DATE-07#2 | Data: imp-install2-m1  
+Steps: change installment 1's effective date to 2026-02-10; clear installment 2's; re-import both files.  
+Expect: after the edit the source is "user"; after the clear the date stays cleared (source "user"); the re-imports are duplicates (0 added) and restore nothing; the history shows each change with previous value.
+
+**TC-DATE-025** Installment without a billing date  
+Pri: P1 | Level: I+E | Req: FR-DATE-08#4 | Data: imp-install2-m3  
+Expect: installment 3 of 3 is added with an empty effective date and the import report lists "installment without billing date" with its line number.
+
+**TC-DATE-026** Charity period of an installment follows the original date  
+Pri: P0 | Level: I | Req: FR-DATE-08#5, FR-CHR-08#3, D-041, D-059 | Data: imp-install2-m1..m3 classified into a flagged category  
+Expect: the three installments of the 2026-01-10 purchase count in January for the charity base (or donated if in the charity category) although their effective dates are February to April; a purchase dated 2026-12-20 whose last installment is billed in 2027 counts wholly in 2026; no special case exists.
+
+**TC-DATE-027** Cash-flow view shows each installment in its billing month  
+Pri: P1 | Level: E | Req: FR-DATE-08#6, FR-DASH-10 | Data: imp-install2-m1, m2, m3 (all three of m3 billing missing: not shown by billing month)  
+Expect: effective basis: installment 1 in February, installment 2 in March (100.00 each); installment 3 (no billing date) stays in its original month January; original basis: all three in January.
+
+**TC-DATE-028** The automatic effective date is audited like a user change  
+Pri: P1 | Level: I | Req: FR-DATE-07#3, FR-DATE-01#6, NFR-AUD-01#2 | Data: imp-install2-m1  
+Expect: an audit entry exists for the automatic date (actor: the importing user; action import commit; previous empty; new 2026-02-02; source import; reason installment).
+
+**TC-APR-025** Approving a period uses the original date  
+Pri: P1 | Level: E | Req: FR-APR-02#3 | Data: DS-CORE, dashboard basis effective  
+Expect: with the screen showing the effective-date basis, approving period 2026-04 still selects by original date (C31, C32, C33; not C27 whose effective date is in April) and the dialog states "by original date".
