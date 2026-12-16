@@ -321,7 +321,7 @@ Expect: `HOLDER-NAME-CANARY` appears nowhere after the file is processed, nor du
 
 **TC-IMP-071** Account mapping from the last four digits  
 Pri: P1 | Level: I+E | Req: FR-IMP-03#1, FR-SET-06#3 | Data: imp-isracard-real, imp-max-real  
-Expect: a known last-four maps to its account; an unknown last-four is shown in the preview as "unknown card" and the user must map or create the account before confirming (the file is not imported under a default account); two cards of one Max file give two accounts; the same last four under another provider is a different account.
+Expect: a known last-four maps to its account; an unknown last-four is shown in the preview as "unknown card" and confirmation is BLOCKED until the user maps it to an account or creates one (Architect decision; the file is never imported under a default account); two cards of one Max file give two accounts; the same last four under another provider is a different account.
 
 **TC-IMP-072** Voucher number is stored for checking and never changes the ID  
 Pri: P0 | Level: I | Req: FR-IMP-12#8, FR-IMP-06#1 | Data: imp-isracard-real then imp-isracard-real-variant (same rows, different vouchers)  
@@ -342,3 +342,7 @@ Expect: every row has a billing date but none is an installment, so none gets an
 **TC-IMP-076** Isracard installment rows lack a per-row billing date  
 Pri: P2 | Level: I | Req: FR-DATE-08#4, FR-IMP-03#3 | Data: a generated Isracard-structure row with installment text in the additional-details column [UNVERIFIED layout]  
 Expect: the row is imported with the purchase date; no automatic effective date; the import report lists "installment without billing date"; the installment number is taken from the verified layout only (until verified the row is a normal row and the report warns that installment handling is unverified).
+
+**TC-IMP-077** Floating-point noise in a number cell is normalized with a warning; text never is  
+Pri: P1 | Level: U+I | Req: NFR-MONEY-01#2, NFR-MONEY-01#6, FR-IMP-09#2 | Data: .xlsx twin with number cells whose double value is within 0.000001 of a two-decimal value (the double sum of 0.1 and 0.2 gives 0.30 plus noise; 19.99 computed as a product gives 19.99 plus noise), one cell 12.345, one cell 0.0000005 above a two-decimal value; and a CSV with the same visible digits as text  
+Expect (Architect decision): a noisy number cell within 0.000001 of a two-decimal value is stored as that two-decimal value (0.30; 19.99) and the row carries the warning `float_noise_normalized`, listed in the preview and the report with the line number; the same amount gives the same ID as the clean text value; 12.345 is rejected `amount_precision`; a value that differs from every two-decimal value by more than 0.000001 is `amount_precision`; the same noisy digits typed as TEXT in a CSV are never normalized and are rejected `amount_precision`; no stored amount is ever rounded in any other way.

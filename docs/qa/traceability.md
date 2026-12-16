@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **468** (P0: 259, P1: 153, P2: 51, P3: 5). Levels counted per case (a case may have several): unit 67, integration 269, end-to-end 266, manual 20.
-- Cases per area: AI 3, APR 25, AUD 8, AUTH 3, BAK 6, CAT 20, CHR 42, DASH 34, DATE 28, EXT 4, HIST 22, HOST 4, I18N 7, ID 35, IMP 75, MGT 8, MIG 32, MONEY 6, NEG 20, PERF 4, PLAT 4, PRIV 3, RUL 38, SEC 10, SET 9, XC 18.
+- Test cases: **469** (P0: 259, P1: 154, P2: 51, P3: 5). Levels counted per case (a case may have several): unit 68, integration 270, end-to-end 266, manual 20.
+- Cases per area: AI 3, APR 25, AUD 8, AUTH 3, BAK 6, CAT 20, CHR 42, DASH 34, DATE 28, EXT 4, HIST 22, HOST 4, I18N 7, ID 35, IMP 76, MGT 8, MIG 32, MONEY 6, NEG 20, PERF 4, PLAT 4, PRIV 3, RUL 38, SEC 10, SET 9, XC 18.
 - Requirement ids in the PRD: **103**; with at least one case: **103** (100%); with at least one firm case: 103 (100%).
 - Acceptance criteria: **286**; with at least one case: **286** (100%); with at least one firm case: 280 (98%); covered only by blocked, proposed or manual cases: 6.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -110,9 +110,9 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-08#3 | every stored row can be traced to the import batch that created it. | F | TC-IMP-036, TC-MIG-018 |
 | FR-IMP-08#4 | a newly imported row is unapproved and has no effective date, except an installment row with a billing date... | F | TC-APR-001, TC-DATE-022, TC-IMP-037 |
 | FR-IMP-08#5 | the type of a credit row follows the kind of its category (FR-IMP-14); while the category is "unclassified"... | F | TC-IMP-044, TC-IMP-046 |
-| **FR-IMP-09** | Error handling | F | TC-IMP-030, TC-IMP-031, TC-IMP-032, TC-IMP-033, TC-IMP-065, TC-IMP-066, TC-IMP-068, TC-IMP-069, TC-IMP-074, TC-MONEY-002, TC-MONEY-006, TC-NEG-001, TC-NEG-002, TC-NEG-009 |
+| **FR-IMP-09** | Error handling | F | TC-IMP-030, TC-IMP-031, TC-IMP-032, TC-IMP-033, TC-IMP-065, TC-IMP-066, TC-IMP-068, TC-IMP-069, TC-IMP-074, TC-IMP-077, TC-MONEY-002, TC-MONEY-006, TC-NEG-001, TC-NEG-002, TC-NEG-009 |
 | FR-IMP-09#1 | the import summary lists all skipped rows; the valid rows are still importable after the user confirms. | F | TC-IMP-030, TC-IMP-031, TC-IMP-032, TC-IMP-033, TC-IMP-066, TC-IMP-068, TC-IMP-069 |
-| FR-IMP-09#2 | an amount in a file with more than two decimals is never rounded: the row is reported as unparseable with t... | F | TC-IMP-065, TC-IMP-074, TC-MONEY-002 |
+| FR-IMP-09#2 | an amount in a file with more than two decimals is never rounded: the row is reported as unparseable with t... | F | TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-002 |
 | **FR-IMP-10** | Import history | F | TC-HIST-001, TC-HIST-002, TC-HIST-003, TC-HIST-004, TC-HIST-012, TC-HIST-016, TC-HIST-019, TC-HIST-022, TC-IMP-036, TC-IMP-054, TC-IMP-055, TC-IMP-070, TC-SEC-010 |
 | FR-IMP-10#1 | history lists every committed import with those fields. | F | TC-HIST-001, TC-HIST-016 |
 | FR-IMP-10#2 | selecting a batch lists the transactions that carry its batch reference. | F | TC-HIST-002, TC-IMP-036 |
@@ -371,13 +371,13 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-SEC-03#3 | after processing, the only file-derived data kept is the import-history metadata of FR-IMP-10 (which includ... | F | TC-IMP-055, TC-IMP-070 |
 | **NFR-PERF-01** | Performance | F | TC-PERF-001, TC-PERF-002, TC-PERF-003, TC-PERF-004 |
 | NFR-PERF-01#1 | measured on a representative dataset. | F | TC-PERF-001, TC-PERF-002 |
-| **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-040, TC-CHR-041, TC-IMP-065, TC-IMP-074, TC-MONEY-001, TC-MONEY-002, TC-MONEY-003, TC-MONEY-004, TC-MONEY-005, TC-MONEY-006, TC-SET-004 |
+| **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-040, TC-CHR-041, TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-001, TC-MONEY-002, TC-MONEY-003, TC-MONEY-004, TC-MONEY-005, TC-MONEY-006, TC-SET-004 |
 | NFR-MONEY-01#1 | all money values are stored and calculated with exact decimal arithmetic; no binary floating point is used... | F | TC-MONEY-001 |
-| NFR-MONEY-01#2 | amounts read from provider files are taken exactly as written (no rounding on import). | F | TC-IMP-065, TC-IMP-074, TC-MONEY-002 |
+| NFR-MONEY-01#2 | amounts read from provider files are taken exactly as written (no rounding on import). | F | TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-002 |
 | NFR-MONEY-01#3 | the invented examples of FR-CHR-03 (base 100.03 gives ma'aser 10.003, extra 10.003, total required 20.006;... | F | TC-CHR-040, TC-CHR-041, TC-MONEY-003 |
 | NFR-MONEY-01#4 | ma'aser portion + extra portion equals the total required exactly, and the running balance of FR-CHR-10 is... | F | TC-CHR-040, TC-MONEY-004 |
 | NFR-MONEY-01#5 | the display convention is as many decimals as needed (minimum 2, maximum 6, no trailing zeros beyond 2); tr... | F | TC-MONEY-005, TC-SET-004 |
-| NFR-MONEY-01#6 | an amount in a provider file with more than two decimals is rejected as unparseable with the reason `amount... | F | TC-IMP-065, TC-IMP-074, TC-MONEY-006 |
+| NFR-MONEY-01#6 | an amount in a provider file with more than two decimals is rejected as unparseable with the reason `amount... | F | TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-006 |
 | **NFR-BAK-01** | Backup and recovery | F | TC-BAK-001, TC-BAK-002, TC-BAK-003, TC-BAK-004, TC-BAK-005, TC-BAK-006, TC-HIST-022 |
 | NFR-BAK-01#1 | a restore test recovers the ledger, rules, categories and settings. | F | TC-BAK-002, TC-HIST-022 |
 | NFR-BAK-01#2 | the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only... | F | TC-BAK-005 |
