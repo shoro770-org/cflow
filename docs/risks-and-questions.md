@@ -12,11 +12,11 @@ The owner answers here, in the `Answer` column; this table is the one place for 
 
 When an answer arrives, the coordinator marks the entry `RESOLVED <date> (D-NNN)`, adds the decision to [decisions/log.md](decisions/log.md) with its basis (`owner, explicit` or `owner, blanket approval of <date>`; see [guidelines/owner-communication.md](guidelines/owner-communication.md) section B3), moves the entry to the archive in the same commit, and removes the row. New open questions get a row here, and a Details entry only if a row is not enough. Sub-session files such as `ux/open-questions.md` and `qa/prd-review.md` are inputs, not a second list. Q-UX questions with owner-only product content stay in `ux/open-questions.md` until the coordinator merges them.
 
-Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-032, Q-035, Q-025, Q-026, Q-027, Q-028, Q-029, Q-034, Q-039, Q-040, Q-064, Q-065, Q-066, Q-067, Q-068, Q-069, Q-070.
+Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-026, Q-027, Q-028, Q-029, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070.
 
 | ID | Question | Recommended default | Who decides | Blocks | Details below | Answer |
 |----|----------|---------------------|-------------|--------|---------------|--------|
-| Q-007 | Trimmed Isracard, Amex, Max sample exports (pending from the owner) | Owner supplies trimmed, anonymized samples | Owner | Those three provider templates and their acceptance tests | - |  |
+| Q-007 | Trimmed Isracard, Amex, Max sample exports (pending from the owner) | Owner supplies trimmed, anonymized samples | Owner | Those three provider templates and their acceptance tests | [Q-007](#q-007) |  |
 | Q-012 | ID algorithm details that depend on real provider formats | Content-based ID with occurrence numbers; confirm D1..D8 once samples exist | Architect | Depends on Q-007 | [Q-012](#q-012) |  |
 | Q-030 | Data policy: sessions see only invented data (ADR 0005, 0017) | Confirm as written | Owner | - | [Q-030](#q-030) |  |
 | Q-031 | Full-copy data download in V1 (NFR-BAK-01) while data export is Later | Technical download (ZIP of CSV plus manifest), not a polished export | Owner | - | - |  |
@@ -51,6 +51,9 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 ## Details (context for the marked questions)
 
 These entries repeat a row of the answer sheet above and add the context that did not fit. Answer in the table, not here.
+
+### Q-007
+(Also in the answer sheet.) Not blocking and not urgent; the owner sends them when convenient, and no one reminds the owner. Sample request list for the card providers (Cal, Isracard, Max, Amex), always trimmed and anonymized, never real names, card numbers or merchants tied to real spending (ADR 0019): for each card provider, two consecutive monthly exports that contain an installment deal, showing (1) which column is the purchase date and which is the billing date; (2) where "n of N" appears (separate columns or inside the description) and whether the amount is the installment amount or the deal total; (3) whether the same deal appears in every monthly file with the same purchase date; (4) how the first installment looks and whether the last one differs in amount; (5) credits or reversals of installment deals; (6) from the legacy sheet, three installment rows as the sheet stores them (date used, description, amount). The same files serve the ID design (Q-012) and the compatibility check (FR-MIG-07).
 
 ### Q-012
 (Also in the answer sheet.) (PARTLY DESIGNED 2026-12-15: algorithm in ADR 0013 and `architecture/id-test-vectors.md`; works without any provider reference; what still depends on real samples is listed in ADR 0013 "What depends on real provider formats" D1..D8) (original text:) The exact ID algorithm, the normalization of descriptions, and which fields of each provider are reliable references. Depends on Q-007 (Isracard, Amex, Max samples). Proposed default: use the provider reference when present and stable, otherwise rely only on provider, account/card, date, amount, normalized description plus occurrence number. NOTE: when the architecture phase designs the ID algorithm, small trimmed or anonymized sample exports from each provider will be requested from the owner, because the legacy settings only show the date/description/amount/card column positions, not reference-number fields. Nothing is needed from the owner now.
@@ -128,4 +131,6 @@ These entries repeat a row of the answer sheet above and add the context that di
 - 2026-12-16: Owner decisions round 1: Q-032, Q-035 resolved, Q-034 narrowed, Q-018 re-parent part superseded, Q-033 became FR-MIG-07; Q-038..Q-063 added; QA/UX findings dispositioned; R-002 wording fixed.
 - 2026-12-16: Added the answer sheet (ID, question, recommended default, who decides, blocks, answer) as the single place where the owner answers; entries below stay the detailed source.
 - 2026-12-16: Tidy-up (owner approved): resolved, withdrawn and superseded entries and the QA/UX disposition block moved unedited to [risks-and-questions-archive.md](risks-and-questions-archive.md); every open question now has one row; a `Details below` column links the 17 questions whose entry adds context; risks grouped in one section. Reason: the file was hard to work with (duplicates, resolved items mixed with open ones).
+- 2026-12-16: Owner decisions on the architecture round 2 (branch `prd/owner-feedback-2`): Q-025, Q-028, Q-034, Q-039, Q-040 resolved and Q-027 superseded (rows and details moved to the archive); Q-064..Q-070 recorded as resolved in the archive; Q-007 details added with the sample request list for the cards. Q-026 and Q-029 resolved afterwards (D-060, D-061) and archived.
+- 2026-12-16: Q-026 (no staging copy in V1, D-060) and Q-029 (no custom domain in V1, D-061) resolved and moved to the archive.
 - 2026-12-16: Architect round 2 merged with the tidy-up: Q-025..Q-029, Q-034, Q-039, Q-040 and the new Q-064..Q-070 resolved by the owner and moved to the archive; R-010 reworded; R-020..R-027 added.
