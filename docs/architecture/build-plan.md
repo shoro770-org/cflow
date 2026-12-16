@@ -76,8 +76,8 @@ Parallel work is possible where dependencies allow (marked P).
 | M5-02 | Date-basis selector in registry, queries and every view; remembered per view in session; matrix under each basis | M5-01, M1-03 | FR-DATE-04/05, FR-DASH-08 |
 | M5-03 | Three basic charts with hover/focus values and text equivalents | M5-02, M4-03 | FR-DASH-09 |
 | M5-04 | Cash-flow view (effective basis default) | M5-02 | FR-DASH-10 |
-| M5-05 | Charity-uses-original-date and ID-unaffected tests (and the installment charity choice, Q-069) | M5-01 | FR-DATE-03/06 |
-| M5-06 | Automatic effective date for installment rows (source `import`, reason "installment"), late-arrival warning in the import preview, optional per-provider billing-date policy (Q-067) | M5-01, M2-05 | ADR 0019 |
+| M5-05 | Charity-uses-original-date and ID-unaffected tests (installments follow the same original-date rule as any transaction, Q-069) | M5-01 | FR-DATE-03/06 |
+| M5-06 | Automatic effective date for installment rows (source `import`, reason "installment"), late-arrival warning in the import preview, per-provider billing-date policy for all card rows (off in V1, Q-067) | M5-01, M2-05 | ADR 0019 |
 
 ## M6 Management page and settings
 

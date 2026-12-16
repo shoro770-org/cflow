@@ -1,6 +1,7 @@
 # 0018 Category lifecycle (cancel with replacement) and parent derived at read time
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
 
 Implements: D-045 (re-parent always applies to all transactions), D-046 (cancel with replacement; delete and rename redesigned). Replaces the stored-parent design of the 2026-12-15 data model and the FR-CAT-02 rename, FR-CAT-05 delete-and-reassign concepts. Related: FR-CAT-01..04, FR-APR-03.
@@ -54,7 +55,10 @@ Deriving the parent and rolling up at read time gives the owner the "one parent 
 - Queries join `category_resolved`; for thousands of rows this is trivial; it is a view, not stored data.
 - The column registry gets `category` and `category_rollup` columns (ADR 0016).
 
-## Owner questions (plain language)
+## Owner answers (2026-12-16, Q-068: yes to all four)
+Rules move automatically to the replacement; retroactive report changes with preview and audit are accepted; a cancelled category can be reactivated; a never-used category can be deleted.
+
+## Owner questions that were asked (plain language)
 1. When a category is cancelled, should its rules move automatically to the replacement? Recommended yes, shown in the confirmation (Q-068).
 2. Is it acceptable that past reports change when a category is re-parented or cancelled (with a before/after preview and an audit entry)? Recommended yes (that is the point of D-045 and D-046); a frozen "as at" report can come later.
 3. May a cancelled category be brought back? Recommended yes, with the same preview.

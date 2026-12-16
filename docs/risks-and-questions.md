@@ -40,24 +40,24 @@ Owner: product owner (household finance)
 - R-009: ACCEPTED by the owner (D-036). The owner review notes enlarged V1 (approval, effective date with date basis, filter/sort on every field, basic charts, minimal cash-flow view). Mitigation: milestone slicing (M1..M9, PRD section 8) and a scope re-check at each milestone close.
 
 ### Questions added by the architecture phase (2026-12-15; owner decisions, with recommendation)
-- Q-025: Hosting region and cost (RE-ANSWERED 2026-12-16, free-first, ADR 0002). Recommendation: start free, Render Free web service plus Neon Free Postgres, both in Frankfurt, address under the host's own domain, 0 USD per month; fallback about 7 to 12 USD per month (always-on web service plus paid Neon, 7 days of recovery); risks of free in ADR 0002 (vendor says Render Free is not for production, about one minute cold start after 15 idle minutes, 6-hour database recovery window, no service promise). Gates: restore drill passes and the providers' current terms are re-read before the first real file. Owner decides: accept free-first for real data (recommended), or pay the fallback from the start.
+- Q-025: RESOLVED 2026-12-16: free-first hosting accepted (Render Free web service + Neon Free Postgres, Frankfurt, host-provided address), with the two gates of Q-064; paid fallback about 7-12 USD per month. (ADR 0002, accepted)
 - Q-026: Staging copy with invented data only (RE-ANSWERED, free-first): yes, on the free tiers it costs nothing (a second Render service and a second Neon project). (ADR 0002, 0014)
 - Q-027: SUPERSEDED by Q-066 (login method).
-- Q-028: Off-site backup and key custody (RE-ANSWERED, free): daily age-encrypted export to a free bucket (Cloudflare R2 10 GB free or Backblaze B2 first 10 GB free), in-app full-copy download monthly; the owner keeps the decryption private key on paper and in a password manager (ADR 0008). Owner confirms and chooses R2 or B2. Losing the key makes off-site copies unreadable (R-018).
+- Q-028: RESOLVED 2026-12-16: free encrypted off-site backups to Cloudflare R2; the owner keeps the decryption key on paper and in a password manager. (ADR 0008, accepted)
 - Q-029: Custom domain (RE-ANSWERED): no custom domain; use the host-provided address. No reputable free top-level domain was found. A custom domain can be added later without code changes.
 - Q-030: Confirm the data policy: Claude sessions only ever see invented data; the real 2026 history is loaded by the owner through an in-app upload; only small anonymized sample exports are shared for templates. (ADR 0005, 0017)
 - Q-031: NFR-BAK-01 requires "retrieve a full copy of their data" while data export is Later. Proposed: V1 has a technical full-copy download (ZIP of CSV plus manifest), not a polished export. Product to confirm.
 - Q-032: RESOLVED 2026-12-16 (D-049): the provider reference is optional and not part of the ID unless proven reliable.
 - Q-033: To check that migrated rows will dedupe against later exports, a few trimmed legacy-sheet rows and the matching rows from the provider file are needed (see the sample list). Now a PRD requirement: FR-MIG-07, an owner-run compatibility check (D-048). Blocks M8-05. (R-013)
-- Q-034: RESOLVED in part 2026-12-16: the rounding part is superseded by D-044 (no rounding, ever). STILL OPEN (QA QR-07): may the charity obligation of a month be negative when flagged expenses exceed flagged income (periods are exact, nothing is floored)? PROPOSED DEFAULT: negative months are allowed and reduce later months, as the formula reads; confirm against the legacy sheet for one sample month. (ADR 0015, FR-CHR-02)
+- Q-034: RESOLVED 2026-12-16: rounding superseded by D-044; a negative charity month is ALLOWED, exact, no floor (ADR 0015 test vectors C4 to C6).
 - Q-035: RESOLVED 2026-12-16 (D-043): an unclassified credit counts provisionally as a refund if its description contains "זיכוי" or it is a card credit, otherwise as income, until classified; a matching rule wins.
 - Q-036: A direct edit that would set an APPROVED transaction to "unclassified" is refused ("unapprove first"), because approved rows cannot be unclassified (FR-APR-01). Confirm.
 - Q-037: The "first and last transaction of the file" in the import history means first and last data rows in file order. Confirm. (FR-IMP-10)
 
 ### Questions added 2026-12-16 (owner decisions round 1)
 - Q-038: In which order are the lists searched for a credit? PROPOSED DEFAULT: the income list first, then the expense list, the first match winning (FR-RUL-01, FR-IMP-14).
-- Q-039: Display convention for exact amounts (ANSWERED by the Architect, awaiting owner choice, ADR 0015). Options: A, as many decimals as needed (minimum 2, maximum 6), nothing hidden (RECOMMENDED); B, two decimals plus a visible marker and exact value on hover; C, a switch exact/compact. Transaction amounts always show 2 decimals.
-- Q-040: Installments (Architect proposal ADOPTED with improvements in ADR 0019; waits for the owner's two policy choices Q-067 and Q-069 and for the provider samples).
+- Q-039: RESOLVED 2026-12-16: display option A (as many decimals as needed, minimum 2, maximum 6, nothing hidden). (ADR 0015, accepted)
+- Q-040: RESOLVED 2026-12-16: installments adopted as in ADR 0019 (purchase date, identity n/N, automatic billing-date effective date); see Q-067 and Q-069. Provider samples still confirm how each provider shows installments (Q-007).
 - Q-041: How does the legacy sheet represent refunds and internal transfers (negative amount, credit column, income row), and do its monthly totals include internal transfers and unclassified rows? PROPOSED DEFAULT: the owner confirms from the sheet; the migration specification records the mapping to (type, refund indicator) before migration (FR-MIG-01, FR-MIG-02). Related: R-004.
 
 ### Open findings from the QA review (docs/qa/prd-review.md) and the UX review (docs/ux/open-questions.md), not decided here
@@ -86,13 +86,13 @@ Each is listed with a proposed default. Nothing below is decided.
 - Q-063 (P-13, Q-UX-14): "Flags" in the owner's brief versus one ma'aser flag. PROPOSED DEFAULT: only the ma'aser flag in V1.
 
 ### Questions added by architect round 2 (2026-12-16)
-- Q-064: Before the first real file, re-read the free providers' current terms, privacy policy and data-processing terms and record the date (not verified in the 2026-12-16 research). Owner agrees this is a gate? PROPOSED DEFAULT: yes. (ADR 0002)
-- Q-065: The extra charity percentage accepts at most two decimals (for example 12.34). PROPOSED DEFAULT: yes. (ADR 0015)
-- Q-066: Login method (replaces Q-027). Recommended: Sign in with Google for the two household accounts, with Google 2-Step Verification turned on in both; alternative: own passwords plus an authenticator-app code. Plain explanation of an authenticator app: a small phone app showing a 6-digit code that changes every 30 seconds, typed after the password. (ADR 0004)
-- Q-067: Should card rows (all of them, not only installments) get their effective date from the billing date, so the cash-flow view shows card spending when the money leaves the bank? PROPOSED DEFAULT: off in V1, a per-provider setting. (ADR 0019)
-- Q-068: Category cancel and re-parent (ADR 0018): rules move automatically to the replacement; past reports change retroactively with a before/after preview and audit; a cancelled category can be brought back; a never-used category can be deleted. PROPOSED DEFAULT: yes to all four.
-- Q-069: Charity period for installment rows: keep the purchase date (D-041, simple, closed years can change when late installments arrive) or use the billing date set at import (recommended, matches cash paid, keeps closed years stable; small PRD change to FR-DATE-06). (ADR 0019)
-- Q-070: Migration matching (ADR 0013): confirm the adoption step, where unmatched legacy rows that look like incoming provider rows are proposed side by side and the owner confirms or rejects each group, plus the owner-run compatibility check. PROPOSED DEFAULT: yes.
+- Q-064: RESOLVED 2026-12-16: re-reading the free providers' current terms (and recording the date) is a gate before the first real file. (ADR 0002)
+- Q-065: RESOLVED 2026-12-16: the extra charity percentage accepts at most two decimals. (ADR 0015)
+- Q-066: RESOLVED 2026-12-16: Sign in with Google for the two household accounts (Google 2-Step Verification on in both). (ADR 0004, accepted)
+- Q-067: RESOLVED 2026-12-16: the billing-date effective date for ALL card rows stays OFF in V1 (per-provider setting possible later); only installment rows get it automatically. (ADR 0019)
+- Q-068: RESOLVED 2026-12-16: yes to all four (rules move to the replacement, reports change retroactively with preview and audit, cancelled categories can be reactivated, never-used categories can be deleted). (ADR 0018, accepted)
+- Q-069: RESOLVED 2026-12-16: installments behave like any other non-charity transaction, no special case: the charity period uses the ORIGINAL (purchase) date (D-041); the billing-date effective date affects only cash-flow and date-basis views. (ADR 0019)
+- Q-070: RESOLVED 2026-12-16: adoption step and owner-run compatibility check accepted. (ADR 0013)
 
 ### Disposition of the QA and UX review findings (2026-12-16)
 Resolved by the owner's decisions or fixed as editorial changes in this change set; the rest are the open items above, or existing questions.
@@ -115,7 +115,7 @@ Resolved by the owner's decisions or fixed as editorial changes in this change s
 - R-018: Losing the backup decryption key makes off-site copies unreadable. Mitigation: key custody checklist, restore drill (ADR 0008).
 - R-019: Hebrew/Latin/digit mixed text and RTL layout regressions. Mitigation: logical CSS, RTL/LTR screenshot tests, mixed-text fixtures (FR-SET-04).
 - R-020: Reports are not frozen: re-parenting or cancelling a category changes past reports (D-045, D-046). Mitigation: before/after preview, audit, stored migration reconciliation snapshot (ADR 0018).
-- R-021: Installments arrive months after their purchase date, so original-date months and years keep changing, including closed charity years. Mitigation: late-arrival warning in the import preview, Q-069 (ADR 0019).
+- R-021: ACCEPTED by the owner (Q-069): installments arrive months after their purchase date, so original-date months and years, including closed charity years, can change when late installments arrive. Mitigation: late-arrival warning in the import preview (ADR 0019).
 - R-022: Free-tier cold starts (about one minute) and spin-down can annoy users or lose an upload preview. Mitigation: paid fallback, short previews (ADR 0002, 0006).
 - R-023: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Mitigation: no production secret in GitHub, owner-only merges and a protected production branch (ADR 0005, 0014).
 - R-024: Dependence on two Google accounts for sign-in (if chosen). Mitigation: allow-list managed in the app, break-glass through the host's setting (ADR 0004).
@@ -127,3 +127,4 @@ Resolved by the owner's decisions or fixed as editorial changes in this change s
 - 2026-12-15: Architecture phase: Q-012 status, Q-025..Q-037, R-010..R-019 added (architect, draft input for the coordinator).
 - 2026-12-16: Owner decisions round 1: Q-032, Q-035 resolved, Q-034 narrowed, Q-018 re-parent part superseded, Q-033 became FR-MIG-07; Q-038..Q-063 added; QA/UX findings dispositioned; R-002 wording fixed.
 - 2026-12-16: Architect round 2: Q-025, Q-026, Q-028, Q-029, Q-039, Q-040 re-answered; Q-027 superseded; Q-064..Q-070 and R-020..R-027 added; R-010 reworded.
+- 2026-12-16: Owner answers to architect round 2 recorded: Q-025, Q-028, Q-034, Q-039, Q-040, Q-064..Q-070 resolved; ADRs 0002, 0004, 0008, 0013, 0015, 0018, 0019 marked accepted; ADR 0014 and 0020 stay draft.

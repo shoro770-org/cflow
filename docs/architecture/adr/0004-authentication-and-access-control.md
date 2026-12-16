@@ -1,6 +1,7 @@
 # 0004 Authentication and access control
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
 
 Revised after owner feedback round 1 (Sign in with Google evaluated). Replaces the 2026-12-15 text of this draft.
@@ -50,7 +51,7 @@ argon2id passwords (minimum 12 characters), login throttling, mandatory TOTP wit
 The mock provider and the compiled-out dev sign-in are part of F-04. Google may change its console or terms; the allow-list and session layer stay ours, so switching to B or adding passkeys later changes only the sign-in step. Q-027 is replaced by the Google question below.
 
 ## Critical question (owner)
-Use Google sign-in for both household accounts (recommended), or separate cflow passwords with an authenticator-app code (Q-027, Q-066)?
+Use Google sign-in for both household accounts, or separate cflow passwords with an authenticator-app code (Q-066)? Owner's answer (2026-12-16): Google sign-in accepted.
 
 ## History
 2026-12-15 text recommended own passwords plus TOTP; replaced at the owner's request after an evaluation of Google sign-in.

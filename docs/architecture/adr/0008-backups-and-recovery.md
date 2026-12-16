@@ -1,6 +1,7 @@
 # 0008 Backups and recovery
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
 
 Revised after owner feedback round 1 (free backup, free-first hosting). Replaces the 2026-12-15 text of this draft.
@@ -27,7 +28,7 @@ Four layers, all free:
 
 Restore: runbook `docs/runbooks/restore.md` (created in task F-08): decrypt with the owner's private key, create an empty database, run the importer of the full-copy format (the same code that powers the drill). The restore DRILL into a throwaway Neon project is a hard gate: it must pass before any real file is uploaded, again at M9, and every 6 months. The drill checks row counts and a checksum of ledger, rules, categories, settings and audit.
 
-Owner responsibilities (Q-028): create the age key pair (a small guided script), keep the private key on paper and in a password manager, and never put it on the host or in GitHub. Losing it makes off-site copies unreadable (R-018); the in-app downloads (unencrypted ZIP the owner stores on their own computer) remain as the second path.
+Owner's answer (2026-12-16): Cloudflare R2 for the bucket, decryption private key on paper and in a password manager. Owner responsibilities (Q-028): create the age key pair (a small guided script), keep the private key on paper and in a password manager, and never put it on the host or in GitHub. Losing it makes off-site copies unreadable (R-018); the in-app downloads (unencrypted ZIP the owner stores on their own computer) remain as the second path.
 
 ## Why
 It is free, needs no secret in a place Claude can modify, and uses one export format for backup, restore, drill, portability and the Later data export.

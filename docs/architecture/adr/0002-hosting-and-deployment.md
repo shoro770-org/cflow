@@ -1,6 +1,7 @@
 # 0002 Hosting and deployment target
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
 
 Revised after owner feedback round 1 (free-first, no custom domain). Replaces the 2026-12-15 text of this draft.
@@ -52,7 +53,7 @@ Start with option 1 (free-first) for staging and for production V1, under these 
 - Monthly cost 0 for V1; fallback about 7 to 12 USD.
 
 ## Critical question (owner)
-Accept free-first for real financial data with the risks above, or pay about 7 to 12 USD a month from the start for an always-on service with 7 days of database recovery? Recommendation: free-first with the drill and terms gate, because the exit path is cheap; move to paid if cold starts annoy or any gate fails (Q-025).
+Accept free-first for real financial data with the risks above, or pay about 7 to 12 USD a month from the start? Owner's answer (2026-12-16): free-first accepted, with both gates (restore drill and re-reading the providers' terms, Q-064); move to paid if cold starts annoy or any gate fails (Q-025).
 
 ## Sources (read 2026-12-16)
 Render: render.com/docs/free, render.com/docs/regions, render.com/pricing. Neon: neon.com/docs/introduction/plans, neon.com/docs/introduction/regions. Supabase: supabase.com/pricing. Koyeb: koyeb.com/pricing. Oracle: docs.oracle.com Always Free Resources. Google Cloud: cloud.google.com/run/pricing, cloud.google.com/free.

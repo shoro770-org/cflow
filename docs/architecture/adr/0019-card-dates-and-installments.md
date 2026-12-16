@@ -1,6 +1,7 @@
 # 0019 Card transaction dates and installments
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
 
 Implements: D-047 (the date of a card transaction is the PURCHASE date). Evaluates the coordinator's installment proposal (Q-040). Related: FR-DATE, FR-IMP-12, FR-IMP-08, ADR 0013, ADR 0015.
@@ -18,13 +19,13 @@ The proposal is sound and I adopt it, with these improvements:
 
 ## Consequences (state plainly)
 - **Original-date reports**: all installments of a deal sit in the PURCHASE month. A shop purchase in March paid in 12 installments adds one installment to March in each monthly import for the next year; the March numbers keep growing until the last installment arrives, and year-end totals of a closed year change when later files arrive. Approved status protects classification, not totals.
-- **Charity**: D-041 assigns the period by original date, so an installment of a December purchase paid in the next year counts in the purchase year. This can change a closed year after the fact. Options (Q-069, owner): (a) keep D-041 for everything (simple; closed years can change); (b) charity uses the EFFECTIVE date for rows whose effective date was set by import (installments then count when paid; needs a small PRD change to FR-DATE-06); recommended: (b), because it matches the cash logic behind D-041 and keeps closed years stable. Either way the preview warning of improvement 5 appears.
+- **Charity** (owner decision, Q-069): installments behave exactly like any other transaction for charity, with no special case. The charity period uses the ORIGINAL (purchase) date (D-041, FR-DATE-06); the billing-date effective date set at import affects only cash-flow and date-basis views. Consequence the owner accepted: an installment of a December purchase billed in the next year counts in the purchase year, so a closed charity year can change when late installments arrive; the late-arrival warning of improvement 5 makes this visible at import time. No change to FR-DATE-06 is needed.
 - **Cash-flow view** (effective basis): each installment appears in its billing month. Without a billing date in the file the effective date is left empty and the row is listed in the import report as "installment without billing date".
 - **Reconciliation with the legacy sheet** (FR-MIG-02, original-date basis): the sheet probably used one date column. If it used the purchase date, original-basis totals match; if it used the billing date for installments, month totals for installments will differ and the later re-import of the same rows will not match the legacy rows' IDs (date differs). The migration compatibility check and the adoption step (ADR 0013) must cover installments explicitly; the migration specification must record which date the sheet used.
-- **PRD changes needed** (for the PRD session): FR-IMP-08 AC "a newly imported row has no effective date" must allow the automatic installment effective date; FR-DATE-01/07 gain `effective_date_source`; FR-IMP-03 template fields gain billing date, installment number and total; FR-DATE-06 per the owner's charity choice.
+- **PRD changes needed** (for the PRD session): FR-IMP-08 AC "a newly imported row has no effective date" must allow the automatic installment effective date; FR-DATE-01/07 gain `effective_date_source`; FR-IMP-03 template fields gain billing date, installment number and total.
 
 ## Samples needed to confirm how each provider shows installments (added to the Q-012 list)
 For each card provider (Cal, Isracard, Max, Amex): two consecutive monthly exports (trimmed, anonymized) containing an installment deal, showing: (1) which column is the purchase date and which is the billing date; (2) where "n of N" appears (separate columns or inside the description) and whether the amount is the installment amount or the deal total (columns for both?); (3) whether the same deal appears in every monthly file with the same purchase date; (4) how the first installment looks and whether the last installment differs in amount; (5) credits or reversals of installment deals; (6) from the legacy sheet, three installment rows as the sheet stores them (date used, description, amount).
 
 ## Decision
-Adopt the proposal with improvements 1 to 5; the open policy choices are Q-067 (billing date for all card rows) and Q-069 (the charity choice above). Template fields `purchase_date`, `billing_date`, `installment_no`, `installment_total` become part of the card template schema (provider-specific mapping, ADR 0017).
+Adopt the proposal with improvements 1 to 5; owner answers: Q-067 billing-date effective date for ALL card rows stays OFF in V1 (per-provider setting available later); Q-069 charity uses the original date for installments (no special case). Template fields `purchase_date`, `billing_date`, `installment_no`, `installment_total` become part of the card template schema (provider-specific mapping, ADR 0017).

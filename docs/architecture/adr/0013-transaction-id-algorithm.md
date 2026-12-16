@@ -1,6 +1,7 @@
 # 0013 Transaction ID algorithm
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
 
 Implements: FR-IMP-12, FR-IMP-06, FR-DATE-03, D-049 (supersedes D-020, D-009), D-048, D-047. Addresses: Q-012, R-002, R-007, R-013. Revised 2026-12-16 after owner feedback round 1 (migrated rows, reference optional, purchase date, exact amounts).
@@ -211,6 +212,8 @@ Fallback when they differ: one-time reconciliation (adoption) step inside the im
 Owner-run compatibility check (FR-MIG-07, D-048, replaces the earlier idea of sending real rows to builders): before the migration is accepted, the owner opens the in-app "compatibility check", uploads a small real export for a period that the legacy sheet also covers, and the app (dry run, nothing written) reports: rows matched by ID, rows matched only by the loose comparison (with the differing fields shown on screen to the owner only), rows with no match. A pass means all rows match by ID or are explained. If differences have a pattern (for example a prefix added by the old script), the owner describes the pattern (never pastes real data) and a builder adds a documented, versioned "legacy description profile" (a transform applied to legacy text only, never to provider text) before the migration is accepted. Test for this uses invented legacy rows.
 
 Installment rows (ADR 0019) need the extras `installment = n/N`, which legacy rows lack; they are always handled by adoption.
+
+Owner confirmation (2026-12-16): the adoption step and the owner-run compatibility check are accepted (Q-070).
 
 ## Test additions
 Scenarios S11 to S14 in `id-test-vectors.md`: legacy row equal after normalization dedupes by ID; legacy row differing by prefix is proposed for adoption and after confirmation the next import dedupes by ID; rejected adoption inserts a new row; adoption of k identical legacy rows pairs one to one.
