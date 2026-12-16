@@ -1,6 +1,6 @@
 # cflow build plan (technical sequencing)
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
 Adds technical sequencing to the PRD milestone outline (M1..M9); it does not replace it. A task is sized for one builder
@@ -14,30 +14,32 @@ Parallel work is possible where dependencies allow (marked P).
 | F-01 | Repo scaffold: pnpm workspace, strict TS, lint (incl. logical-CSS and no-console rules), Vitest, CI skeleton, `CLAUDE.md`, `.env.example`, secret scan, docs check in CI | - | CI green on an empty app |
 | F-02 | Database layer: Postgres via docker compose, Drizzle, migration runner, test harness (throwaway DB per test file), synthetic seed module skeleton | F-01 | integration test applies migrations from zero |
 | F-03 | Server skeleton: config validation, allow-list logger, error format, health, static serving | F-01 | log-redaction test passes |
-| F-04 | Auth: users, argon2id, sessions, CSRF, throttling, TOTP, bootstrap and invite flow, security headers | F-02, F-03 | unauthenticated requests return no data (NFR-PRIV-01 AC) |
+| F-04 | Auth: Sign in with Google (OIDC, PKCE, allow-list of two accounts keyed by `sub`), own sessions, CSRF, security headers, bootstrap setting and break-glass, mock OIDC provider for tests and a compiled-out dev sign-in (ADR 0004; if the owner picks passwords + TOTP, build that variant instead) | F-02, F-03 | unauthenticated requests return no data (NFR-PRIV-01 AC) |
 | F-05 | Action catalog, command layer (authorize, change, audit in one transaction), append-only audit table and grants, route-registration test | F-04 | NFR-EXT-01 and NFR-AUD-01 base ACs |
 | F-06 | Web shell (P with F-04/F-05): Vite, Mantine, i18n (Hebrew), RTL/LTR switch, login screens, layout, formatting utilities | F-01 | RTL/LTR screenshot test |
-| F-07 | Deployment: Dockerfile, hosting set-up (owner enters secrets), staging auto-deploy, manual production workflow, migration release step, uptime probe | F-03 | staging reachable with the seed |
-| F-08 | Backups: nightly encrypted dump job, off-site upload, restore runbook, first restore drill into a throwaway DB | F-07 | drill passes; GATE before any real file is uploaded |
+| F-07 | Deployment: Dockerfile, free-first hosting set-up (Render Free web + Neon Free, Frankfurt; owner enters secrets; re-read provider terms and record the date), staging auto-deploy from `main`, production service following a protected `production` branch moved by the owner, migration release step, uptime probe | F-03 | staging reachable with the seed |
+| F-08 | Backups (ADR 0008): full-copy export format and download, token-triggered daily job (age-encrypted export to free R2/B2 with a write-only key), scheduler workflow, restore importer, runbook, first restore drill into a throwaway Neon project | F-07 | drill passes; GATE before any real file is uploaded |
+| F-09 | Test impact selection (ADR 0020): `select-tests` script, code-area map reader, tag-index consistency check, `impact` PR comment, FULL-before-merge required check, nightly job | F-01 | a sample PR shows the computed selection |
+| F-10 | Exact money module (ADR 0015): `Minor`/`Micro` bigint types, decimal-string codec, formatter (display option chosen in Q-039), lint bans on rounding, SQL guard check | F-01 | money property tests green |
 
 ## M1 Ledger and dashboard core
 
 | ID | Task | Dep | PRD |
 |----|------|-----|-----|
-| M1-01 | Schema: provider, account, category, transaction, import_batch (minimal), setting; invariants and triggers; reserved categories; `deriveTypeAndRefund` | F-02 | FR-CAT-01..03, FR-IMP-08 |
+| M1-01 | Schema: provider, account, category (status, replacement, `category_resolved` view, cycle trigger), transaction (no stored parent), import_batch (minimal), setting; invariants and triggers; reserved categories; `deriveTypeAndRefund` by category kind | F-02, F-10 | FR-CAT-01..03, FR-IMP-08, D-043, D-045 |
 | M1-02 | Synthetic seed generator (invented categories, accounts, ~5k transactions incl. refunds, transfers, unclassified) used by dev, staging, performance tests | M1-01 | - |
 | M1-03 | Column registry + query-spec builder + totals/group endpoints; registry test | M1-01 | FR-XC-01/02 |
 | M1-04 | Generic `DataTable` (type-aware filters, sort, totals, paging, RTL) | F-06, M1-03 | FR-XC-01 |
 | M1-05 | Dashboard aggregates API: totals by category with drill-down, period boundaries, refunds net, transfers excluded, unclassified indicator, month-by-category matrix | M1-03 | FR-DASH-01..06 |
 | M1-06 | Dashboard UI: period selector, filters, sort, group, drill-down, matrix, unclassified link, charity widget placeholder (values in M4) | M1-04, M1-05 | FR-DASH-01..07 |
-| M1-07 | Category service: safe delete with reassign, reserved protections | M1-01 | FR-CAT-04/05 |
+| M1-07 | Category service: rename, re-parent with before/after preview, cancel with replacement (chains, cycle checks, rules retargeted), reactivate, delete of never-used, reserved protections, audit (ADR 0018) | M1-01, F-05 | FR-CAT-02..05 (redesign), D-045, D-046 |
 
 ## M2 Import one provider (recommended first provider: Cal, sample exists)
 
 | ID | Task | Dep | PRD |
 |----|------|-----|-----|
 | M2-01 | Domain identity module: normalization, amount parsing, content key, occurrences, ID, with the fixed vectors and property tests | F-01 | FR-IMP-12 (can start immediately, P) |
-| M2-02 | Spreadsheet/CSV parsing in a limited worker, encoding handling, signature checks, size limits, template mapping engine, `ParsedRow`, error list | F-03 | FR-IMP-01/03/09, NFR-SEC-03 |
+| M2-02 | Spreadsheet/CSV parsing in a limited worker, encoding handling, signature checks, size limits, template mapping engine, `ParsedRow` (amount precision check, purchase/billing date, installment fields), error list | F-03, F-10 | FR-IMP-01/03/09, NFR-SEC-03, D-044, D-047 |
 | M2-03 | First provider template (data) from a real trimmed sample; template schema validation | M2-02 | FR-IMP-03 |
 | M2-04 | Memory staging, preview endpoint (counts, groups report, warnings), cancel/timeout purge, residue tests | M2-01, M2-02 | FR-IMP-05/11 |
 | M2-05 | Commit under advisory lock: dedupe, insert, batch metadata, first/last row, report, audit | M2-04, M1-01, F-05 | FR-IMP-06/08/10 |
@@ -49,7 +51,7 @@ Parallel work is possible where dependencies allow (marked P).
 
 | ID | Task | Dep | PRD |
 |----|------|-----|-----|
-| M3-01 | Domain classification engine (match, order, payment-app rule, credit/refund derivation) with tests | M1-01 | FR-RUL-01/02/04, FR-IMP-14 |
+| M3-01 | Domain classification engine (match, order, payment-app rule, credit income-or-refund by the kind of the landing category, active categories only) with tests | M1-01 | FR-RUL-01/02/04, FR-IMP-14, D-043 |
 | M3-02 | Rules schema, CRUD, reorder (one transaction), seeded payment-app rule, audit | M3-01, F-05 | FR-RUL-03 |
 | M3-03 | Classification on import (new rows only) wired into commit | M3-01, M2-05 | FR-IMP-07/14, FR-RUL-05 |
 | M3-04 | Transaction edit: category/flag/notes, manual provenance, optional reason, clear manual mark, history view | F-05, M1-04 | FR-RUL-08/11, NFR-AUD-01 |
@@ -62,7 +64,7 @@ Parallel work is possible where dependencies allow (marked P).
 
 | ID | Task | Dep | PRD |
 |----|------|-----|-----|
-| M4-01 | Domain charity functions with PRD worked examples, rounding, monthly atom, running balance | F-01 | FR-CHR-02..05, 10 |
+| M4-01 | Domain charity functions: exact integer arithmetic in `Micro`, no rounding, PRD worked examples plus fractional goldens, running balance | F-10 | FR-CHR-02..05, 10, D-044 |
 | M4-02 | SQL monthly aggregates + test that SQL equals domain functions on the seed | M1-05, M4-01 | FR-CHR-01..05 |
 | M4-03 | Charity API and widget (required, donated, remaining, running balance, monthly/yearly), drill-down, opening balance setting | M4-02 | FR-CHR-04/08/09/10, FR-DASH-07 |
 
@@ -74,13 +76,14 @@ Parallel work is possible where dependencies allow (marked P).
 | M5-02 | Date-basis selector in registry, queries and every view; remembered per view in session; matrix under each basis | M5-01, M1-03 | FR-DATE-04/05, FR-DASH-08 |
 | M5-03 | Three basic charts with hover/focus values and text equivalents | M5-02, M4-03 | FR-DASH-09 |
 | M5-04 | Cash-flow view (effective basis default) | M5-02 | FR-DASH-10 |
-| M5-05 | Charity-uses-original-date and ID-unaffected tests | M5-01 | FR-DATE-03/06 |
+| M5-05 | Charity-uses-original-date and ID-unaffected tests (installments follow the same original-date rule as any transaction, Q-069) | M5-01 | FR-DATE-03/06 |
+| M5-06 | Automatic effective date for installment rows (source `import`, reason "installment"), late-arrival warning in the import preview, per-provider billing-date policy for all card rows (off in V1, Q-067) | M5-01, M2-05 | ADR 0019 |
 
 ## M6 Management page and settings
 
 | ID | Task | Dep | PRD |
 |----|------|-----|-----|
-| M6-01 | Categories management UI: add, rename, re-parent with approved-row rule and preview, remove with reassign | M1-07, M3-07 | FR-MGT-01, D-032 |
+| M6-01 | Categories management UI: add, rename, re-parent with before/after preview, cancel with replacement (rules shown and retargeted), cancelled list, reactivate, delete never-used | M1-07 | FR-MGT-01, D-045, D-046 |
 | M6-02 | Templates editor with validation and "test against a sample" (in memory) | M2-03 | FR-IMP-04, FR-MGT-03 |
 | M6-03 | Settings: extra percentage with before/after preview and confirmation; language/direction; account opening balances | M4-02 | FR-MGT-04, FR-SET, FR-APR-09 |
 | M6-04 | User management (invite, reset, sessions) and "download full copy" | F-04 | NFR-BAK-01 |
@@ -105,7 +108,8 @@ M7-01/02 and 03..05 are independent of each other once their samples exist (P).
 | M8-02 | Rule/mapping migration with clean-up report | M8-01, M3-02 | FR-MIG-03 |
 | M8-03 | History migration as `migration` batch: IDs by ADR 0013, classified rows approved, unclassified unapproved, re-runnable | M8-01, M3-07 | FR-MIG-01/04/05, FR-APR-07 |
 | M8-04 | Reconciliation report on original-date basis | M8-03 | FR-MIG-02, FR-DATE-05 |
-| M8-05 | ID-compatibility check against provider samples (ADR 0013 D6) | M8-03, M7 samples | FR-MIG-04 |
+| M8-05 | In-app owner-run compatibility check (dry run: matched by ID, matched loosely, unmatched; differing fields shown on screen only) and the legacy description profile hook | M8-03, M7 samples | FR-MIG-07, D-048 |
+| M8-06 | Adoption step in the import preview for `legacy` rows: proposals, side-by-side confirm or reject, audited `rekey`, identity_status handling | M2-05, M8-03 | FR-MIG-04, ADR 0013 |
 
 ## M9 Hardening
 
@@ -127,3 +131,4 @@ M7-01/02 and 03..05 are independent of each other once their samples exist (P).
 
 ## Changelog
 - 2026-12-15: Initial draft (architect).
+- 2026-12-16: Owner feedback round 1: F-09 test impact tooling, F-10 exact money, free-first F-07/F-08, Google sign-in F-04, category cancel/replace tasks, installment task M5-06, adoption task M8-06.

@@ -1,6 +1,6 @@
 # 0001 Technology stack
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
 ## Context
@@ -23,12 +23,12 @@ Option A.
 | Language | TypeScript (strict), one repo, pnpm workspaces, Node current LTS |
 | Web client | React + Vite SPA, React Router, TanStack Query (server state), TanStack Table (tables), Mantine (components, built-in RTL), Recharts (SVG charts), react-i18next (strings), native `Intl` for numbers/dates |
 | API server | Fastify, JSON over HTTPS, request/response schemas in zod shared by client and server (`packages/contracts`) |
-| Domain logic | `packages/domain`: pure TypeScript functions (money, dates, normalization, ID, classification, charity, date basis), no I/O, runs in Vitest in milliseconds |
+| Domain logic | `packages/domain`: pure TypeScript functions (exact money with `bigint`, dates, normalization, ID, classification, category roll-up, charity, date basis), no I/O, runs in Vitest in milliseconds |
 | Database | PostgreSQL, access via Drizzle ORM + plain SQL migrations (ADR 0003) |
 | File parsing | `exceljs` for .xlsx, `csv-parse` for .csv, `iconv-lite` for windows-1255 (ADR 0017) |
-| Auth | own small module: argon2id, TOTP (`otplib`), server-side sessions (ADR 0004) |
+| Auth | Sign in with Google (OpenID Connect, `openid-client`) with a two-account allow-list, own server-side sessions; own password + TOTP kept as the specified alternative (ADR 0004) |
 | Tests | Vitest (unit/integration), Playwright (end-to-end, 3 engines) (ADR 0011) |
-| Delivery | one Docker image: the Node server also serves the built SPA (one deployable) |
+| Delivery | one Docker image: the Node server also serves the built SPA (one deployable); free-first hosting (ADR 0002) |
 
 ## Why
 - One language lets one session change client, server and shared rules together; types shared through contracts catch drift at compile time.
