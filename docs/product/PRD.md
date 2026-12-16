@@ -28,7 +28,7 @@ V1 success criteria:
 ## 3. Scope
 
 ### 3.1 V1 in
-- Providers: banks (Discount, Poalei Agudat Israel) and cards (Cal, Isracard, Max, Amex).
+- Providers: banks (Discount, Poalei Agudat Israel) and cards (Cal, Isracard, Max). Amex is not a provider: not in V1 and not in the foreseeable future (D-071).
 - File-upload intake with per-provider templates; dedupe.
 - Unified ledger with parent/sub categories, ma'aser flag, notes.
 - Keyword rules (income and expense lists), ordered, editable; retroactive correction.
@@ -565,9 +565,9 @@ Entities (structure only):
 
 Sources:
 - Banks: Discount, Poalei Agudat Israel (debit/credit may be split into two columns).
-- Cards: Cal, Isracard, Max, Amex (the transaction date is the purchase date, not the billing date).
+- Cards: Cal, Isracard, Max (the transaction date is the purchase date, not the billing date).
 - Legacy sheets (data, rules, mapping, settings) for the 2026 migration.
-- Sample exports: the owner supplied real sample files for Isracard and Max (they stay outside the repository; only their structure is recorded, with invented examples, in `reference/import-formats.md`); no Amex sample is needed, its template is built and verified at the first real import preview (D-065, Q-078); the other providers as needed. Provider facts: Isracard has the purchase date per row but no billing date per row, the last four card digits only in the preamble (which also holds the holder's name, never to be read or stored) and a voucher number per row; Max has both dates and the last four digits per row, its own category column and no reference. Real exports must never be committed to docs or repositories.
+- Sample exports: the owner supplied real sample files for Isracard and Max (they stay outside the repository; only their structure is recorded, with invented examples, in `reference/import-formats.md`); Amex is not a provider (D-071); the other providers as needed. Provider facts: Isracard has the purchase date per row but no billing date per row, the last four card digits only in the preamble (which also holds the holder's name, never to be read or stored) and a voucher number per row; Max has both dates and the last four digits per row, its own category column and no reference. Real exports must never be committed to docs or repositories.
 
 ## 8. Milestone outline
 
@@ -608,9 +608,9 @@ Open questions live with their owning role, one question in exactly one file: [p
 - Q-072 (recovery targets for backups and restore), Q-073 (sign-in session, transport and throttling requirements) and Q-074 (whole-word option for user rules; legacy payment-app rules on migration) are open with recommendations in `risks-and-questions.md`; Q-051 and Q-043 are narrowed (D-062, D-063).
 - Q-012: exact ID algorithm details; checked against the Isracard and Max samples (D-065), remaining unknowns are verified on the first real import preview; open in the architecture file.
 - Q-042, Q-047, Q-072, Q-073: decided by D-066, D-067, D-068, D-069 (postponed or not in V1, and the sign-in parameters).
-- Q-078: Amex stays a V1 provider although no sample is needed (open, product file).
+- Amex was removed as a provider by the owner (D-071); Q-078 was withdrawn.
 - Q-006: resolved (D-019).
-- Q-007: resolved (D-065): Isracard and Max samples received, Amex needs none.
+- Q-007: resolved (D-065): Isracard and Max samples received; Amex was removed as a provider (D-071).
 - Q-009: resolved (D-018).
 - R-001 export formats change without notice.
 - R-002 ambiguous reference field makes ID unreliable.
@@ -625,6 +625,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-16: Owner decision: the Amex provider is dropped, not in V1 and not in the foreseeable future; removed from the providers list (section 3.1), the card sources (section 7) and the glossary; D-071; Q-078 withdrawn. QA, UX and architecture documents that mention Amex are to be aligned by their owners.
 - 2026-12-16: Owner decisions D-065..D-069 and the Isracard/Max samples: dates are provider-specific text patterns, BR-11 corrected (D-070, supersedes D-010); FR-IMP-03 gains header row, footer stop rule, account identifier location, and the rule that a holder name in a preamble is never read or stored; provider facts in section 7 (details in `reference/import-formats.md`); NFR-AUTH-01 takes the D-069 values; NFR-BAK-01 has no RPO/RTO (D-068); FR-IMP-12 and section 9 updated for D-065; Amex consistency checked and one question added (Q-078). SUPERSEDED: "DD/MM/YYYY for all others" (BR-11, FR-IMP-03).
 - 2026-12-15: Owner gave final approval of the PRD (V1 scope as drafted, including the accepted risk R-009). The PRD, the decision log (every entry formerly `proposed` is now `accepted`, the owner having approved the PRD as a whole including its decisions), the glossary and the risks/questions list are now Status accepted. Q-007 and Q-012 and risks R-001 to R-008 stay open; R-009 stays accepted. No requirement content changed.
 - 2026-12-15: Initial draft (planner session).
