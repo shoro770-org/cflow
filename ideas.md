@@ -8,11 +8,11 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 
 | # | Idea | Added |
 |---|------|-------|
-| 3 | HOOKS: בכל PR להציף את הדברים הקריטיים (אבטחה, שינוי תשתית, תקשורת עם צד שלישי) כדי לדעת על מה להתמקד. אם אין שום דבר קריטי ו-PR הוא שינוי טכני קל, לציין את זה במפורש | 2026-12-16 |
+| 3 | HOOKS: on every PR, surface the critical items (security, infrastructure changes, communication with third parties) so the owner knows where to focus. If nothing critical is found and the PR is a small technical change, say so explicitly. | 2026-12-16 |
 
 ## Release and documentation
 
 | # | Idea | Added |
 |---|------|-------|
-| 1 | סוכן שיוצר וידאו הדרכה לכל גרסה חדשה | 2026-12-16 |
-| 2 | ניהול Journal של שחרור גרסאות (אילו פיצ'רים מרכזיים ותיקוני באגים כל גרסה כוללת) | 2026-12-16 |
+| 1 | An agent that creates a tutorial video for every new release | 2026-12-16 |
+| 2 | A release journal: which key features and bug fixes each version includes | 2026-12-16 |
