@@ -9,21 +9,6 @@ History only. Open questions and risks are in [risks-and-questions.md](risks-and
 Rule: when the coordinator marks a question `RESOLVED <date> (D-NNN)` (or withdrawn, or superseded), it moves the entry here in the same commit, and the main file keeps only the ID in its "Archived IDs" line.
 
 ## Resolved, withdrawn and superseded questions
-- Q-025: RESOLVED 2026-12-16 (owner, relayed by the coordinator): free-first hosting accepted: Render Free web service + Neon Free Postgres, Frankfurt, host-provided address, no custom domain; gates: restore drill and re-reading the providers' terms (Q-064); paid fallback about 7-12 USD per month (ADR 0002).
-- Q-026: RESOLVED 2026-12-16 (ADR 0002, 0014): staging copy with invented data on the free tiers, no cost.
-- Q-027: SUPERSEDED 2026-12-16 by Q-066 (login method).
-- Q-028: RESOLVED 2026-12-16: free encrypted off-site backups to Cloudflare R2; the owner keeps the decryption key on paper and in a password manager (ADR 0008).
-- Q-029: RESOLVED 2026-12-16: no custom domain; the host-provided address is used; no reputable free top-level domain exists (ADR 0002).
-- Q-034: RESOLVED 2026-12-16: rounding superseded by D-044; a negative charity month is allowed, exact, no floor (ADR 0015, vectors C4 to C6).
-- Q-039: RESOLVED 2026-12-16: display option A, as many decimals as needed (minimum 2, maximum 6), nothing hidden (ADR 0015).
-- Q-040: RESOLVED 2026-12-16: installments adopted as in ADR 0019 (purchase date, identity n of N, automatic billing-date effective date for installment rows only); samples per provider still confirm the formats (Q-007).
-- Q-064: RESOLVED 2026-12-16: re-reading the free providers' current terms and recording the date is a gate before the first real file (ADR 0002).
-- Q-065: RESOLVED 2026-12-16: the extra charity percentage accepts at most two decimals (ADR 0015).
-- Q-066: RESOLVED 2026-12-16: Sign in with Google for the two household accounts, Google 2-Step Verification on in both (ADR 0004).
-- Q-067: RESOLVED 2026-12-16: the billing-date effective date for ALL card rows stays off in V1; only installment rows get it automatically (ADR 0019).
-- Q-068: RESOLVED 2026-12-16: rules move to the replacement; reports change retroactively with preview and audit; cancelled categories can be reactivated; never-used categories can be deleted (ADR 0018).
-- Q-069: RESOLVED 2026-12-16: installments behave like any other transaction for charity: the charity period uses the original (purchase) date (D-041); the billing-date effective date affects only cash-flow and date-basis views (ADR 0019).
-- Q-070: RESOLVED 2026-12-16: the adoption step and the owner-run compatibility check are accepted (ADR 0013).
 - Q-001, Q-002, Q-003, Q-008: RESOLVED 2026-12-15 (see D-002, D-016, D-017).
 - Q-004: RESOLVED 2026-12-15 (D-020, FR-IMP-12): deterministic IDs with occurrence numbers; earlier proposed default replaced.
 - Q-005: RESOLVED 2026-12-15 (D-021, FR-IMP-13): undo removes the whole batch after a row-level warning and confirmation; earlier proposed default replaced.
@@ -47,6 +32,21 @@ Rule: when the coordinator marks a question `RESOLVED <date> (D-NNN)` (or withdr
 - Q-035: RESOLVED 2026-12-16 (D-043): an unclassified credit counts provisionally as a refund if its description contains "זיכוי" or it is a card credit, otherwise as income, until classified; a matching rule wins.
 
 Partly resolved questions stay in the main file until fully resolved: Q-012 (the part designed by ADR 0013 and `architecture/id-test-vectors.md`, 2026-12-15) and Q-034 (the rounding part, superseded by D-044, 2026-12-16). Their full history is kept there, unedited.
+- Q-025: RESOLVED 2026-12-16 (D-050): free-first hosting (a free web service and a free PostgreSQL database in Frankfurt) for real data, with two hard gates before the first real file: the restore drill passes and the providers' current free-tier terms are re-read.
+- Q-026: RESOLVED 2026-12-16 (D-060): no separate staging copy in V1.
+- Q-027: SUPERSEDED 2026-12-16 by Q-066 (D-051): login is Sign in with Google.
+- Q-028: RESOLVED 2026-12-16 (D-052): free encrypted daily backups to Cloudflare R2 (Backblaze B2 acceptable); the decryption key on paper and in a password manager.
+- Q-029: RESOLVED 2026-12-16 (D-061): no custom domain in V1; the host-provided address is used.
+- Q-034: RESOLVED 2026-12-16 (D-058): a negative charity month is allowed, exact, with no floor.
+- Q-039: RESOLVED 2026-12-16 (D-053): display option A, as many decimals as needed (minimum 2, maximum 6).
+- Q-040: RESOLVED 2026-12-16 (D-059, ADR 0019): installments are their own transactions; identity includes the installment number; effective date set automatically to the billing date.
+- Q-064: RESOLVED 2026-12-16 (D-050): yes, re-reading the free providers' current terms is a gate before the first real file.
+- Q-065: RESOLVED 2026-12-16 (D-054): the extra percentage has at most two decimals.
+- Q-066: RESOLVED 2026-12-16 (D-051): Sign in with Google, allow-list of the two accounts, Google 2-Step Verification on; own password plus authenticator code stays specified as a fallback.
+- Q-067: RESOLVED 2026-12-16 (D-055): effective date from the billing date for all card rows is off in V1; a per-provider setting is Later.
+- Q-068: RESOLVED 2026-12-16 (D-056): yes to all four (rules retargeted automatically, retroactive reports with preview, reactivation, delete never-used).
+- Q-069: RESOLVED 2026-12-16 (D-059): installments behave exactly like any other non-charity transaction; no special case; charity by the original date.
+- Q-070: RESOLVED 2026-12-16 (D-057): the adoption step and the in-app compatibility check.
 
 ## Disposition of the QA and UX review findings (2026-12-16)
 Resolved by the owner's decisions or fixed as editorial changes in this change set; the rest are the open items in the main file, or existing questions.
@@ -59,3 +59,5 @@ Resolved by the owner's decisions or fixed as editorial changes in this change s
 
 ## Changelog
 - 2026-12-16: Created. Moved the resolved, withdrawn and superseded entries and the QA/UX disposition block out of risks-and-questions.md, unedited, to make the owner's file shorter.
+- 2026-12-16: Added Q-025, Q-027, Q-028, Q-034, Q-039, Q-040 and Q-064..Q-070 (owner decisions on the architecture round 2).
+- 2026-12-16: Added Q-026 and Q-029.
