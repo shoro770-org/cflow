@@ -25,7 +25,12 @@ docs/
     import-formats.md
   milestones/
     Mn-slug.md
-  risks-and-questions.md       open questions and risks (the owner answers here)
+  tracker/
+    SCHEMA.md                  contract for the tracker YAML files
+    questions.yaml             open questions (source of truth)
+    risks.yaml                 risks (source of truth)
+  risks-and-questions.md       GENERATED view of the tracker (never edit by hand)
+  risks-and-questions.html     GENERATED answer page for the owner (never edit by hand)
   risks-and-questions-archive.md   resolved/withdrawn/superseded questions (history)
 ```
 
@@ -41,7 +46,7 @@ docs/
 | Glossary | Hebrew term, transliteration, English meaning, where used | Living |
 | Import-format notes | Per provider, structure only, synthetic samples | Living |
 | Milestone plan | One end-to-end slice: goal, scope, tasks, done criteria, outcome notes | Outcome notes filled after the milestone |
-| Risks and questions | `Q-NNN`, `R-NNN`, each with owner and what it blocks; open items only | Living |
+| Risks and questions | `Q-NNN`, `R-NNN`, each with owner and what it blocks; open items only. Source is YAML in `docs/tracker/` (schema in `tracker/SCHEMA.md`); `risks-and-questions.md` and `.html` are generated views; the owner answers on the HTML page | Living (edit the YAML, regenerate) |
 | Questions archive | Resolved, withdrawn or superseded `Q-NNN` entries, moved unedited, IDs unchanged | Append-only |
 
 ## Where things go
@@ -50,6 +55,11 @@ docs/
 - How / with what we build: ADR, and update the overview.
 - Meaning of a Hebrew term: glossary.
 - Unsure: decision log; promote to an ADR only if it is technical and costly to reverse.
+
+## Generated files
+
+- `docs/risks-and-questions.md` and `docs/risks-and-questions.html` are generated from `docs/tracker/*.yaml` by `python3 scripts/rq.py build`. Never edit them by hand.
+- Add or change an item in the YAML, run `python3 scripts/rq.py build`, and commit the YAML and the regenerated views together. `python3 scripts/rq.py build --check` must pass.
 
 ## Language
 
@@ -87,7 +97,7 @@ Record only final decisions, plus the answer to a critical question when it genu
 
 ## Roles
 
-- **Coordinator**: keeps the index and the risks/questions list current; confirms with the owner that something is final before it becomes accepted.
+- **Coordinator**: keeps the index current and keeps the risks/questions tracker (`docs/tracker/*.yaml`) and its generated views current, applies the owner's answers and archives resolved questions; confirms with the owner that something is final before it becomes accepted.
 - **Planner sessions**: write drafts and propose log entries.
 - **Builder sessions**: read only accepted docs; stop and report if reality diverges (fix the doc first, then the code); after a milestone, fill outcome notes and update the overview and ADRs.
 - **Owner**: has the final say.
@@ -114,6 +124,7 @@ If something sensitive lands in a doc by accident, remove it and treat it as exp
 ### Pre-commit checklist
 
 - [ ] Run `scripts/check-docs-sensitive.sh` (flags 9+ digit sequences and secret-like strings in `docs/`; must print `ok`).
+- [ ] If `docs/tracker/` files changed: `python3 scripts/rq.py check` and `python3 scripts/rq.py build --check` pass (generated views are up to date).
 - [ ] Header block present; changelog line added for living docs.
 - [ ] Matching docs updated for any behavior/structure/format change.
 

@@ -11,7 +11,7 @@ Source: a review of the coordinator session (2026-12-16) that found where messag
 
 1. **One topic, or labeled topics.** Start each topic with its target: `Architect: ...`, `QA: ...`, `UX: ...`, `Coordinator: ...`. A message with several topics is fine if each is labeled and numbered.
 2. **Finish reading, then send one numbered message.** Refer to items by their ID (`Q-056`, `D-043`, "question 32"). If you must send something early, mark it `PARTIAL, do not act yet` and send `FINAL` when done. A later message replaces an earlier one only if it says so.
-3. **Approve by exception, with a list.** Prefer "I approve all the recommended defaults except 3, 7 and 9". Avoid "anything I did not mention is approved". Sessions will echo back the list of what was approved (section B3).
+3. **Approve by exception, with a list.** Prefer "I approve all the recommended defaults except 3, 7 and 9". Avoid "anything I did not mention is approved". The answer page supports this directly ("OK all eligible except ..."; eligible = items marked `bulk_ok`). Sessions will echo back the list of what was approved (section B3).
 4. **Re-read dictated messages once**, especially when they contain decisions. Dictation errors turn into wrong decisions or clarification rounds. If you cannot re-read, mark the message `DICTATED`; sessions will confirm every unusual term before acting.
 5. **Give criteria with open requests.** "Define it yourself" is good for a first draft. For anything after that, say what to compare on and how many open questions you are willing to receive (for example "one comparison table, at most 5 questions").
 6. **Answer in the question file**, not in chat, when there is one. Put the answer in the `Answer` column.
