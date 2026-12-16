@@ -193,11 +193,11 @@ General (follows the general rules in [ux-overview §4/§5.4](ux-overview.md)):
 
 ## 8. Visual rules for money (consistency)
 
-- Amount format: sign, number, currency symbol per locale; currency symbol at the same weight but `text-secondary`.
+- Amount format: sign, exact number (no rounding, D-044; display convention per Q-039), currency symbol per locale; currency symbol at the same weight but `text-secondary`.
 - Zero is shown as `0.00`, never blank, except in matrices where blank is "–".
 - Positive/negative never rely on color alone; income `+`, expense `−`, refund `+` with chip.
 - Large numbers (hero) use `text.display`; no abbreviations like "K" in V1; thousands separators always.
-- Percentages: one decimal at most, `%` symbol after the number in LTR isolate.
+- Percentages: display-only labels (never rounded amounts); `%` after the number in an LTR isolate; the exact figures always sit beside them.
 
 ## 9. Mapping of directions B and C (so they can be tried)
 
@@ -208,3 +208,4 @@ Both need a fresh chart-palette validation and a contrast pass before use.
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

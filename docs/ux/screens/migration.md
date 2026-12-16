@@ -8,12 +8,12 @@ Hebrew name: **העברת היסטוריה** (under ניהול). One-time guided
 
 **Purpose.** Bring the 2026 classified history and the rules/mapping from the legacy sheets into cflow, and prove the figures match.
 
-**PRD coverage.** FR-MIG-01..05 (06 withdrawn), FR-APR-07, FR-DATE-05, D-011, D-012, D-034, FR-DASH-05, R-004.
+**PRD coverage.** FR-MIG-01..05, FR-MIG-07 (owner-run compatibility check), D-048 (06 withdrawn), FR-APR-07, FR-DATE-05, D-011, D-012, D-034, FR-DASH-05, R-004.
 
 The mechanism by which the sheet data reaches the wizard is an Architect decision; this spec assumes the wizard receives it as files or a prepared dataset and shows previews exactly as for imports.
 
-## 1. Wizard (stepper, 4 steps)
-**① הסבר → ② כללים וקטגוריות → ③ תנועות → ④ השוואת סכומים**
+## 1. Wizard (stepper, 5 steps)
+**① הסבר → ② כללים וקטגוריות → ③ תנועות → ④ בדיקת תאימות → ⑤ השוואת סכומים**
 
 ### ① Introduction
 Three short statements:
@@ -29,12 +29,15 @@ Plus: "אפשר להריץ שוב בלי לשכפל נתונים." Primary [לה
 - Primary [להמשיך] (nothing is written yet) or [להעביר כללים וקטגוריות] if the wizard writes per step. **Q-UX-11** (single commit at the end vs per step); proposed: write at the end of step ③ as one action for clarity, with the preview of both.
 
 ### ③ Transactions
-- Preview: count and date range of the source (FR-MIG-01 AC), count classified (arrive approved), count unclassified (arrive unapproved, FR-APR-07), count with notes. No reclassification statement repeated.
+- Preview: count and date range of the source (FR-MIG-01 AC), count classified (arrive approved), count unclassified (arrive unapproved, FR-APR-07), count with notes. Legacy **refunds and internal transfers migrate as rows** like any other transaction (D-048), using the same ID algorithm as imports (D-049: the provider reference is optional and not part of the ID); the preview lists their counts separately ("החזרים 41 · העברות פנימיות 18"). How the sheet represents them is the owner's Q-041 and is recorded in the migration specification before the run; if it is not yet known the step shows "ייצוג החזרים והעברות: ממתין לאישור" and run is disabled. No reclassification statement repeated.
 - A sample table (first 50) with source category and flag as in the sheet.
 - Run button repeats the size: "להעביר 5,230 תנועות". Progress bar with stepwise text during the run (`slot.loading.migration`).
 - On a re-run: "ההעברה כבר בוצעה. נוספו 0 תנועות, 5,230 קיימות." (FR-MIG-05 AC, shown as a success state, not an error).
 
-### ④ Reconciliation (FR-MIG-02)
+### ④ ID compatibility check (owner-run, FR-MIG-07, D-048)
+Before the migration is accepted, the owner runs a check on a few real rows: legacy-sheet rows and the matching rows from a real provider export are run through the app to confirm the **same IDs** and that a later import skips them as duplicates. UX: a step "בדיקת תאימות" with a drop area for the two small samples (held transiently, never stored, FR-IMP-11), per provider where an export exists, and a result per provider: `עבר` / `נכשל` with counts only ("12 מתוך 12 קיבלו אותו מזהה"). No row content is shown or stored beyond the session, and only pass/fail and counts are recorded (FR-MIG-07). The migration is marked accepted only after the check passes for the providers available. Placeholder: the exact flow is confirmed with the Architect.
+
+### ⑤ Reconciliation (FR-MIG-02)
 ```
 השוואה בין הגיליון לבין cflow · תמיד לפי תאריך מקורי  (info: "ההשוואה לא מושפעת מתאריכים אפקטיביים ולא מבחירת בסיס התאריך")
 ✓ הכול תואם: 0 הפרשים                         (success slot.success.reconcile)
@@ -44,6 +47,7 @@ Matrix: קטגוריה × חודש; each cell shows migrated; hover shows source
 Table of differences: קטגוריה | חודש | גיליון | cflow | הפרש
 ```
 - Toggle "תצוגה: הפרשים בלבד | הכול". The matrix and the differences table are data tables (FR-XC-01).
+- The reconciliation lists legacy refunds and internal transfers as their own lines (D-048, FR-MIG-02) and shows exact amounts. Q-041 (how the sheet represents them and whether its totals include transfers and unclassified rows) is shown as a note when open.
 - Download or print of the report is **Later** (export is out of V1 scope); the report stays viewable in the screen.
 - If differences exist: wording points to likely reasons without guessing: "ייתכן שחלק מהתנועות בגיליון לא הועברו, או שהסכומים שונים בגיליון." (R-004) and a link "לראות תנועות בקטגוריה ובחודש", never an automatic fix.
 
@@ -64,3 +68,4 @@ Stepper is status only; each step is a heading; tables standard; the differences
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

@@ -38,7 +38,7 @@ Default visible columns; all are filterable and sortable (FR-XC-01) with the fil
 | ספק / חשבון | provider name + a user-given nickname of the account/card (e.g. "כאל · כרטיס א׳"). Card or account numbers are never displayed in full or in part | list | |
 | קטגוריה | "אב › תת", e.g. "מזון › מכולת"; "לא מסווג" with a "לסיווג" text chip | list (tree, with empty) | click opens the inline picker |
 | דגל מעשר | `מסומן` / `לא מסומן` (flag icon + text) | yes/no | FR-CHR-01 |
-| סכום | signed, end-aligned: expense "−120.00 ₪" (neutral ink), income "+8,000.00 ₪" (positive hue), refund "+40.00 ₪" with the chip "החזר" | number range | amount stored positive; sign is display effect (D-018) |
+| סכום | signed, end-aligned: expense "−120.00 ₪" (neutral ink), income "+8,000.00 ₪" (positive hue), refund "+40.00 ₪" with the chip "החזר" | number range | amount stored exactly and positive, never rounded (D-044); sign is a display effect (D-018); for an unclassified credit the type is provisional and shows the chip "זמני" (D-043) |
 | סוג | הכנסה / הוצאה / החזר (text) | list | hidden by default (derived from the sign); available in the column chooser |
 | מקור סיווג | `לפי כלל #42`, `ידני`, `מועבר`, `אוטומטי: לא מסווג` | list | FR-RUL-05; click on #42 opens the rule |
 | הערות | note text, ellipsis | text | |
@@ -114,3 +114,4 @@ Every column above carries its filter and sort. The hidden computed column "ית
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

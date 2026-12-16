@@ -8,7 +8,7 @@ Approval has no area of its own. It is an action available in four scopes, one s
 
 **Purpose.** Let the household say "this is reviewed and right" cheaply, and then trust that nothing automatic touches it.
 
-**PRD coverage.** FR-APR-01..09, FR-IMP-13, FR-MGT-06, FR-XC-01, NFR-AUD-01, D-027, D-032, D-034, D-035.
+**PRD coverage.** FR-APR-01..09, FR-IMP-13, FR-MGT-06, FR-XC-01, NFR-AUD-01, D-027, D-034, D-035, D-045.
 
 ## 1. The visible state
 - Every transaction list has an "אישור" column: `✓ מאושר` or `○ ממתין` (icon + text), filterable and sortable (FR-APR-01 AC).
@@ -47,10 +47,12 @@ Period approval is by the **original date** (FR-APR-02: "for example a month, by
 - Audited; shows in History.
 
 ## 5. Include-approved: changing approved transactions deliberately (FR-APR-04)
-Not a separate screen. It is the checkbox "לכלול גם תנועות מאושרות" in the impact previews of re-apply rules, re-parent, and category delete/merge. Rules for the UI:
+Not a separate screen. It is the checkbox "לכלול גם תנועות מאושרות" in the impact preview of **re-apply rules** (and any later rule-driven bulk change). Rules for the UI:
 - Off by default every time (never remembered).
 - When turned on, counts and the before/after list include the approved transactions that would change, labelled `מאושרת`; a sentence "הן יישארו מאושרות והשינוי יתועד"; and the primary button becomes the level 3 red variant requiring the tick box.
 - Cancelling leaves everything unchanged.
+- Not used for **re-parenting a sub category**: that always applies to all transactions, approved included (D-045, FR-CAT-02), with an impact preview but no option.
+- Category removal and renaming are pending redesign (D-046); whether they ever need this option is part of that design.
 
 ## 6. Direct edit of one approved transaction (FR-APR-06, D-035)
 Editing category, flag, notes or effective date of an approved transaction is allowed. The drawer shows the banner "תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת." Save keeps it approved; the History tab shows the previous values. No extra dialog (level 1) since it is already an explicit act on one row.
@@ -75,3 +77,4 @@ Editing category, flag, notes or effective date of an approved transaction is al
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

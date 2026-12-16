@@ -61,7 +61,7 @@ Placed in the page header of Overview, Transactions, Charity and Cash flow.
 
 ## 3. Impact preview (the one pattern for multi-row and global changes)
 
-Used by: re-apply rules, rule edit follow-up, re-parent a sub category, include approved, approve/unapprove many, undo import, extra percentage, migration run, delete-with-reassign.
+Used by: re-apply rules, rule edit follow-up, re-parent a sub category (all transactions, D-045), include approved (rules only), approve/unapprove many, undo import, extra percentage, migration run, delete-with-reassign.
 
 Layout (modal dialog, wide):
 1. **Title** with the verb and scope: "החלת כללים על 340 תנועות".
@@ -81,8 +81,8 @@ Severity: "level 3" variant adds a tick box that states the consequence in one s
 |---|---|---|---|
 | 0 | harmless, reversible | none | sort, filter, density, open drawer |
 | 1 | single-row data edit | applies instantly, **undo toast** (10 s), audit entry | category, flag, note, effective date, approve, unapprove (single) |
-| 2 | multiple rows, or a setting with limited reach | impact preview + one confirm | approve selection or month, re-apply rules, re-parent without approved, reorder rules (after save, offers re-apply) |
-| 3 | destructive or touches approved/past figures | impact preview + tick box + red button | undo import, delete category/rule with usage, include approved, extra percentage, migration re-run |
+| 2 | multiple rows, or a setting with limited reach | impact preview + one confirm | approve selection or month, re-apply rules, re-parent a sub category (applies to all, D-045), reorder rules (after save, offers re-apply) |
+| 3 | destructive or touches approved/past figures | impact preview + tick box + red button | undo import, delete a rule with usage (category delete is pending, D-046), include approved, extra percentage, migration re-run |
 
 "Undo toast" (level 1) restores the previous values from the audit trail and is itself audited. It is a **Proposal** (needs a restore action in the build). Without it, level 1 falls back to the history tab in the drawer, which shows "previous value" with a "להחזיר" link per change.
 
@@ -122,10 +122,10 @@ Provenance label vocabulary used in lists: `לפי כלל #42`, `ידני`, `מ�
 | Situation | Message (he) | Gloss |
 |---|---|---|
 | Approve an unclassified row (refused, FR-APR-01) | "אי אפשר לאשר תנועה שלא סווגה. כדאי לסווג אותה קודם." | Cannot approve an unclassified transaction. Classify it first. |
-| Delete a reserved category (FR-CAT-03) | "הקטגוריה ׳לא מסווג׳ היא קטגוריה קבועה של המערכת ואי אפשר למחוק אותה." | Reserved category; cannot be deleted. |
+| Delete a reserved category (FR-CAT-03; other category delete/rename pending, D-046) | "הקטגוריה ׳לא מסווג׳ היא קטגוריה קבועה של המערכת ואי אפשר למחוק אותה." | Reserved category; cannot be deleted. |
 | Unsupported file type (FR-IMP-01) | "אפשר לייבא רק קבצי xlsx או csv. לא בוצע שום שינוי בנתונים." | Only xlsx or csv; no data was changed. |
 | Empty keyword (FR-RUL-03) | "יש להזין מילת מפתח." | A keyword is required. |
-| Category in use (FR-CAT-05) | "הקטגוריה בשימוש ב-120 תנועות וב-4 כללים. לפני המחיקה צריך להעביר אותם לקטגוריה אחרת." | In use by 120 transactions and 4 rules. Reassign them first. |
+| Category in use (FR-CAT-05) | PENDING: the earlier "reassign first" message is withdrawn (D-046); text to be defined with the Architect's redesign | |
 | Approved row edit (FR-APR-06) | "תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת." | Approved. The change will be recorded and it stays approved. |
 | Duplicate skipped (FR-IMP-06) | "38 תנועות כבר קיימות ודולגו. התנועות הקיימות לא שונו." | Existing transactions were not touched. |
 | Stale preview | "הנתונים השתנו מאז שנפתחה התצוגה המקדימה. יש לרענן אותה לפני ההחלה." | Data changed; refresh preview before applying. |
@@ -158,3 +158,4 @@ Global: `/` search, `?` shortcuts, `Esc` close. Lists: `↑↓` focus, `Space` s
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

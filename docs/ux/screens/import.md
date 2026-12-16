@@ -39,7 +39,7 @@ A page-wide banner: "זו תצוגה מקדימה. עדיין לא נשמר דב
 סיכום      [ 212 חדשות ]   [ 38 כפולות (ידולגו) ]   [ 2 לא נקראו ]
 קובץ       טווח תאריכים: 01.11.2026 עד 30.11.2026 · תאריך ייצוא: 01.12.2026 08:14 (אם ידוע)
 סיווג צפוי 190 לפי כללים · 22 יישארו לא מסווגות (מתוכן 7 ביט/פייבוקס)
-אשראי      9 זיכויים יירשמו כהחזרים (FR-IMP-14)
+אשראי      9 זיכויים נספרים זמנית כהחזרים עד שיסווגו (FR-IMP-14, D-043)
 הערות      "טווח התאריכים חופף לייבוא מ-14.11" · "בין הייבוא הקודם של ספק זה (עד 31.10) לבין הקובץ אין פער"
 טבלה       [חדשות | כפולות | לא נקראו]  tabs, each a data table
 ```
@@ -48,6 +48,9 @@ A page-wide banner: "זו תצוגה מקדימה. עדיין לא נשמר דב
 - **כפולות**: rows that already exist; per row the matching existing transaction (date, description, amount, its category) and a link to it (FR-IMP-06 AC). Statement: "אלה כבר קיימות ולא ישונו: הסיווג, הדגל, ההערות, התאריך האפקטיבי והאישור שלהן נשארים." (FR-IMP-06 ACs).
 - **לא נקראו**: row number and reason, e.g. "שורה 57: תאריך לא תקין", "שורה 61: סכום חסר" (FR-IMP-09). No file name in these messages. The valid rows are still importable after confirmation.
 - "סיווג צפוי" and "טווח/חפיפה" are computed from the parsed rows and existing data; they are informational (**Proposal**: derived, no new data stored). The date-range and overlap notes help catch "wrong month" mistakes before commit (J-C).
+- **Credits (D-043)**: a credit is income or a refund according to the KIND of the category it lands in; a matching rule decides (income list, then expense list). A credit that matches no rule is "לא מסווג" and is counted **provisionally** (as a refund if the description has the wording "זיכוי" or it is a card credit, otherwise as income) until classified. The preview says so in one line, and the "חדשות" table shows such rows with a "זמני" text chip next to the amount type.
+- **Card dates (D-047)**: for a card file the date shown and stored is the **purchase date**, never the billing date; the preview column header says "תאריך קנייה" for card providers.
+- **Installments: PENDING (Q-040).** How installment lines appear in a preview (each installment its own transaction, with the installment number, effective date set automatically to the billing date) is not finalized and waits for the card samples. No UI is designed now; leave a placeholder row type "תשלום" in the table design.
 - **Identical-row groups**: when the file contains rows that look exactly alike (same date, amount and description), the preview lists them as "קבוצות של שורות זהות" with the count per group and the sentence "שורות זהות נחשבות לתנועות נפרדות. אם הקובץ נחתך באמצע יום, ייתכן שחלקן חסרות." (FR-IMP-12, R-007). Informational, never blocking.
 - Warnings (non-blocking, text with icon): file range far from the provider's latest import; zero new rows ("הקובץ לא מוסיף תנועות חדשות. כנראה יובא כבר."); all rows unparseable (blocking: the confirm button is replaced by "לא ניתן לייבא").
 - Actions: [ביטול] (secondary, discards the file, ledger unchanged) and primary **[לייבא 212 תנועות]**. Back to ① keeps the provider and re-parses when changed ("ספק שונה, הקובץ נקרא מחדש").
@@ -100,3 +103,4 @@ A page-wide banner: "זו תצוגה מקדימה. עדיין לא נשמר דב
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
+- 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
