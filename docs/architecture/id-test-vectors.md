@@ -1,6 +1,6 @@
 # Transaction ID test vectors (ID v1)
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
 Companion of ADR 0013. All data is invented. The expected IDs were computed with an
@@ -55,6 +55,12 @@ Let X be a row content (any), written X{k} for its occurrence k.
 | S8 | X1 with effective date changed | X | 0, existing record untouched | FR-DATE-03 |
 | S9 | X1 (csv import) | the same transaction from an xlsx file with a numeric amount `123.5` instead of `"123.50"` | 0 | csv and xlsx give one ID |
 | S10 | X1 | X with a different provider reference value, reference_mode check | 0, plus a "possible changed row" note in the report | ADR 0013 reference handling |
+| S11 | a legacy row (identity_status legacy) equal to an export row after normalization | the export row | 0 (duplicate by ID) | D-048 |
+| S12 | a legacy row whose description has a prefix added by the old script | the export row | 0 inserted; 1 adoption proposed; after confirmation the legacy row is re-keyed to the export ID and the next re-import of the same file adds 0 | ADR 0013 adoption |
+| S13 | as S12 but the user rejects the adoption | the export row | 1 new row, the legacy row stays legacy | ADR 0013 adoption |
+| S14 | two identical legacy rows and an export with two identical rows, differing description prefix | the file | 2 adoptions paired in occurrence order; no row inserted | ADR 0013 adoption |
+| S15 | export amount `12.345` (three decimals) | the file | the row is unparseable (`amount_precision`), nothing rounded | D-044 |
+| S16 | card installment rows 2/12 and 3/12 of one deal with equal date, amount, description | two monthly files | 2 transactions (V11 and V12), re-import of either file adds 0 | ADR 0019 |
 
 ## C. Fixture file for builders
 

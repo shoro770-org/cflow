@@ -1,6 +1,6 @@
 # 0006 Privacy of uploaded files and sensitive data at rest and in logs
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
 ## Context
@@ -10,7 +10,7 @@ FR-IMP-05, FR-IMP-10, FR-IMP-11, NFR-SEC-03, D-019: uploaded files are never ret
 ### Upload handling
 1. The upload endpoint reads the multipart body into memory with hard limits (default 10 MB, 20,000 rows, 30 s parse timeout). It never writes the body to disk: no temporary files, no disk-spooling middleware (a test inspects the temp directory and the database after success, failure, cancel and timeout).
 2. The type is checked by content signature (xlsx = zip with expected parts; csv = text), not only by extension. Parsing runs in a worker thread with memory and time limits, because spreadsheets are untrusted input.
-3. As soon as parsing finishes the original bytes are dropped. What is kept for the preview step is the parsed rows in a server-memory staging area (Map) keyed by a random token bound to the user; TTL 15 minutes; cleared on confirm, cancel, expiry, restart and logout. It is never written to disk, database, backup or log. A deploy or restart during a preview loses the staging; the user uploads again (accepted).
+3. As soon as parsing finishes the original bytes are dropped. What is kept for the preview step is the parsed rows in a server-memory staging area (Map) keyed by a random token bound to the user; TTL 15 minutes; cleared on confirm, cancel, expiry, restart and logout. It is never written to disk, database, backup or log. A deploy, restart or free-tier spin-down during a preview loses the staging; the user uploads again (accepted). On the free host (ADR 0002) the service sleeps after 15 idle minutes, which is longer than the 15-minute staging time to live, so staging never outlives the process.
 4. Commit re-validates the staged rows, computes IDs, dedupes and writes everything in one database transaction. Nothing is written before the explicit confirmation.
 5. The file name is stored only in the import batch record. It is held in a variable only for that purpose and is excluded from logs, error messages, audit `details`, metrics and diagnostics.
 
