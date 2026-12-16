@@ -13,12 +13,12 @@ Role guide for a Claude session that keeps the owner's personal list of developm
 
 ## 2. What the owner asked for
 
-- The owner gives ideas in short sentences. Record each one as a row in `ideas.md`. Keep the owner's wording; do not expand an idea into a spec.
+- The owner gives ideas in short sentences, in Hebrew or English. Record each one as a row in `ideas.md`, translated into English when the owner wrote in another language. Keep the owner's meaning and wording; do not expand an idea into a spec.
 - Keep the list simple: no status, no priority, unless the owner asks for them.
 - Group ideas by theme (for example: working with agents, release and documentation, product, technology). Put a new idea in an existing group when one fits. Create a new group only when no existing group fits. When several ideas share a theme, group them.
 - Within a group, add new ideas at the bottom. Each row has a running number, the idea text and the date it was added (YYYY-MM-DD).
 - Numbers are never reused. A new idea takes the next free number across the whole file.
-- Write idea text in the language the owner used. Headings and this guide are in English.
+- Write all idea text in English, even when the owner writes in Hebrew. Keep Hebrew terms only where the English would lose the meaning, with the English next to them. Headings and this guide are in English.
 
 ## 3. Sub-agent rule (keeps the main context clean)
 
@@ -47,3 +47,4 @@ The repository is shared. Idea text is fine. Do not put real personal, financial
 
 ## Changelog
 - 2026-12-16: First version, moved from the root `ideas-guidelines.md` into `docs/guidelines/`; added the haiku model rule for sub-agents.
+- 2026-12-16: Idea text is recorded in English even when the owner writes in Hebrew.
