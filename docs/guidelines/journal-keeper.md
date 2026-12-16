@@ -9,6 +9,7 @@ Role guide for the **Journal Keeper** session: a Claude session that records the
 
 - The journal is `docs/journal.md`. It is personal to the owner and is not a source of truth for builders or for product decisions.
 - This guide is the only document of this role.
+- **Model: always Haiku.** The Journal Keeper always runs on the Haiku model: the session is opened on Haiku, and any sub-agent it starts uses `model: "haiku"`. Do not switch to another model unless the owner explicitly asks.
 - The owner starts the work ("add an entry"); the keeper does not add entries on its own.
 
 ## 2. Entry format
@@ -46,3 +47,4 @@ The repository is shared. Do not put credentials, account or card numbers, IDs, 
 
 ## Changelog
 - 2026-12-16: First version (role named Journal Keeper).
+- 2026-12-16: The role always works with the Haiku model.
