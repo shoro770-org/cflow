@@ -530,6 +530,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: before the first real file, the providers' current free-tier terms, privacy policy and data-processing terms have been re-read and the date recorded.
   - AC: no real file is imported while either gate is not recorded as passed.
   - AC: V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061).
+  - AC: a new version goes to production only when the owner presses the deploy button (automatic deploy is off), followed by a short acceptance checklist; with no staging copy this is the release safeguard (D-064).
 - **NFR-AUTH-01 Sign-in.** Access is by Sign in with Google, limited to an allow-list of the two household Google accounts; cflow stores no passwords. The owner turns on Google 2-Step Verification on both accounts. A fallback of own passwords plus an authenticator-app code stays specified in the architecture and is not built unless needed (D-051).
   - AC: a Google account that is not on the allow-list gets a "not authorized" page and no data.
   - AC: adding or removing an allow-listed account is an audited action.
@@ -597,7 +598,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 - Q-020: resolved (D-034).
 - Q-021: resolved (D-035).
 - Q-025, Q-026, Q-028, Q-029, Q-034, Q-039, Q-040, Q-064..Q-070: resolved in the 2026-12-16 owner decisions on the architecture round 2 (D-050..D-061).
-- Q-072 (recovery targets for backups and restore), Q-073 (sign-in session, transport and throttling requirements) and Q-074 (whole-word option for user rules; legacy payment-app rules on migration) are open with recommendations in `risks-and-questions.md`; Q-051 and Q-043 are narrowed (D-062, D-063).
+- Q-072 (recovery targets for backups and restore) and Q-073 (sign-in session, transport and throttling requirements) are open in [architecture/open-questions.md](../architecture/open-questions.md); Q-074 (whole-word option for user rules; legacy payment-app rules on migration) is open in [product/open-questions.md](open-questions.md); Q-051 (label and protection of the payment-app rule) and Q-043 (charity chart and widget versus filters) are narrowed by D-062 and D-063 and live in their owners' files.
 - Q-012 exact ID algorithm and reliable provider fields (design item, now partly designed in ADR 0013; depends on Q-007; trimmed or anonymized sample exports will be requested from the owner in the architecture phase).
 - Q-006: resolved (D-019).
 - Q-007 missing sample files (Isracard, Amex, Max) block those templates only.
@@ -615,6 +616,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-16: Sync with main after the per-role questions model and the merged decisions: section 9 pointers fixed (Q-072, Q-073, Q-074, Q-043, Q-051 now in their owners' files; the central file no longer exists); NFR-HOST-01 carries D-064 (production deploys only on the owner's deploy button). No requirement content otherwise changed; PRD, glossary and decision log checked against the open-question files and the archived answers.
 - 2026-12-15: Owner gave final approval of the PRD (V1 scope as drafted, including the accepted risk R-009). The PRD, the decision log (every entry formerly `proposed` is now `accepted`, the owner having approved the PRD as a whole including its decisions), the glossary and the risks/questions list are now Status accepted. Q-007 and Q-012 and risks R-001 to R-008 stay open; R-009 stays accepted. No requirement content changed.
 - 2026-12-15: Initial draft (planner session).
 - 2026-12-15: Owner answers: extra = 10% additional to ma'aser (total 20%); FR-CHR-02/03 figures fixed. SUPERSEDED: FR-CHR-04 "ma'aser and extra shown separately" wording (now one total donated, one remaining) and FR-CHR-06 allocation (withdrawn, ID retained). Added FR-CHR-10 (cumulative carry-over), FR-CHR-08 calendar year, BR-16/17/18, FR-CAT-04 internal-transfer rationale, D-016/D-017.
