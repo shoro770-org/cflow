@@ -1,7 +1,7 @@
 # cflow test strategy
 
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: QA lead
 
 The owner's requirement is that we must be SURE the product is correct. cflow handles a family's money and a charity (ma'aser) calculation, so the strategy ranks financial correctness, data integrity and privacy above everything else. This strategy is technology-neutral: it states what must be proven and how results are reported. The Architect's ADR 0011 chooses the tools and is consistent with it.
@@ -132,8 +132,8 @@ Data rules (details in `test-data.md` section 1): synthetic only in the reposito
 
 - **QA lead:** owns this strategy, the case files, fixtures, traceability and acceptance plan; reviews PRD and architecture changes for testability; decides case priority; runs exploratory sessions and mutation checks; reports gaps and decisions needed to the parent.
 - **Builder sessions:** implement tests from the case files, run and report them (section 8).
-- **Architect:** chooses tools and mechanisms (ADR 0011), publishes the column and action registries and the ID vectors; resolves the open design items marked in `prd-review.md`.
-- **Owner:** decides the open questions (prd-review.md section 5), runs the real-data steps, signs the acceptance.
+- **Architect:** chooses tools and mechanisms (ADR 0011), publishes the column and action registries and the ID vectors; resolves the open design items listed in [../architecture/open-questions.md](../architecture/open-questions.md).
+- **Owner:** decides the open questions (each in the open-questions file of the owning role: [architecture](../architecture/open-questions.md), [product](../product/open-questions.md), [QA](open-questions.md), [UX](../ux/open-questions.md)), runs the real-data steps, signs the acceptance.
 - **Parent/coordinator:** keeps the index, relays decisions, decides when a `[PROPOSED]` case becomes firm.
 
 ## 12 Limits of this strategy
@@ -143,4 +143,5 @@ Testing with synthetic data cannot prove behavior on the real providers' files u
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
+- 2026-12-16: Open-item references now point to the per-role open-questions files (decentralized questions model).
 - 2026-12-16: No staging copy (D-060, ADR 0014): environments are Local, CI (with the production-like job) and Production.

@@ -52,7 +52,7 @@ Not a separate screen. It is the checkbox "לכלול גם תנועות מאוש
 - When turned on, counts and the before/after list include the approved transactions that would change, labelled `מאושרת`; a sentence "הן יישארו מאושרות והשינוי יתועד"; and the primary button becomes the level 3 red variant requiring the tick box.
 - Cancelling leaves everything unchanged.
 - Not used for **re-parenting a sub category**: that always applies to all transactions, approved included (D-045, FR-CAT-02), with an impact preview but no option.
-- Category removal and renaming are pending redesign (D-046); whether they ever need this option is part of that design.
+- Category cancel, delete and rename are decided (D-056, ADR 0018); the cancel dialog is not yet specified by UX, so whether it needs this option is part of that spec.
 
 ## 6. Direct edit of one approved transaction (FR-APR-06, D-035)
 Editing category, flag, notes or effective date of an approved transaction is allowed. The drawer shows the banner "תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת." Save keeps it approved; the History tab shows the previous values. No extra dialog (level 1) since it is already an explicit act on one row.

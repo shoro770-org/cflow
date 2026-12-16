@@ -1,202 +1,144 @@
-# UX open questions and PRD issues
+# UX open questions
 
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: UX designer
 
-Part A: questions for the owner, in plain language, each with options and a recommendation (IDs `Q-UX-nn`, referenced from the screen specs). Part B: places where the accepted PRD was hard to use, ambiguous or in tension, each with a proposed fix (IDs `P-nn`). Nothing here changes the PRD; the coordinator decides what to move into the PRD, the decision log or `risks-and-questions.md`.
+Waiting for owner: 16
 
-## Status after the owner decisions of 2026-12-16
+**How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
-The owner's decisions in PRD PR #2 (D-043..D-049) and the PRD session's disposition (`docs/risks-and-questions.md`) were applied to the UX documents. All other owner questions below stay **OPEN**; none was answered and none became a decision.
+| ID | Question | Recommended default | Blocks | Details | Answer |
+|----|----------|---------------------|--------|---------|--------|
+| Q-UX-01 | Which visual style? | **A**. It feels like a well-kept household ledger, stays professional, and leaves room for the future funny character. | UX screen specs | [Q-UX-01](#q-ux-01) | |
+| Q-UX-02 | Approve automatically while classifying? | yes, on by default with the switch, and the toast says "סווג ואושר" so it is never hidden. | UX screen specs | [Q-UX-02](#q-ux-02) | |
+| Q-UX-03 | The ma'aser flag when classifying by hand? | "same as last time", clearly displayed. If mistakes show up in the charity figures, switch to forcing a choice. | UX screen specs | [Q-UX-03](#q-ux-03) | |
+| Q-UX-04 | "Undo the last change" button? | yes. It removes most of the fear of touching approved data. | -; depends on Q-048 (product/open-questions.md) | [Q-UX-04](#q-ux-04) | |
+| Q-UX-06 | Which way do charts run in Hebrew? | right to left, mirrored automatically if English is added. | UX screen specs | [Q-UX-06](#q-ux-06) | |
+| Q-UX-07 | Where does a new rule go in the list? | ask, with the preview, defaulting to the top. A new rule usually exists because the existing ones were not specific enough. | UX screen specs | [Q-UX-07](#q-ux-07) | |
+| Q-UX-08 | Names for the two users? | whatever each person types in their own profile, shown with a small colored initial circle plus the text. | UX screen specs | [Q-UX-08](#q-ux-08) | |
+| Q-UX-10 | Import several files at once? | one at a time in V1, a multi-file queue as the first improvement after V1. The summary on the Overview already shows which accounts are still missing. | UX screen specs | [Q-UX-10](#q-ux-10) | |
+| Q-UX-11 | Migration: save in one step or per step? | one save at the end; easier to explain and re-run. | UX screen specs | [Q-UX-11](#q-ux-11) | |
+| Q-UX-12 | Two rules with exactly the same keyword? | refuse. The second one can never apply anyway. | UX screen specs | [Q-UX-12](#q-ux-12) | |
+| Q-UX-13 | Can the permanent categories be renamed? | no in V1 (the product's texts refer to them by name); revisit with the English version. | UX screen specs | [Q-UX-13](#q-ux-13) | |
+| Q-UX-15 | Dark mode? | include both; the design is done and it costs little if built with role-based colors from the start. | UX screen specs | [Q-UX-15](#q-ux-15) | |
+| Q-UX-16 | How much "next step" guidance on the Overview? | show it. It is the answer to "what should I do now". | UX screen specs | [Q-UX-16](#q-ux-16) | |
+| Q-043 (incl. Q-UX-09) | Charity chart (c) and widget versus filters; chart (b) context months; custom range spanning several calendar years (QR-10, P-08, Q-UX-09). The widget on a custom range is decided (D-063) | Original date, not narrowed by filters; visible label; 6 context months for chart (b); a range spanning years shows the year of its end date, labelled | - | [Q-043](#q-043) | |
+| Q-053 | Overlapping filters and mixed totals (QR-21) | Separate filters for category state and classification source; show income, net expenses and net separately | - | [Q-053](#q-053) | |
+| Q-063 (incl. Q-UX-14) | "Flags" versus one ma'aser flag (P-13, Q-UX-14) | Only the ma'aser flag in V1 | Q-UX-14 | [Q-063](#q-063) | |
 
-| Item | Status |
-|---|---|
-| Q-UX-05 (sub-category under two parents) | **Closed, obsolete**: D-045 makes re-parent apply to all transactions, approved included; no split parents; re-parent keeps an impact preview |
-| P-01 | **Resolved by D-045** |
-| P-02 (delete a used category vs approved protection) | **Under redesign** (D-046, FR-CAT-05 placeholder; UX screens marked pending) |
-| P-10 (income vs refund when classifying a credit) | **Resolved by D-043** (kind of the category decides; unmatched credit is unclassified with "זיכוי" as a provisional hint) |
-| P-03, P-05, P-06, P-09, P-14, P-15 | **Fixed editorially in the PRD** (FR-RUL-11, FR-XC-01, FR-APR-02, FR-SET-06, FR-XC-02) |
-| P-04 (accounts), P-07 (bit/paybox rule), P-08 (chart b context months), P-11 (migration input), P-12 (restore previous value), P-13 (flags) | **Open as PRD questions** with proposed defaults: Q-056, Q-051, Q-043, Q-058, Q-048, Q-063 |
-| Q-UX-04 (undo toast) | stays open; depends on the restore action (Q-048) |
-| Q-UX-09 (one-month chart context) | stays open; PRD side is Q-043 |
-| Q-UX-14 (flags) | stays open; PRD side is Q-063 |
-| Q-UX-01..04, 06..08, 10..13, 15, 16 | **Open** for the owner |
+## Details
 
-New UX-side consequences of the decisions (not owner questions, listed for the record): amounts are never rounded and the display convention is the Architect's open item Q-039 (UX default: exact value, two decimals only when the value has no more); category rename/delete/merge screens are placeholders until the redesign (D-046); installments (Q-040) are pending; the migration wizard gained an owner-run ID compatibility check (FR-MIG-07, D-048); card dates are purchase dates (D-047).
+Context for the rows above. Answer in the table, not here.
 
-## Part A. Questions for the owner
-
-### Q-UX-01 Which visual style?
+### Q-UX-01
 Three looks are described in [visual-direction.md](visual-direction.md) and the wireframes use the first.
 - **A. Calm Paper**: warm off-white, deep teal, calm and trustworthy.
 - **B. Clear Ledger**: cool grays and blue, dense, like a banking tool.
 - **C. Friendly Pop**: colorful and rounded, playful.
 Recommendation: **A**. It feels like a well-kept household ledger, stays professional, and leaves room for the future funny character.
 
-### Q-UX-02 Approve automatically while classifying?
+### Q-UX-02
 In "To classify", when you give a transaction a category you have just looked at it. Should that also mark it as approved?
 - **Yes, on by default, with a switch to turn it off** (fewer clicks; approval is still recorded separately).
 - **No, always two steps** (classify now, approve later in bulk).
 - **Ask once and remember.**
 Recommendation: yes, on by default with the switch, and the toast says "סווג ואושר" so it is never hidden.
 
-### Q-UX-03 The ma'aser flag when classifying by hand
+### Q-UX-03
 The flag changes the charity base, and it is deliberately different from rule to rule. When classifying by hand, what should the flag start as?
 - **Same as last time in that category**, always visible, one key to flip (fast).
 - **Always off until chosen** (slower, safest for the charity numbers).
 - **Force a choice on every row** (slowest).
 Recommendation: "same as last time", clearly displayed. If mistakes show up in the charity figures, switch to forcing a choice.
 
-### Q-UX-04 "Undo the last change" button
+### Q-UX-04
 After changing one transaction (category, flag, note, date, approval) a small message could offer "ביטול פעולה" for 10 seconds. Everything is recorded anyway, so this is only a quicker way back. It needs a "restore previous value" action in the build.
 - **Yes, include in V1.**
 - **Later; for now use the History tab to restore manually.**
 Recommendation: yes. It removes most of the fear of touching approved data.
 
-### Q-UX-05 (closed 2026-12-16, resolved by D-045)
-Was: a sub-category left under two parents after re-parenting. The owner decided (D-045) that re-parenting always applies to all transactions, approved ones included, so there are no split parents and the question disappears. The UX keeps an impact preview for re-parenting (how many transactions and which totals move) but no "include approved" prompt.
-
-### Q-UX-06 Which way do charts run in Hebrew?
+### Q-UX-06
 - **Right to left**: January at the right, like the table next to it and like reading Hebrew.
 - **Left to right** like most charts you may have seen.
 Recommendation: right to left, mirrored automatically if English is added.
 
-### Q-UX-07 Where does a new rule go in the list?
+### Q-UX-07
 Order matters (first match wins).
 - **Top of its list**: a new, specific rule wins (but may override older general rules).
 - **Bottom of its list**: safe, but the new rule may never fire.
 - **Ask every time with a preview** ("it would change 14 transactions").
 Recommendation: ask, with the preview, defaulting to the top. A new rule usually exists because the existing ones were not specific enough.
 
-### Q-UX-08 Names for the two users
+### Q-UX-08
 Changes are recorded with who made them. The two people need display names inside the app (docs and tests will only say owner and spouse). Options: first name, a nickname, or initials. Recommendation: whatever each person types in their own profile, shown with a small colored initial circle plus the text.
 
-### Q-UX-09 One month selected: what does the monthly chart show?
-"Income vs expenses per month" with a single month would be just two bars.
-- **Show that month and the 5 before it** (labelled "6 חודשים אחרונים") for context.
-- **Show strictly the selected period** (one pair of bars).
-Recommendation: the 6 months for context; the table below still follows the selected period only.
-
-### Q-UX-10 Import several files at once?
+### Q-UX-10
 Each month there are up to six files (two banks, four cards).
 - **One file at a time in V1** (simple, the preview stays clear).
 - **Drop all files together, then go through the previews one by one** (faster monthly routine).
 Recommendation: one at a time in V1, a multi-file queue as the first improvement after V1. The summary on the Overview already shows which accounts are still missing.
 
-### Q-UX-11 Migration: save in one step or per step?
+### Q-UX-11
 - **One save at the end**, after previewing rules, categories and history together.
 - **Save after each step** (rules first, then history).
 Recommendation: one save at the end; easier to explain and re-run.
 
-### Q-UX-12 Two rules with exactly the same keyword
+### Q-UX-12
 Migration removes exact duplicates. Should the app also refuse to create new ones?
 - **Refuse, and link to the existing rule.**
 - **Allow but warn.**
 Recommendation: refuse. The second one can never apply anyway.
 
-### Q-UX-13 Can the permanent categories be renamed?
+### Q-UX-13
 "לא מסווג", "העברה פנימית" and "צדקה" cannot be deleted. May they be renamed (for example "צדקה" to "תרומות")?
 - **Allow rename, label stays tied to its function.**
 - **No, fixed names.**
 Recommendation: no in V1 (the product's texts refer to them by name); revisit with the English version.
 
-### Q-UX-14 "Flags" in settings
-Your brief lists "flags" in settings. The PRD has one flag (ma'aser). Is anything else planned (for example a "tax-relevant" or "review later" flag)?
-- **Only ma'aser in V1**: the Settings section just explains it and links to the rules that use it (as designed).
-- **A list of flags you can manage** (more design needed).
-Recommendation: only ma'aser in V1; design the list when a second flag is needed.
-
-### Q-UX-15 Dark mode
+### Q-UX-15
 - **Light and dark, following the computer's setting, with a switch** (designed).
 - **Light only in V1.**
 Recommendation: include both; the design is done and it costs little if built with role-based colors from the start.
 
-### Q-UX-16 How much "next step" guidance on the Overview?
+### Q-UX-16
 The "month routine" strip (imported up to which date per account, how many to classify, how many to approve, charity left) is derived from existing data and adds no new concept.
 - **Show it at the top (designed).**
 - **Hide it, only the numbers and charts.**
 Recommendation: show it. It is the answer to "what should I do now".
 
-## Part B. PRD issues found
+### Q-043
+PARTLY RESOLVED 2026-12-16: the widget is shown on a custom date range with the containing month or year and a label (D-063); what remains is below.
 
-Each item: where, what, why it matters for the experience, proposed fix.
+(QR-10, P-08, Q-UX-09, OQ-8): The charity widget and chart (c) versus dashboard filters, custom range and chart (b) context months. PROPOSED DEFAULT: the widget and chart (c) always use the original date, are not narrowed by the dashboard filters, and show the month or year containing the selected period with a visible label; chart (b) may show 6 months of context while the table follows the selected period.
 
-### P-01 Split parent after re-parenting (FR-APR-03, D-032)
-**Status 2026-12-16: RESOLVED by D-045 (re-parent applies to all, no split parents).**
+QA finding QR-10 (S2) Charity widget and chart (c) versus filters, custom range and date basis
 
-Approved transactions keep the old parent while unapproved ones follow the new one, so one sub-category can appear under two parents in totals. Technically consistent but confusing in the Overview and reports. Proposed fix: keep the rule; add to the requirement that the UI must flag a split sub-category and offer the preview-based "include approved" step at the moment of the move (see Q-UX-05). Add an AC: "a sub-category whose transactions sit under more than one parent is visibly marked in categories and in the Overview table".
+- **Where:** FR-DASH-07, FR-DASH-09 AC#1/#2 ("every chart value equals the corresponding table total for the same filters and date basis"; "charts respond to the dashboard filters and the date basis"), FR-CHR-08 (period = month or calendar year), FR-DATE-06 (charity uses original date).
+- **Problems:** chart (c) must use the original date and must not be filtered by category/provider (or the required amount becomes meaningless) - this contradicts the literal AC. The dashboard period may be a custom range but the charity period is a month or a year.
+- **Fix:** amend FR-DASH-09 ACs: "chart (c) and the charity widget always use the original date and are not narrowed by the dashboard filters; they show the month or year containing the selected period, and say so". Also state what the widget shows for a custom range. UX Q-UX-09 (6-month context in chart b) also needs a decision against "equals the table". Tests TC-DASH-026, TC-CHR-035/036.
 
-### P-02 Delete a used category versus approved protection (FR-CAT-05 vs FR-APR-03)
-**Status 2026-12-16: UNDER REDESIGN (D-046; FR-CAT-05 is a placeholder; Architect owns the design). The UX screens for delete, rename and merge are pending.**
-
-FR-CAT-05 says a used category can be deleted after reassigning its usages; FR-APR-03 says removing a category must not change approved transactions. Both cannot hold unless reassigning approved transactions counts as the explicit "include approved" choice. Proposed fix: state in FR-CAT-05 that reassigning approved transactions happens only through the FR-APR-04 explicit option (preview, audit); the UX implements that (level 3 dialog).
-
-### P-03 When is the override reason offered? (FR-RUL-11, D-039)
-**Status 2026-12-16: FIXED editorially in the PRD (FR-RUL-11).**
-
-The reason field is offered when overriding an "automatic" category, and not when the previous category is "unclassified". Unspecified: the previous category is manual (changing a manual category again) or migrated. Proposed fix: offer the optional reason whenever the previous category is a real category (manual, rule or migrated), never for "unclassified". The UX specs assume this.
-
-### P-04 Accounts are missing from the PRD's UI scope (FR-IMP-02/03, FR-SET-06)
-**Status 2026-12-16: OPEN in the PRD as Q-056 (proposed FR-MGT-07).**
-
-Opening balances (FR-SET-06) and the Architect's import design (account chosen on upload, ADR 0017) assume the household's accounts and cards exist as named things, but no requirement says where they are created, renamed or deactivated, or that a nickname is shown instead of a number. Proposed fix: add a small requirement "FR-MGT-07 Accounts and cards: list, nickname, provider, active flag, opening balance", shown in Settings. The UX specs already place a nickname per account in the Import screen and an accounts table in Settings. Account and card numbers are never displayed, in full or in part.
-
-### P-05 Date filters in tables that have no effective date (FR-XC-01, FR-DATE-04)
-**Status 2026-12-16: FIXED editorially in the PRD (FR-XC-01).**
-
-FR-XC-01 requires date filters "with the date basis" in every table, but import history, audit lists and the reconciliation have only one meaningful date. Proposed fix: say that the date-basis selector applies only to lists of transactions and aggregates of transactions; other lists filter by their own date.
-
-### P-06 Sort and the meaning of order in ordered lists (FR-XC-01 vs FR-RUL-03)
-**Status 2026-12-16: FIXED editorially in the PRD (FR-XC-01).**
-
-The rules list is ordered by position, and order is meaning. FR-XC-01 requires sorting by every field. Sorting the rules by keyword must not change the real order. Proposed fix: add that in ordered lists sorting is a temporary view; reordering is disabled while a different sort or a filter is active (as designed in the Rules spec).
-
-### P-07 The early "bit"/"paybox" rule: editable or not? (FR-RUL-04, FR-RUL-03)
-**Status 2026-12-16: OPEN in the PRD as Q-051 (proposed: whole-word matching, system-rule label, confirmation to move or delete).**
-
-The seeded rule is "ahead of all other rules", but every rule is editable and reorderable. Unspecified: may it be deleted or moved? Proposed fix: it is a normal rule with a "system rule" label; moving or deleting it needs a level 2 confirmation restating its purpose (as designed). If the owner wants it locked, say so in FR-RUL-04.
-
-### P-08 Monthly charts for a one-month period (FR-DASH-09b)
-**Status 2026-12-16: OPEN in the PRD as Q-043 (proposed: chart b may show 6 months of context; widget and chart c use the original date and are not narrowed by dashboard filters).**
+UX finding P-08 Monthly charts for a one-month period (FR-DASH-09b)
 
 "Income vs expenses per month in the selected period" is a single pair of bars for a month selection. Proposed fix: allow the chart to show the preceding months for context while totals and the table follow the selected period (Q-UX-09), and keep the AC "every chart value equals the corresponding table total" for the selected period only, or relax it explicitly for context months.
 
-### P-09 Period approval and the date basis (FR-APR-02, FR-DATE-04)
-**Status 2026-12-16: FIXED editorially in the PRD (FR-APR-02).**
+Smaller QA note (QA PRD review, section 4): FR-DASH-09 (b) with a one-month period: decide whether the chart shows context months; if yes the AC "equals the table" needs an exception. UX question Q-UX-09 (one month selected: what does the monthly chart show?) is the same question and is folded into this row; UX options: show that month and the 5 before it (labelled "6 חודשים אחרונים"), or strictly the selected period (one pair of bars). UX recommendation: the 6 months for context; the table below still follows the selected period only. QA OQ-8: charity widget on a custom dashboard range: show the whole month/year containing it, labelled? Recommendation: yes.
 
-"Approve a month, by original date" while the screen may display the effective basis. Proposed fix: none needed in the PRD beyond confirming that approval periods always use the original date (the dialog states it, as designed).
+### Q-053
+QA finding QR-21 (S3) Filter values, totals of mixed sets, indicator scope
 
-### P-10 Income versus refund when classifying a credit (FR-IMP-14)
-**Status 2026-12-16: RESOLVED by D-043 (the kind of the category decides; an unmatched credit is unclassified; "זיכוי" is only a provisional hint).**
+- **Where:** FR-DASH-03 ("classified/unclassified/manual"), FR-DASH-04 AC, FR-DASH-06, FR-RUL-06.
+- **Problems:** "manual" overlaps "classified"; classification source (rule, default, manual, migrated) is a separate dimension; a "total" of a filtered set that mixes income and expenses is undefined (sum? net? two totals?); the text filter semantics; the queue is not period-bound while the indicator is, so "queue count matches FR-DASH-06" holds only for periods covering all unclassified rows; the date basis for the indicator.
+- **Fix:** two filters (category state: classified/unclassified; source: rule/default/manual/migrated); define displayed totals as income, expenses (net) and net separately; reword the queue AC. Tests TC-DASH-011/012/015.
 
-"A credit that no rule resolves ... follows the user's choice (income or refund)". In the UI the choice is made by the category (an income category makes income, an expense-side category makes a refund), not by a separate switch. Proposed fix: state this in FR-IMP-14 so no additional field is needed, and the UI shows the resulting type ("יירשם כהחזר") next to the picker.
-
-### P-11 How does migration data reach the app? (FR-MIG-01..03)
-**Status 2026-12-16: OPEN in the PRD as Q-058 (proposed: in-app upload).**
-
-The wizard needs a defined input: files exported from the legacy sheets, or a prepared dataset. Unspecified in the PRD and a UX dependency (the first step of the wizard). Proposed fix: the Architect defines it; the UX wizard follows the same file-preview pattern as the import.
-
-### P-12 Whole-product "undo" expectations (NFR-AUD-01)
-**Status 2026-12-16: OPEN in the PRD as Q-048 (proposed: restore action in V1).**
-
-The audit trail records previous values "to allow undoing mistakes", but no requirement defines a user-facing restore action. Proposed fix: add FR "Restore a previous value from the history" (single field), which also enables the undo toast of Q-UX-04.
-
-### P-13 "Flags" wording (FR-MGT-04, owner brief)
-**Status 2026-12-16: OPEN in the PRD as Q-063 (proposed: only the ma'aser flag in V1).**
+### Q-063
+UX finding P-13 "Flags" wording (FR-MGT-04, owner brief)
 
 "Settings, flags" appears in the brief while the PRD defines one flag. Proposed fix: clarify per Q-UX-14.
 
-### P-14 Charity running balance sign and opening balance (FR-CHR-10, FR-SET-06)
-**Status 2026-12-16: FIXED editorially in the PRD (FR-SET-06).**
-
-The balance is "positive = still owed, negative = overpaid". The opening charity balance input needs an unambiguous way to enter it. Proposed fix: UI uses two words (חייבים / שולם ביתר) with a positive number, and stores the sign internally (as designed).
-
-### P-15 Totals tiles versus drill-down for internal transfers (FR-CAT-04, FR-XC-02)
-**Status 2026-12-16: FIXED editorially in the PRD (FR-XC-02).**
-
-Internal transfers are excluded from totals but must stay visible and filterable. In lists "totals follow the filtered rows" (FR-XC-02), but a filter that shows transfers would then total them. Proposed fix: state that totals always exclude internal transfers, even when the list shows them, with the label "לא כולל העברות פנימיות" (as designed).
+UX question Q-UX-14 is the same question and is folded into this row. Brief lists "flags" in settings; the PRD has one flag (ma'aser). Options: only ma'aser in V1 (the Settings section explains it and links to the rules that use it, as designed), or a list of flags you can manage (more design needed). UX recommendation: only ma'aser in V1; design the list when a second flag is needed.
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
-- 2026-12-16: Aligned with owner decisions D-043..D-049: Q-UX-05 closed, P-01 and P-10 resolved, P-02 under redesign, other P-items mapped to the PRD session's dispositions; all other Q-UX questions kept open.
+- 2026-12-16: Aligned with owner decisions D-043..D-049. Reshaped to the per-role format: one table, Q-UX-05 removed (D-045), resolved or editorially fixed P-items removed (outcomes are in the PRD and decisions/log.md), open P-items folded into the PRD questions they map to (Q-048, Q-051, Q-056, Q-058; P-08 and Q-UX-09 into Q-043; P-13 and Q-UX-14 into Q-063).
+- 2026-12-16: Q-039 answered (D-053) and removed; free-language answers allowed.

@@ -44,7 +44,7 @@ Naming rules:
 | צדקה | Charity | J4 | FR-CHR-01..10, FR-DASH-07 |
 | תזרים | Cash flow | J9 | FR-DASH-10, FR-DATE |
 | ייבוא | Import | J1, J7 | FR-IMP |
-| ניהול > קטגוריות | Categories (rename and delete pending redesign, D-046) | J8 | FR-CAT, FR-MGT-01 |
+| ניהול > קטגוריות | Categories (cancel with replacement, delete only if never used, D-056; screens still to be specified by UX) | J8 | FR-CAT, FR-MGT-01 |
 | ניהול > כללי סיווג | Rules | J8 | FR-RUL, FR-MGT-02 |
 | ניהול > תבניות ספקים | Provider templates | rare | FR-IMP-03/04, FR-MGT-03 |
 | ניהול > הגדרות | Settings | J10 | FR-SET, FR-MGT-04, FR-CHR-03, FR-APR-09 |
@@ -184,4 +184,4 @@ PRD: FR-RUL-01..03, FR-RUL-07, FR-RUL-09/10, FR-APR-03/04.
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (migration compatibility step, pending category delete/rename).
 
 ## Alignment note (2026-12-16)
-Aligned with the owner decisions of PRD PR #2: D-043 (credit type follows the category kind), D-044 (no rounding), D-045 (re-parent applies to all, no split parents), D-046 (category delete/rename pending redesign), D-047 (card date is the purchase date), D-048/D-049 (migration rows, owner-run ID check, reference not in the ID). Installments (Q-040) are a pending item only.
+Aligned with the owner decisions of PRD PR #2: D-043 (credit type follows the category kind), D-044 (no rounding), D-045 (re-parent applies to all, no split parents), D-046 and D-056 (category cancel with replacement, delete only if never used, rename always allowed), D-047 (card date is the purchase date), D-048/D-049 (migration rows, owner-run ID check, reference not in the ID). Installments are decided (D-059, ADR 0019).

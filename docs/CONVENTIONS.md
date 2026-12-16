@@ -1,7 +1,7 @@
 # Documentation conventions
 
 Status: accepted
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: coordinator
 
 Lean documentation rules for a small family project. Only create a file when it has real content.
@@ -25,8 +25,11 @@ docs/
     import-formats.md
   milestones/
     Mn-slug.md
-  risks-and-questions.md       open questions and risks (the owner answers here)
-  risks-and-questions-archive.md   resolved/withdrawn/superseded questions (history)
+  risks.md                     risk register (R-NNN)
+  architecture/open-questions.md   architect's open questions
+  qa/open-questions.md         QA's open questions
+  product/open-questions.md    product open questions
+  ux/open-questions.md         UX open questions
 ```
 
 ## Document types
@@ -41,8 +44,8 @@ docs/
 | Glossary | Hebrew term, transliteration, English meaning, where used | Living |
 | Import-format notes | Per provider, structure only, synthetic samples | Living |
 | Milestone plan | One end-to-end slice: goal, scope, tasks, done criteria, outcome notes | Outcome notes filled after the milestone |
-| Risks and questions | `Q-NNN`, `R-NNN`, each with owner and what it blocks; open items only | Living |
-| Questions archive | Resolved, withdrawn or superseded `Q-NNN` entries, moved unedited, IDs unchanged | Append-only |
+| Open questions | `open-questions.md` per role: `Q-NNN` rows with recommended default and what each blocks; open items only | Living; rows deleted once answered and handled |
+| Risk register | `risks.md`: `R-NNN` with status, mitigation, next action, owning role | Living |
 
 ## Where things go
 
@@ -87,10 +90,20 @@ Record only final decisions, plus the answer to a critical question when it genu
 
 ## Roles
 
-- **Coordinator**: keeps the index and the risks/questions list current; confirms with the owner that something is final before it becomes accepted.
+- **Coordinator**: keeps the index current; holds no questions (it only reports how many items wait for the owner, per owning file); confirms with the owner that something is final before it becomes accepted.
 - **Planner sessions**: write drafts and propose log entries.
 - **Builder sessions**: read only accepted docs; stop and report if reality diverges (fix the doc first, then the code); after a milestone, fill outcome notes and update the overview and ADRs.
 - **Owner**: has the final say.
+
+## Questions and risks
+
+- **Where.** Each role keeps its own open questions: [architecture](architecture/open-questions.md), [QA](qa/open-questions.md), [product](product/open-questions.md), [UX](ux/open-questions.md). Risks are in [risks.md](risks.md) (status, mitigation, next action; not answered by the owner). There is no central list and no archive.
+- **Format.** Each file has a `Waiting for owner: N` line, one table (ID, Question, Recommended default, Blocks, Details, Answer) and a Details section for questions that need more than a row.
+- **One question, one file.** The owning session is the one whose work needs the answer most; other roles refer to the question by ID in `Blocks` and never copy it.
+- **Before adding.** Check `decisions/log.md` and all four files. Pick the next number from the highest `Q-NNN` and `Q-UX-nn` (grep both families across the four files and the decision log); never reuse an ID. Closed IDs stay referenced from the decision log.
+- **Answering.** The owner answers in the owning file, in free language: any clear intent is an answer, not only "OK". When the wording was not exact, the owning session restates its interpretation in the decision record. Rows may be answered in one pass, but there is no blanket default: an unmarked row is never approved. An explicit "all recommended defaults except ..." (only rows that have a default) is also valid, echoed back as a list.
+- **Handling.** The session that gets an answer updates the affected docs, records the decision in `decisions/log.md` (Basis: `owner, explicit` or `owner, approval of <date>`), and only then deletes the row. A promise to update is not enough. History of answered questions is the decision log.
+- **Coordinator.** Reports "Waiting for you: Architect (n), QA (n), Product (n), UX (n)" with links, derived from each file's `Waiting for owner:` line.
 
 ## Consistency with code
 

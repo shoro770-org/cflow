@@ -15,7 +15,7 @@ QA's most valuable early output is finding what cannot be tested because it is u
 
 - **Do:** review each requirement for testability: is there an expected result, an example with numbers, a boundary, an error case?
 - **Do:** classify each finding as one of: *ambiguity* (several readings), *conflict* (two rules disagree), *gap* (no rule), *untestable* (no observable result). Give a proposed default for each.
-- **Do:** file findings as `Q-NNN` through the coordinator; the review file is an input, not a second question list.
+- **Do:** file findings that need the owner as `Q-NNN` rows in [../qa/open-questions.md](../qa/open-questions.md); a finding about another role's area is referenced by ID in `Blocks` or raised in that role's file, never copied.
 - **Don't:** decide product behavior. QA proposes the default and the owner or PRD decides.
 - **Don't:** re-raise something with a `D-NNN`; if a decision looks wrong, say so once as a proposal to supersede.
 
@@ -54,3 +54,4 @@ When the owner's feedback arrives (usually through the coordinator):
 
 ## Changelog
 - 2026-12-16: First draft (QA guide).
+- 2026-12-16: Findings are filed in qa/open-questions.md (decentralized questions model).
