@@ -535,6 +535,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: before the first real file, the providers' current free-tier terms, privacy policy and data-processing terms have been re-read and the date recorded.
   - AC: no real file is imported while either gate is not recorded as passed.
   - AC: V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061).
+  - AC: a new version goes to production only when the owner presses the deploy button (automatic deploy is off), followed by a short acceptance checklist; with no staging copy this is the release safeguard (D-064).
 - **NFR-AUTH-01 Sign-in.** Access is by Sign in with Google, limited to an allow-list of the two household Google accounts; cflow stores no passwords. The owner turns on Google 2-Step Verification on both accounts. A fallback of own passwords plus an authenticator-app code stays specified in the architecture and is not built unless needed (D-051).
   - AC: a Google account that is not on the allow-list gets a "not authorized" page and no data.
   - AC: adding or removing an allow-listed account is an audited action.
@@ -625,6 +626,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-16: Sync with main after the per-role questions model and the merged decisions: section 9 pointers fixed (Q-072, Q-073, Q-074, Q-043, Q-051 now in their owners' files; the central file no longer exists); NFR-HOST-01 carries D-064 (production deploys only on the owner's deploy button). No requirement content otherwise changed; PRD, glossary and decision log checked against the open-question files and the archived answers.
 - 2026-12-16: Owner decision: the Amex provider is dropped, not in V1 and not in the foreseeable future; removed from the providers list (section 3.1), the card sources (section 7) and the glossary; D-071; Q-078 withdrawn. QA, UX and architecture documents that mention Amex are to be aligned by their owners.
 - 2026-12-16: Owner decisions D-065..D-069 and the Isracard/Max samples: dates are provider-specific text patterns, BR-11 corrected (D-070, supersedes D-010); FR-IMP-03 gains header row, footer stop rule, account identifier location, and the rule that a holder name in a preamble is never read or stored; provider facts in section 7 (details in `reference/import-formats.md`); NFR-AUTH-01 takes the D-069 values; NFR-BAK-01 has no RPO/RTO (D-068); FR-IMP-12 and section 9 updated for D-065; Amex consistency checked and one question added (Q-078). SUPERSEDED: "DD/MM/YYYY for all others" (BR-11, FR-IMP-03).
 - 2026-12-15: Owner gave final approval of the PRD (V1 scope as drafted, including the accepted risk R-009). The PRD, the decision log (every entry formerly `proposed` is now `accepted`, the owner having approved the PRD as a whole including its decisions), the glossary and the risks/questions list are now Status accepted. Q-007 and Q-012 and risks R-001 to R-008 stay open; R-009 stays accepted. No requirement content changed.
