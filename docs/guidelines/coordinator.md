@@ -7,7 +7,7 @@ Role and working-style guide for the **coordinator** session in cflow: how it wo
 
 Shared rules for every sub-session are in [all-roles.md](all-roles.md); how to handle the owner's messages is in [owner-communication.md](owner-communication.md). Role guides: [architect.md](architect.md), [qa.md](qa.md), [ux.md](ux.md).
 
-Context: the coordinator role is also defined in [CONVENTIONS.md](../CONVENTIONS.md) (Roles section): it keeps the index and [risks-and-questions.md](../risks-and-questions.md) current, and confirms with the owner that something is final before it becomes `accepted`.
+Context: the coordinator role is also defined in [CONVENTIONS.md](../CONVENTIONS.md) (Roles section): it keeps the index and the risks/questions tracker ([../tracker/](../tracker/SCHEMA.md) and its generated [risks-and-questions.md](../risks-and-questions.md)) current, and confirms with the owner that something is final before it becomes `accepted`.
 
 ## 1. Language
 
@@ -56,7 +56,7 @@ A single session holding product definition, architecture, QA, UX and design tem
 
 **Clean handoff: what is saved in files before closing**
 1. Every final decision is in `decisions/log.md` (`D-NNN`) with `Status: accepted` and its basis (`owner, explicit` or `owner, blanket approval of <date>`).
-2. Every open question is in `risks-and-questions.md` (`Q-NNN` / `R-NNN`) with an owner and what it blocks. No question lives only in the conversation.
+2. Every open question is in the tracker YAML (`Q-NNN` / `R-NNN`, views regenerated) with an owner and what it blocks. No question lives only in the conversation.
 3. `docs/README.md` (the index) is current: status and date for every changed document.
 4. `scripts/check-docs-sensitive.sh` prints `ok`; everything is committed and pushed.
 5. For the owner: a short opening prompt for the new session: "Read `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/README.md`, `decisions/log.md` and `risks-and-questions.md`."
@@ -82,11 +82,20 @@ Several PRs with notes such as "merge after ..." generate extra conversations.
 
 ## 5. One questions-and-decisions file
 
-- **Do:** open questions live only in [risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`, `R-NNN`), and final decisions in [decisions/log.md](../decisions/log.md). The owner answers in the **answer sheet** at the top of `risks-and-questions.md` (columns: ID, question, recommended default, who decides, blocks, details below, answer); the coordinator only keeps it current. A question that needs more context than a row also has an entry in the Details section, and its `Details below` cell links to it; otherwise the cell is `-`. `ux/open-questions.md` and `qa/prd-review.md` are inputs; the coordinator moves their items into the central file and does not create a third list.
+- **Do:** open questions and risks live only in the tracker, [../tracker/questions.yaml](../tracker/questions.yaml) and [../tracker/risks.yaml](../tracker/risks.yaml) (`Q-NNN`, `R-NNN`; schema in [../tracker/SCHEMA.md](../tracker/SCHEMA.md)); final decisions in [decisions/log.md](../decisions/log.md). [risks-and-questions.md](../risks-and-questions.md) and `.html` are generated views, never edited by hand. `ux/open-questions.md` and `qa/prd-review.md` are inputs; the coordinator moves their items into the tracker and does not create a third list.
 - **Do:** per CONVENTIONS, only a final decision (after owner confirmation) enters the log; no brainstorming.
-- **Do:** mark an answered question `RESOLVED <date> (D-NNN)` (or withdrawn / superseded) and, in the same commit, move its entry unedited to [risks-and-questions-archive.md](../risks-and-questions-archive.md); add its ID to the "Archived IDs" line and remove its answer-sheet row. Never delete and never reuse an ID (superseding, never deleting).
 - **Do:** record the basis of each decision (`owner, explicit` or `owner, blanket approval of <date>`), and echo a blanket approval back to the owner as a list before it is recorded (see owner-communication.md section B3).
 - **Don't:** create a new questions file per session or phase, and do not open the same question again in a second sub-session.
+
+### 5.1 Open questions and risks workflow
+
+1. **Add an item:** append a record to the YAML with all required fields (any role; see all-roles.md section 3). Get the ID with `python3 scripts/rq.py next-id`; run `python3 scripts/rq.py check`.
+2. **Regenerate:** `python3 scripts/rq.py build` rewrites `risks-and-questions.md` and `.html`. The owner answers on the HTML page (or in chat) with ok / approve / reject / discuss / other (+ note).
+3. **Receive answers:** the owner pastes the plain-text answer block (`# rq-answers v1`). Save it to a scratch file and run `python3 scripts/rq.py apply-answers <file>`. Only the owner sets `answer`.
+4. **Echo (B3):** reply with the echo printed by `apply-answers` ("Approved by blanket: ... Exceptions: ..."). `blanket` is allowed only for items with `bulk_ok: true`, never for `owner-material` or `cost-security` items.
+5. **Decide:** record each final decision in `decisions/log.md` with its basis (`owner, explicit` or `owner, blanket approval of <date>`). `reject` and `discuss` stay open and need a follow-up; `other` is resolved only after the coordinator confirms the wording.
+6. **Archive:** set the question `resolved` (only the coordinator does this) and run `python3 scripts/rq.py archive`, which moves it to `risks-and-questions-archive.md`; IDs are never deleted or reused. Risks stay in `risks.yaml` (status, `next_action`, `last_reviewed` change instead).
+7. **Regenerate and commit:** `python3 scripts/rq.py build`, then `python3 scripts/rq.py build --check`, `python3 scripts/rq.py check` and `scripts/check-docs-sensitive.sh`; commit the YAML, the generated views, the archive and the log together.
 
 ## 6. Sub-session prompt template
 
@@ -109,7 +118,7 @@ Final report: Report in 5 lines maximum, plus a file path. 3-5 lines: what was d
   (https://github.com/shoro770/cflow/blob/<branch>/<path>). Details, warnings and notes go in the file, not in the report.
 ```
 
-- **Do:** propose questions and decisions that came up as `Q-NNN` / `D-NNN` entries in the file, not in the report.
+- **Do:** propose questions and decisions that came up as `Q-NNN` / `D-NNN` records (questions appended to the tracker YAML), not in the report.
 - **Don't:** send a sub-session without a file list; it will guess and load unnecessary material.
 
 ## 7. Reply format to the user
@@ -126,3 +135,4 @@ When a task was handed to a sub session:
 - 2026-12-16: Rewritten in English (docs must be in English); added the language rule; removed the session-state record from the handoff list (not needed for now).
 - 2026-12-16: Added 4.6 (iteration stays in the sub-session), 4.7 (merge order up front), answer sheet and decision basis in section 5, question rules in the prompt template, routing line and "Waiting for you" line in section 7; linked all-roles.md and owner-communication.md (from the coordinator review).
 - 2026-12-16: Section 5: answer sheet has a `Details below` column; answered questions move to `risks-and-questions-archive.md` in the same commit (tidy-up of the questions file).
+- 2026-12-16: Section 5 rewritten and 5.1 added (open questions and risks workflow on the tracker YAML; replaces the answer-sheet instructions); context line, handoff item 2 and prompt-template note aligned (owner-approved tracker design).
