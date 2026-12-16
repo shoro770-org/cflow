@@ -82,9 +82,9 @@ Several PRs with notes such as "merge after ..." generate extra conversations.
 
 ## 5. One questions-and-decisions file
 
-- **Do:** open questions live only in [risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`, `R-NNN`), and final decisions in [decisions/log.md](../decisions/log.md). The owner answers in the **answer sheet** at the top of `risks-and-questions.md` (columns: ID, question, recommended default, who decides, blocks, answer); the coordinator only keeps it current. `ux/open-questions.md` and `qa/prd-review.md` are inputs; the coordinator moves their items into the central file and does not create a third list.
+- **Do:** open questions live only in [risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`, `R-NNN`), and final decisions in [decisions/log.md](../decisions/log.md). The owner answers in the **answer sheet** at the top of `risks-and-questions.md` (columns: ID, question, recommended default, who decides, blocks, details below, answer); the coordinator only keeps it current. A question that needs more context than a row also has an entry in the Details section, and its `Details below` cell links to it; otherwise the cell is `-`. `ux/open-questions.md` and `qa/prd-review.md` are inputs; the coordinator moves their items into the central file and does not create a third list.
 - **Do:** per CONVENTIONS, only a final decision (after owner confirmation) enters the log; no brainstorming.
-- **Do:** mark an answered question in place as `RESOLVED <date> (D-NNN)`. Never delete (superseding, never deleting).
+- **Do:** mark an answered question `RESOLVED <date> (D-NNN)` (or withdrawn / superseded) and, in the same commit, move its entry unedited to [risks-and-questions-archive.md](../risks-and-questions-archive.md); add its ID to the "Archived IDs" line and remove its answer-sheet row. Never delete and never reuse an ID (superseding, never deleting).
 - **Do:** record the basis of each decision (`owner, explicit` or `owner, blanket approval of <date>`), and echo a blanket approval back to the owner as a list before it is recorded (see owner-communication.md section B3).
 - **Don't:** create a new questions file per session or phase, and do not open the same question again in a second sub-session.
 
@@ -125,3 +125,4 @@ When a task was handed to a sub session:
 - 2026-12-16: First version (coordinator guidelines: sub agent/session, context hygiene, handoff, prompt template, reply format).
 - 2026-12-16: Rewritten in English (docs must be in English); added the language rule; removed the session-state record from the handoff list (not needed for now).
 - 2026-12-16: Added 4.6 (iteration stays in the sub-session), 4.7 (merge order up front), answer sheet and decision basis in section 5, question rules in the prompt template, routing line and "Waiting for you" line in section 7; linked all-roles.md and owner-communication.md (from the coordinator review).
+- 2026-12-16: Section 5: answer sheet has a `Details below` column; answered questions move to `risks-and-questions-archive.md` in the same commit (tidy-up of the questions file).

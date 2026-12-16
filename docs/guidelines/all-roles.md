@@ -23,7 +23,7 @@ The owner's attention is the scarcest resource in the project.
 
 ## 3. One place for questions, one table for comparisons
 
-- Questions live in [../risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`); the owner answers in its answer sheet (columns: ID, question, recommended default, who decides, blocks, answer). Role-specific input files (`ux/open-questions.md`, `qa/prd-review.md`) are inputs that the coordinator merges; do not create another list.
+- Questions live in [../risks-and-questions.md](../risks-and-questions.md) (`Q-NNN`); the owner answers in its answer sheet (columns: ID, question, recommended default, who decides, blocks, details below, answer; resolved questions are in `risks-and-questions-archive.md`). Role-specific input files (`ux/open-questions.md`, `qa/prd-review.md`) are inputs that the coordinator merges; do not create another list.
 - When a task produces several variants, return **one comparison table** (variants as columns, criteria as rows) and **one consolidated, deduplicated question list**. Do not return one list per variant.
 - The owner answers in the file; sessions read the answer from the file, not from chat.
 
@@ -49,3 +49,4 @@ The owner's attention is the scarcest resource in the project.
 
 ## Changelog
 - 2026-12-16: First version (shared rules extracted from the coordinator guide and the owner-communication review).
+- 2026-12-16: Section 3: answer-sheet columns include `details below`; archive pointer (questions file tidy-up).

@@ -522,7 +522,7 @@ M8 may run earlier if the owner wants to validate with real history sooner. The 
 
 ## 9. Open questions and risks
 
-See Q-001 to Q-063 and R-001 to R-019 in `risks-and-questions.md`, which is the full current list (it also carries the questions added by the architecture, UX and QA phases and the disposition of the QA and UX review findings). Summary of the items that were open when this section was written:
+See Q-001 to Q-063 and R-001 to R-019 in `risks-and-questions.md`, which is the full current list of open items; resolved, withdrawn and superseded questions and the disposition of the QA and UX review findings are in `risks-and-questions-archive.md`. Summary of the items that were open when this section was written:
 - Q-001, Q-002, Q-003, Q-008: resolved (D-002, D-016, D-017).
 - Q-005: resolved (D-021).
 - Q-010: resolved (D-022).
@@ -570,3 +570,4 @@ See Q-001 to Q-063 and R-001 to R-019 in `risks-and-questions.md`, which is the 
 - 2026-12-15: Owner decision Q-004: deterministic unique transaction IDs with occurrence numbers (FR-IMP-12 added, FR-IMP-06 reworded: the "provider + date + reference, fingerprint fallback" wording is SUPERSEDED), BR-21, D-020, R-007, Q-012 (open design item). Q-004 closed.
 - 2026-12-15: Owner answers Q-009 and Q-006: refunds are net expense (FR-IMP-08 extended, FR-DASH-01 / FR-CHR-02 / FR-CHR-05 ACs, BR-19, D-018); uploaded files not retained (FR-IMP-05 note, FR-IMP-10 reworded to metadata only, FR-IMP-11 added, NFR-SEC-03 reworded, BR-20, D-019). Q-004 and Q-005 stay open with proposed defaults; Q-011 added.
 - 2026-12-15: Owner clarification on duplicates: FR-IMP-06 and FR-IMP-07 extended; FR-RUL-05 extended; BR-15 and D-015 added.
+- 2026-12-16: Section 9 pointer updated: resolved questions moved to risks-and-questions-archive.md (questions file tidy-up).

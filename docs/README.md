@@ -27,7 +27,8 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability, PRD testability review | draft | 2026-12-16 |
 | `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator accepted; all-roles, architect, QA, UX, owner-communication drafts) | accepted | 2026-12-16 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
-| `risks-and-questions.md` | Open questions (Q-NNN) and risks (R-NNN) | accepted | 2026-12-16 |
+| `risks-and-questions.md` | Open questions (Q-NNN, one answer sheet) and risks (R-NNN) | accepted | 2026-12-16 |
+| `risks-and-questions-archive.md` | Resolved, withdrawn and superseded questions, plus the QA/UX disposition (history) | accepted | 2026-12-16 |
 
 Files are created only when they have real content.
 
