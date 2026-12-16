@@ -230,7 +230,7 @@ Expect: the description canary exists only as the description of the imported tr
 **TC-IMP-051** After cancel nothing remains  
 Pri: P0 | Level: I | Req: FR-IMP-11#1, FR-IMP-05#1 | Data: canary file  
 Steps: upload, preview, Cancel; scan everything.  
-Expect: no canary anywhere (not even the file name): storage, memory-backed staging area (verified by listing staged uploads = 0), logs, backups.
+Expect: no canary anywhere (not even the file name): storage, memory-backed transient holding area (verified by listing held uploads = 0), logs, backups.
 
 **TC-IMP-052** After a failed upload nothing remains  
 Pri: P0 | Level: I | Req: FR-IMP-11#1, NFR-SEC-03#2 | Data: canary file made unparseable (corrupt zip / binary content)  

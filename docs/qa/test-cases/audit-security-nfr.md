@@ -87,7 +87,7 @@ Pri: P1 | Level: I | Req: NFR-PRIV-01, NFR-SEC-01 | Data: -
 Expect: repeated failed logins are throttled or locked per the documented policy without revealing whether the user exists; idle sessions expire after the documented time; logout invalidates the session server-side (the old session token no longer works); session cookies are not readable by scripts and are sent only over secure connections. [policy not in the PRD: QR-14]
 
 **TC-SEC-007** Transport and headers  
-Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: staging environment  
+Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: production-like CI job (production image, throwaway database); production checked read-only by the owner  
 Expect: plain HTTP redirects to HTTPS or is refused; HSTS and the standard security headers present; no mixed content; TLS configuration passes a standard scan at the documented grade. [QR-14]
 
 **TC-SEC-008** Cross-site request protection  
@@ -135,7 +135,7 @@ Expect: no screen, endpoint or job calls an AI service; the outbound-connection 
 
 ## Performance, backup, platform (TC-PERF, TC-BAK, TC-PLAT)
 
-Reference environment for timing (until the Architect fixes it): a mid-range desktop computer, current desktop browser, the staging deployment with production-like resources, warm and cold cache measured separately, 10 runs, the 95th percentile is judged. [QR-17]
+Reference environment for timing (until the Architect fixes it): a mid-range desktop computer, current desktop browser, the production-like CI job of ADR 0014 (exact production image, throwaway database of the same major version, fixed runner size; absolute times are compared with the bound and with the previous run to catch regressions), warm and cold cache measured separately, 10 runs, the 95th percentile is judged. There is no staging copy (D-060). [QR-17]
 
 **TC-PERF-001** Dashboard for a year of data under 3 seconds  
 Pri: P1 | Level: E (measured) | Req: NFR-PERF-01#1 | Data: DS-LV1 N=5,000 (and a 10,000-row variant)  
@@ -156,7 +156,7 @@ Pri: P2 | Level: I | Req: NFR-PERF-01 | Data: DS-LV1 N=5,000, 5 years of data
 Expect: the charity view (month and year, with the running balance) renders within the dashboard bound; values equal the oracle.
 
 **TC-BAK-001** Automatic backup at least daily  
-Pri: P0 | Level: I+M | Req: NFR-BAK-01 | Data: staging  
+Pri: P0 | Level: I+M | Req: NFR-BAK-01 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
 Expect: over a 3-day observation window a backup artifact exists for each day, with a verifiable timestamp; a missed backup raises an alert/notification to the owner; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
 
 **TC-BAK-002** Restore recovers ledger, rules, categories, settings  
