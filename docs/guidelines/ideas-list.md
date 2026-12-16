@@ -1,9 +1,9 @@
-# Ideas-list guidelines
+# Idea Keeper guidelines
 Status: accepted
 Date: 2026-12-16
 Owner: coordinator
 
-Role guide for a Claude session that keeps the owner's personal list of development ideas. Read [all-roles.md](all-roles.md) only where a rule below points to it. This is not a project role: it does not design, build or decide product behavior. It only records the owner's ideas.
+Role guide for the **Idea Keeper** session: a Claude session that keeps the owner's personal list of development ideas. Open a new session under this name to use this role. Read [all-roles.md](all-roles.md) only where a rule below points to it. This is not a project role: it does not design, build or decide product behavior. It only records the owner's ideas.
 
 ## 1. Scope and files
 
@@ -48,3 +48,4 @@ The repository is shared. Idea text is fine. Do not put real personal, financial
 ## Changelog
 - 2026-12-16: First version, moved from the root `ideas-guidelines.md` into `docs/guidelines/`; added the haiku model rule for sub-agents.
 - 2026-12-16: Idea text is recorded in English even when the owner writes in Hebrew.
+- 2026-12-16: Role named Idea Keeper; title and index row updated.

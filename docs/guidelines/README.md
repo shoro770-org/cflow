@@ -13,7 +13,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [qa.md](qa.md) | QA lead: PRD testability review, test cases, impact selection, data | draft | 2026-12-16 |
 | [ux.md](ux.md) | UX/UI designer: options without flooding the owner, iteration, Hebrew RTL checklist | draft | 2026-12-16 |
 | [owner-communication.md](owner-communication.md) | Owner checklist and the rules sessions follow on receiving the owner's messages | draft | 2026-12-16 |
-| [ideas-list.md](ideas-list.md) | Sessions that keep the owner's personal ideas list: grouping, sub-agent use (haiku), commits | accepted | 2026-12-16 |
+| [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, commits) | accepted | 2026-12-16 |
 
 ## Rules
 - All documentation and guidelines are written in English.
@@ -28,3 +28,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-16: coordinator.md extended (4.6, 4.7, answer sheet, question rules).
 - 2026-12-16: Decentralized questions model: coordinator.md, all-roles.md and owner-communication.md updated (no central questions file, no archive).
 - 2026-12-16: Added ideas-list.md (personal ideas list sessions).
+- 2026-12-16: ideas-list.md role named Idea Keeper.
