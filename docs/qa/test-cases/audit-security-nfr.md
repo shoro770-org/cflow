@@ -157,7 +157,7 @@ Expect: the charity view (month and year, with the running balance) renders with
 
 **TC-BAK-001** Automatic backup at least daily  
 Pri: P0 | Level: I+M | Req: NFR-BAK-01 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
-Expect: over a 3-day observation window a backup artifact exists for each day, with a verifiable timestamp; a missed backup raises an alert/notification to the owner; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
+Expect: over a 3-day observation window an encrypted off-site copy exists for each day (free independent storage, D-052), with a verifiable timestamp; a missed backup raises an alert/notification to the owner; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
 
 **TC-BAK-002** Restore recovers ledger, rules, categories, settings  
 Pri: P0 | Level: I+M | Req: NFR-BAK-01#1 | Data: DS-CORE plus rules, a category change, settings (extra 5, language, opening balances), import history including one undone batch, audit entries  
@@ -188,3 +188,66 @@ Expect: every screen is usable (no clipped controls, no horizontal scrolling of 
 **TC-PLAT-004** Accessibility basics  
 Pri: P2 | Level: E+M | Req: FR-DASH-09#3, NFR-USE-01 [QR-28] | Data: DS-CORE  
 Expect: automated accessibility scan on dashboard, ledger, import, undo and charity shows no serious violations; every interactive control is reachable and operable by keyboard; text contrast meets the documented level; status is never conveyed by color alone (approval, refund, effective-date markers, over/under-paid).
+
+## Exact money (TC-MONEY), backup details, hosting gates, sign-in (round 2: D-044, D-050 to D-053, D-060)
+
+**TC-MONEY-001** Exact decimal arithmetic everywhere; no binary floating point  
+Pri: P0 | Level: U+I | Req: NFR-MONEY-01#1, BR-29, D-044 | Data: DS-LV1 N=5,000, DS-CHR-ROUND  
+Steps: (1) property test: for random sets of 2-decimal amounts the sum of rows equals the exact-decimal oracle digit for digit, in any order of summation; (2) static check of the calculation code, queries and migrations for rounding or floating-point operations on money (round, ceil, floor, float casts, floating-point parse or format calls); (3) API contract: money values travel as decimal strings.  
+Expect: zero differences from the oracle; the static check finds none (a display formatter is allowed only on the display side and never read back); money is never a floating-point number in an API response.
+
+**TC-MONEY-002** Amounts from provider files are taken exactly as written  
+Pri: P0 | Level: U | Req: NFR-MONEY-01#2, FR-IMP-09#2 | Data: imp-precision, imp-discount-a ("1,234.50")  
+Expect: "1,234.50" -> 1234.50; "12.350" -> 12.35; "420.5" -> 420.50; the stored amount equals the file text value exactly; nothing is rounded on import (12.345 is rejected: TC-IMP-065).
+
+**TC-MONEY-003** The PRD's invented examples hold exactly  
+Pri: P0 | Level: U | Req: NFR-MONEY-01#3, FR-CHR-03#4, FR-CHR-03#5 | Data: DS-CHR-ROUND  
+Expect: see TC-CHR-041 (100.03 -> 10.003 / 10.003 / 20.006; two months 40.012).
+
+**TC-MONEY-004** Parts equal the whole and the balance is the same in monthly and yearly views  
+Pri: P0 | Level: I | Req: NFR-MONEY-01#4, FR-CHR-10#1 | Data: DS-LV1 N=5,000 with flagged rows, DS-CHR-C3, DS-CHR-ROUND  
+Expect: for every month and every period: ma'aser + extra = required exactly (C3: 123.456000 + 152.344704 = 275.800704); a period total equals the exact sum of its months; the running balance after month m in the monthly view equals the yearly view's balance at m with zero difference (TC-CHR-026); chart values equal table totals for fractional data.
+
+**TC-MONEY-005** Display convention: as many decimals as needed, 2 to 6, nothing hidden  
+Pri: P1 | Level: E (golden screenshots) | Req: NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CHR-C3, DS-CORE, DS-CHR-ROUND  
+Expect: 1,600.00 shows as 1,600.00; 275.800704 as 275.800704; 20.006 as 20.006; 12.3 as 12.30; no value shows more than 6 decimals or trailing zeros beyond 2; transaction amounts always show 2 decimals; a non-zero fraction is never hidden or dropped; columns align on the decimal point; chart hover/focus and the text equivalent show the exact value; the display never feeds back into calculations (change locale or format: stored and totals unchanged).
+
+**TC-MONEY-006** More than two decimals in a file is rejected, never rounded  
+Pri: P0 | Level: U | Req: NFR-MONEY-01#6, FR-IMP-09 | Data: imp-precision  
+Expect: see TC-IMP-065 (reason `amount_precision`, line number, no rounding).
+
+**TC-BAK-005** The daily off-site copy is encrypted before it leaves, the key is only the owner's  
+Pri: P0 | Level: I+M | Req: NFR-BAK-01#2, D-052 | Data: canary data (DS-CORE with canary descriptions); the backup job in the production-like CI job  
+Expect: the produced off-site artifact contains no readable canary (not even file-name or description canaries); it can be decrypted only with the owner's key; no decryption key exists on the host, in the repository, in logs or in the CI configuration (scan); the restore drill in the production-like CI job uses a throwaway key and succeeds.
+
+**TC-BAK-006** The app shows the age of the last full-copy download and a banner when the daily copy fails  
+Pri: P1 | Level: E+I | Req: NFR-BAK-01#3, D-052 | Data: simulated failure of the backup job; controllable clock  
+Expect: the settings or status page shows "last full copy downloaded N days ago" (or "never"); after a simulated failed daily backup a visible banner appears for both users and disappears after the next successful run; the banner contains no data and no file or account names.
+
+**TC-HOST-001** Gate: a restore drill has passed before the first real file  
+Pri: P0 | Level: M+I | Req: NFR-HOST-01#1, D-050 | Data: gate record  
+Expect: a recorded restore drill (backup restored into a throwaway database, ledger, rules, categories, settings and history verified: TC-BAK-002) exists with date and result before the first real import; the record holds pass/fail and counts only.
+
+**TC-HOST-002** Gate: provider terms re-read and the date recorded  
+Pri: P0 | Level: M | Req: NFR-HOST-01#2 | Data: gate record  
+Expect: the record states, for each hosting and backup provider, that the current free-tier terms, privacy policy and data-processing terms were re-read, with the date.
+
+**TC-HOST-003** No real file is imported while a gate is not recorded as passed  
+Pri: P0 | Level: I+E | Req: NFR-HOST-01#3 | Data: production-like CI job with the gate flags unset/set  
+Expect: with either gate unrecorded the production import (real-data mode) is refused with a clear message and writes nothing; with both recorded it is allowed; the synthetic seed import in CI is unaffected. [mechanism for the gate flag: Architect]
+
+**TC-HOST-004** No staging copy and no custom domain in V1  
+Pri: P2 | Level: M | Req: NFR-HOST-01#4, D-060, D-061 | Data: architecture overview and deployment settings  
+Expect: the documented environments are Local, CI and Production only; the application is served from the host-provided address; no staging service is configured; the document set says so consistently.
+
+**TC-AUTH-001** A Google account that is not on the allow-list gets no data  
+Pri: P0 | Level: I+E | Req: NFR-AUTH-01#1, NFR-PRIV-01#1 | Data: simulated identity provider (no real Google credentials in tests)  
+Expect: a sign-in by an identity not on the allow-list ends on a "not authorized" page; no session is created; no transaction, category, rule or setting is returned to it by any page or endpoint; the attempt is logged without the e-mail or any financial data.
+
+**TC-AUTH-002** Adding or removing an allow-listed account is audited  
+Pri: P1 | Level: I | Req: NFR-AUTH-01#2, NFR-AUD-01#2 | Data: two allow-listed identities  
+Expect: adding and removing an identity each create an audit entry (who, when, action; the identity value stored as the account reference without being logged); a removed user loses access at once (existing session rejected); the allow-list change itself needs a signed-in allow-listed user.
+
+**TC-AUTH-003** Unauthenticated requests return no data; the app stores no passwords  
+Pri: P0 | Level: I | Req: NFR-AUTH-01#3, NFR-PRIV-01#1, D-051 | Data: route inventory  
+Expect: as TC-PRIV-001; additionally the schema and logs contain no password or password hash fields for the V1 sign-in path (the specified fallback is not built).

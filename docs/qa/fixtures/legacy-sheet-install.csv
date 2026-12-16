@@ -1,0 +1,2 @@
+row,date,provider,account,description,direction,amount,sub,flag,notes
+L90,2026-01-10,Isracard,isra-1,Gamma Appliances,expense,100.00,Maintenance,0,legacy row of an installment deal (no installment number in the sheet)

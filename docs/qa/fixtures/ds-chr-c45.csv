@@ -1,0 +1,5 @@
+key,date,provider,account,description,type,refund,amount,parent,sub,flag,source,approved,effective,effective_reason,notes
+V01,2026-10-03,Discount,disc-main,Employer Payroll Alpha,income,0,1000.00,Work,Salary,1,rule,0,,,vector C4
+V02,2026-10-10,Cal,cal-1,Delta Course Center,expense,0,3000.00,Education,Courses,1,rule,0,,,vector C4
+V03,2026-10-20,Discount,disc-main,Donation Epsilon Fund,expense,0,300.00,Charity,Donations,0,rule,0,,,donation in the negative month
+V04,2026-11-03,Discount,disc-main,Employer Payroll Alpha,income,0,500.00,Work,Salary,1,rule,0,,,vector C5

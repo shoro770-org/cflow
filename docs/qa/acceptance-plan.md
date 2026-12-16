@@ -28,11 +28,11 @@ Case ranges are inclusive; "(part)" means only the sub-behavior that exists at t
 
 | Gate | Cases |
 |---|---|
-| F-04 auth done | TC-PRIV-001, TC-PRIV-002, TC-SEC-001, TC-SEC-002, TC-SEC-006, TC-SEC-007, TC-SEC-008 |
+| F-04 auth done | TC-AUTH-001, TC-AUTH-002, TC-AUTH-003, TC-PRIV-001, TC-PRIV-002, TC-SEC-001, TC-SEC-002, TC-SEC-006, TC-SEC-007, TC-SEC-008 |
 | F-05 actions and audit base | TC-EXT-001, TC-EXT-002, TC-EXT-003, TC-AUD-004, TC-AUD-008 |
 | F-06 web shell | TC-SET-001 (setup of the pseudo-locale), TC-I18N-001 (login screen baseline), TC-I18N-002 |
 | F-03 logging | TC-SEC-009, TC-SEC-010 (skeleton with canaries) |
-| F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-BAK-004 |
+| F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-BAK-004, TC-BAK-005, TC-BAK-006, TC-HOST-001, TC-HOST-002, TC-HOST-003 |
 | M2-01 may start now | TC-ID-020, TC-ID-021, TC-ID-010, TC-ID-016, TC-ID-017, TC-ID-029 (pure functions) |
 
 Exit of F: auth, audit and backup gates green; the production-like CI job is green on the synthetic seed; CI runs G0-G2 (test-strategy.md section 7).
@@ -58,6 +58,7 @@ Entry: QR-06 (which date), QR-09 (concurrency), QR-12 (file rules), QR-13 (norma
 
 | Area | Cases |
 |---|---|
+| Card dates, installments, precision (first card provider) | TC-IMP-059 to TC-IMP-065 |
 | Upload, template, preview | TC-IMP-001, 002, 003, 004, 005, 006, 007 (Cal), 009 (Cal), 010, 011 (if the layout has a preamble), 014, 015, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 057, 058 (template edit, if M6 is not needed) |
 | Dedupe and identity | TC-IMP-016, 017, 018, 019, 020, 021 (the duplicate-untouched parts that exist), 023, 024 (part); TC-ID-001 to TC-ID-010, 013 to 019, 021 to 025, 027 to 035; TC-ID-020 |
 | History and undo | TC-HIST-001 to TC-HIST-005, 007 to 014, 016 to 020, 022; TC-HIST-006 and 021 (the approved list is added at M3) |
@@ -88,7 +89,7 @@ Entry: QR-07 (negative base), QR-10 (widget scope), QR-11 (charity category) dec
 
 | Area | Cases |
 |---|---|
-| Calculation | TC-CHR-001 to TC-CHR-011, 014 to 026, 028 to 031, 033, 034, 036 to 038 (TC-CHR-012/013 gate at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
+| Calculation | TC-CHR-001 to TC-CHR-011, 014 to 031, 033, 034, 036 to 042, TC-MONEY-001 to TC-MONEY-006 (TC-CHR-012/013 gate at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
 | Widget | TC-DASH-020, TC-CHR-035 (after QR-10) |
 | Performance | TC-PERF-004 |
 | Cross-check | SQL aggregates equal the domain functions on DS-CORE and DS-LV1 (TC-CHR-026) |
@@ -101,7 +102,7 @@ Entry: QR-23 (date validity, session), QR-10, QR-28 (chart accessibility) decide
 
 | Area | Cases |
 |---|---|
-| Effective date | TC-DATE-001 to TC-DATE-021 |
+| Effective date and installments | TC-DATE-001 to TC-DATE-028, TC-APR-025 |
 | Date basis in views | TC-DASH-021, 022, 023, TC-XC-008, TC-APR-024 |
 | Charts | TC-DASH-024, 025, 026, 027, 028; TC-I18N-003 |
 | Cash flow | TC-DASH-029, TC-DASH-030 |
@@ -116,9 +117,9 @@ Entry: QR-24 (accounts), QR-28, QR-31 decided or waived.
 | Area | Cases |
 |---|---|
 | Management | TC-MGT-001 to TC-MGT-008 |
-| Categories (UI) | TC-CAT-003, 004, 012, 015, 016; TC-APR-008, TC-APR-021 |
+| Categories (UI) | TC-CAT-003, 004, 010 to 012, 015, 017 to 020; TC-APR-008, TC-APR-021 |
 | Settings and language | TC-SET-001 to TC-SET-008, TC-I18N-001 to TC-I18N-006 |
-| Extra percentage | TC-CHR-012, 013, 022, 023, 032; TC-APR-020 |
+| Extra percentage | TC-CHR-012, 013, 022, 023, 032; TC-SET-009; TC-APR-020 |
 | Templates | TC-IMP-057, TC-IMP-058 |
 | Audit | TC-AUD-006, TC-AUD-007 |
 | Full copy | TC-BAK-003 |
@@ -138,7 +139,7 @@ Entry: QR-05, QR-08, QR-26 decided; the owner knows how the sheet stores refunds
 
 | Area | Cases |
 |---|---|
-| Migration | TC-MIG-001 to TC-MIG-016, 018 to 021 |
+| Migration | TC-MIG-001 to TC-MIG-016, 018 to 032 |
 | Dependent | TC-DASH-017, TC-ID-011, TC-DATE-016, TC-APR-017, TC-DASH-016 against DS-LEGACY |
 | Owner run | TC-MIG-017 (section 5 below) |
 
@@ -224,4 +225,5 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
+- 2026-12-16: Gates extended for round 2 (MONEY, HOST, AUTH, installments, adoption, category cancellation).
 - 2026-12-16: Staging replaced by the production-like CI job and the owner acceptance checklist (D-060, ADR 0014).

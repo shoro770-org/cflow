@@ -8,7 +8,7 @@ Owner: QA lead
 
 **TC-MGT-001** Category changes take effect without restart  
 Pri: P1 | Level: E | Req: FR-MGT-01#1 | Data: DS-CORE  
-Steps: add and re-parent a category on the management page (rename and remove are [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]); switch to the dashboard (no reload, no restart).  
+Steps: add, rename, re-parent and cancel (with replacement) a category on the management page; switch to the dashboard (no reload, no restart).  
 Expect: the dashboard, filters, the rule target pickers and the work queue show the change at once (see TC-CAT-002 for numbers).
 
 **TC-MGT-002** Rules are edited on the management page with search  
@@ -59,8 +59,8 @@ Steps: language Hebrew, direction auto; then direction LTR explicitly; then RTL;
 Expect: Hebrew+auto = RTL; explicit LTR/RTL honored regardless of language; English+auto = LTR; the setting persists (TC-MGT-004) and applies to a new session at login.
 
 **TC-SET-004** Number, date and currency formatting  
-Pri: P1 | Level: U+E | Req: FR-SET-03#1 | Data: DS-CORE  
-Expect: amounts always show two decimals (8,000.00; -35.00; 0.00), a thousands separator per the locale, one currency (local), consistent across tables, charts, tooltips, exports and dialogs; dates use one locale format everywhere (the format is fixed by the design, for example day/month/year in Hebrew) and never swap day and month between views; negative amounts show a visible minus placed correctly in RTL. [exact patterns not in the PRD: QR-23]
+Pri: P1 | Level: U+E | Req: FR-SET-03#1, NFR-MONEY-01#5 | Data: DS-CORE, DS-CHR-C3, DS-CHR-ROUND  
+Expect: transaction amounts always show exactly two decimals (8,000.00; -35.00; 0.00); derived exact figures show as many decimals as needed, at least 2 and at most 6, no trailing zeros beyond 2 (1,600.00; 275.800704; 20.006; 12.30), never hiding a non-zero fraction; one currency; one date format per locale everywhere (day/month order never swapped between views); negative amounts show a visible minus correctly placed in RTL. Hover and focus values of charts and CSV/full-copy output carry the exact decimal string. [exact date pattern not in the PRD: QR-23]
 
 **TC-SET-005** Mixed-direction descriptions render in readable order  
 Pri: P1 | Level: E (golden screenshots) | Req: FR-SET-04#1 | Data: bidi-descriptions.txt  
@@ -108,3 +108,8 @@ Expect: the date picker and the typed date accept the locale format, reject impo
 **TC-I18N-007** Browser matrix visual smoke  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#2, FR-SET-02 | Data: DS-CORE  
 Expect: the dashboard, ledger and import preview render without layout breaks in every supported browser (current and previous major of the browsers listed in the architecture overview), in both directions.
+
+**TC-SET-009** Opening charity balance entry: non-negative amount plus an explicit direction  
+Pri: P1 | Level: E | Req: FR-SET-06#5, FR-CHR-10#5 | Data: DS-CHR-CARRY  
+Steps: enter 250.00 with "still owed"; enter 250.00 with "overpaid"; try -250.00.  
+Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-022); "overpaid" lowers every running balance by 250.00 (carried in to 2026 = 350.00, closing 350.00); a negative number is refused; the sign convention of FR-CHR-10 (positive = still owed) is shown on the screen.

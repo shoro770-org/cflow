@@ -79,3 +79,17 @@ Expect: with direction switched to LTR and back, the sort indicators, filter pop
 Pri: P2 | Level: E | Req: FR-XC-01#2 | Data: DS-CORE  
 Steps: set a filter in the ledger; open the unclassified queue; return.  
 Expect: each view's filters are its own and are shown (a visible "filters active" indicator), cleared by the clear control; totals never silently use a filter the user cannot see.
+
+**TC-XC-016** The date-basis selector applies only to transaction lists and aggregates  
+Pri: P2 | Level: E | Req: FR-XC-01#5, FR-DATE-04 | Data: DS-CORE, one import batch, audit entries  
+Expect: lists of transactions and aggregates of transactions (ledger, drill-downs, matrix, charts, queue) offer the selector; import history, audit lists and the reconciliation filter and sort by their own date without a selector; their date filter works on the history's own date.
+
+**TC-XC-017** Sorting an ordered list is a temporary view; reordering is disabled meanwhile  
+Pri: P1 | Level: E | Req: FR-XC-01#6, FR-RUL-03 | Data: ds-rules  
+Steps: sort the expense rules by keyword; apply a filter; try to drag or move a rule; clear the sort and the filter.  
+Expect: the stored order (positions 1..14) is unchanged by sorting or filtering; reorder controls are disabled while a sort other than the stored order or a filter is active; clearing restores the stored order view and re-enables reordering; the next classification run uses the stored order.
+
+**TC-XC-018** Views that show internal transfers state that totals exclude them  
+Pri: P0 | Level: E | Req: FR-XC-02#2, FR-XC-02#1, FR-CAT-04 | Data: DS-CORE  
+Steps: ledger for January with no filter (C08 internal transfer shown); filter category = Internal transfer.  
+Expect: the displayed totals equal the sum of the visible rows other than internal transfers (January income 11,000.00, expenses 2,085.75 although C08 1,185.75 is listed); the view says in words that totals do not include internal transfers; with only transfers visible the totals are 0.00 and the same statement is shown.

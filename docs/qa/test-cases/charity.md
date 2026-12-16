@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-15
 Owner: QA lead
 
-Defaults: ma'aser 10% fixed, extra 10 (total 20% of the base), opening charity balance 0, original-date basis. Datasets: `ds-chr-a.csv` (DS-CHR-A, May 2026), `ds-chr-b.csv` (DS-CHR-B), `ds-chr-carry.csv` (DS-CHR-CARRY), `ds-chr-carry-over-addon.csv` (DS-CHR-OVER = CARRY + addon), `ds-chr-round.csv` (DS-CHR-ROUND), `ds-date-boundary.csv` (DS-DATE), DS-CORE. Owner decision 2026-12-16: NO rounding anywhere; every value is an exact decimal (fixtures/README 3.5). Where a case shows a value with three decimals, that is the exact value; how it is displayed is open (OQ-9) and is not asserted.
+Defaults: ma'aser 10% fixed, extra 10 (total 20% of the base), opening charity balance 0, original-date basis. Datasets: `ds-chr-a.csv` (DS-CHR-A, May 2026), `ds-chr-b.csv` (DS-CHR-B), `ds-chr-carry.csv` (DS-CHR-CARRY), `ds-chr-carry-over-addon.csv` (DS-CHR-OVER = CARRY + addon), `ds-chr-round.csv` (DS-CHR-ROUND), `ds-date-boundary.csv` (DS-DATE), DS-CORE. Owner decision 2026-12-16: NO rounding anywhere; every value is an exact decimal (fixtures/README 3.5). Where a case shows a value with more than two decimals, that is the exact value; display follows option A of D-053 (as many decimals as needed, at least 2 and at most 6, no trailing zeros beyond 2).
 
 **TC-CHR-001** Base, ma'aser, extra and total (PRD example)  
 Pri: P0 | Level: U+I+E | Req: FR-CHR-02#1, FR-CHR-03#1, BR-02 | Data: DS-CHR-A  
@@ -115,12 +115,12 @@ Expect: July-September required 60.022 both as the sum of months (20.010 + 20.00
 Pri: P0 | Level: I | Req: FR-CHR-10 | Data: DS-LV1 N=5,000 with 40% flagged income rows and a donation every month  
 Expect: for every month, the closing balance in the monthly view equals the running balance computed through the yearly view at that month (and equals an exact-decimal oracle: opening + sum over earlier months of required - donated) with zero difference, no drift; the end-of-December balance equals the year-view closing.
 
-**TC-CHR-027** Negative base  
-Pri: P0 | Level: U | Req: FR-CHR-02 | Data: month with flagged income 1,000.00 and flagged expenses 1,600.00 [BLOCKED: QR-07]  
-Expect: base -600.00. The PRD does not say whether ma'aser is -60.00, 0.00 (floor), or carried as a credit. The Architect's design (ADR 0015) is linear without a floor: ma'aser -60.00, extra -60.00, required -120.00, reducing the cumulative balance. The case asserts whatever the owner decides; until then it asserts only: no crash, no NaN, figures finite, month and year consistent.
+**TC-CHR-027** Negative base is allowed, exactly, with no floor  
+Pri: P0 | Level: U+I | Req: FR-CHR-02#3, BR-34, D-058 | Data: DS-CHR-NEG (`ds-chr-neg.csv`, August 2026)  
+Expect: flagged income 1,000.00, flagged expenses 1,600.00 -> base -600.00; ma'aser -60.00; extra -60.00; total required -120.00; running balance at the end of August (opening 0) -120.00 (overpaid side, shown negative); a following month with base 500.00 and no donation adds required 100.00, so the balance becomes -20.00.
 
 **TC-CHR-028** Month with only a flagged refund  
-Pri: P2 | Level: U | Req: FR-CHR-02#2 | Data: month with a flagged refund 20.00 and no flagged expense or income [QR-07]  
+Pri: P2 | Level: U | Req: FR-CHR-02#2, FR-CHR-02#3 | Data: month with a flagged refund 20.00 and no flagged expense or income  
 Expect: net flagged expenses -20.00, base +20.00 under the linear rule; consistent between month and year views.
 
 **TC-CHR-029** No manual donation entry  
@@ -137,10 +137,10 @@ Pri: P1 | Level: E+I | Req: FR-CHR-05, BR-03 | Data: DS-CHR-A [PROPOSED: QR-11]
 Steps: create a rule targeting the charity category with flag = 1; manually set flag = 1 on a donation row.  
 Expect: either refused with a message, or the flag is stored and has no effect on the base (the base stays 8,000.00); the owner decides which and the case asserts that decision.
 
-**TC-CHR-032** Extra percentage values  
-Pri: P2 | Level: E | Req: FR-CHR-03 | Data: DS-CHR-A [QR-31]  
-Steps: set extra to 0, 10, 100, 12.5, -5, 101, "abc", empty.  
-Expect: 0 gives total 800.00; 12.5 gives extra 1,000.00 (8,000 x 12.5%) and total 1,800.00 if decimals are allowed; invalid inputs (negative, non-numeric, empty, above the documented maximum) are refused with a message and the stored value is unchanged.
+**TC-CHR-032** Extra percentage values: at most two decimals  
+Pri: P1 | Level: E | Req: FR-CHR-03#6, FR-CHR-03#2 | Data: DS-CHR-A  
+Steps: set extra to 0, 10, 100, 12.5, 12.34, 12.345, -5, 101, "abc", empty.  
+Expect: 0 gives total 800.00; 12.5 gives extra 1,000.00 and total 1,800.00; 12.34 is accepted (extra 987.20, total 1,787.20); 12.345 is rejected with a message (more than two decimals, D-054) and the stored value is unchanged; negative, above the documented maximum, non-numeric and empty values are refused the same way. [maximum: QR-31]
 
 **TC-CHR-033** Cumulative figures from DS-CORE  
 Pri: P0 | Level: I | Req: FR-CHR-10#1, FR-CHR-04#1 | Data: DS-CORE  
@@ -170,3 +170,15 @@ Expect: January net flagged expenses 120.00 (Tools only), base 7,880.00, ma'aser
 **TC-CHR-039** No step rounds, from the ledger to the screen to the balance  
 Pri: P0 | Level: I+E | Req: FR-CHR-02, FR-CHR-04, FR-CHR-10 | Data: DS-CHR-ROUND, DS-LV1 N=5,000 with random flagged amounts having 2 decimals  
 Expect: for every month the stored/returned ma'aser, extra and required equal the exact decimal oracle digit for digit; required = ma'aser + extra exactly; the running balance equals opening + sum(required - donated) exactly; a displayed (formatted) value is never an input of any later calculation (change the display precision setting or locale: the underlying values and every later total are unchanged); the extra-percentage preview before/after values are exact too (TC-CHR-012: 1,456.00 -> 1,092.00 are exact, and a preview on DS-CHR-ROUND shows 20.010 -> 15.0075 for July with extra 5).
+
+**TC-CHR-040** Architect's exact vectors C1 to C6  
+Pri: P0 | Level: U+I | Req: FR-CHR-02#1, FR-CHR-02#2, FR-CHR-02#3, FR-CHR-03#1, NFR-MONEY-01#3, NFR-MONEY-01#4 | Data: DS-CHR-A (C1), DS-CHR-B (C2), DS-CHR-C3 (`ds-chr-c3.csv`), DS-CHR-C45 (`ds-chr-c45.csv`)  
+Expect (ADR 0015, owner-accepted): C1 base 8,000.00 -> ma'aser 800.00, extra 800.00, required 1,600.00. C2 base 8,500.00 -> 850.00, 850.00, 1,700.00. C3 base 1,234.56 with extra 12.34 -> ma'aser 123.456000, extra 152.344704, required 275.800704 exactly (ma'aser + extra = required). C4 (October, flagged income 1,000.00, flagged expenses 3,000.00) base -2,000.00 -> -200.00, -200.00, required -400.00. C5 (November) base 500.00 -> 50.00, 50.00, required 100.00. C6 (October and November as one period) base -1,500.00 -> required -300.00 = -400.00 + 100.00 exactly. With the 300.00 donation of October the running balance after October is -700.00 and after November -600.00 (opening 0).
+
+**TC-CHR-041** FR-CHR-03 exact examples (100.03)  
+Pri: P0 | Level: U+E | Req: FR-CHR-03#4, FR-CHR-03#5, NFR-MONEY-01#3 | Data: DS-CHR-ROUND  
+Expect: base 100.03 (August) with extra 10 -> ma'aser 10.003, extra 10.003, total required 20.006; August and September together: base 200.06, total required 40.012, equal both to the sum of the two months and to 20% of the combined base, exactly; the screens show 20.006 and 40.012 (no hidden fraction).
+
+**TC-CHR-042** Carry-over with a negative month  
+Pri: P1 | Level: U+I | Req: FR-CHR-10#1, FR-CHR-10#2, FR-CHR-02#3 | Data: DS-CHR-C45 with opening charity balance 0  
+Expect: October required -400.00, donated 300.00: balance after October -700.00 (overpaid 700.00, remaining shown negative); November required 100.00: balance -600.00; year 2026: required -300.00, donated 300.00, closing -600.00; the following year starts with carried-in -600.00.

@@ -32,6 +32,26 @@ The owner answered through the coordinator. Effects on this review (the PRD itse
 | QR-07, 08 | Open | Negative base (OQ-3) and the reconciliation definition (OQ-4, partly answered: refunds and internal transfers are rows in the sheet) are still open. |
 | others | Unchanged | See section 2. |
 
+## 1c Status after the PRD round of 2026-12-16 (D-043 to D-061, ADR 0013/0015/0018/0019/0020)
+
+The PRD now states most of what this review asked for. QA re-checked the new text and regenerated the traceability: 279 acceptance criteria, all with a case (additions in TC-CAT, TC-IMP, TC-MIG, TC-DATE, TC-CHR, TC-MONEY, TC-HOST, TC-AUTH).
+
+| Item | Now | Remaining testability notes |
+|---|---|---|
+| QR-01 re-parent | Closed: FR-CAT-02 (D-045): all transactions, one parent, preview per year, audit | none |
+| QR-02 delete/reassign, merge | Closed: FR-CAT-05 (D-046, D-056): cancel with replacement, chains, rules retargeted, delete only if never used, no merge | none |
+| QR-03 credits | Closed: FR-IMP-14 decision table (D-043), search order income then expense (Q-038) | unclassified credits count provisionally (answers OQ-10) |
+| QR-04 rounding | Closed: NFR-MONEY-01 (D-044), display option A (D-053), `amount_precision` | extra percentage at most two decimals (D-054) |
+| QR-05 migrated IDs | Closed in design: FR-MIG-04, FR-MIG-07 compatibility check and adoption (D-048, D-049, D-057) | the adoption "looser comparison" is not defined in the PRD: QA asks the Architect for the exact comparison so cases can assert it; fixtures use obvious near-matches only |
+| QR-06 card date, installments | Closed: D-047, D-059, FR-DATE-08 | real provider layouts (Q-007) remain the only unknown |
+| QR-07 negative base | Closed: FR-CHR-02#3 (D-058) | none |
+| QR-08 reconciliation | Mostly closed: FR-MIG-02 lists transfers, refunds and unclassified separately; FR-MIG-01#6 requires a written sign mapping | the migration specification (Q-041) does not exist yet: TC-MIG-025 is manual until it does |
+| QR-16 full copy / backup | Mostly closed: NFR-BAK-01 (D-052) | RPO/RTO still not stated |
+| QR-14 security | Partly: NFR-AUTH-01 (Google sign-in, allow-list), NFR-HOST-01 gates | session lifetime, transport and throttling are in ADR 0004 but not in the PRD |
+| Others (QR-09..13, 15, 17..33) | Unchanged unless a round-2 item touches them | see section 2 |
+
+Owner questions answered in this round: OQ-3 (negative base allowed), OQ-9 (display option A), OQ-10 (unclassified credits count provisionally), OQ-11 (installments decided), OQ-12 (category cancel/replace decided). Still open: OQ-4b (partly answered: the report lists transfers and unclassified separately), OQ-5 (NFR-BAK-01 keeps "retrieve a full copy", treated as yes), OQ-6 (whole-word "bit"/"paybox"), OQ-8 (charity widget on a custom range).
+
 ## 2 Summary table
 
 | ID | Sev | Topic | PRD location | Blocks (milestone) |
@@ -288,3 +308,4 @@ Still open:
 
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Owner decisions a to g applied (section 1b); owner questions section rewritten.
+- 2026-12-16: Round 2 (D-043..D-061) checked against the new PRD (section 1c).
