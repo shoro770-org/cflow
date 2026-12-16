@@ -52,12 +52,12 @@ Pri: P0 | Level: I+E | Req: FR-RUL-04#1, BR-06, D-006 | Data: fresh install
 Expect: a fresh store has the expense rules "bit" and "paybox" at positions 1 and 2, both targeting Unclassified; they appear in the rules list like any rule (editable per FR-RUL-03).
 
 **TC-RUL-011** The payment-app rule beats later rules  
-Pri: P0 | Level: U+E | Req: FR-RUL-04#1 | Data: ds-rules M08, M09; imp-payapp  
+Pri: P0 | Level: U+E | Req: FR-RUL-04#3 | Data: ds-rules M08, M09; imp-payapp  
 Expect: "bit transfer Lambda" -> Unclassified (rule 1); "PAYBOX Alpha Market" -> Unclassified (rule 2) although rule "market" would match; "Alpha Market" -> Groceries. Of the imp-payapp rows: "bit transfer Mu" and "PAYBOX Alpha Market" are classified by the payment-app rules, "Orbit Cafe" is unclassified by default (no rule), "Alpha Market" and "Bitan Market" and "paybox2 Market" -> Groceries; the work queue holds 3 rows.
 
 **TC-RUL-012** Payment-app rules match whole words only (owner decision OQ-6)  
-Pri: P0 | Level: U | Req: FR-RUL-04#1, FR-RUL-02, D-006 | Data: ds-rules M08, M10, M11, M23 to M33  
-Expect: matches (Unclassified by rules 1/2): "bit transfer Lambda", "BIT", "Bit-payment Mu", "תשלום ב bit למשרד", "PAYBOX*Alpha Market", "(bit) Lambda". Not matches: "Orbit Cafe" (unclassified by default), "Card bill debit Cal" -> rule 3 Internal transfer (debit contains bit inside a word), "Bitan Market" -> Groceries, "Rabbit Hole Fuel" -> Fuel, "paybox2 Market" -> Groceries, "bit2go Kiosk" and "תשלוםbit" -> unclassified by default (letters or digits touching the keyword, in any script, remove the boundary). Case-insensitive. The same input classified at import and by re-apply gives the same result.
+Pri: P0 | Level: U | Req: FR-RUL-04#1, FR-RUL-04#2, FR-RUL-02#3, FR-RUL-02#4, D-062 | Data: ds-rules M08, M10, M11, M23 to M37  
+Expect (the PRD examples are M34 to M37): matches (Unclassified by rules 1/2): "pay via bit", "bit-123", "PayBox 2026", "bit transfer Lambda", "BIT", "Bit-payment Mu", "תשלום ב bit למשרד", "PAYBOX*Alpha Market", "(bit) Lambda". Not matches: "Orbit Cafe" (unclassified by default), "Card bill debit Cal" -> rule 3 Internal transfer (debit contains bit inside a word), "Bitan Market" -> Groceries, "Rabbit Hole Fuel" -> Fuel, "paybox2 Market" -> Groceries, "bit2go Kiosk" and "תשלוםbit" -> unclassified by default (letters or digits touching the keyword, in any script, remove the boundary). Case-insensitive. The same input classified at import and by re-apply gives the same result.
 
 **TC-RUL-013** Seeded rules can be edited like any rule; behavior when removed or moved  
 Pri: P2 | Level: E | Req: FR-RUL-03, FR-RUL-04 | Data: ds-rules  
@@ -69,11 +69,11 @@ Pri: P2 | Level: U | Req: FR-RUL-04, FR-IMP-14#3 | Data: a bank credit "bit tran
 Expect: credits are searched in the income list then the expense list (FR-RUL-01#2); the seeded rules sit in the expense list, so the credit matches rule 1 and is Unclassified (a payment-app credit is classified manually); the owner confirms whether the rule also exists in the income list.
 
 **TC-RUL-037** Whole-word is a property of the seeded rules; other rules stay substring  
-Pri: P1 | Level: E | Req: FR-RUL-03, FR-RUL-02, FR-RUL-04 | Data: ds-rules; user-created rule "bit" -> Food/Eating out [PROPOSED: a per-rule whole-word option]  
+Pri: P1 | Level: E | Req: FR-RUL-03, FR-RUL-02, FR-RUL-04 | Data: ds-rules; user-created rule "bit" -> Food/Eating out [PROPOSED: a per-rule whole-word option, product question Q-074]  
 Expect: the rules list shows the whole-word property of the seeded rules (visible text, not hidden); editing the seeded rules' category does not remove it; a user-created rule is a substring rule unless the per-rule option exists and is chosen; whichever the design is, "Orbit Cafe" is classified by the new user rule only if that rule is a substring rule; the case asserts the documented behavior.
 
 **TC-RUL-038** Migrated legacy "bit"/"paybox" rules and the seeded whole-word rules  
-Pri: P1 | Level: I | Req: FR-MIG-03#2, FR-RUL-04 | Data: legacy-rules.csv (positions 1 and 2: bit, paybox, plain substring in the legacy sheet) [BLOCKED: PRD wording of FR-MIG-03 vs seeded rules]  
+Pri: P1 | Level: I | Req: FR-MIG-03#2, FR-RUL-04 | Data: legacy-rules.csv (positions 1 and 2: bit, paybox, plain substring in the legacy sheet) [BLOCKED: Q-074]  
 Expect: after migration there is exactly one active "bit" and one "paybox" payment-app rule at the top, not duplicated; whether the migrated legacy versions replace the seeded whole-word ones (changing behavior to substring) or are merged into them is decided by the owner/PRD; the clean-up report states what happened; the reconciliation is unaffected (rows are not reclassified).
 
 ## B. Manual classification, notes, work queue
