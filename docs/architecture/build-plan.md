@@ -41,7 +41,7 @@ Parallel work is possible where dependencies allow (marked P).
 |----|------|-----|-----|
 | M2-01 | Domain identity module: normalization, amount parsing, content key, occurrences, ID, with the fixed vectors and property tests | F-01 | FR-IMP-12 (can start immediately, P) |
 | M2-02 | Spreadsheet/CSV parsing in a limited worker, encoding handling, signature checks, size limits, template mapping engine, `ParsedRow` (amount precision check, purchase/billing date, installment fields), error list | F-03, F-10 | FR-IMP-01/03/09, NFR-SEC-03, D-044, D-047 |
-| M2-03 | First provider template (data) from a real trimmed sample; template schema validation | M2-02 | FR-IMP-03 |
+| M2-03 | First provider template (data) from the real sample structure in `reference/import-formats.md` (recommended: Max first, then Isracard; Cal if its sample is supplied); template schema validation (preamble and footer rules, text date patterns, preamble cell for the card digits) | M2-02 | FR-IMP-03 |
 | M2-04 | Memory staging, preview endpoint (counts, groups report, warnings), cancel/timeout purge, residue tests | M2-01, M2-02 | FR-IMP-05/11 |
 | M2-05 | Commit under advisory lock: dedupe, insert, batch metadata, first/last row, report, audit | M2-04, M1-01, F-05 | FR-IMP-06/08/10 |
 | M2-06 | Import UI: upload, provider/account pick, preview, confirm, report | M2-04, F-06 | FR-IMP-02/05/09 |
