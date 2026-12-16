@@ -16,3 +16,9 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 |---|------|-------|
 | 1 | An agent that creates a tutorial video for every new release | 2026-12-16 |
 | 2 | A release journal: which key features and bug fixes each version includes | 2026-12-16 |
+
+## Product and technology
+
+| # | Idea | Added |
+|---|------|-------|
+| 4 | All user-facing texts must be translatable: code contains only keys, and the texts live in managed Hebrew and English text files. Relevant to architecture and product. | 2026-12-16 |
