@@ -59,7 +59,7 @@ Expect: the 3 preamble lines (title, account label, blank) are skipped by the te
 
 **TC-IMP-012** Foreign-currency card row stores the local billed amount  
 Pri: P0 | Level: U+E | Req: FR-IMP-03#1, FR-SET-03 | Data: imp-isracard-a (row 2: 40.00 USD, ChargeAmount 146.80)  
-Expect: stored amount 146.80 (currency is local in V1); the original currency amount is not added to totals; description unchanged. [PROPOSED: QR-12; BLOCKED: Q-007 for the real column names]
+Expect: stored amount 146.80 (currency is local in V1); the original currency amount is not added to totals; description unchanged. [PROPOSED: QR-12; BLOCKED: Q-007 for the real column names; the card date is the purchase date, decided 2026-12-16]
 
 **TC-IMP-013** Provider category column is ignored  
 Pri: P2 | Level: E | Req: FR-IMP-03#1, FR-IMP-07#3 | Data: imp-max-a  
@@ -186,27 +186,27 @@ Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told the previ
 
 **TC-IMP-040** Card credit is a refund  
 Pri: P0 | Level: E+I | Req: FR-IMP-14#4, FR-IMP-08#2, BR-19 | Data: imp-cal-a (-35.00 Pharmacy), imp-amex-a (-100.00 Courses)  
-Expect: type expense, refund indicator set, Pharmacy net 85.00 - 35.00 = 50.00; Courses net 400.00 - 100.00 = 300.00; income totals unchanged.
+Expect: a card credit is always a refund: type expense, refund indicator set, Pharmacy net 85.00 - 35.00 = 50.00; Courses net 400.00 - 100.00 = 300.00; income totals unchanged.
 
-**TC-IMP-041** Bank credit with the refund wording is a refund  
+**TC-IMP-041** Bank credit with the refund wording and no matching rule: unclassified with a "refund" hint  
 Pri: P0 | Level: E+I | Req: FR-IMP-14#1, D-023 | Data: imp-credits-bank (C-2)  
-Expect: "זיכוי עמלת ניהול" 15.00 stored as type expense, refund indicator set, category Unclassified (no rule), effect -15.00 on expenses; not in income. [category on the expense side: PROPOSED QR-03]
+Expect (owner decision 2026-12-16 a): "זיכוי עמלת ניהול" 15.00 matches no rule, so its category is Unclassified; it carries a provisional hint "refund" taken from the wording (shown in the queue and the ledger); it is not final income or refund until classified. When the user classifies it into an expense-side category it becomes a refund (type expense, refund indicator set, effect -15.00). Whether the provisional credit counts in income or expense totals before that is open [BLOCKED: OQ-10]; the case asserts the hint and the final state only.
 
-**TC-IMP-042** Plain "זכות" credit is income  
+**TC-IMP-042** Plain "זכות" credit with no matching rule: unclassified with an "income" hint  
 Pri: P0 | Level: E+I | Req: FR-IMP-14#2 | Data: imp-credits-bank (C-3)  
-Expect: "זכות Deposit Mystery" 200.00 stored as type income, no refund indicator; included in income totals under the income-side "unclassified" handling. [PROPOSED: QR-03 for the category and the effect of income-side unclassified on totals]
+Expect: "זכות Deposit Mystery" 200.00 is Unclassified with the provisional hint "income"; classified into an income-side category it becomes income (effect +200.00). Totals before classification: [BLOCKED: OQ-10].
 
-**TC-IMP-043** Bank credit classified into an expense-side category is a refund  
-Pri: P0 | Level: E+I | Req: FR-IMP-14#3 | Data: imp-credits-bank (C-5 "Gamma Pharmacy" credit 40.00), then a manual case  
-Expect: C-5 stored as refund in Health/Pharmacy: Pharmacy net -40.00 for that month, not income. Manual case: take C-3 (income, unclassified) and classify it as Food/Groceries: its type flips to expense, refund indicator set, effect -200.00. Re-classify it back to an income category: it becomes income again. [PROPOSED: QR-03]
+**TC-IMP-043** The kind of the category decides refund versus income  
+Pri: P0 | Level: E+I | Req: FR-IMP-14#3, FR-IMP-08#2 | Data: imp-credits-bank (C-5 "Gamma Pharmacy" credit 40.00), then manual cases  
+Expect: C-5 matches the expense rule "pharm", an expense-side category, so it is stored as a refund in Health/Pharmacy (Pharmacy net -40.00 for that month, not income). Manual: classify C-3 (200.00) as Food/Groceries -> type expense, refund indicator set, effect -200.00; re-classify it into an income category -> type income again, no refund indicator. The decision never reads the description text once a category is known.
 
 **TC-IMP-044** Unresolved credit goes to unclassified and follows the user's choice  
-Pri: P0 | Level: E | Req: FR-IMP-14#5 | Data: imp-credits-bank (C-3)  
-Expect: the credit appears in the work queue; assigning an income category makes it income; assigning an expense category makes it a refund (TC-IMP-043); the dashboard totals move accordingly.
+Pri: P0 | Level: E | Req: FR-IMP-14#5 | Data: imp-credits-bank (C-2, C-3)  
+Expect: both credits appear in the work queue with their hints; the user's choice (income-side or expense-side category) decides the type, regardless of the hint (classify C-2 into an income category: it becomes income although its wording said refund); dashboard totals move accordingly.
 
-**TC-IMP-045** Refund wording plus an income rule match  
+**TC-IMP-045** Refund wording plus a matching income rule: the rule wins  
 Pri: P0 | Level: I | Req: FR-IMP-14#1, FR-RUL-01#1 | Data: imp-credits-bank (C-4 "זיכוי Employer Payroll Alpha correction" 100.00; income rule "payroll")  
-Expect: [BLOCKED: QR-03] the PRD says both "never income" and "rules decide". Proposed outcome (rule wins): income, Work/Salary, flag 1. The case records the owner's decision and asserts it.
+Expect (owner decision a): a matching rule wins over the wording: stored as income, Work/Salary, flag 1, no refund indicator (the category kind is income-side). Which rule list is searched first for credits is an implementation detail covered by TC-IMP-043/046: a credit matching only an expense rule becomes a refund, a credit matching only an income rule becomes income; a credit matching both lists follows the list order defined by the design [BLOCKED: QR-03 residual, ask the Architect to state it].
 
 **TC-IMP-046** Salary-type credit  
 Pri: P1 | Level: E | Req: FR-IMP-14#2, FR-RUL-01#1 | Data: imp-credits-bank (C-6 8,000.00 "Employer Payroll Alpha")  

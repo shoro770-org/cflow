@@ -14,6 +14,12 @@ For each milestone: entry checks, the tests that gate it (case ids from `test-ca
 4. **Conditional cases.** A case tagged `[PROPOSED]` or `[BLOCKED]` gates a milestone only after the decision it depends on is recorded; until then it runs as informational and failures are reported but do not block.
 5. **Exploratory session.** One time-boxed exploratory session (about 60 minutes, charter below) by QA or the owner before each milestone close; findings become cases or defects.
 
+### Workflow and test selection (owner rules of 2026-12-16)
+
+- Every change lives on a branch and reaches main only through a pull request that the owner approves; nobody merges without that approval.
+- During development a pull request runs the SELECTED tests (always-run smoke and golden set plus the areas the change touches) as defined in `test-impact-selection.md`; a FULL run is required before merging to main and for every release candidate. Milestone gates (section 2) are full runs.
+- The PR checklist of `test-impact-selection.md` section 7 is part of every pull request.
+
 ## 2 Gate cases per milestone
 
 Case ranges are inclusive; "(part)" means only the sub-behavior that exists at that milestone.
@@ -33,7 +39,7 @@ Exit of F: auth, audit and backup gates green; staging reachable with the synthe
 
 ### M1 Ledger and dashboard core (FR-DASH-01..07, FR-XC, FR-CAT)
 
-Entry: QR-01 (re-parent wording), QR-02, QR-11, QR-21, QR-22 decided or waived; DS-CORE and the seed loader exist.
+Entry: QR-11, QR-21, QR-22 decided or waived (QR-01 resolved 2026-12-16: re-parenting applies to all rows; QR-02 category delete/rename is under redesign, its cases are [BLOCKED]); DS-CORE and the seed loader exist.
 
 | Area | Cases |
 |---|---|
@@ -64,7 +70,7 @@ Exit extra: the file-residue and log scans (canary procedure) are green; a 2,000
 
 ### M3 Classification and approval (FR-RUL, FR-APR)
 
-Entry: QR-03 (credits), QR-19 (bit/paybox), QR-20 (rule semantics), QR-32 (approval invariants) decided or waived; QR-15 (audit scope) decided.
+Entry: QR-03 residual (OQ-10, which list first), QR-19 (bit/paybox), QR-20 (rule semantics), QR-32 (approval invariants) decided or waived; QR-15 (audit scope) decided.
 
 | Area | Cases |
 |---|---|
@@ -78,7 +84,7 @@ Exit extra: TC-APR-009 (no automatic process changes an approved row; property r
 
 ### M4 Charity (FR-CHR, FR-DASH-07)
 
-Entry: QR-04 (rounding), QR-07 (negative base), QR-10 (widget scope), QR-11 (charity category) decided or waived. Without QR-04 confirmation the rounding cases run as informational.
+Entry: QR-07 (negative base), QR-10 (widget scope), QR-11 (charity category) decided or waived; QR-04 is resolved (no rounding, exact arithmetic, 2026-12-16) but ADR 0015 and the PRD must be amended first; display of exact values (OQ-9) decided.
 
 | Area | Cases |
 |---|---|
@@ -157,7 +163,7 @@ Exit: section 6 sign-off.
 | M1 | Break totals: odd periods, empty months, huge amounts, refund-only categories, sorting and filtering combinations. |
 | M2 | Break the import: odd files, back/forward/reload during preview, two browsers, interrupted network, double clicks. |
 | M3 | Break classification: rules that shadow each other, edits during a re-apply, approvals mixed with manual rows, credits of every kind. |
-| M4 | Break the charity numbers: months with unusual flags, refunds across months, overpayments, opening balance changes, ties in rounding. |
+| M4 | Break the charity numbers: months with unusual flags, refunds across months, overpayments, opening balance changes, values with many decimals (nothing may be rounded). |
 | M5 | Break the dates: year ends, overrides across years, bases switched mid-task, charity next to the cash-flow view. |
 | M6 | Break settings and categories: rename, re-parent, delete in use with approved rows, language and direction mid-task. |
 | M7 | Per provider: real-layout oddities (blank lines, totals rows, notes columns, installments). |
@@ -167,9 +173,9 @@ Exit: section 6 sign-off.
 ## 4 Regression set
 
 - After every milestone: all gate cases of earlier milestones that are marked P0 or P1 run on every CI build (the "fast regression", target under 10 minutes using parallel browser engines as in ADR 0011); P2/P3 cases run nightly.
-- The money core is never skipped: TC-DASH-001, 003, 004, 005, 015, 016; TC-CHR-001, 005, 007, 008, 018, 019, 024, 025, 026, 033; TC-IMP-016 to TC-IMP-021; TC-ID-001 to TC-ID-009, 020; TC-APR-009; TC-HIST-006 to TC-HIST-009.
+- The money core is never skipped: TC-DASH-001, 003, 004, 005, 015, 016; TC-CHR-001, 005, 007, 008, 018, 019, 024, 025, 026, 033, 039; TC-IMP-016 to TC-IMP-021; TC-ID-001 to TC-ID-009, 020; TC-APR-009; TC-HIST-006 to TC-HIST-009.
 - Every fixed defect adds a case to its area (or extends one) and the case id is recorded in the defect note.
-- Mutation check: once per milestone, QA (or the builder) deliberately breaks one critical rule (for example drop the refund sign, round half-even, ignore the approved flag, use the effective date for charity, include the reference in the ID) and confirms that at least one case fails; surviving mutants become new cases.
+- Mutation check: once per milestone, QA (or the builder) deliberately breaks one critical rule (for example drop the refund sign, round anything to 2 decimals, ignore the approved flag, use the effective date for charity, include the reference in the ID) and confirms that at least one case fails; surviving mutants become new cases.
 
 ## 5 M8 and final acceptance: real migration run (owner, private environment)
 

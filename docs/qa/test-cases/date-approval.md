@@ -130,9 +130,9 @@ Expect: after confirm, the 7 classified March rows are approved and the 2 unclas
 Pri: P0 | Level: E+I | Req: FR-APR-03#1, FR-APR-03#3 | Data: DS-APR, rule "market" retargeted to Home/Maintenance  
 Expect: as TC-RUL-024: only P3 changes; the summary reports the approved rows skipped (P1; P2 counted per the stated precedence); P1 keeps Food/Groceries.
 
-**TC-APR-008** Re-parent keeps stored parent of approved rows  
+**TC-APR-008** Re-parenting applies to approved rows too  
 Pri: P0 | Level: E+I | Req: FR-APR-03#2, D-032 | Data: DS-CORE with C04 approved  
-Expect: see TC-CAT-004. [QR-01]
+Expect: see TC-CAT-004: after a re-parent the approved C04 groups under the new parent with every other row of the sub category (owner decision 2026-12-16 c). FR-APR-03#2 as written in the PRD ("approved keep the stored parent") is superseded and must be amended; this case follows the owner's decision.
 
 **TC-APR-009** No automatic process changes an approved row  
 Pri: P0 | Level: I | Req: FR-APR-03#3, BR-26 | Data: DS-LV1 N=5,000 with 30% approved  
@@ -185,7 +185,7 @@ Expect: see TC-HIST-006 and TC-HIST-021.
 Pri: P0 | Level: E | Req: FR-APR-09#1, FR-APR-09#2 | Data: DS-CORE  
 Expect: see TC-CHR-012 and TC-CHR-013.
 
-**TC-APR-021** Category delete with reassign when approved rows use it  
+**TC-APR-021** Category delete with reassign when approved rows use it [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]  
 Pri: P0 | Level: E+I | Req: FR-CAT-05#1, FR-APR-03 [QR-02] | Data: DS-CORE with C03 (Fuel, 250.00) approved, C14 unapproved  
 Steps: delete sub "Fuel" and reassign to Parking.  
 Expect: the dialog lists the approved row; per the owner's decision either (a) the reassign requires the explicit "include approved" choice and, without it, deletion is blocked, or (b) approved rows are reassigned with a preview and audit. The case asserts the decision; in no case does an approved row silently lose its category or reference a deleted category.

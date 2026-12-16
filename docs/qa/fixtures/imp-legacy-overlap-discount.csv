@@ -1,0 +1,6 @@
+Discount account export (invented layout)
+Account: disc-main
+ 
+Date,Details,Reference,Debit,Credit,Balance
+01/28/2026,Card bill Cal Jan,R2001,1185.75,,5000.00
+03/28/2026,Transfer to own savings,R2002,1000.00,,4000.00

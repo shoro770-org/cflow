@@ -93,3 +93,8 @@ Expect: the PRD says one year (2026); the owner decides whether out-of-year rows
 **TC-MIG-021** Migrated and imported rows have compatible IDs  
 Pri: P0 | Level: U+I | Req: FR-MIG-04#1, FR-IMP-12#3 | Data: DS-LEGACY, imp-legacy-overlap-cal  
 Expect: the ID of migrated row L01 equals the ID the same transaction receives from the provider import (see TC-ID-011); L08 and L09 receive occurrences 1 and 2 as an import would.
+
+**TC-MIG-022** A migrated row is recognized as a duplicate of a later export (refunds and transfers included)  
+Pri: P0 | Level: I+E | Req: FR-MIG-04#1, FR-IMP-12#1 | Data: DS-LEGACY migrated, then imp-legacy-overlap-cal, imp-legacy-overlap-cal-refund, imp-legacy-overlap-discount  
+Steps: after the migration import each of the three files (accounts mapped: CARD-A -> cal-1, disc-main).  
+Expect (owner decision 2026-12-16 f): the legacy sheet stored refunds and internal transfers as rows, and migrated rows get IDs from the same algorithm as imports, so: the Cal refund row L10 (-35.00, 14/02/2026) is a duplicate; the Discount rows L06 (1,185.75) and L23 (1,000.00) are duplicates; with imp-legacy-overlap-cal 5 duplicates and 1 added; ledger afterwards 25 rows; no migrated row changes (category, approval, notes). The provider reference of an export row, when present, plays no part in the match (decision g).

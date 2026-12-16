@@ -144,20 +144,19 @@ With an opening charity balance of 250.00: every figure above rises by exactly 2
 Adds Y06 (2026-04-10 donation 1,500.00) and Y07 (2026-05-05 flagged income 5,000.00).
 Expected 2026 closing balances: Jan 600.00; Feb 600.00; Mar 600.00; Apr -900.00 (overpaid by 900.00: 600 + 0 - 1,500); May 100.00 owed (-900 + 1,000 - 0); Jun to Dec 100.00. Period figures for April alone: required 0.00, donated 1,500.00, period remaining -1,500.00, carried-in balance 600.00, closing balance -900.00. Year 2026: required 2,000.00 (1,000 + 1,000), donated 2,500.00 (1,000 + 1,500), carried in 600.00, closing 100.00 (600 + 2,000 - 2,500).
 
-### 3.5 `ds-chr-round.csv` (rounding; baseline rule = ADR 0015 "rule R2", pending owner confirmation, QR-04)
+### 3.5 `ds-chr-round.csv` (exact arithmetic: nothing is ever rounded; owner decision 2026-12-16)
 
-Three flagged salary rows with amounts that force a third decimal: July 100.05, August 100.03, September 100.03 (extra = 10).
-Rule R2 (ADR 0015): money is exact (integer agorot, no binary floating point); for each calendar month by original date, ma'aser = base x 10% rounded half-up to the agora; extra = base x extra% rounded half-up to the agora; required = ma'aser + extra (so the portions always add up to the total); the figure of a year or of any longer range is the SUM of its months, so the running balance is identical in the monthly and the yearly view.
+Three flagged salary rows whose 10% has a third decimal: July 100.05, August 100.03, September 100.03 (extra = 10). The owner decided that NO rounding happens anywhere: ma'aser, extra, required, donated, remaining, balances and every sum are exact decimal values, in storage and in every intermediate step. How an exact value is DISPLAYED is an open question (OQ-9).
 
-| Month | Base | Exact 10% | Ma'aser (half-up) | Extra (half-up) | Total required (R2) | Exact 20% of base |
-|---|---:|---:|---:|---:|---:|---:|
-| 2026-07 | 100.05 | 10.005 (a tie) | 10.01 | 10.01 | 20.02 | 20.010 |
-| 2026-08 | 100.03 | 10.003 | 10.00 | 10.00 | 20.00 | 20.006 |
-| 2026-09 | 100.03 | 10.003 | 10.00 | 10.00 | 20.00 | 20.006 |
-| July-September (sum of months) | 300.11 | | 30.01 | 30.01 | 60.02 | 60.022 |
-| August-September (sum of months) | 200.06 | | 20.00 | 20.00 | 40.00 | 40.012 |
+| Month | Base | Ma'aser (exact 10%) | Extra (exact 10%) | Total required (exact) |
+|---|---:|---:|---:|---:|
+| 2026-07 | 100.05 | 10.005 | 10.005 | 20.010 |
+| 2026-08 | 100.03 | 10.003 | 10.003 | 20.006 |
+| 2026-09 | 100.03 | 10.003 | 10.003 | 20.006 |
+| July-September (sum of months) | 300.11 | 30.011 | 30.011 | 60.022 |
+| August-September | 200.06 | 20.006 | 20.006 | 40.012 |
 
-What this exposes: (a) round-half-even instead of half-up gives July's ma'aser 10.00 and total 20.00 (the exact 10.005 is a tie); (b) computing a range from the range's own base instead of summing months gives 40.02 for August-September (ma'aser 20.006 -> 20.01 plus extra 20.01), not 40.00, and then the yearly and monthly running balances disagree by 0.02; (c) binary floating point turns 10.005 into 10.004999... and rounds the wrong way; (d) the PRD wording "total required = 20% of the base" is exactly true only when no rounding occurs: under R2 the total can differ from the exact 20% by up to 0.01 per month (July: 20.02 versus 20.01). The owner must confirm that this is acceptable (QR-04); the alternative rule R1 (round the total and derive the extra as total minus ma'aser) would give July 20.01, August 20.01, September 20.01, and quarter 60.03.
+Because nothing is rounded, a range computed from its own base and the sum of its months are identical (60.022 and 40.012 both ways), the portions always add up to the total, and the running balance is identical in the monthly and yearly views. What this exposes: (a) any step that rounds to 2 decimals (half-up, half-even, truncation) gives a different number; (b) binary floating point turns 10.005 into 10.004999... or drifts when many exact values are summed; (c) a rounded display value must never be fed back into a later calculation.
 
 ## 4 Other ledger seeds
 
@@ -170,6 +169,8 @@ What this exposes: (a) round-half-even instead of half-up gives July's ma'aser 1
 `ds-rules.csv` is the reference rule set (14 expense rules, 4 income rules; positions are the order). `ds-rules-descriptions.csv` lists 22 descriptions with the expected winning rule position, category and flag (all verified with an independent matcher). Notable rows: M01 "SHOP X ltd" -> rule 7 (the PRD order example; after moving rule 8 above rule 7, M01 becomes Tools, flag 1, and "Shop Y" stays Maintenance); M09 "PAYBOX Alpha Market" -> rule 2; M10 "Orbit Cafe" and M11 "Card bill debit Cal" are **literal-substring consequences** of the seeded "bit" rule ("orBIT", "deBIT"); the PRD wording requires them to be unclassified, QA reports it as QR-19 and expects the owner to decide whether word-boundary matching is intended.
 
 ## 6 Provider-style import files (invented layouts)
+
+For cards, the date column of every card-style file is the PURCHASE date (owner decision 2026-12-16 e). Installment handling is still under design: the installment fixtures stay [BLOCKED].
 
 | File | Layout | Expected parse |
 |---|---|---|
@@ -190,6 +191,7 @@ What this exposes: (a) round-half-even instead of half-up gives July's ma'aser 1
 | `imp-year-boundary.csv` | Cal-style, 4 rows on 30/12/2025, 31/12/2025, 01/01/2026, 02/01/2026 (100.00, 200.00, 300.00, 400.00). | Calendar 2025 = 300.00, 2026 = 700.00; period 2025-12-31..2026-01-01 contains 2 rows (200.00 + 300.00). |
 | `imp-install-m1.csv`, `imp-install-m2.csv` | Invented installment case: same purchase date 10/01/2026, same merchant and charge amount 100.00, differing only in the Notes column ("payment 1 of 3" / "payment 2 of 3"), arriving in two different monthly files. | Both are genuine, different charges: importing m1 then m2 must add 1 + 1 rows (2 transactions). If m2 is skipped as a duplicate, money has been silently lost (QR-06). Behavior test only; which provider fields carry the payment number is an architecture decision (Q-007, Q-012). |
 | `imp-legacy-overlap-cal.csv` | Cal-style, 6 rows: the Cal rows L01, L02, L03, L08, L09 of the legacy sheet (note the two identical 04/02/2026 rows) plus one new row (12/01/2026 Alpha Market 99.00), card label CARD-A mapped to account cal-1. | After migration of `legacy-sheet-2026.csv`: 5 duplicates skipped, 1 added (99.00); the ledger holds 25 rows. |
+| `imp-legacy-overlap-discount.csv`, `imp-legacy-overlap-cal-refund.csv` | A Discount-style file (3 preamble lines, MM/DD/YYYY, account disc-main) with the bank rows L06 (card bill 1,185.75 on 01/28/2026) and L23 (own-savings transfer 1,000.00 on 03/28/2026), and a Cal-style file with the refund row L10 (-35.00 on 14/02/2026, CARD-A mapped to cal-1). | After migration of `legacy-sheet-2026.csv`: both files report only duplicates (3 duplicates, 0 added): refunds and internal transfers are rows in the legacy sheet and are recognized like any other row (owner decision 2026-12-16 f). |
 | `imp-variants-cal.csv` | One row: description "  ALPHA   market " (leading/trailing/repeated spaces, upper case) and amount "420.5". | Under the normalization contract proposed in QR-13 this is the same transaction as line 2 of `imp-cal-a.csv` (Alpha Market 420.50 on 05/03/2026) and gets the same ID. If the owner rules that case or spacing matters, the expected result flips; the test is parameterized on the contract. |
 | `bidi-descriptions.txt` | 5 mixed Hebrew / Latin / digit descriptions. | Display tests (TC-I18N): stored text is unchanged; rendered order is checked by golden screenshot per description. |
 
