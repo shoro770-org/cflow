@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>לסיווג · cflow · Friendly Pop</title>
+<style>
+:root{
+ --canvas:#F7F5FF;--surface:#FFFFFF;--sunken:#EFEBFF;--raised:#FFFFFF;
+ --border:#DDD8F2;--bstrong:#7C7899;
+ --t1:#1E1B3A;--t2:#4A4670;--tm:#5C5882;
+ --accent:#5336CC;--accent-h:#4326B0;--accent-press:#3A22A0;--asub:#ECE7FF;--onacc:#FFFFFF;
+ --coral:#D9622B;--coral-t:#B8401C;--coral-sub:#FFE9DF;
+ --pos:#137A4B;--possub:#E3F5EB;--warn:#9A5300;--warnsub:#FFF1D6;
+ --danger:#B02A1F;--dsub:#FDEBE8;--dfill:#B3261E;--info:#1F5FA8;--infosub:#E3EEF9;
+ --teal:#0E9384;
+ --area:#F1EDFF;--area-b:#DCD3FF;
+ --scrim:rgba(30,27,58,.5);
+ --sh1:0 1px 0 rgba(83,54,204,.05),0 6px 18px rgba(83,54,204,.09);
+ --sh2:0 12px 32px rgba(83,54,204,.18);--sh3:0 28px 70px rgba(30,27,58,.35);
+ --hover:#F4F1FF;--btn-ink:#4326B0;
+}
+:root[data-theme=dark]{
+ --canvas:#14122B;--surface:#1D1A38;--sunken:#100E24;--raised:#26224A;
+ --border:#34305E;--bstrong:#8D89B5;
+ --t1:#F1EEFF;--t2:#C3BFE6;--tm:#A6A2CF;
+ --accent:#A99BFF;--accent-h:#C0B6FF;--accent-press:#7C6BE0;--asub:#2D2760;--onacc:#14122B;
+ --coral:#EA7B4B;--coral-t:#FF9F76;--coral-sub:#3E2418;
+ --pos:#5CD6A0;--possub:#14352A;--warn:#F2B855;--warnsub:#3A2E10;
+ --danger:#FF9C92;--dsub:#3E1D1B;--dfill:#C8372D;--info:#8FBDF5;--infosub:#1B2D44;
+ --teal:#27A898;
+ --area:#262150;--area-b:#3C3580;
+ --scrim:rgba(8,6,24,.7);
+ --sh1:0 1px 0 rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.28);--sh2:0 12px 32px rgba(0,0,0,.45);--sh3:0 28px 70px rgba(0,0,0,.6);
+ --hover:#241F47;--btn-ink:#C0B6FF;
+}
+body[data-area=sky]{--area:#E5F1FF;--area-b:#C5DDF8}
+body[data-area=sun]{--area:#FFF4CF;--area-b:#F5E09A}
+body[data-area=mint]{--area:#DFF6EC;--area-b:#B6E6D0}
+body[data-area=peach]{--area:#FFEBDD;--area-b:#FAD0B6}
+:root[data-theme=dark] body[data-area=sky]{--area:#1B2D4A;--area-b:#2F4B78}
+:root[data-theme=dark] body[data-area=sun]{--area:#3A3012;--area-b:#5E5020}
+:root[data-theme=dark] body[data-area=mint]{--area:#133229;--area-b:#235A47}
+:root[data-theme=dark] body[data-area=peach]{--area:#3E2418;--area-b:#66402B}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--t1);font:400 16px/1.55 Rubik,Heebo,Assistant,"Noto Sans Hebrew",system-ui,"Segoe UI",sans-serif;min-height:100vh}
+a{color:var(--accent);font-weight:500}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.ic.sm{width:16px;height:16px}
+[dir=rtl] .dirflip{transform:scaleX(-1)}
+.previc{transform:scaleX(-1)}[dir=rtl] .previc{transform:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);gap:0;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;padding:16px 14px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.navbox{background:var(--surface);border:1px solid var(--border);border-radius:28px;box-shadow:var(--sh1);padding:14px 10px;display:flex;flex-direction:column;gap:4px;height:100%}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;padding:6px 10px 14px;letter-spacing:0}
+.logo i{width:36px;height:36px;border-radius:12px 12px 12px 4px;background:var(--accent);display:grid;place-items:center;color:var(--onacc)}
+[dir=rtl] .logo i{border-radius:12px 12px 4px 12px}
+nav.side a.ni{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;color:var(--t2);text-decoration:none;font-weight:500;min-height:44px;border:2px solid transparent}
+nav.side a.ni:hover{background:var(--hover);color:var(--t1)}
+nav.side a.ni .ico{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--sunken);color:var(--t2)}
+nav.side a.ni.on{background:var(--asub);color:var(--t1);font-weight:700;border-color:var(--area-b)}
+nav.side a.ni.on .ico{background:var(--accent);color:var(--onacc)}
+nav.side a.ni[aria-disabled=true]{opacity:.7;cursor:default}
+nav.side .sub a{display:block;padding:6px 14px 6px 12px;margin-inline-start:44px;font-size:15px;color:var(--t2);text-decoration:none;border-radius:12px;min-height:34px}
+nav.side .sub a.on{font-weight:700;color:var(--accent)}
+.badge{margin-inline-start:auto;background:var(--coral);color:#fff;border-radius:999px;font-size:13px;padding:0 9px;font-weight:700;min-width:26px;text-align:center;line-height:22px}
+:root[data-theme=dark] .badge{color:#14122B}
+.grow{flex:1}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px 6px 0;border-top:1px dashed var(--border)}
+.tool{font:inherit;font-size:13px;display:inline-flex;gap:6px;align-items:center;border-radius:999px;border:1.5px solid var(--bstrong);background:var(--surface);color:var(--t1);padding:3px 10px;min-height:32px;cursor:pointer}
+.tool:hover{background:var(--hover)}
+.tool[aria-pressed=true]{background:var(--asub);border-color:var(--accent)}
+main{padding:22px 32px 72px;min-width:0;max-width:1440px;width:100%}
+.ph{position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding:20px 24px;border-radius:28px;background:var(--area);border:1px solid var(--area-b);overflow:hidden;isolation:isolate}
+.ph::before,.ph::after{content:"";position:absolute;border-radius:50%;z-index:-1;background:var(--area-b);opacity:.55}
+.ph::before{width:190px;height:190px;inset-inline-end:-50px;top:-90px}
+.ph::after{width:90px;height:90px;inset-inline-end:150px;bottom:-48px;opacity:.35}
+.ph h1{margin:0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:0}
+.ph .sub1{color:var(--t2);font-size:15px;flex-basis:100%;margin:-8px 0 0}
+.sp{flex:1}
+h2{font-size:22px;line-height:30px;margin:0 0 4px;font-weight:700}
+h3{font-size:18px;line-height:26px;margin:0;font-weight:600}
+.muted{color:var(--tm)}.t2{color:var(--t2)}.small{font-size:14px}.cap{font-size:13px}
+/* controls */
+.btn{font:inherit;font-weight:600;border-radius:999px;border:2px solid transparent;background:var(--asub);color:var(--btn-ink);padding:6px 20px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:transform .12s ease-out,box-shadow .12s ease-out,background .12s}
+.btn:hover{background:var(--area-b);transform:translateY(-1px)}
+.btn.pri{background:var(--accent);color:var(--onacc);box-shadow:0 3px 0 var(--accent-press)}
+.btn.pri:hover{background:var(--accent-h);box-shadow:0 4px 0 var(--accent-press);transform:translateY(-1px)}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-press)}
+.btn.ghost{background:transparent;border-color:var(--bstrong);color:var(--t1)}
+.btn.ghost:hover{background:var(--hover)}
+.btn.ter{background:transparent;color:var(--accent)}
+.btn.dng{background:var(--dfill);color:#fff;box-shadow:0 3px 0 #7E1A14}
+.btn.dng:hover{background:#9A1F18}
+.btn.dngo{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn.sm{min-height:36px;padding:3px 14px;font-size:14px}
+.btn[disabled],.btn[aria-disabled=true]{background:var(--sunken);color:var(--tm);border-color:var(--border);box-shadow:none;cursor:not-allowed;transform:none}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;background:var(--sunken);border:1.5px solid var(--bstrong);border-radius:999px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--t1);padding:4px 16px;min-height:36px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.seg button:hover{background:var(--hover)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--accent);color:var(--onacc);font-weight:700}
+.period{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1.5px solid var(--bstrong);border-radius:999px;padding:3px 6px;font-weight:600}
+.period b{min-width:120px;text-align:center;font-weight:600}
+.period button{border:0;background:transparent;color:var(--t1);width:36px;height:36px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.period button:hover{background:var(--asub)}
+.lbl{color:var(--t2);font-size:14px;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 11px;min-height:26px;font-size:13px;font-weight:500;border:1.5px solid var(--border);background:var(--sunken);color:var(--t2);white-space:nowrap}
+.chip.ok{background:var(--possub);color:var(--pos);border-color:transparent}
+.chip.warn{background:var(--warnsub);color:var(--warn);border-color:transparent}
+.chip.err{background:var(--dsub);color:var(--danger);border-color:transparent}
+.chip.info{background:var(--infosub);color:var(--info);border-color:transparent}
+.chip.acc{background:var(--asub);color:var(--accent-h);border-color:transparent}
+:root[data-theme=dark] .chip.acc{color:var(--accent)}
+.chip.coral{background:var(--coral-sub);color:var(--coral-t);border-color:transparent}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;padding:0;display:grid;place-items:center}
+input[type=text],input[type=search],input[type=number],select,textarea{font:inherit;color:var(--t1);background:var(--surface);border:1.5px solid var(--bstrong);border-radius:14px;min-height:44px;padding:6px 14px;width:100%}
+input:hover,select:hover,textarea:hover{border-color:var(--accent)}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+input[aria-invalid=true]{border-color:var(--danger);border-width:2px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent);margin:0;cursor:pointer}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:var(--sh1);padding:22px;min-width:0}
+.card.flat{box-shadow:none}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h .sp{flex:1}
+.grid{display:grid;gap:18px;margin-bottom:18px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g32{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.g23{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
+a.tile:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.tile .bub{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--area);color:var(--accent);flex:none}
+.tile .l{color:var(--t2);font-size:14px;font-weight:500}
+.tile .n{font-size:26px;line-height:36px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile .s{font-size:13px;color:var(--tm)}
+.bub.coral{background:var(--coral-sub);color:var(--coral-t)}.bub.pos{background:var(--possub);color:var(--pos)}.bub.warn{background:var(--warnsub);color:var(--warn)}
+.inc{color:var(--pos);font-weight:600}.exp{color:var(--t1)}
+/* strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:stretch}
+.step{border-radius:20px;border:2px solid var(--border);background:var(--surface);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--t1);font-weight:400;min-width:0}
+.step:hover{border-color:var(--accent);background:var(--hover)}
+.step .st{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sunken);color:var(--t2);border:2px solid var(--bstrong)}
+.step.done .st{background:var(--pos);border-color:var(--pos);color:#fff}
+:root[data-theme=dark] .step.done .st{color:#14122B}
+.step.next{border-color:var(--accent);background:var(--asub)}
+.step.next .st{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.step b{display:block;font-weight:600}.step span.d{font-size:13px;color:var(--t2);display:block}
+.step .tag{font-size:12px;font-weight:700}
+.step.done .tag{color:var(--pos)}.step.next .tag{color:var(--accent-h)}
+:root[data-theme=dark] .step.next .tag{color:var(--accent)}
+/* bars (html) */
+.rbars{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.rbar{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:12px;padding:3px 6px;margin-inline:-6px;cursor:pointer;color:inherit;text-decoration:none}
+.rbar:hover,.rbar:focus-visible{background:var(--hover)}
+.rbar .tr{height:16px;border-radius:999px;background:var(--sunken);overflow:hidden}
+.rbar .fl{display:block;height:100%;background:var(--accent);border-radius:999px;border-inline-end:2px solid var(--surface)}
+.rbar .v{font-weight:600;font-size:15px;min-width:128px;text-align:end}
+.rbar .p{color:var(--tm);font-weight:400;font-size:13px;margin-inline-start:6px}
+/* chart */
+.chartwrap{position:relative}
+.chartwrap svg{width:100%;height:auto;display:block;overflow:visible}
+[dir=ltr] .ch-rtl{display:none}[dir=rtl] .ch-ltr{display:none}
+.ctip{position:absolute;pointer-events:none;background:var(--raised);color:var(--t1);border:1.5px solid var(--border);border-radius:14px;box-shadow:var(--sh2);padding:8px 12px;font-size:13px;line-height:1.5;z-index:5;min-width:170px;opacity:0;transition:opacity .1s}
+.ctip.on{opacity:1}.ctip b{font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--t2);margin:6px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:12px;border-radius:4px;display:inline-block}
+.sw.v{background:var(--accent)}.sw.h{background:repeating-linear-gradient(45deg,var(--coral) 0 2px,var(--surface) 2px 6px);border:1.5px solid var(--coral)}
+.mk{width:16px;height:16px;display:inline-block;vertical-align:middle}
+.hit{fill:transparent;cursor:pointer}.hit:hover,.hit:focus-visible{fill:var(--accent);fill-opacity:.08;outline:none}
+.hit:focus-visible{stroke:var(--accent);stroke-width:2.5}
+.ax{fill:var(--tm);font-size:12px;font-family:inherit}.axb{fill:var(--t1);font-size:12px;font-weight:600}
+.grid-l{stroke:var(--border);stroke-dasharray:3 4;stroke-width:1}.zero-l{stroke:var(--t2);stroke-width:1.5}
+.tview{display:none}.showtable .tview{display:block}.showtable .cview{display:none}
+/* tables */
+.tblwrap{overflow:auto;border-radius:20px;border:1px solid var(--border);background:var(--surface)}
+table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:15px}
+.tbl th{position:sticky;top:0;background:var(--sunken);text-align:start;font-weight:600;font-size:14px;color:var(--t2);padding:10px 12px;white-space:nowrap;border-bottom:1px solid var(--border)}
+.tbl th .thb{font:inherit;font-weight:inherit;color:inherit;background:none;border:0;display:inline-flex;gap:6px;align-items:center;cursor:pointer;padding:4px 8px;margin:-4px -8px;border-radius:10px;min-height:32px}
+.tbl th .thb:hover{background:var(--asub);color:var(--t1)}
+.tbl th[aria-sort=ascending] .thb,.tbl th[aria-sort=descending] .thb{color:var(--accent-h);background:var(--asub)}
+:root[data-theme=dark] .tbl th[aria-sort] .thb{color:var(--accent)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;background:var(--surface)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--hover)}
+.tbl tr.sel td{background:var(--asub)}
+.tbl tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+[dir=rtl] .tbl tr.sel td:first-child{box-shadow:inset -4px 0 0 var(--accent)}
+.tbl tr.muted-row td{color:var(--tm)}
+.tbl .e{text-align:end}.tbl .c{text-align:center}
+.tbl tfoot td{background:var(--sunken);font-weight:600}
+.tbl.dense td,.tbl.dense th{padding-block:5px}
+.tbl td.small,.tbl td.cap{white-space:nowrap}
+.desc{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+/* misc */
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:12px 16px;background:var(--infosub);color:var(--t1);border:1.5px solid var(--info);margin-bottom:16px}
+.banner .ic{color:var(--info);margin-top:2px}
+.banner.warn{background:var(--warnsub);border-color:var(--warn)}.banner.warn .ic{color:var(--warn)}
+.banner.ok{background:var(--possub);border-color:var(--pos)}.banner.ok .ic{color:var(--pos)}
+.slot{display:none;align-items:center;justify-content:center;text-align:center;color:var(--tm);font-size:12px;border:2px dashed var(--bstrong);background:var(--surface);border-radius:48% 52% 46% 54%/55% 45% 55% 45%;padding:8px;flex-direction:column;gap:2px}
+body.slots .slot{display:flex}
+.slot b{font-weight:600;color:var(--t2)}
+.progress{height:16px;border-radius:999px;background:var(--sunken);overflow:hidden;border:1.5px solid var(--border)}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:999px;border-inline-end:2px solid var(--surface)}
+.kbd{display:inline-block;border:1.5px solid var(--bstrong);border-bottom-width:3px;border-radius:8px;padding:0 7px;font-size:13px;font-weight:600;background:var(--surface);min-width:26px;text-align:center;direction:ltr}
+.toast{position:fixed;inset-inline-start:24px;bottom:24px;background:var(--raised);border:1.5px solid var(--border);border-radius:18px;box-shadow:var(--sh2);padding:10px 14px;display:none;gap:12px;align-items:center;z-index:30}
+.toast.on{display:flex}
+.scrim{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
+.scrim.on{display:flex}
+.dlg{background:var(--surface);border-radius:28px;box-shadow:var(--sh3);width:min(720px,100%);max-height:calc(100vh - 40px);overflow:auto;border-top:8px solid var(--dfill);padding:24px 28px}
+.dlg h2{display:flex;gap:10px;align-items:center}
+.dlg .acts{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+details.dtl{border:1.5px solid var(--border);border-radius:18px;margin:10px 0;background:var(--surface)}
+details.dtl summary{padding:10px 14px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center;border-radius:18px;min-height:44px}
+details.dtl[open] summary{border-bottom:1px solid var(--border);border-radius:18px 18px 0 0}
+details.dtl summary:hover{background:var(--hover)}
+.stepper{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.stepper li{list-style:none;display:flex;gap:10px;align-items:center;padding:6px 16px 6px 8px;border-radius:999px;background:var(--surface);border:1.5px solid var(--border);color:var(--t2)}
+.stepper .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sunken);font-weight:700;border:2px solid var(--bstrong)}
+.stepper li.done .n{background:var(--pos);color:#fff;border-color:var(--pos)}
+:root[data-theme=dark] .stepper li.done .n{color:#14122B}
+.stepper li.cur{background:var(--accent);color:var(--onacc);font-weight:700;border-color:var(--accent)}
+.stepper li.cur .n{background:var(--onacc);color:var(--accent);border-color:var(--onacc)}
+ul.plain{list-style:none;margin:0;padding:0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+.hr{height:1px;background:var(--border);margin:14px 0;border:0}
+.prov{display:flex;gap:12px;align-items:center;border:2px solid var(--border);border-radius:20px;padding:12px 14px;background:var(--surface);cursor:pointer;min-height:64px}
+.prov:hover{border-color:var(--accent);background:var(--hover)}
+.prov:has(input:checked){border-color:var(--accent);background:var(--asub);box-shadow:0 0 0 3px var(--area-b)}
+.prov:has(input:disabled){opacity:.75;cursor:not-allowed;background:var(--sunken)}
+.prov:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.mono{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:700;background:var(--area);color:var(--accent-h);flex:none}
+:root[data-theme=dark] .mono{color:var(--accent)}
+.drop{border:3px dashed var(--bstrong);border-radius:24px;padding:18px;display:flex;gap:14px;align-items:center;background:var(--surface)}
+.eqn{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px}
+.eq-i{background:var(--sunken);border-radius:14px;padding:4px 12px}
+.hero-n{font-size:48px;line-height:56px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g32,.g23,.g2,.g3{grid-template-columns:1fr}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.app{grid-template-columns:1fr}nav.side{position:static;height:auto;padding:10px}.navbox{flex-direction:row;flex-wrap:wrap;border-radius:22px}.navbox .sub,.navbox .grow,.logo span.tx{display:none}.tools{border:0}main{padding:12px 14px 60px}.ph h1{font-size:26px}.g4{grid-template-columns:1fr}.strip{grid-template-columns:1fr}.rbar{grid-template-columns:96px minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.xgrid>div{min-width:0}
+@media (max-width:860px){.kv .num{white-space:normal}}
+@media (forced-colors:active){.btn,.chip,.card{border:2px solid ButtonText}}
+</style></head>
+<body data-area="sun" class="slots">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12l9-9h9v9l-9 9z"/><path d="M16.5 7.5h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
+<symbol id="i-calarrow" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15.5h6m0 0l-2-2m2 2l-2 2"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-funnel" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z"/></symbol>
+<symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h13l-4-4M17 17H4l4 4"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-rules" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2.2"/><circle cx="15" cy="18" r="2.2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+</defs></svg>
+<a class="sr" href="#main">דילוג לתוכן</a>
+<div class="app">
+<nav class="side" aria-label="ניווט ראשי"><div class="navbox">
+<div class="logo"><i><svg class="ic " aria-hidden="true"><use href="#i-spark"/></svg></i><span class="tx">cflow</span></div>
+<a class="ni" href="dashboard.html"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>סקירה</a><a class="ni" href="transactions.html"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-list"/></svg></span>תנועות</a><a class="ni on" href="work-queue.html" aria-current="page"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-tag"/></svg></span>לסיווג<span class="badge" id="navBadge" aria-label="12 תנועות לסיווג">12</span></a><a class="ni" aria-disabled="true" tabindex="-1" title="מסך שלא נכלל בתבנית הזו"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-checkc"/></svg></span>אישור</a><a class="ni" aria-disabled="true" tabindex="-1" title="מסך שלא נכלל בתבנית הזו"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-wave"/></svg></span>תזרים</a><a class="ni" href="import.html"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-upload"/></svg></span>ייבוא</a><a class="ni" href="charity.html"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-heart"/></svg></span>צדקה</a><a class="ni" aria-disabled="true" tabindex="-1" title="מסך שלא נכלל בתבנית הזו"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-grid"/></svg></span>קטגוריות</a><a class="ni" aria-disabled="true" tabindex="-1" title="מסך שלא נכלל בתבנית הזו"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-rules"/></svg></span>כללים</a><a class="ni" aria-disabled="true" tabindex="-1" title="מסך שלא נכלל בתבנית הזו"><span class="ico"><svg class="ic " aria-hidden="true"><use href="#i-gear"/></svg></span>הגדרות</a>
+<div class="grow"></div>
+<div class="slot" style="min-height:76px;margin:6px"><b>slot.assistant</b>מקום לדמות העזר</div>
+<div class="tools" role="group" aria-label="תצוגה">
+<button class="tool" id="tTheme" aria-pressed="false"><svg class="ic sm" aria-hidden="true"><use href="#i-moon"/></svg><span>בהיר</span></button>
+<button class="tool" id="tDir"><svg class="ic sm" aria-hidden="true"><use href="#i-swap"/></svg><span>RTL</span></button>
+<button class="tool" id="tSlots" aria-pressed="true" title="הצגת המקומות השמורים לדמות העתידית"><svg class="ic sm" aria-hidden="true"><use href="#i-spark"/></svg><span>מקומות לדמות</span></button>
+</div></div></nav>
+<main id="main">
+<header class="ph"><div><h1>לסיווג</h1><p class="small t2" style="margin:2px 0 0"><span id="hcount">12</span> תנועות · <bdi class="num" id="hsum">3,420.00 ₪</bdi></p></div><div class="sp"></div>
+<label style="display:inline-flex;gap:8px;align-items:center;font-weight:500;min-height:44px"><input type="checkbox" id="apprtog" checked> לאשר גם כשמסווגים</label>
+<div class="seg" role="group" aria-label="צפיפות"><button aria-pressed="true">נוח</button><button aria-pressed="false">צפוף</button></div></header>
+<div class="grid g32" style="grid-template-columns:minmax(0,1fr) 280px;align-items:start">
+<section aria-label="תנועות לסיווג" id="qwrap">
+<div class="card flat" style="padding:10px 16px;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px"><svg class="ic " aria-hidden="true"><use href="#i-kbd"/></svg><span class="kbd">↑</span><span class="kbd">↓</span> למעבר <span class="kbd">C</span> לסיווג <span class="kbd">Enter</span> לשיוך והמעבר לשורה הבאה <span class="kbd">S</span> לדילוג <span class="kbd">?</span> קיצורים</div>
+<ul class="plain" id="qlistrows" style="display:flex;flex-direction:column;gap:10px"><li class="qrow" data-i="0" data-amt="85.00" tabindex="-1">
+<div class="qmain"><span class="qn num">11.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">תשלום באפליקציה</span><span class="cap muted">כאל · כרטיס ב׳</span><div class="cap muted">תשלום באפליקציה · מסווג ידנית לפי תכנון</div></div><bdi class="num exp qa">−85.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi0" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi0" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql0" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl0">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl0"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql0" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr0">סיבה (רשות)</label><input type="text" id="qr0" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="1" data-amt="240.00" tabindex="-1">
+<div class="qmain"><span class="qn num">11.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">חנות אונליין</span><span class="cap muted">כאל · כרטיס א׳</span></div><bdi class="num exp qa">−240.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi1" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi1" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql1" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl1">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl1"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql1" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr1">סיבה (רשות)</label><input type="text" id="qr1" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="2" data-amt="18.50" tabindex="-1">
+<div class="qmain"><span class="qn num">10.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">קפה בדרך</span><span class="cap muted">כאל · כרטיס ב׳</span></div><bdi class="num exp qa">−18.50 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi2" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi2" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql2" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl2">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl2"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql2" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr2">סיבה (רשות)</label><input type="text" id="qr2" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="3" data-amt="1150.00" tabindex="-1">
+<div class="qmain"><span class="qn num">09.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">מוסך מרכזי</span><span class="cap muted">כאל · כרטיס א׳</span></div><bdi class="num exp qa">−1,150.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi3" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi3" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql3" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl3">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl3"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql3" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr3">סיבה (רשות)</label><input type="text" id="qr3" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="4" data-amt="62.30" tabindex="-1">
+<div class="qmain"><span class="qn num">09.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">מאפייה</span><span class="cap muted">כאל · כרטיס ב׳</span></div><bdi class="num exp qa">−62.30 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi4" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi4" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql4" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl4">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl4"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql4" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr4">סיבה (רשות)</label><input type="text" id="qr4" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="5" data-amt="310.00" tabindex="-1">
+<div class="qmain"><span class="qn num">08.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">חנות בגדים</span><span class="cap muted">כאל · כרטיס א׳</span></div><bdi class="num exp qa">−310.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi5" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi5" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql5" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl5">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl5"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql5" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr5">סיבה (רשות)</label><input type="text" id="qr5" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="6" data-amt="97.20" tabindex="-1">
+<div class="qmain"><span class="qn num">07.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">מסעדה</span><span class="cap muted">כאל · כרטיס ב׳</span></div><bdi class="num exp qa">−97.20 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi6" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi6" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql6" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl6">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl6"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql6" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr6">סיבה (רשות)</label><input type="text" id="qr6" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="7" data-amt="430.00" tabindex="-1">
+<div class="qmain"><span class="qn num">06.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">רופא שיניים</span><span class="cap muted">דיסקונט · עו״ש</span></div><bdi class="num exp qa">−430.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi7" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi7" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql7" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl7">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl7"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql7" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr7">סיבה (רשות)</label><input type="text" id="qr7" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="8" data-amt="54.00" tabindex="-1">
+<div class="qmain"><span class="qn num">05.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">חניון</span><span class="cap muted">כאל · כרטיס ב׳</span></div><bdi class="num exp qa">−54.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi8" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi8" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql8" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl8">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl8"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql8" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr8">סיבה (רשות)</label><input type="text" id="qr8" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="9" data-amt="612.00" tabindex="-1">
+<div class="qmain"><span class="qn num">04.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">חוג לילדים</span><span class="cap muted">דיסקונט · עו״ש</span></div><bdi class="num exp qa">−612.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi9" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi9" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql9" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl9">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl9"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql9" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr9">סיבה (רשות)</label><input type="text" id="qr9" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="10" data-amt="38.00" tabindex="-1">
+<div class="qmain"><span class="qn num">03.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">בית מרקחת</span><span class="cap muted">כאל · כרטיס ב׳</span></div><bdi class="num exp qa">−38.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi10" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi10" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql10" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl10">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl10"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql10" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr10">סיבה (רשות)</label><input type="text" id="qr10" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li><li class="qrow" data-i="11" data-amt="323.00" tabindex="-1">
+<div class="qmain"><span class="qn num">02.12.2026</span><div class="qd"><span dir="auto" style="font-weight:500">קניות לבית</span><span class="cap muted">כאל · כרטיס א׳</span></div><bdi class="num exp qa">−323.00 ₪</bdi><span class="qcat chip warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg>לא מסווג</span><span class="cap muted qhint">C לסיווג</span></div>
+<div class="qstrip" hidden>
+<div class="qs-top"><div class="qs-in"><label for="qi11" class="lbl">קטגוריה (אב › תת)</label><input type="text" id="qi11" class="qinput" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ql11" placeholder="להקליד כדי לסנן…"></div>
+<div><span class="lbl" id="fl11">דגל מעשר</span><br><button class="btn ghost qflag" aria-pressed="false" aria-labelledby="fl11"><svg class="ic sm" aria-hidden="true"><use href="#i-flag"/></svg><span>לא מסומן</span></button><div class="cap muted qflagh" style="min-height:20px"></div></div></div>
+<div class="qrecent cap muted">אחרונות:</div>
+<ul class="qlist" id="ql11" role="listbox" aria-label="קטגוריות"></ul>
+<details class="qdet"><summary class="small" style="cursor:pointer;color:var(--accent)">הוספת סיבה או הערה (רשות)</summary><div style="margin-top:8px"><label class="lbl" for="qr11">סיבה (רשות)</label><input type="text" id="qr11" dir="auto" placeholder="למשל: הוצאה חד־פעמית"></div></details>
+<div class="cap muted" style="margin-top:6px"><span class="kbd">Enter</span> לשיוך · <span class="kbd">↑</span><span class="kbd">↓</span> לבחירה · <span class="kbd">F</span> לדגל · <span class="kbd">Esc</span> לסגירה</div>
+</div></li></ul>
+<div id="qdone" class="card" style="display:none;text-align:center;padding:36px 20px;background:linear-gradient(160deg,var(--area),var(--surface) 70%)">
+<div class="slot" style="width:170px;height:120px;margin:0 auto 14px"><b>slot.success.queue</b>מקום לדמות</div>
+<div style="width:64px;height:64px;border-radius:50%;background:var(--pos);color:#fff;display:grid;place-items:center;margin:0 auto 10px"><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg></div>
+<h2>אין מה לסווג</h2><p class="t2" style="margin:4px 0 16px">כל התנועות מסווגות. סווגו <b id="dn">12</b> תנועות בביקור הזה.</p>
+<a class="btn pri" href="transactions.html">לאשר את החודש</a> <a class="btn" href="dashboard.html">לחזור לסקירה</a></div>
+</section>
+<aside class="card" style="position:sticky;top:12px" aria-label="התקדמות">
+<h3>ההתקדמות עכשיו</h3>
+<div class="kv" style="margin:12px 0"><span class="t2">נותרו</span><b id="left">12</b><span class="t2">סווגו עכשיו</span><b id="did">0</b><span class="t2">דולגו</span><b id="skp">0</b></div>
+<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="pb" aria-label="התקדמות הסיווג"><i style="width:0%"></i></div>
+<div class="slot" style="height:84px;margin-top:16px"><b>slot.empty.queue / slot.tip</b>מקום לדמות</div>
+<p class="cap muted" style="margin:12px 0 0">הכפתורים "אחרונות" הם קיצור לקטגוריות שנבחרו לאחרונה. הם אינם הצעה לתנועה הזו.</p>
+</aside></div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button class="btn sm" id="tundo"><svg class="ic sm" aria-hidden="true"><use href="#i-undo"/></svg>ביטול פעולה</button></div>
+<style>
+.qrow{background:var(--surface);border:2px solid var(--border);border-radius:22px;box-shadow:var(--sh1);overflow:hidden;transition:opacity .2s,transform .2s}
+.qrow:hover{border-color:var(--area-b)}
+.qrow.focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--area-b)}
+.qrow.gone{opacity:0;transform:scale(.97)}
+.qmain{display:grid;grid-template-columns:92px minmax(0,1fr) 120px 150px 80px;gap:12px;align-items:center;padding:12px 18px;min-height:64px}
+.qd{display:flex;flex-direction:column;min-width:0}.qa{font-weight:600;text-align:end}
+.qhint{opacity:0}.qrow.focus .qhint{opacity:1}
+.qstrip{background:var(--asub);border-top:2px solid var(--area-b);padding:14px 18px}
+.qs-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.qlist{list-style:none;margin:10px 0 8px;padding:0;display:flex;flex-direction:column;gap:2px;max-height:196px;overflow:auto;background:var(--surface);border:1.5px solid var(--bstrong);border-radius:16px;padding:4px}
+.qlist li{padding:7px 12px;border-radius:12px;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px}
+.qlist li:hover{background:var(--hover)}
+.qlist li[aria-selected=true]{background:var(--accent);color:var(--onacc);font-weight:600}
+.qrecent{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.qrecent button{font:inherit;font-size:13px;border:1.5px solid var(--bstrong);background:var(--surface);color:var(--t1);border-radius:999px;padding:2px 12px;min-height:30px;cursor:pointer}
+.qrecent button:hover{border-color:var(--accent);background:var(--hover)}
+@media (max-width:1100px){.qmain{grid-template-columns:80px minmax(0,1fr) 100px}.qcat,.qhint{display:none}#qwrap{grid-column:1}}
+</style>
+</main></div>
+<script>
+(function(){
+ var H=document.documentElement;
+ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+ function setTheme(t){H.setAttribute('data-theme',t);var b=document.getElementById('tTheme');if(b){b.setAttribute('aria-pressed',t==='dark');b.querySelector('span').textContent=t==='dark'?'כהה':'בהיר'}store('cf-theme',t)}
+ function setDir(d){H.setAttribute('dir',d);H.setAttribute('lang',d==='rtl'?'he':'en');var b=document.getElementById('tDir');if(b)b.querySelector('span').textContent=d==='rtl'?'RTL':'LTR';store('cf-dir',d)}
+ var t=store('cf-theme')||(matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+ setTheme(t);setDir(store('cf-dir')||'rtl');
+ var bt=document.getElementById('tTheme');if(bt)bt.onclick=function(){setTheme(H.getAttribute('data-theme')==='dark'?'light':'dark')};
+ var bd=document.getElementById('tDir');if(bd)bd.onclick=function(){setDir(H.getAttribute('dir')==='rtl'?'ltr':'rtl')};
+ var bs=document.getElementById('tSlots');
+ function setSlots(on){document.body.classList.toggle('slots',on);if(bs)bs.setAttribute('aria-pressed',on)}
+ setSlots(true);if(bs)bs.onclick=function(){setSlots(!document.body.classList.contains('slots'))};
+ window.addEventListener('message',function(e){var m=e.data||{};if(m.cfTheme)setTheme(m.cfTheme);if(m.cfDir)setDir(m.cfDir);if(m.cfSlots!==undefined)setSlots(m.cfSlots)});
+ /* chart/table toggles */
+ document.querySelectorAll('[data-viewtoggle]').forEach(function(seg){seg.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+  var box=document.getElementById(seg.getAttribute('data-viewtoggle'));var tb=b.getAttribute('data-v')==='table';box.classList.toggle('showtable',tb);
+  seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}})});
+ /* tooltips */
+ document.querySelectorAll('.chartwrap').forEach(function(w){var tip=w.querySelector('.ctip');if(!tip)return;
+  function show(el){tip.innerHTML=el.getAttribute('data-tip');var r=el.getBoundingClientRect(),wr=w.getBoundingClientRect();
+   var x=r.left-wr.left+r.width/2-tip.offsetWidth/2;x=Math.max(0,Math.min(x,wr.width-tip.offsetWidth));tip.style.left=x+'px';tip.style.top=Math.max(0,r.top-wr.top-tip.offsetHeight-6)+'px';tip.classList.add('on')}
+  w.querySelectorAll('.hit').forEach(function(h){h.addEventListener('mouseenter',function(){show(h)});h.addEventListener('focus',function(){show(h)});h.addEventListener('mouseleave',function(){tip.classList.remove('on')});h.addEventListener('blur',function(){tip.classList.remove('on')})})});
+})();
+</script>
+<script>var CATS=[["מזון › מכולת", 0], ["מזון › מסעדות", 0], ["תחבורה › דלק", 0], ["תחבורה › רכב ותיקונים", 0], ["תחבורה › חניה", 0], ["בריאות › רופאים", 0], ["בריאות › תרופות", 0], ["ילדים וחינוך › חוגים", 0], ["ביגוד › בגדים", 0], ["בילויים › קפה ובילויים", 0], ["דיור › חשבונות", 0], ["בית › קניות לבית", 0], ["עבודה › ציוד", 1], ["צדקה › תרומות", 0]];
+
+(function(){
+var rows=[].slice.call(document.querySelectorAll('.qrow')),fi=0,open=null,last=null,left=rows.length,did=0,skp=0,total=3420;
+var recent=['מזון › מכולת','תחבורה › דלק','בריאות › רופאים','בית › קניות לבית'];
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function vis(){return rows.filter(function(r){return !r.classList.contains('done')})}
+function focusRow(r){rows.forEach(function(x){x.classList.remove('focus')});if(!r)return;r.classList.add('focus');r.scrollIntoView({block:'nearest'});r.focus({preventScroll:true})}
+function stats(){document.getElementById('hcount').textContent=left;document.getElementById('hsum').textContent=fmt(total)+' ₪';document.getElementById('left').textContent=left;document.getElementById('did').textContent=did;document.getElementById('skp').textContent=skp;document.getElementById('navBadge').textContent=left;
+ var pb=document.getElementById('pb');pb.setAttribute('aria-valuenow',did);pb.firstElementChild.style.width=(did/rows.length*100)+'%'}
+function render(r,q){var ul=r.querySelector('.qlist'),qi=r.querySelector('.qinput');ul.innerHTML='';var f=CATS.filter(function(c){return c[0].indexOf(q)>-1});
+ f.forEach(function(c,k){var li=document.createElement('li');li.setAttribute('role','option');li.dataset.c=c[0];li.dataset.f=c[1];li.textContent=c[0];if(k===0)li.setAttribute('aria-selected','true');
+  li.onclick=function(){assign(r,li)};ul.appendChild(li)});if(!f.length){ul.innerHTML='<li class="muted" style="cursor:default">אין קטגוריה כזו. אפשר ליצור קטגוריה חדשה בהגדרות.</li>'}}
+function openStrip(r){if(open&&open!==r)closeStrip(open);open=r;var s=r.querySelector('.qstrip');s.hidden=false;var qi=r.querySelector('.qinput');qi.value='';render(r,'');
+ var rc=s.querySelector('.qrecent');rc.innerHTML='אחרונות: ';recent.forEach(function(c){var b=document.createElement('button');b.textContent=c;b.onclick=function(){var li=[].slice.call(s.querySelectorAll('.qlist li')).filter(function(x){return x.dataset.c===c})[0];if(!li){render(r,c);li=s.querySelector('.qlist li')}assign(r,li)};rc.appendChild(b)});
+ setFlag(r,false,'');qi.focus()}
+function closeStrip(r){r.querySelector('.qstrip').hidden=true;open=null}
+function setFlag(r,on,hint){var b=r.querySelector('.qflag');b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'מסומן':'לא מסומן';b.style.background=on?'var(--accent)':'';b.style.color=on?'var(--onacc)':'';r.querySelector('.qflagh').textContent=hint}
+function sel(r){return r.querySelector('.qlist li[aria-selected=true]')}
+function assign(r,li){if(!li||!li.dataset.c)return;var cat=li.dataset.c,flag=r.querySelector('.qflag').getAttribute('aria-pressed')==='true',amt=+r.dataset.amt;
+ r.classList.add('gone','done');setTimeout(function(){r.style.display='none'},180);closeStrip(r);
+ last={r:r,amt:amt};left--;did++;total=Math.round((total-amt)*100)/100;stats();
+ var t=document.getElementById('toast');document.getElementById('tmsg').textContent=(document.getElementById('apprtog').checked?'סווג ואושר':'סווג')+' ל׳'+cat+'׳'+(flag?' · דגל מעשר מסומן':'');t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},6000);
+ var v=vis().filter(function(x){return x!==r});if(!v.length){document.getElementById('qlistrows').style.display='none';document.getElementById('qdone').style.display='block';document.getElementById('dn').textContent=did;t.classList.remove('on');return}
+ var idx=rows.indexOf(r),nx=rows.slice(idx+1).filter(function(x){return v.indexOf(x)>-1})[0]||v[0];fi=rows.indexOf(nx);focusRow(nx)}
+document.getElementById('tundo').onclick=function(){if(!last)return;var r=last.r;r.classList.remove('done','gone');r.style.display='';left++;did--;total=Math.round((total+last.amt)*100)/100;stats();document.getElementById('toast').classList.remove('on');focusRow(r);last=null};
+rows.forEach(function(r,i){r.addEventListener('click',function(e){if(e.target.closest('.qstrip'))return;fi=i;focusRow(r)});
+ var qi=r.querySelector('.qinput');qi.addEventListener('input',function(){render(r,qi.value.trim())});
+ r.querySelector('.qflag').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';setFlag(r,on,'')};
+ qi.addEventListener('keydown',function(e){var ul=r.querySelector('.qlist'),cur=sel(r),items=[].slice.call(ul.querySelectorAll('li[role=option]'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var k=items.indexOf(cur)+(e.key==='ArrowDown'?1:-1);k=Math.max(0,Math.min(items.length-1,k));items.forEach(function(x){x.removeAttribute('aria-selected')});if(items[k]){items[k].setAttribute('aria-selected','true');items[k].scrollIntoView({block:'nearest'})}}
+  else if(e.key==='Enter'){e.preventDefault();var s=sel(r);if(s){var f=+s.dataset.f===1;var cb=r.querySelector('.qflag');if(f&&cb.getAttribute('aria-pressed')!=='true'){setFlag(r,true,'כמו בפעם הקודמת בקטגוריה הזו');}assign(r,s)}}
+  else if(e.key==='Escape'){e.preventDefault();closeStrip(r);focusRow(r)}
+  else if(e.key==='F'&&e.shiftKey){}})});
+document.addEventListener('keydown',function(e){var tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||e.ctrlKey||e.metaKey||e.altKey)return;var v=vis();if(!v.length)return;var cur=rows[fi];if(!cur||cur.classList.contains('done')){cur=v[0];fi=rows.indexOf(cur)}
+ var k=e.key.toLowerCase();
+ if(e.key==='ArrowDown'){e.preventDefault();var n=v[Math.min(v.indexOf(cur)+1,v.length-1)];fi=rows.indexOf(n);focusRow(n)}
+ else if(e.key==='ArrowUp'){e.preventDefault();var n2=v[Math.max(v.indexOf(cur)-1,0)];fi=rows.indexOf(n2);focusRow(n2)}
+ else if(k==='c'||e.key==='Enter'){if(tg==='BUTTON'&&e.key==='Enter')return;e.preventDefault();openStrip(cur)}
+ else if(k==='f'){var b=cur.querySelector('.qflag');setFlag(cur,b.getAttribute('aria-pressed')!=='true','')}
+ else if(k==='s'){skp++;cur.parentNode.appendChild(cur);stats();var v2=vis();focusRow(v2[0]);fi=rows.indexOf(v2[0])}
+ else if(k==='z'&&0){}});
+stats();focusRow(rows[0]);
+})();</script>
+</body></html>
