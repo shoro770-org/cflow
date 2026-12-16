@@ -17,6 +17,21 @@ Review of `product/PRD.md` (accepted) and `decisions/log.md` for testability: ev
 
 `Related` links point to other sessions' notes: `P-nn` are the UX designer's PRD issues (`ux/open-questions.md`), `Q-0nn`/`ADR` are the Architect's.
 
+## 1b Status after the owner decisions of 2026-12-16
+
+The owner answered through the coordinator. Effects on this review (the PRD itself still has to be amended; QA lists the amendments, it does not edit the PRD):
+
+| Item | Status | Owner decision and what the PRD must change |
+|---|---|---|
+| QR-01 | Resolved | (c) Re-parenting a sub category ALWAYS applies to all its transactions, approved included. Amend FR-APR-03#2, D-032 and the FR-APR-03 text "re-parent"; FR-CAT-02#1 stands as written. Split-parent cases removed (TC-CAT-004, TC-APR-008 rewritten, TC-CAT-016 retired). |
+| QR-02 | Blocked | (d) Category delete/rename is under redesign (cancel from now on with a replacement category used for reports). Cases TC-CAT-002 (rename), 010, 011, 012, 015, TC-APR-021, TC-NEG-019 (category part), TC-MGT-001 (rename/remove) are [BLOCKED] until the redesign is accepted. |
+| QR-03 | Resolved (residual) | (a) The KIND of the category decides credit versus refund; a matching rule wins; an unmatched credit is unclassified with a provisional wording hint. Residual open: do provisional credits count in income/expense totals before classification (OQ-10), and which list is searched first when a credit matches both. |
+| QR-04 | Resolved | (b) NO rounding ever: exact arithmetic everywhere. ADR 0015 (round half-up per month) must be changed accordingly; the PRD needs the exact-arithmetic NFR; ADR/PRD wording "total required = 20% of the base" is now exactly true. Open: how exact values are displayed (OQ-9). |
+| QR-05 | Resolved (verification remains) | (f)(g) The legacy sheet stored refunds and internal transfers as rows; migrated rows get IDs from the same algorithm as imports; the provider reference is optional and not part of the ID (FR-IMP-12 wording to be amended). The owner-run check on real data stays (A8 of the acceptance plan). |
+| QR-06 | Partly resolved | (e) The card date is the PURCHASE date. Installments are still under design (Architect proposal pending): TC-ID-012 and the install fixtures stay [BLOCKED]. |
+| QR-07, 08 | Open | Negative base (OQ-3) and the reconciliation definition (OQ-4, partly answered: refunds and internal transfers are rows in the sheet) are still open. |
+| others | Unchanged | See section 2. |
+
 ## 2 Summary table
 
 | ID | Sev | Topic | PRD location | Blocks (milestone) |
@@ -246,17 +261,30 @@ Review of `product/PRD.md` (accepted) and `decisions/log.md` for testability: ev
 
 ## 5 Owner questions in plain language (with QA's recommendation)
 
+Answered by the owner on 2026-12-16 (via the coordinator):
+
+| # | Question | Answer |
+|---|---|---|
+| OQ-1 | Refund-worded credit that matches an income rule; credit totals | A matching rule wins; the kind of the category decides; unmatched credit is unclassified with a wording hint (residual: OQ-10) |
+| OQ-2 | Rounding to the agora | No rounding at all, exact arithmetic (display: OQ-9) |
+| OQ-4 (part) | How the sheet stores refunds and transfers; card date | Refunds and internal transfers are rows; card date = purchase date. Still open: whether the sheet's category totals include transfers/unclassified |
+| OQ-7 | Delete of a category used by approved rows | Superseded: category delete/rename is being redesigned |
+
+Still open:
+
 | # | Question | Recommendation | Item |
 |---|---|---|---|
-| OQ-1 | A bank credit says "זיכוי" (refund wording) but also matches an income rule (for example a salary correction): income or refund? And while a credit is still "unclassified", should it already count as income or as a refund in the totals? | A matching rule wins over the wording. Unclassified credits count provisionally by their wording ("זיכוי" -> reduces expenses, otherwise income) and carry an "unclassified" badge. | QR-03 |
-| OQ-2 | Charity amounts are rounded to the agora month by month and a year is the sum of its months, so the total can differ from exactly 20% of the base by one agora (for example 20.02 instead of 20.01). Acceptable? | Yes, accept; it keeps monthly and yearly figures always equal. | QR-04 |
-| OQ-3 | If in some month the flagged expenses are larger than the flagged income, should the charity obligation of that month be negative (reducing later months) or zero? | Ask the rabbi/owner's practice; QA expects the formula as written (negative, no floor) only if that is how the old sheet behaves. Check against the legacy sheet. | QR-07 |
-| OQ-4 | How does the old sheet store a refund (negative amount, or in a credit column?) and do its monthly category totals include internal transfers and unclassified rows? Which date column is the "date" for cards (purchase or charge)? | Owner confirms from the sheet; QA writes the reconciliation definition from the answer. | QR-06, QR-08 |
-| OQ-5 | Is a "download a full copy of my data" button part of V1 (as the backup requirement says) even though "data export" is listed as Later? | Yes, a simple full-copy download in V1. | QR-16 |
-| OQ-6 | Should "bit" and "paybox" match only as whole words (so "Orbit" and "debit" are not caught)? | Yes, whole words for these two seeded rules (a per-rule option); all other rules stay plain substrings. | QR-19 |
-| OQ-7 | When a category that approved transactions use is deleted, may the system move those approved transactions (after a preview) or must the user first move them? | Block the deletion until the user explicitly includes the approved rows, with the preview. | QR-02 |
-| OQ-8 | The charity widget: for a custom date range on the dashboard, show the whole month/year that contains it? | Yes, with a visible label of the period actually used. | QR-10 |
+| OQ-3 | A month where flagged expenses exceed flagged income: negative obligation (reducing later months) or zero? | Match what the old sheet does; with exact arithmetic the linear (negative) rule is simplest | QR-07 |
+| OQ-4b | Do the old sheet's monthly category totals include internal transfers and unclassified rows? | Owner confirms from the sheet; the reconciliation includes them either way | QR-08 |
+| OQ-5 | Is "download a full copy of my data" part of V1 (backup requirement) although "data export" is Later? | Yes | QR-16 |
+| OQ-6 | Should "bit"/"paybox" match whole words only ("Orbit", "debit" are caught today)? | Whole words for these two seeded rules | QR-19 |
+| OQ-8 | Charity widget on a custom dashboard range: show the whole month/year containing it, labelled? | Yes | QR-10 |
+| OQ-9 | How are exact values with more than two decimals (for example 10.005) displayed: all digits, or two decimals for reading while the stored value stays exact? | Show two decimals for reading (display only, never fed back) and the full exact value on hover/detail; the owner must confirm because it can look like rounding | QR-04 |
+| OQ-10 | Until a credit is classified, does its provisional wording hint count in the income/expense totals? | Count nothing until classified, but show the unclassified credits as a separate line so no money is invisible | QR-03 |
+| OQ-11 | Installments: how are they identified (Architect proposal pending) | Decide with the first real card sample | QR-06 |
+| OQ-12 | New category delete/rename design | Pending the redesign | QR-02 |
 
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
+- 2026-12-16: Owner decisions a to g applied (section 1b); owner questions section rewritten.

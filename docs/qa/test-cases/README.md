@@ -38,8 +38,10 @@ Expect: exact expected result
 | `date-approval.md` | TC-DATE, TC-APR |
 | `audit-security-nfr.md` | TC-AUD, TC-SEC, TC-PRIV, TC-EXT, TC-AI, TC-PERF, TC-BAK, TC-PLAT |
 | `negative-edge.md` | TC-NEG |
+| `tag-index.md` | generated tag index (area, risk, tier, data, requirements) for test selection; see `../test-impact-selection.md` |
 | `../id-algorithm-test-vectors.md` | TC-ID (deterministic transaction ID behavior) |
 
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
+- 2026-12-16: Owner decisions applied (exact arithmetic, credits by category kind, re-parent applies to all, blocked category delete/rename and installments); tag index added.

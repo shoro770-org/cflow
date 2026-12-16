@@ -8,7 +8,7 @@ Owner: QA lead
 
 **TC-MGT-001** Category changes take effect without restart  
 Pri: P1 | Level: E | Req: FR-MGT-01#1 | Data: DS-CORE  
-Steps: add, rename, re-parent, remove (unused) a category on the management page; switch to the dashboard (no reload, no restart).  
+Steps: add and re-parent a category on the management page (rename and remove are [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]); switch to the dashboard (no reload, no restart).  
 Expect: the dashboard, filters, the rule target pickers and the work queue show the change at once (see TC-CAT-002 for numbers).
 
 **TC-MGT-002** Rules are edited on the management page with search  

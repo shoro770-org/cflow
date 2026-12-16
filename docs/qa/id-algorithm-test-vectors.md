@@ -78,11 +78,11 @@ Expect: "  ALPHA   market " with amount "420.5" on 05/03/2026 CARD-A is the same
 
 **TC-ID-011** Migrated rows and later imports share IDs  
 Pri: P0 | Level: I | Req: FR-MIG-04#1, FR-IMP-12#1 | Data: DS-LEGACY, imp-legacy-overlap-cal  
-Expect: the 5 overlapping rows (L01, L02, L03, L08, L09) are duplicates; L08 and L09 take occurrences 1 and 2; the new row (12/01/2026 99.00) is added. Failure signature: 6 added. [QR-05: requires legacy descriptions equal to the export descriptions after normalization; verified on the owner's real sheet in M8 (ADR 0013 risk R-013)]
+Expect: the 5 overlapping rows (L01, L02, L03, L08, L09) are duplicates; L08 and L09 take occurrences 1 and 2; the new row (12/01/2026 99.00) is added. Failure signature: 6 added. [migrated rows use the same algorithm as imports (owner decision 2026-12-16 f); requires legacy descriptions equal to export descriptions after normalization, verified on the owner's real sheet in M8 (ADR 0013 risk R-013); see also TC-MIG-022 for refund and transfer rows]
 
-**TC-ID-012** Installment-style rows that differ only by a payment number are distinct  
+**TC-ID-012** Installment-style rows that differ only by a payment number are distinct [BLOCKED: installments under design (Architect proposal pending, owner 2026-12-16 e); keep as PROPOSED until accepted]  
 Pri: P0 | Level: I | Req: FR-IMP-12#2 | Data: imp-install-m1 then imp-install-m2 [BLOCKED: Q-007, Q-012]  
-Expect: both rows are added (2 transactions) because they are two different charges; if the real provider layout shows the payment number or the charge date, the design uses it as identity information. Importing m2 as a duplicate of m1 is a defect (silent loss of a real charge). With the default "no identity extras" profile this case FAILS by design; it is the reason the Architect's sample checklist asks how installments appear (ADR 0013 D3). The case must be decided before the first real card import (M7-03..05).
+Expect: both rows are added (2 transactions) because they are two different charges; if the real provider layout shows the payment number or the charge date, the design uses it as identity information. Importing m2 as a duplicate of m1 is a defect (silent loss of a real charge). With the default "no identity extras" profile this case FAILS by design; it is the reason the Architect's sample checklist asks how installments appear (ADR 0013 D3). The card date is the PURCHASE date (decided 2026-12-16), which makes this collision more likely, not less. The case must be decided before the first real card import (M7-03..05).
 
 **TC-ID-013** File name independence  
 Pri: P0 | Level: I | Req: FR-IMP-12#3 | Data: imp-cal-a under the names cal-march.csv, a.csv, "export (1).csv"  
@@ -141,9 +141,9 @@ Expect: exactly 3 rows each time; no unique-constraint error visible to the user
 Pri: P1 | Level: M | Req: FR-IMP-12#7 | Data: architecture documents  
 Expect: the algorithm (inputs, normalization, hash, occurrence rule, version prefix) is written in an accepted architecture document; the stored ID carries its version; the doc states the freeze rule and the re-key procedure; the implementation's constants match the document (spot check by recomputing three vectors by hand-written script).
 
-**TC-ID-027** A changed provider reference does not create a new row  
-Pri: P1 | Level: I | Req: FR-IMP-12#1, R-002 | Data: a Cal-style file with a reference column; the same transaction exported later with a different reference value [depends on the provider profile, Q-012]  
-Expect: with the default profile (reference only checked) the second row is a duplicate and the report shows a "possible changed row" note (Architect's S10); with a profile that uses the reference as identity the row is a different transaction; the profile cannot be switched after real data exists without re-keying.
+**TC-ID-027** The provider reference is optional and never part of the ID  
+Pri: P1 | Level: I | Req: FR-IMP-12#1, R-002 | Data: a Cal-style file with a reference column; the same transaction exported later with a different reference value, and the same transaction exported once with and once without the reference column  
+Expect (owner decision 2026-12-16 g): the ID is identical in all three cases; the later rows are duplicates; the reference is stored for diagnostics only and may produce a "possible changed row" note in the report; no setting makes the reference an identity input.
 
 **TC-ID-028** Identical-row group report  
 Pri: P1 | Level: I | Req: FR-IMP-12, R-007 | Data: imp-ident-2 then imp-ident-3  
@@ -180,10 +180,10 @@ Expect: never share an ID; each can be classified, noted and approved independen
 
 ## 4 What QA checks in ADR 0013 against the PRD (design review notes)
 
-1. The ADR narrows FR-IMP-12 ("and the provider's reference number when a reliable one exists"): the reference is only checked by default. This is acceptable only if the owner confirms (Architect's Q-032); QA records it as QR-05.
+1. The ADR narrows FR-IMP-12 ("and the provider's reference number when a reliable one exists"): the reference is only checked. The owner confirmed this on 2026-12-16 (decision g: optional, not part of the ID); the PRD wording of FR-IMP-12 must be amended accordingly.
 2. The ADR takes the date, direction and amount from the file and ignores the classified type: consistent with FR-DATE-03 and with the requirement that reclassification never changes IDs.
 3. Normalization is generous (case, spacing, Hebrew points): consistent with TC-ID-010; the cost is that two real transactions differing only in case or spacing merge (accepted consequence in the ADR).
-4. Installments and charge-versus-purchase dates remain open (D2, D3): TC-ID-012 and QR-06 stay red until the real layouts are known.
+4. The card date is the purchase date (decided 2026-12-16); installments remain open (D3): TC-ID-012 stays blocked until the Architect's proposal is accepted.
 5. The occurrence numbering is order-independent for identical rows, which is exactly what the PRD requires.
 
 ## Changelog

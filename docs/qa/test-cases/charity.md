@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-15
 Owner: QA lead
 
-Defaults: ma'aser 10% fixed, extra 10 (total 20% of the base), opening charity balance 0, original-date basis. Datasets: `ds-chr-a.csv` (DS-CHR-A, May 2026), `ds-chr-b.csv` (DS-CHR-B), `ds-chr-carry.csv` (DS-CHR-CARRY), `ds-chr-carry-over-addon.csv` (DS-CHR-OVER = CARRY + addon), `ds-chr-round.csv` (DS-CHR-ROUND), `ds-date-boundary.csv` (DS-DATE), DS-CORE. Rounding follows ADR 0015 ("R2", fixtures/README 3.5) and is tagged [PROPOSED: QR-04] until the owner confirms.
+Defaults: ma'aser 10% fixed, extra 10 (total 20% of the base), opening charity balance 0, original-date basis. Datasets: `ds-chr-a.csv` (DS-CHR-A, May 2026), `ds-chr-b.csv` (DS-CHR-B), `ds-chr-carry.csv` (DS-CHR-CARRY), `ds-chr-carry-over-addon.csv` (DS-CHR-OVER = CARRY + addon), `ds-chr-round.csv` (DS-CHR-ROUND), `ds-date-boundary.csv` (DS-DATE), DS-CORE. Owner decision 2026-12-16: NO rounding anywhere; every value is an exact decimal (fixtures/README 3.5). Where a case shows a value with three decimals, that is the exact value; how it is displayed is open (OQ-9) and is not asserted.
 
 **TC-CHR-001** Base, ma'aser, extra and total (PRD example)  
 Pri: P0 | Level: U+I+E | Req: FR-CHR-02#1, FR-CHR-03#1, BR-02 | Data: DS-CHR-A  
@@ -43,9 +43,9 @@ Expect: A: required 1,600.00, donated 300.00, remaining 1,300.00. B: required 1,
 Pri: P0 | Level: U+E | Req: FR-CHR-04#2 | Data: DS-CHR-A + a further donation of 2,000.00 in May  
 Expect: donated 2,300.00, remaining -700.00 shown as negative with the wording "overpaid" (and the amount 700.00); not clamped to 0.00 and not hidden.
 
-**TC-CHR-010** Portions sum to the total; donated is never split  
+**TC-CHR-010** Portions sum to the total exactly; donated is never split  
 Pri: P0 | Level: U+E | Req: FR-CHR-04#3, D-016 | Data: DS-CHR-A, DS-CHR-ROUND  
-Expect: wherever ma'aser and extra portions are displayed they add up to the total required to the cent (DS-CHR-A 800.00 + 800.00 = 1,600.00; July of DS-CHR-ROUND 10.01 + 10.01 = 20.02); donated and remaining appear only as single totals.
+Expect: wherever ma'aser and extra portions are displayed or returned they add up to the total required with no difference at all (DS-CHR-A 800.00 + 800.00 = 1,600.00; July of DS-CHR-ROUND 10.005 + 10.005 = 20.010); donated and remaining appear only as single totals.
 
 **TC-CHR-011** No allocation of donations anywhere  
 Pri: P1 | Level: E+I | Req: FR-CHR-06#1, D-016 | Data: DS-CHR-A  
@@ -103,17 +103,17 @@ Expect: every running balance rises by exactly 250.00: carried in to 2025 = 250.
 Pri: P1 | Level: E | Req: FR-CHR-10#4, FR-SET-06#1 | Data: fresh store  
 Expect: default 0.00; value persists across sessions; the change is audited (who, when, previous value) [QR-15].
 
-**TC-CHR-024** Rounding is half-up on exact decimals  
-Pri: P0 | Level: U | Req: FR-CHR-02, FR-CHR-03, FR-CHR-04#3 | Data: DS-CHR-ROUND [PROPOSED: QR-04]  
-Expect: July: base 100.05; ma'aser exact 10.005 -> 10.01; extra 10.01; total 20.02. August: base 100.03; 10.003 -> 10.00; total 20.00. September same 20.00. Half-even or floating-point implementations give 10.00 / 20.00 for July and fail.
+**TC-CHR-024** Nothing is rounded: exact values at every step  
+Pri: P0 | Level: U | Req: FR-CHR-02, FR-CHR-03, FR-CHR-04#3 | Data: DS-CHR-ROUND  
+Expect: July: base 100.05, ma'aser 10.005, extra 10.005, total 20.010. August: base 100.03, ma'aser 10.003, extra 10.003, total 20.006. September same as August. No intermediate value is rounded, truncated or converted through binary floating point (checked by an exact-decimal oracle and by a search of the calculation code path for rounding calls: none, apart from a display formatter that is never read back).
 
-**TC-CHR-025** A period is the sum of its months  
-Pri: P0 | Level: U+I | Req: FR-CHR-10#1, FR-CHR-08 | Data: DS-CHR-ROUND [PROPOSED: QR-04]  
-Expect: July-September required = 20.02 + 20.00 + 20.00 = 60.02; August-September = 40.00 (not 40.02, which is what applying the rounding to the combined base 200.06 would give). The yearly view of 2026 equals the sum of its months to the cent.
+**TC-CHR-025** A period equals the sum of its months, exactly  
+Pri: P0 | Level: U+I | Req: FR-CHR-10#1, FR-CHR-08 | Data: DS-CHR-ROUND  
+Expect: July-September required 60.022 both as the sum of months (20.010 + 20.006 + 20.006) and from the combined base 300.11; August-September 40.012 both ways; the yearly view of 2026 equals the sum of its months with zero difference.
 
 **TC-CHR-026** Monthly and yearly running balances agree  
 Pri: P0 | Level: I | Req: FR-CHR-10 | Data: DS-LV1 N=5,000 with 40% flagged income rows and a donation every month  
-Expect: for every month, the closing balance in the monthly view equals the running balance computed through the yearly view at that month (and equals an oracle: opening + sum over earlier months of required - donated) exactly, zero rounding drift; the end-of-December balance equals the year-view closing.
+Expect: for every month, the closing balance in the monthly view equals the running balance computed through the yearly view at that month (and equals an exact-decimal oracle: opening + sum over earlier months of required - donated) with zero difference, no drift; the end-of-December balance equals the year-view closing.
 
 **TC-CHR-027** Negative base  
 Pri: P0 | Level: U | Req: FR-CHR-02 | Data: month with flagged income 1,000.00 and flagged expenses 1,600.00 [BLOCKED: QR-07]  
@@ -146,9 +146,9 @@ Expect: 0 gives total 800.00; 12.5 gives extra 1,000.00 (8,000 x 12.5%) and tota
 Pri: P0 | Level: I | Req: FR-CHR-10#1, FR-CHR-04#1 | Data: DS-CORE  
 Expect: closing balance end of Jan 1,156.00; Feb 2,680.00; Mar 4,180.00; Apr 5,780.00 (required 1,456.00 / 1,824.00 / 2,000.00 / 1,600.00 minus donated 300.00 / 300.00 / 500.00 / 0.00); year 2026 required 6,880.00, donated 1,100.00, remaining 5,780.00. The March bonus (original 2026-03-31, effective 2026-04-01) counts in March.
 
-**TC-CHR-034** Exact arithmetic with large and tiny amounts  
+**TC-CHR-034** Exact arithmetic with large, tiny and many amounts  
 Pri: P0 | Level: U | Req: FR-CHR-02 | Data: generated  
-Expect: base 1,234,567.89 -> ma'aser 123,456.79 (exact 123,456.789), extra 123,456.79, total 246,913.58; base 0.30 (flagged income 0.10 + 0.20) -> ma'aser 0.03, extra 0.03, total 0.06; one thousand flagged income rows of 0.01 -> base 10.00, ma'aser 1.00, total 2.00.
+Expect: base 1,234,567.89 -> ma'aser 123,456.789, extra 123,456.789, total 246,913.578; base 0.30 (flagged income 0.10 + 0.20) -> ma'aser 0.03, extra 0.03, total 0.06 exactly; one thousand flagged income rows of 0.01 -> base 10.00, ma'aser 1.00, extra 1.00, total 2.00 exactly; base 0.01 -> ma'aser 0.001 (not 0.00).
 
 **TC-CHR-035** Charity widget when the dashboard period is a custom range  
 Pri: P1 | Level: E | Req: FR-DASH-07, FR-CHR-08 | Data: DS-CORE, dashboard range 2026-01-15..2026-02-15 [BLOCKED: QR-10]  
@@ -166,3 +166,7 @@ Expect: year 2026 required 6,880.00 = 1,456.00 + 1,824.00 + 2,000.00 + 1,600.00 
 Pri: P1 | Level: E | Req: FR-RUL-08#1, FR-CHR-01#1 | Data: DS-CORE  
 Steps: change the flag of C05 (Courses 600.00, January) from 1 to 0.  
 Expect: January net flagged expenses 120.00 (Tools only), base 7,880.00, ma'aser 788.00, extra 788.00, total 1,576.00 (was 1,456.00); the row is manual.
+
+**TC-CHR-039** No step rounds, from the ledger to the screen to the balance  
+Pri: P0 | Level: I+E | Req: FR-CHR-02, FR-CHR-04, FR-CHR-10 | Data: DS-CHR-ROUND, DS-LV1 N=5,000 with random flagged amounts having 2 decimals  
+Expect: for every month the stored/returned ma'aser, extra and required equal the exact decimal oracle digit for digit; required = ma'aser + extra exactly; the running balance equals opening + sum(required - donated) exactly; a displayed (formatted) value is never an input of any later calculation (change the display precision setting or locale: the underlying values and every later total are unchanged); the extra-percentage preview before/after values are exact too (TC-CHR-012: 1,456.00 -> 1,092.00 are exact, and a preview on DS-CHR-ROUND shows 20.010 -> 15.0075 for July with extra 5).

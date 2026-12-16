@@ -8,20 +8,20 @@ Owner: QA lead
 Pri: P0 | Level: I | Req: FR-CAT-01#1 | Data: DS-CORE  
 Expect: attempts to create a sub category with no parent or two parents are refused; after loading DS-CORE and after every import, no transaction references a missing, deleted or parent-level category; income categories use the same parent/sub structure.
 
-**TC-CAT-002** Add and rename categories  
+**TC-CAT-002** Add and rename categories [BLOCKED: category delete/rename redesign, owner 2026-12-16 d; the add part is firm]  
 Pri: P1 | Level: E | Req: FR-MGT-01#1, D-032 | Data: DS-CORE  
 Steps: add parent "Pets" with sub "Vet"; rename sub "Groceries" to "Supermarket"; rename parent "Food" to "Meals".  
 Expect: changes appear in the dashboard, ledger, filters and charts immediately (no restart); totals unchanged (Groceries 2,396.15 under the new name; Food 2,576.15 under "Meals"); stored rows reference categories by identity, not by name (an old name no longer exists anywhere).
 
-**TC-CAT-003** Re-parenting updates grouping for unapproved rows  
-Pri: P0 | Level: E+I | Req: FR-CAT-02#1, FR-APR-03#2 | Data: DS-CORE (all unapproved) [QR-01]  
+**TC-CAT-003** Re-parenting applies to ALL transactions of the sub category  
+Pri: P0 | Level: E+I | Req: FR-CAT-02#1, FR-DASH-01 | Data: DS-CORE, none approved  
 Steps: re-parent sub "Pharmacy" from Health to Food.  
-Expect: for the whole year Health total 0.00 (rows moved), Food 2,576.15 + 110.00 = 2,686.15; each Pharmacy row (C04, C15, C30) now groups under Food; grand total unchanged 5,643.15.
+Expect: for the whole year Health total 0.00 (no rows left), Food 2,576.15 + 110.00 = 2,686.15; each Pharmacy row (C04, C15, C30) groups under Food; grand total unchanged 5,643.15; the matrix and charts follow; a sub category is never shown under two parents.
 
-**TC-CAT-004** Re-parenting keeps the stored parent of approved rows  
-Pri: P0 | Level: E+I | Req: FR-APR-03#2, D-032 | Data: DS-CORE with C04 (Pharmacy 85.00, 2026-01) approved, C30 (Pharmacy 60.00, 2026-03) unapproved [QR-01]  
-Steps: re-parent Pharmacy from Health to Food (confirmation shows the effect size).  
-Expect: C04 keeps parent Health (approved); C30 and the unapproved Pharmacy refund C15 move to Food. Whole-year view: Health 85.00; Food 2,576.15 + 60.00 - 35.00 = 2,601.15; total unchanged 5,643.15. The dashboard shows Pharmacy under both parents without error and the drill-down labels which parent each group uses. The confirmation dialog states "1 approved transaction will keep its current parent; 2 unapproved will move" (counts), and offers the explicit "include approved" option with a preview (FR-APR-04): choosing it moves C04 too and the audit shows before/after.
+**TC-CAT-004** Re-parenting also moves approved transactions (owner decision 2026-12-16 c)  
+Pri: P0 | Level: E+I | Req: FR-CAT-02#1, FR-APR-03 | Data: DS-CORE with C04 (Pharmacy 85.00, 2026-01) approved, C30 unapproved  
+Steps: re-parent Pharmacy from Health to Food (the confirmation states the effect size, FR-MGT-06).  
+Expect: ALL Pharmacy rows including the approved C04 now sit under Food; Health 0.00, Food 2,686.15; C04 stays approved with its category unchanged (only its parent grouping changed); no split parent exists; the audit records the re-parent once with the number of rows affected (3). This supersedes the PRD wording of D-032 and FR-APR-03#2 ("approved keep the stored parent"), which must be amended (QR-01 resolved by the owner).
 
 **TC-CAT-005** Reserved categories cannot be deleted  
 Pri: P0 | Level: E+I | Req: FR-CAT-03#1 | Data: fresh store  
@@ -44,16 +44,16 @@ Expect: January expenses 2,085.75 include the itemized card rows once; if the ba
 Pri: P1 | Level: I | Req: FR-CAT-04, BR-18 | Data: DS-CORE C21 (debit 1,000.00 from disc-main) plus a matching credit "Transfer from own savings" 1,000.00 on poal-main classified internal transfer (income list rule 4)  
 Expect: neither leg changes income, expenses, net, charity base or charts; both are visible in the ledger.
 
-**TC-CAT-010** Safe delete: usage counts and one-step reassign  
+**TC-CAT-010** Safe delete: usage counts and one-step reassign [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]  
 Pri: P0 | Level: E+I | Req: FR-CAT-05#1 | Data: DS-CORE + ds-rules  
 Steps: try to delete sub "Fuel" (used by C03, C14 and rule 10).  
 Expect: refused; the dialog says 2 transactions and 1 rule use it; choosing "reassign to Transport/Parking" and confirming reassigns both rows and the rule in one step and deletes "Fuel"; totals: Parking 40.00 + 250.00 + 240.00 = 530.00 for the year (Transport parent unchanged at 530.00); rows become manual or keep their source according to the design (assert the documented behavior); audit entries exist. Approved rows among them: see TC-APR-021.
 
-**TC-CAT-011** Deleting an unused category  
+**TC-CAT-011** Deleting an unused category [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]  
 Pri: P2 | Level: E | Req: FR-CAT-05, FR-MGT-06#1 | Data: a new category "Pets/Vet" with no usage  
 Expect: deletion succeeds after a confirmation that states 0 transactions and 0 rules affected.
 
-**TC-CAT-012** Reserved categories cannot be renamed into collision or changed in kind  
+**TC-CAT-012** Reserved categories cannot be renamed into collision or changed in kind [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]  
 Pri: P1 | Level: E+I | Req: FR-CAT-03 [QR-11] | Data: fresh store  
 Steps: rename the charity category; re-parent "internal transfer"; change the kind of "unclassified".  
 Expect: the behavior is the documented one (rename allowed with identity kept, or refused); in every case the system still recognizes the charity category by identity: after renaming it to "Giving", donated is still computed from it (DS-CHR-A donated 300.00) and no other category named "Charity" is mistaken for it.
@@ -68,10 +68,10 @@ Pri: P2 | Level: E | Req: FR-CAT-01 | Data: -
 Steps: create two sub categories with the same name under one parent; same name under different parents; empty name; name of 300 characters; name with only spaces.  
 Expect: the documented rule applies (duplicates under one parent refused; same name under different parents allowed or refused consistently); empty/space-only refused; long names handled without breaking layout.
 
-**TC-CAT-015** Merge categories (referenced by FR-APR-03)  
+**TC-CAT-015** Merge categories (referenced by FR-APR-03) [BLOCKED: category delete/rename redesign, owner 2026-12-16 d]  
 Pri: P2 | Level: E | Req: FR-APR-03 [QR-27] | Data: DS-CORE  
 Expect: FR-APR-03 mentions "merge", FR-CAT/FR-MGT define no merge feature. If merge exists it follows the delete-with-reassign and approved-row rules (TC-CAT-010, TC-APR-021); if it does not exist the case is closed as "not applicable" by an owner decision.
 
-**TC-CAT-016** Re-parent preview with explicit apply to approved  
-Pri: P1 | Level: E+I | Req: FR-APR-04#2, FR-APR-04#3 | Data: TC-CAT-004 setup  
-Expect: preview count of approved rows that would change (1: C04) equals the number changed on confirm; cancelling leaves C04 under Health; after confirming C04 is under Food, still approved, audited with before and after.
+**TC-CAT-016** (retired 2026-12-16) Re-parent preview with explicit apply to approved  
+Pri: P3 | Level: M | Req: FR-APR-04#2 | Data: -  
+Expect: retired: re-parenting always applies to all transactions (TC-CAT-004), so there is no separate "apply to approved" step. The id is kept and not reused. FR-APR-04 still governs rule re-apply with "include approved" (TC-APR-010..012).
