@@ -1,6 +1,6 @@
 # 0005 Secrets, and the boundary for the future unattended bank pull
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
 ## Context
@@ -13,8 +13,8 @@ C. Bank-side delegated access (open-banking style tokens held by the owner). Pre
 
 ## Decision
 ### V1 (nothing to protect but the system's own secrets)
-Secrets that exist: database URL, session/signing key, TOTP encryption key, one-time bootstrap token, backup job credentials (write-only) and the backup public key. Rules:
-1. Production secrets are entered by the owner directly in the host's secret settings and never pass through a Claude session, repository, CI log or chat. Claude sessions have no access to the host dashboard, production environment variables or production database.
+Secrets that exist: database URL, session/signing key, the Google OAuth client secret (ADR 0004), the one-time bootstrap setting, the backup trigger token and the write-only storage key for backups, and the backup public key (public, not secret). Rules:
+1. Production secrets are entered by the owner directly in the host's secret settings and never pass through a Claude session, repository, CI log or chat. NOTHING production-grade is stored in GitHub: on the GitHub Free plan private repositories have no environments or protected secrets (read 2026-12-16), so the only value in GitHub is the backup TRIGGER token, which can start a backup and nothing else (ADR 0008). Claude sessions have no access to the host dashboard, production environment variables or production database.
 2. The repository holds only `.env.example` with names and fake values; a CI secret scanner (gitleaks) fails the build on anything secret-like; `.env*` is git-ignored.
 3. Development and CI use throwaway random secrets and synthetic data only.
 4. The server never logs configuration values; startup logs the NAMES of present settings only.

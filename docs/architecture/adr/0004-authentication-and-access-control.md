@@ -1,28 +1,56 @@
 # 0004 Authentication and access control
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
+Revised after owner feedback round 1 (Sign in with Google evaluated). Replaces the 2026-12-15 text of this draft.
+
 ## Context
-Two household users with identical rights now; per-user-type permissions later (NFR-EXT-01, D-013). No shared static secret (NFR-SEC-01). Unauthenticated requests return no data (NFR-PRIV-01). The audit trail records who acted (NFR-AUD-01).
+Two household users with identical rights now; per-user-type permissions later (NFR-EXT-01, D-013). No shared static secret (NFR-SEC-01). Unauthenticated requests return no data (NFR-PRIV-01). Audit records who acted (NFR-AUD-01).
+
+Plain explanation of an authenticator app (for the owner): it is a small app on your phone (for example Google Authenticator) that shows a 6-digit code which changes every 30 seconds; after typing your password you also type the current code, so someone who stole your password still cannot get in without your phone.
 
 ## Options considered
-A. Own module: password (argon2id) + TOTP second factor, server-side sessions in the database. B. "Sign in with Google" limited to two allowed accounts. C. Passkeys (WebAuthn) only. D. Email magic links (needs an email service, a third party, and mail access = login).
+A. **Sign in with Google (OpenID Connect)** limited to an allow-list of the two household Google accounts; no passwords stored by cflow.
+B. **Own passwords (argon2id) + authenticator-app code (TOTP)**, own recovery.
+C. **Combination**: Google as primary, own password + TOTP as a second, break-glass way in.
+
+Facts read from Google's pages on 2026-12-16 (developers.google.com OpenID Connect guide; support.google.com OAuth consent/verification page): the ID token carries `sub`, `email`, `email_verified`; Google says never to use the email as the unique key and to use `sub`, "unique to a Google Account even if the user changes their email address"; the token may carry an `amr` claim listing how the user signed in (for example `mfa`, `pwd`, `swk` for a passkey) "if present"; Google verification of the app "is not required" while the publishing status is Testing or the user type is Personal or Internal. NOT verified here: whether a Google Cloud billing account is needed to create the OAuth client, and the test-user cap; confirm at setup.
+
+## Comparison
+
+| | A. Google sign-in | B. Own password + TOTP | C. Both |
+|---|---|---|---|
+| Security | Strong if both accounts use Google 2-Step Verification or passkeys (the owner should enable it; cflow can additionally require the `amr` claim to include `mfa` or `swk` when present, but cannot rely on it being present). No password database to leak. Attack surface: redirect handling (state, nonce, PKCE, exact redirect URI, token validation). | Strong with TOTP; we store password hashes and encrypted TOTP seeds, so a database leak has more to lose; we own brute-force protection and the code. | Largest surface: both paths must be secured. |
+| Setup effort (owner) | One-time: create a free Google Cloud project, an OAuth client and a consent screen in Testing status, add the two accounts as test users; paste client ID and secret into the host's secret settings. Roughly 20 minutes with a guide. | None beyond choosing a password and scanning a QR code once. | A plus B. |
+| Build effort | Small: standard OIDC library, allow-list check. | Medium: hashing, throttling, TOTP, enrolment, reset flows. | Largest. |
+| What Google learns | That these two accounts signed in to an app with this name and address, and when (login events). Never any financial data. | Nothing (unless the owner also uses Google elsewhere). | Same as A. |
+| Lock-in and recovery | Tied to the two Google accounts. If one account is lost, Google's own account recovery applies; the other household user can add a replacement email to the allow-list (audited). If both are lost, owner break-glass: change the allow-list through the host's secret settings (bootstrap setting) and sign in with a new account. | Recovery by the other user (reset) or by the owner through the host console; lost phone needs backup codes. | Break-glass is built in, at the cost of more code. |
+| Permission-ready design | Same: a `user` row keyed by Google `sub` with a `role`; every action still goes through the command layer. | Same. | Same. |
+| Audit identity | `user.id` (internal) mapped from `sub`; email and display name stored for readability, never used as the key. | `user.id`. | `user.id`. |
+| Local development and tests | Needs a fake identity provider: tests use a local mock OIDC provider (library or tiny stub) and a development-only sign-in switch that is compiled out of production builds; CI never contacts Google. | Straightforward. | Both. |
 
 ## Decision
-Option A, recommended; the second factor is an owner decision (Q-027).
-- Users table with `role` (V1: one role, `member`, holding every action). No public sign-up page. The first user is created through a one-time bootstrap token set by the owner in the host's secret settings and disabled after first use; the second user is invited by the first (one-time link, shown in the app, no email).
-- Passwords: argon2id, minimum length 12, no composition rules. Login rate-limiting per account and per address, with exponential delay. Optional TOTP enrolment; if the owner chooses, it is mandatory (Q-027). TOTP secrets are encrypted at rest with a key from the environment.
-- Sessions: random 256-bit token in an HttpOnly, Secure, SameSite=Lax cookie; only a hash of the token is stored; sliding expiry (default 14 days idle, 90 days absolute), revocation on password change and a "sign out everywhere" action.
-- CSRF: SameSite plus a double-submit header on every state-changing request; CORS closed (same origin only). Security headers (CSP without inline script, HSTS, no sniff, frame-deny, referrer none).
-- Password recovery without email: the other household user can reset a password (audited), plus a documented owner-only recovery through the host console (bootstrap token again).
-- Permission-ready: every mutation is a named Action from one catalog in `packages/contracts` (for example `import.commit`, `import.undo`, `tx.classify`, `tx.approve`, `tx.set_effective_date`, `rule.edit`, `category.edit`, `settings.edit`, `template.edit`, `user.manage`). All mutations run through one command layer: `run(actor, action, input)` checks `authorize(actor, action, resource)` then performs the change and writes the audit entry in one database transaction. V1 policy: `member` is allowed everything. A test fails if an API route that mutates data is not registered with an Action.
+**Recommend A: Sign in with Google (OIDC), allow-list of two accounts, no cflow passwords.** One decision, simpler for the owner (no passwords to remember, no extra app, Google's own recovery), fewer secrets for us to guard. The owner must turn on Google 2-Step Verification (or passkeys) on both accounts; cflow shows a warning on the settings page if the last sign-in lacked `mfa`/`swk` in `amr` (informational, since the claim is optional).
+Fallback if the owner dislikes depending on Google: B (own password + TOTP), kept fully specified below so the choice can flip without redesign; C is not recommended (largest surface).
 
-## Why
-Self-contained, no third party in the login path, no email provider, fully testable; the command layer is the single place where permissions, audit and approval protection attach, which is what makes later "view-only" a policy change, not a feature rewrite.
+### Design (A)
+- Authorization code flow with PKCE, `state` and `nonce`, exact redirect URI on the host address; server validates `iss`, `aud`, `exp`, `nonce`, `email_verified = true`; identity key is `sub`. Scopes: `openid email profile` only. No refresh tokens, no Google API access.
+- Allow-list: table `user` with `google_sub` (set on first sign-in) and `email` (pre-registered by the existing user or by the bootstrap setting); a Google account not on the list gets a plain "not authorized" page and no data. Adding a user is an audited action `user.manage`.
+- Bootstrap and break-glass: the first user's email comes from a one-time host setting `BOOTSTRAP_EMAIL`; after the first sign-in it is ignored. Re-using it (the owner editing the setting) is the break-glass path and is audited on use.
+- Sessions: own server-side sessions in the database after sign-in: random 256-bit token in an HttpOnly, Secure, SameSite=Lax cookie, hash stored, sliding expiry (14 days idle, 90 days absolute), revocation, "sign out everywhere". Optional re-sign-in with Google for sensitive actions (import undo, user.manage) older than 15 minutes.
+- CSRF: SameSite plus double-submit header on state-changing requests; CORS closed; security headers (CSP without inline script, HSTS, no-sniff, frame-deny, referrer none).
+- The Google OAuth client secret lives only in the host's secret settings (ADR 0005); it is rotatable.
+- Permission-ready: every mutation is a named Action from the catalog in `packages/contracts`; all run through `run(actor, action, input)` which calls `authorize(actor, action, resource)`, performs the change and writes the audit entry in one transaction. V1 policy: role `member` may do everything. A test fails if a mutating route lacks an Action.
+
+### Design if B is chosen
+argon2id passwords (minimum 12 characters), login throttling, mandatory TOTP with encrypted seed and backup codes, invite link without email, reset of the other user's password by the other user (audited) and owner recovery through the host console; sessions, CSRF and Actions as above.
 
 ## Consequences
-We own security-sensitive code (small, reviewed in M9). Lost second factor needs the recovery path. Passkeys or Google sign-in can be added later behind the same session layer.
+The mock provider and the compiled-out dev sign-in are part of F-04. Google may change its console or terms; the allow-list and session layer stay ours, so switching to B or adding passkeys later changes only the sign-in step. Q-027 is replaced by the Google question below.
 
-## Critical question
-Require an authenticator-app code at login? Owner's call (Q-027). Recommended: yes.
+## Critical question (owner)
+Use Google sign-in for both household accounts (recommended), or separate cflow passwords with an authenticator-app code (Q-027, Q-066)?
+
+## History
+2026-12-15 text recommended own passwords plus TOTP; replaced at the owner's request after an evaluation of Google sign-in.

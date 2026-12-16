@@ -1,21 +1,49 @@
-# 0015 Money, dates and charity arithmetic
+# 0015 Money, dates and exact charity arithmetic
 Status: draft
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: software architect
 
+Redesigned after owner decision D-044 ("no rounding, ever", NFR-MONEY-01). Replaces the 2026-12-15 text of this draft (half-up rounding per month is withdrawn).
+
 ## Context
-FR-CHR-02..10, FR-DATE, FR-DASH-01 need exact, reproducible numbers that match the legacy sheet (FR-MIG-02).
+All amounts and charity figures are exact: no rounding at any step, month or period. Ten percent of an amount in agorot can have a fraction of an agora (10 percent of 123 agorot is 12.3 agorot), and the configurable extra percentage can add more fractions. Totals must equal the sum of their parts exactly; charts must equal tables; the legacy reconciliation must be exact.
 
 ## Decision
-- Amounts: integer agorot (`bigint`), always stored non-negative with `direction` and `type`; the signed effect used in totals is derived: income +amount; expense +amount; refund (type expense, refund indicator) -amount. Totals exclude category kind `transfer` (internal transfer).
-- Percentages: integer hundredths of a percent (10% = 1000); ma'aser is fixed 1000, extra is the setting.
-- Charity atom is the calendar MONTH by ORIGINAL date (D-041). For each month m: `base_m` = flagged income - net flagged expenses (flagged refunds reduce expenses); `maaser_m = round_half_up(base_m * 1000 / 10000)`; `extra_m = round_half_up(base_m * pct / 10000)`; `required_m = maaser_m + extra_m`; `donated_m` = net charity-category expenses. Rounding is half up to the agora, toward positive on ties, applied to each portion separately so portions always sum to the total (FR-CHR-04 AC).
-- A period (month, year or range) is the SUM of its months, so views and the running balance are additive and never disagree by a rounding agora.
-- Months may have a negative base; the formula is linear with no floors (the cumulative balance absorbs it). This is an assumption to confirm against the legacy sheet (Q-034).
-- Running balance: `carried_in(P) = opening + sum over months before P of (required_m - donated_m)` and `end(P) = carried_in(P) + required_P - donated_P` (positive = still owed). The first tracked month is the month of the earliest transaction; the opening charity balance is a setting (default 0).
-- Changing the extra percentage recomputes everything on read (nothing stored), after the preview of FR-APR-09 computed by running the same functions with the old and new value per period.
-- Dates: transaction dates are calendar dates without time zone. The "date used" of a view is `original_date` or `coalesce(effective_date, original_date)`; the charity and migration reconciliation always use `original_date`. Presentation formats come from `Intl` with the Hebrew locale; Gregorian calendar only.
-- All of the above are pure functions in `packages/domain`, tested with the PRD worked examples (base 8,000, ma'aser 800, extra 800; year A/B balance example).
+
+### 1. Exact representation
+- Transaction amounts: integer agorot (`bigint`), unit `Minor`. An imported amount with more than two decimals is NOT rounded: the row is reported unparseable with reason `amount_precision`.
+- Percentages: integer hundredths of a percent (10 percent = `1000`, 12.34 percent = `1234`). The setting accepts at most two decimals in V1 (validation message otherwise; Q-065).
+- Derived values (charity base shares, required, running balance) use a finer integer unit `Micro` = 1/10,000 of an agora = 10^-6 shekel. Because ma'aser = base x 10 percent and extra = base x p hundredths of a percent, in Micro they are plain integer products and NO DIVISION EVER OCCURS:
+  - `maaser = base_minor * 1000` Micro
+  - `extra = base_minor * p` Micro
+  - `required = base_minor * (1000 + p)` Micro
+  - `donated`, `opening balance` and other agorot amounts convert exactly by multiplying by 10,000.
+  Example (invented): base 123,456 agorot (1,234.56 shekels), extra 12.34 percent: required = 123,456 x 2,234 = 275,800,704 Micro = 275.800704 shekels, shown exactly.
+- All sums are exact integer sums. The domain uses `bigint`; JSON carries money as decimal strings; no JavaScript `number` ever holds money (a number is allowed only to position chart marks, never to display or compare values).
+- SQL: money columns are `bigint`; aggregates use `sum()` over bigint (exact), multiplication by integer settings, no `round`, no division, no `double precision`, no `money` type. A CI check greps the query builder and migrations for `round(`, `ceil(`, `floor(`, `::float`, `/ ` on money, and the domain for `Math.round`, `toFixed`, `parseFloat`.
+- If a later feature needs finer percentages or non-ILS currencies, the unit is widened by a migration (the arithmetic stays integer); `bigint` headroom: 10^18 Micro is 10^12 shekels.
+
+### 2. Charity arithmetic
+- Base = flagged income minus net flagged expenses (flagged refunds reduce expenses), exact, for ANY period (a month, a year, a custom range): because everything is linear, the period figure equals the exact sum of its months; there is no monthly atom and no rounding, so views and carry-over never disagree.
+- Running balance at the end of a period = opening balance + cumulative required - cumulative donated, all exact; first tracked period per Q-057 (month of the earliest transaction).
+- A negative base (flagged expenses exceed flagged income) yields a negative required amount, exactly, with no floor (the carry-over absorbs it). This follows from linearity; whether the owner wants a floor is Q-034's open part (QR-07), not an arithmetic question.
+- Changing the extra percentage recomputes all periods on read (nothing stored); the preview of FR-APR-09 runs the same functions with the old and the new value.
+
+### 3. Display convention (owner's choice; Q-039)
+Exact values need up to 6 decimals in shekels. Three options; **recommended A**:
+| Option | What the user sees | For | Against |
+|---|---|---|---|
+| A. As many decimals as needed (minimum 2, maximum 6, no trailing zeros beyond 2) | 1,600.00; 275.800704; 12.3 shown as 12.30 | Never hides anything, no extra clicks; most values (plain agorot) look exactly as today | Columns have uneven decimal lengths unless aligned on the decimal point (tabular figures, aligned by the column's longest) |
+| B. Two decimals plus a visible marker when more digits exist, exact value on hover or focus | 275.80+ with tooltip 275.800704 | Tidy columns | A tooltip is needed to see the truth; touch and screenshot users miss it; a total of such values can look off by an agora |
+| C. A per-user switch "exact / compact" | Both | Flexible | Two truths on screen; tests double |
+Rules for any option: a non-zero hidden fraction is always visibly marked, never silently dropped; transaction amounts (always at most 2 decimals) always show 2 decimals; charts show exact values on hover or focus and in the text equivalent (FR-DASH-09); CSV and the full-copy export always carry the exact decimal string.
+
+### 4. Dates
+Transaction dates are calendar dates without time zone. The "date used" is `original_date` or `coalesce(effective_date, original_date)`; charity periods and the migration reconciliation always use `original_date` (D-041, FR-DATE-06); installments see ADR 0019. Presentation uses `Intl` with the Hebrew locale and Gregorian calendar.
+
+### 5. Effect on UX and tests
+- UX: every money cell uses one shared formatter (option A/B/C); aligned decimals; unit tests per format; Q-039 decides.
+- Tests: golden numbers include values with fractions (invented, in the fixtures); property tests: sum of parts equals total, order of summation does not matter, `required` equals ma'aser plus extra exactly; SQL aggregate equals domain function on the seed; API contract tests assert money is a string; lint rules above; chart value equals table total for fractional data; a test proves a 7-fraction-digit input is rejected, not rounded.
 
 ## Consequences
-No stored aggregates to go stale. Dashboards compute from SQL aggregates that use the same month-bucket and rounding definition (an integration test compares SQL results to the domain functions on the synthetic seed).
+Wider integers (bigint) everywhere and string transport add small friction; in return there is no rounding policy to defend, and the legacy reconciliation can be exact. Replaces Q-034's rounding part (D-044).
