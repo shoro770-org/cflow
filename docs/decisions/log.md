@@ -73,7 +73,8 @@ Owner's answer: As above.
 Rationale / consequences: FR-IMP-06, FR-MIG-04.
 
 ### D-010: Intake by upload with per-provider templates
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-070
 Area: import
 Decision: Intake is by file upload (.xlsx or .csv). Each provider has a template mapping its columns to one unified format. Providers: Discount, Poalei Agudat Israel (banks); Cal, Isracard, Max, Amex (cards), all in V1. Discount dates are MM/DD/YYYY; others DD/MM/YYYY. Provider detection is designed explicitly (user picks the provider, optional auto-detect), not by header words.
 Critical question: How should the provider be identified, given blank header identity terms for Max and Isracard?
@@ -561,4 +562,23 @@ Critical question: Q-073.
 Owner's answer: Accepted the recommendation.
 Basis: owner, explicit
 Rationale / consequences: ADR 0022 section B accepted; replaces the 14 and 90 day example of ADR 0004; NFR-AUTH-01 can take these values (PRD session).
+
+### D-070: Provider files hold dates as text with provider-specific patterns
+Status: accepted   Date: 2026-12-16
+Area: import
+Supersedes: D-010
+Decision: Intake is by file upload (.xlsx or .csv); each provider has a template mapping its columns to one unified format; the user picks the provider on upload. Providers: Discount and Poalei Agudat Israel (banks); Cal, Isracard and Max (cards), all in V1; Amex was dropped by the owner (D-071). Provider files hold dates as text in a provider-specific pattern recorded in the template: Discount MM/DD/YYYY, Isracard dd.mm.yy (two-digit year read as 20yy), Max dd-mm-yyyy; the other providers' patterns are verified at their first import. Files have a preamble above the header and a footer, so a template has a header row and a footer stop rule. A card holder's name found in a preamble is never read, stored or logged.
+Critical question: Which date patterns do the providers use (the earlier "DD/MM/YYYY for all the others" was an assumption)?
+Owner's answer: The Isracard and Max sample files showed the real patterns (D-065).
+Basis: owner, explicit
+Rationale / consequences: FR-IMP-03, BR-11, `reference/import-formats.md`. Amex is not a provider (D-071).
+
+### D-071: Amex is not a provider
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: Amex is not a provider: not in V1 and not in the foreseeable future. It is removed from the list of providers, the templates and the tests. The providers are Discount and Poalei Agudat Israel (banks) and Cal, Isracard and Max (cards).
+Critical question: Is Amex still a V1 provider, now that no sample is needed (Q-078)?
+Owner's answer: The Amex provider is unused: not for version 1 and not in the foreseeable future; it can be removed from the providers list and the tests.
+Basis: owner, explicit
+Rationale / consequences: Resolves the open point of D-065 (whether Amex remains a V1 provider) and withdraws Q-078. PRD section 3.1, section 7, glossary; QA, UX and architecture documents to be aligned by their owners.
 
