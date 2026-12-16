@@ -15,7 +15,7 @@ Waiting for owner: 19
 | Q-036 | Direct edit that would unclassify an approved row (FR-APR-01) | Refuse: "unapprove first" | - | [Q-036](#q-036) | |
 | Q-037 | Meaning of first and last transaction of a file (FR-IMP-10) | First and last data rows in file order | - | [Q-037](#q-037) | |
 | Q-038 | Search order of lists for a credit (FR-RUL-01, FR-IMP-14) | Income list first, then expense list; first match wins | - | - | |
-| Q-041 | Legacy sheet: refunds, transfers, totals (FR-MIG-01, FR-MIG-02, R-004) | Owner confirms from the sheet; mapping goes in the migration spec | Migration spec; R-004 | [Q-041](#q-041) | |
+| Q-041 | Legacy sheet: refunds, transfers, totals (FR-MIG-01, FR-MIG-02, R-004); questions in `architecture/migration-spec.md` section 5 | Owner confirms from the sheet; mapping goes in the migration spec | Migration spec; R-004 | [Q-041](#q-041) | |
 | Q-044 | Category kind versus type; charity category identity (QR-11) | Fixed internal marker; no ma'aser flag on it | - | [Q-044](#q-044) | |
 | Q-045 | File handling gaps (QR-12) | Add a requirement; limits of at least 10 MB and 20,000 rows | - | [Q-045](#q-045) | |
 | Q-046 | Normalized description in the PRD (QR-13) | Summarize ADR 0013 in the PRD and require the same normalization for the ID, search and rule matching | - | [Q-046](#q-046) | |

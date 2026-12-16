@@ -54,7 +54,7 @@ Claude session. Development and CI use a synthetic seed.
 
 ## 4. Classification engine
 
-Pure function in `packages/domain`: rules are two ordered lists (income, expense); matching is case-insensitive substring on the normalized description, first match wins, no match gives `unclassified` with source `default` (no guessing). The seeded payment-app rule sits first and yields `unclassified`. Only active categories can be assigned. `deriveTypeAndRefund` then fixes type and refund indicator from the direction and the KIND of the category the row lands in (credit into an income-side category is income, into an expense-side category a refund; D-043, data-model section 3). Manual classification sets source `manual` and is never overwritten. Re-apply works on a selection, produces a preview, skips manual rows and, by default, approved rows; including approved rows is an explicit option with a before/after preview.
+Pure function in `packages/domain`: rules are two ordered lists (income, expense); matching is case-insensitive substring on the normalized description (the seeded "bit"/"paybox" system rules match whole words only, D-062), first match wins, no match gives `unclassified` with source `default` (no guessing). The seeded payment-app rule sits first and yields `unclassified`. Only active categories can be assigned. `deriveTypeAndRefund` then fixes type and refund indicator from the direction and the KIND of the category the row lands in (credit into an income-side category is income, into an expense-side category a refund; D-043, data-model section 3). Manual classification sets source `manual` and is never overwritten. Re-apply works on a selection, produces a preview, skips manual rows and, by default, approved rows; including approved rows is an explicit option with a before/after preview.
 
 ## 5. Approval and date-basis handling
 
@@ -66,7 +66,7 @@ Date basis: every transaction has `original_date` (immutable; for cards the purc
 
 ## 6. Charity calculation
 
-Pure, exact integer functions (ADR 0015, D-044: nothing is ever rounded): base = flagged income minus net flagged expenses over the period by original date; ma'aser 10% and extra (setting, default 10%) are integer products in a finer unit (no division), so a period equals the exact sum of its months; donated = net charity-category expenses; running balance = opening + cumulative (required - donated). Nothing is stored; amounts travel as decimal strings; the display shows as many decimals as needed so no fraction is hidden (option A, Q-039). Changing the extra percentage shows a before/after per period and needs confirmation.
+Pure, exact integer functions (ADR 0015, D-044: nothing is ever rounded): base = flagged income minus net flagged expenses over the period by original date; ma'aser 10% and extra (setting, default 10%) are integer products in a finer unit (no division), so a period equals the exact sum of its months; donated = net charity-category expenses; running balance = opening + cumulative (required - donated). Because everything is linear and exact, the charity figures work for any date range (a custom range included, D-063): the balance carried into a range is opening + everything before its first day. Nothing is stored; amounts travel as decimal strings; the display shows as many decimals as needed so no fraction is hidden (option A, Q-039). Changing the extra percentage shows a before/after per period and needs confirmation.
 
 ## 7. Secrets and AI
 

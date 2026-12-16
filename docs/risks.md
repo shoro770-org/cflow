@@ -207,7 +207,7 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 ## R-025
 - Risk: The adoption step could pair legacy rows with the wrong provider rows.
 - Status: mitigation-planned
-- Mitigation: Exact amount and date required, loose text match only as a proposal, side-by-side confirmation, audited rekey (ADR 0013).
+- Mitigation: Exact amount and date required, loose text match with fixed thresholds only as a proposal, ambiguous groups need per-row choice, side-by-side confirmation, audited rekey (ADR 0013, 0021).
 - Next action: Architect to define the exact comparison so QA can assert it.
 - Depends on question: -
 - Owner role: architect
