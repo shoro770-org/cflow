@@ -17,9 +17,10 @@ Parallel work is possible where dependencies allow (marked P).
 | F-04 | Auth: Sign in with Google (OIDC, PKCE, allow-list of two accounts keyed by `sub`), own sessions, CSRF, security headers, bootstrap setting and break-glass, mock OIDC provider for tests and a compiled-out dev sign-in (ADR 0004; if the owner picks passwords + TOTP, build that variant instead) | F-02, F-03 | unauthenticated requests return no data (NFR-PRIV-01 AC) |
 | F-05 | Action catalog, command layer (authorize, change, audit in one transaction), append-only audit table and grants, route-registration test | F-04 | NFR-EXT-01 and NFR-AUD-01 base ACs |
 | F-06 | Web shell (P with F-04/F-05): Vite, Mantine, i18n (Hebrew), RTL/LTR switch, login screens, layout, formatting utilities | F-01 | RTL/LTR screenshot test |
-| F-07 | Deployment: Dockerfile, free-first hosting set-up (Render Free web + Neon Free, Frankfurt; owner enters secrets; re-read provider terms and record the date), staging auto-deploy from `main`, production service following a protected `production` branch moved by the owner, migration release step, uptime probe | F-03 | staging reachable with the seed |
+| F-07 | Deployment: Dockerfile, free-first hosting set-up (Render Free web + Neon Free, Frankfurt; owner enters secrets; re-read provider terms and record the date), NO staging copy (D-060) and no custom domain (D-061); production service with auto-deploy OFF so the owner presses the deploy button (confirm the Render setting; fallback: a `production` branch the owner moves), release step with pre-release backup, migrations, health and control-total check, rollback to the previous image, uptime probe | F-03 | a production-like deploy of the seed works in CI; the owner can deploy and roll back by button |
+| F-11 | Production-like CI job: production image + throwaway Postgres, migration rehearsal from the previous release schema with seed data, smoke/E2E, performance check, log-residue scan, screenshots and videos attached to the PR (ADR 0014) | F-02, F-07 | the job is green on a sample PR |
 | F-08 | Backups (ADR 0008): full-copy export format and download, token-triggered daily job (age-encrypted export to free R2/B2 with a write-only key), scheduler workflow, restore importer, runbook, first restore drill into a throwaway Neon project | F-07 | drill passes; GATE before any real file is uploaded |
-| F-09 | Test impact selection (ADR 0020): `select-tests` script, code-area map reader, tag-index consistency check, `impact` PR comment, FULL-before-merge required check, nightly job | F-01 | a sample PR shows the computed selection |
+| F-09 | Test impact selection (ADR 0020): `select-tests` script, code-area map reader, tag-index consistency check, `impact` PR comment, FULL job and result in the PR comment (FULL-before-merge is a procedural rule: required checks need a paid GitHub plan), nightly job | F-01 | a sample PR shows the computed selection |
 | F-10 | Exact money module (ADR 0015): `Minor`/`Micro` bigint types, decimal-string codec, formatter (display option chosen in Q-039), lint bans on rounding, SQL guard check | F-01 | money property tests green |
 
 ## M1 Ledger and dashboard core
@@ -27,7 +28,7 @@ Parallel work is possible where dependencies allow (marked P).
 | ID | Task | Dep | PRD |
 |----|------|-----|-----|
 | M1-01 | Schema: provider, account, category (status, replacement, `category_resolved` view, cycle trigger), transaction (no stored parent), import_batch (minimal), setting; invariants and triggers; reserved categories; `deriveTypeAndRefund` by category kind | F-02, F-10 | FR-CAT-01..03, FR-IMP-08, D-043, D-045 |
-| M1-02 | Synthetic seed generator (invented categories, accounts, ~5k transactions incl. refunds, transfers, unclassified) used by dev, staging, performance tests | M1-01 | - |
+| M1-02 | Synthetic seed generator (invented categories, accounts, ~5k transactions incl. refunds, transfers, unclassified) used by dev, CI and performance tests | M1-01 | - |
 | M1-03 | Column registry + query-spec builder + totals/group endpoints; registry test | M1-01 | FR-XC-01/02 |
 | M1-04 | Generic `DataTable` (type-aware filters, sort, totals, paging, RTL) | F-06, M1-03 | FR-XC-01 |
 | M1-05 | Dashboard aggregates API: totals by category with drill-down, period boundaries, refunds net, transfers excluded, unclassified indicator, month-by-category matrix | M1-03 | FR-DASH-01..06 |
@@ -132,3 +133,4 @@ M7-01/02 and 03..05 are independent of each other once their samples exist (P).
 ## Changelog
 - 2026-12-15: Initial draft (architect).
 - 2026-12-16: Owner feedback round 1: F-09 test impact tooling, F-10 exact money, free-first F-07/F-08, Google sign-in F-04, category cancel/replace tasks, installment task M5-06, adoption task M8-06.
+- 2026-12-16: D-060/D-061: no staging copy, no custom domain; F-07 reworded, F-11 production-like CI job added.

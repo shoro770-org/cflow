@@ -1,29 +1,60 @@
 # 0014 Environments and how deployment happens
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner, relayed by the coordinator)
 Owner: software architect
 
+Revised after owner decisions D-060 (no separate staging copy in V1) and D-061 (no custom domain in V1), and after the discovery that GitHub Free private repositories have no environments, required reviewers or branch protection (read 2026-12-16). Replaces the 2026-12-15 text of this draft.
+
+## Context
+Production holds the only real data. The owner decided there is no staging copy in V1 (D-060): releases are verified by the automated tests and the owner's acceptance steps. The host-provided web address is used (D-061, ADR 0002). Every change is a branch and a pull request merged only with the owner's approval.
+
+Platform fact (GitHub docs, read 2026-12-16): protected branches, required status checks and required reviews are available for private repositories only on paid plans (Pro, Team, Enterprise). On GitHub Free they cannot be enforced technically; the rules below are therefore procedural, backed by what the host deploys.
+
 ## Decision
+
+### Environments
 | Environment | Purpose | Data | Who sees it |
 |-------------|---------|------|-------------|
 | Local | development with `docker compose` Postgres | synthetic seed only | the builder session |
-| CI | ephemeral, every push and PR | synthetic seed | automation |
-| Staging | clickable preview for the owner and builders, deploys from `main` automatically | synthetic seed only, never real data | owner, builders; started only when needed (recommended, Q-026) |
-| Production | the real service | real household data | the two users |
+| CI | ephemeral, every push and PR; includes a "production-like" job (below) | synthetic seed | automation; screenshots and videos of key flows are attached to the PR for the owner (kept 3 days) |
+| Production | the real service (Render Free web service + Neon Free Postgres, Frankfurt, host-provided address) | real household data | the two users |
 
-Flow:
-1. A builder pushes a branch; CI runs lint, typecheck, unit, integration, build, E2E on three engines, secret scan, docs check.
-2. Merge to `main` (CI green) deploys automatically to staging.
-3. Production deploys only from a commit that the owner approved: every change reaches `main` through a pull request that the owner approves, and nobody merges without that approval (project workflow rule). Production is a separate service that follows a protected `production` branch; moving that branch to a tested `main` commit is done by the owner in the GitHub web page (a fast-forward button on a small release pull request). GitHub environments and required reviewers are NOT available for private repositories on the Free plan (read 2026-12-16), so the control point is the owner's approval of the release pull request and branch protection, not an environment gate. Claude sessions cannot approve or merge.
-4. The deploy builds the Docker image, runs database migrations as the release step (a pre-migration dump first when the migration rewrites data), starts the new version, checks `/health`, and rolls back to the previous image if the health check fails. Migrations are forward-only and written so the previous version still runs against the new schema (expand, then contract in a later release).
-5. Rollback = redeploy the previous image; data-destructive migrations are avoided or paired with a restore plan.
+There is no staging. Free Neon projects are used only for restore drills (throwaway, deleted afterwards).
 
-Secrets: production values only in the host's secret settings; staging has its own unrelated values; CI has none of the production ones; GitHub holds only the harmless backup trigger token (ADR 0005, 0008). Hosting is free-first (ADR 0002): both staging and production run on free tiers; the production release step also runs a pre-migration backup. Configuration is read from environment variables, validated at startup (the server refuses to start with missing or malformed settings, printing names only).
+### How risky changes are tested without staging
+1. **Production-like CI job** on every PR that touches the app: builds the exact production Docker image, starts it against a throwaway PostgreSQL of the same major version, applies migrations starting from the PREVIOUS release's schema filled with the synthetic seed (migration rehearsal), runs the smoke and selected end-to-end tests (full set before merge, ADR 0020), the performance check (NFR-PERF-01, reference ledger and file; this replaces "measured in staging" of Q-049) and the log-residue scan.
+2. **Owner preview without a running copy**: the PR carries the bot comment (ADR 0020) and screenshots/videos produced by the end-to-end run on synthetic data, so the owner sees new screens before merging.
+3. **Data-rewriting or money-affecting releases** (migrations that rewrite or drop data, import, migration, charity arithmetic) additionally need: a dry-run mode of the migration that prints counts, a backup taken immediately before release (ADR 0008) and the control-total check below.
+4. **Control-total check**: the release step computes control totals of production (row counts and exact sums per category, from the same domain functions) before the migration and again after the new version starts, and logs only the counts and a hash of the totals (never amounts or text). A mismatch that the release did not declare as expected shows a banner and tells the owner to roll back.
+5. **Restore drill gate** (D-050, ADR 0008): passes before the first real file; repeated at M9 and every 6 months.
 
-Uptime: an external probe calls `/health` (returns no data) and emails the owner on failure.
+### Release flow
+1. Builder pushes a branch; CI runs lint, type-check, unit, integration, build, production-like job, smoke and selected tests, secret scan, docs check.
+2. Builder marks the PR ready for the owner: FULL run (three engines). The bot comment states the selected and FULL results. Because required checks cannot be enforced on GitHub Free private repositories, the rule is procedural: the owner merges only when the comment shows green (ADR 0020).
+3. The owner approves and merges. Merging changes only `main`; it deploys nothing.
+4. **Production deploys only when the owner presses the deploy button** (Render manual deploy of the latest `main` commit, with the service's auto-deploy switched OFF). I could not verify the exact Render setting name in this research (the docs page returned 403 the second time); task F-07 confirms it. If the setting does not exist, the fallback is a `production` branch that Render follows and that only the owner moves in the GitHub web page (a procedural rule, not a technical lock).
+5. The deploy builds the image, takes the pre-release backup, runs migrations as the release step, starts the new version, checks `/health` and the control totals, and keeps the previous image.
+6. The owner runs the short **acceptance checklist** that the PR lists (for example: sign in, open the dashboard, compare the control total shown on the status page, try the changed feature with one safe action). Read-only checks first.
+7. **Rollback**: redeploy the previous image (the free Render plan keeps the two most recent previous deploys, read 2026-12-16); migrations are written expand-then-contract so the previous version still runs against the new schema; if data was damaged, restore from the pre-release backup (ADR 0008) or, within 6 hours, Neon instant restore.
+
+### Secrets and configuration
+Production values only in the hosts' secret settings; CI has none of them; GitHub holds only the harmless backup trigger token (ADR 0005, 0008). Configuration comes from environment variables validated at startup (names only in errors).
+
+### Uptime
+An external probe calls `/health` (returns no data) and emails the owner on failure.
 
 ## Why
-Separating "merge" from "ship" gives the owner the control point without asking a non-engineer to run commands.
+Without a copy of the application, safety comes from a production-like automated rehearsal, a backup before every release, a control check after it, a fast rollback and small releases, at no cost.
 
 ## Consequences
-On the free-first hosting plan staging costs nothing; on the paid fallback it costs a few dollars and can be suspended between milestones. Zero-downtime deploys are not a goal (a few seconds of restart; open previews are lost, ADR 0006).
+- The owner's own acceptance after each release happens in production; the checklist keeps it read-only first. Anything that fails the control totals or the checklist is rolled back the same day.
+- Cold starts and free-tier limits are not rehearsed anywhere; they are watched in production (R-022).
+- The owner presses the deploy button after each release and merges only on green. Both are PROCESS rules: on GitHub Free private repositories neither "owner-only merge" nor "FULL green before merge" can be technically enforced (no protected branches or required checks); the deploy button is the only technical control.
+- A staging copy can be reconsidered later (D-060); the pipeline above stays valid.
+
+## Critical question (owner)
+Is it acceptable that production deploys only when the owner presses the deploy button (about one minute per release), with a short acceptance checklist, instead of deploying automatically on merge? Owner's answer (2026-12-16): yes (Q-071).
+
+## History
+2026-12-15 text and its 2026-12-16 first revision assumed a free staging copy and GitHub environment gates; withdrawn by D-060 and by the GitHub Free limits.

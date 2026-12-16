@@ -32,9 +32,9 @@ All facts below were read from the providers' own pages on 2026-12-16 (URLs in "
 4. Own server (VPS) or Israel region cloud: not recommended, more upkeep or more cost (previous analysis kept as history in the changelog below).
 
 ## Decision
-Start with option 1 (free-first) for staging and for production V1, under these conditions, and switch to option 2 the day any condition fails:
+Start with option 1 (free-first) for production V1 (there is no staging copy, D-060; no custom domain, D-061), under these conditions, and switch to option 2 the day any condition fails:
 1. The restore drill passes (ADR 0008) BEFORE any real file is uploaded; a failed drill blocks real data.
-2. The owner has read and accepted the risks below.
+2. The owner has read and accepted the risks below (done: D-050).
 3. Before the first real file: re-read both providers' current terms, privacy policy and data-processing terms for free accounts (not verified in this research) and confirm they are acceptable for private financial data; record the date in the runbook.
 4. The app image is a plain container and the database is plain PostgreSQL, so moving to option 2 or 3 is a configuration change and a restore, not a rewrite.
 
@@ -49,7 +49,7 @@ Start with option 1 (free-first) for staging and for production V1, under these 
 
 ## Consequences
 - One app instance only (in-memory staging). Production secrets only in the hosts' secret settings (ADR 0005).
-- Staging and production both fit the free tiers; they are two separate Render services and two separate Neon projects (free plan allows 100 projects). Staging holds invented data only.
+- One Render service and one Neon project (production). There is no staging copy (D-060); extra free Neon projects (the free plan allows 100) are used only for throwaway restore drills. Release safety without staging: ADR 0014. No custom domain (D-061): the host-provided address is used; one can be added later without code changes.
 - Monthly cost 0 for V1; fallback about 7 to 12 USD.
 
 ## Critical question (owner)

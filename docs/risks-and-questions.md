@@ -12,7 +12,7 @@ The owner answers here, in the `Answer` column; this table is the one place for 
 
 When an answer arrives, the coordinator marks the entry `RESOLVED <date> (D-NNN)`, adds the decision to [decisions/log.md](decisions/log.md) with its basis (`owner, explicit` or `owner, blanket approval of <date>`; see [guidelines/owner-communication.md](guidelines/owner-communication.md) section B3), moves the entry to the archive in the same commit, and removes the row. New open questions get a row here, and a Details entry only if a row is not enough. Sub-session files such as `ux/open-questions.md` and `qa/prd-review.md` are inputs, not a second list. Q-UX questions with owner-only product content stay in `ux/open-questions.md` until the coordinator merges them.
 
-Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-026, Q-027, Q-028, Q-029, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070.
+Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-026, Q-027, Q-028, Q-029, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070, Q-071.
 
 | ID | Question | Recommended default | Who decides | Blocks | Details below | Answer |
 |----|----------|---------------------|-------------|--------|---------------|--------|
@@ -32,7 +32,7 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 | Q-046 | Normalized description in the PRD (QR-13) | Summarize ADR 0013 in the PRD and require the same normalization for the ID, search and rule matching | Owner | - | - |  |
 | Q-047 | Thin security NFRs (QR-14) | Add NFR-SEC-04.. with measurable acceptance criteria (ADR 0004, 0006, 0008) | Owner | - | - |  |
 | Q-048 | Audit scope, history view, restore action (QR-15, P-12, Q-UX-04) | Extend NFR-AUD-01, add history view and restore action in V1 | Owner | Q-UX-04 | [Q-048](#q-048) |  |
-| Q-049 | Performance measurement definition (QR-17) | Reference ledger of 5,000 rows, reference file of 2,000 rows, p95 of 10 runs in staging; import measured from the upload click to completed commit | Owner | - | - |  |
+| Q-049 | Performance measurement definition (QR-17) | Reference ledger of 5,000 rows, reference file of 2,000 rows, p95 of 10 runs in the production-like CI job on the production image (there is no staging, D-060); import measured from the upload click to completed commit | Owner | - | - |  |
 | Q-050 | Undo gaps (QR-18) | Warn about skipped duplicates; undo any batch at any time | Owner | - | [Q-050](#q-050) |  |
 | Q-051 | "bit"/"paybox" rule matching (QR-19, P-07, OQ-6) | Whole-word match for these two seeded rules; "system rule" label; moving or deleting needs explicit confirmation | Owner | - | - |  |
 | Q-052 | Rule edit semantics (QR-20) | Edits never change existing rows; manual, then approved, then unchanged | Owner | - | [Q-052](#q-052) |  |
@@ -120,11 +120,12 @@ These entries repeat a row of the answer sheet above and add the context that di
 - R-020: Reports are not frozen: re-parenting or cancelling a category changes past reports (D-045, D-046). Mitigation: before/after preview, audit, stored migration reconciliation snapshot (ADR 0018).
 - R-021: ACCEPTED by the owner (Q-069): installments arrive months after their purchase date, so original-date months and years, including closed charity years, can change when late installments arrive. Mitigation: late-arrival warning in the import preview (ADR 0019).
 - R-022: Free-tier cold starts (about one minute) and spin-down can annoy users or lose an upload preview. Mitigation: paid fallback, short previews (ADR 0002, 0006).
-- R-023: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Mitigation: no production secret in GitHub, owner-only merges and a protected production branch (ADR 0005, 0014).
+- R-023: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Branch protection and required checks are also unavailable there. Mitigation: no production secret in GitHub, owner-only merges as a process rule, production deployed only by the owner's deploy button (ADR 0005, 0014).
 - R-024: Dependence on two Google accounts for sign-in. Mitigation: allow-list managed in the app, break-glass through the host's setting (ADR 0004).
 - R-025: The adoption step could pair legacy rows with the wrong provider rows. Mitigation: exact amount and date required, loose text match only as a proposal, side-by-side confirmation, audited rekey (ADR 0013).
 - R-026: Free GitHub Actions allowance (a dollar amount, about 2,000 Linux minutes per month) could run out with three-engine end-to-end runs. Mitigation: test impact selection, FULL only before merge, nightly drops to weekly first (ADR 0020).
 - R-027: Exact arithmetic with long decimals can confuse readers. Mitigation: display option A and a shared formatter (ADR 0015).
+- R-028: No staging copy in V1 (D-060): a bad release is first seen in production. Mitigation: production-like CI job with migration rehearsal, backup and control-total check around every release, owner acceptance checklist, rollback to the previous image, small releases (ADR 0014).
 
 ## Changelog
 - 2026-12-15: Architecture phase: Q-012 status, Q-025..Q-037, R-010..R-019 added (architect, draft input for the coordinator).
@@ -134,3 +135,5 @@ These entries repeat a row of the answer sheet above and add the context that di
 - 2026-12-16: Owner decisions on the architecture round 2 (branch `prd/owner-feedback-2`): Q-025, Q-028, Q-034, Q-039, Q-040 resolved and Q-027 superseded (rows and details moved to the archive); Q-064..Q-070 recorded as resolved in the archive; Q-007 details added with the sample request list for the cards. Q-026 and Q-029 resolved afterwards (D-060, D-061) and archived.
 - 2026-12-16: Q-026 (no staging copy in V1, D-060) and Q-029 (no custom domain in V1, D-061) resolved and moved to the archive.
 - 2026-12-16: Architect round 2 merged with the tidy-up: Q-025..Q-029, Q-034, Q-039, Q-040 and the new Q-064..Q-070 resolved by the owner and moved to the archive; R-010 reworded; R-020..R-027 added.
+- 2026-12-16: Architect follow-up for D-060/D-061: Q-071 and R-028 added; R-023 amended.
+- 2026-12-16: Q-071 resolved and archived; Q-049 wording changed from staging to the production-like CI job (architect).
