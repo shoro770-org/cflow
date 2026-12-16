@@ -9,6 +9,7 @@ History only. Open questions and risks are in [risks-and-questions.md](risks-and
 Rule: when the coordinator marks a question `RESOLVED <date> (D-NNN)` (or withdrawn, or superseded), it moves the entry here in the same commit, and the main file keeps only the ID in its "Archived IDs" line.
 
 ## Resolved, withdrawn and superseded questions
+- Q-071: RESOLVED 2026-12-16 (owner, relayed by the coordinator): production deploys only when the owner presses the deploy button (auto-deploy off), with a short acceptance checklist (ADR 0014).
 - Q-001, Q-002, Q-003, Q-008: RESOLVED 2026-12-15 (see D-002, D-016, D-017).
 - Q-004: RESOLVED 2026-12-15 (D-020, FR-IMP-12): deterministic IDs with occurrence numbers; earlier proposed default replaced.
 - Q-005: RESOLVED 2026-12-15 (D-021, FR-IMP-13): undo removes the whole batch after a row-level warning and confirmation; earlier proposed default replaced.

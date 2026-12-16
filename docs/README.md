@@ -20,7 +20,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `architecture/build-plan.md` | Technical task sequencing aligned to M1-M9 | draft | 2026-12-16 |
 | `architecture/id-test-vectors.md` | Fixed-ID test vectors and dedupe scenarios (synthetic) | draft | 2026-12-16 |
 | `architecture/code-area-map.md` | Code paths to test areas, for test impact selection | draft | 2026-12-16 |
-| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0020 (0002, 0004, 0008, 0013, 0015, 0018, 0019 accepted; others draft) | draft | 2026-12-16 |
+| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0020 (0002, 0004, 0008, 0013, 0014, 0015, 0018, 0019, 0020 accepted; others draft) | draft | 2026-12-16 |
 | `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-16 |
 | `reference/glossary.md` | Hebrew terms, transliteration, English meaning | accepted | 2026-12-16 |
 | `reference/import-formats.md` | Per-provider import structure, synthetic samples only | planned | - |

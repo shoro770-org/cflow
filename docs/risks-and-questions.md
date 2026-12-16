@@ -12,7 +12,7 @@ The owner answers here, in the `Answer` column; this table is the one place for 
 
 When an answer arrives, the coordinator marks the entry `RESOLVED <date> (D-NNN)`, adds the decision to [decisions/log.md](decisions/log.md) with its basis (`owner, explicit` or `owner, blanket approval of <date>`; see [guidelines/owner-communication.md](guidelines/owner-communication.md) section B3), moves the entry to the archive in the same commit, and removes the row. New open questions get a row here, and a Details entry only if a row is not enough. Sub-session files such as `ux/open-questions.md` and `qa/prd-review.md` are inputs, not a second list. Q-UX questions with owner-only product content stay in `ux/open-questions.md` until the coordinator merges them.
 
-Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-026, Q-027, Q-028, Q-029, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070.
+Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-026, Q-027, Q-028, Q-029, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070, Q-071.
 
 | ID | Question | Recommended default | Who decides | Blocks | Details below | Answer |
 |----|----------|---------------------|-------------|--------|---------------|--------|
@@ -32,7 +32,7 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 | Q-046 | Normalized description in the PRD (QR-13) | Summarize ADR 0013 in the PRD and require the same normalization for the ID, search and rule matching | Owner | - | - |  |
 | Q-047 | Thin security NFRs (QR-14) | Add NFR-SEC-04.. with measurable acceptance criteria (ADR 0004, 0006, 0008) | Owner | - | - |  |
 | Q-048 | Audit scope, history view, restore action (QR-15, P-12, Q-UX-04) | Extend NFR-AUD-01, add history view and restore action in V1 | Owner | Q-UX-04 | [Q-048](#q-048) |  |
-| Q-049 | Performance measurement definition (QR-17) | Reference ledger of 5,000 rows, reference file of 2,000 rows, p95 of 10 runs in staging; import measured from the upload click to completed commit | Owner | - | - |  |
+| Q-049 | Performance measurement definition (QR-17) | Reference ledger of 5,000 rows, reference file of 2,000 rows, p95 of 10 runs in the production-like CI job on the production image (there is no staging, D-060); import measured from the upload click to completed commit | Owner | - | - |  |
 | Q-050 | Undo gaps (QR-18) | Warn about skipped duplicates; undo any batch at any time | Owner | - | [Q-050](#q-050) |  |
 | Q-051 | "bit"/"paybox" rule matching (QR-19, P-07, OQ-6) | Whole-word match for these two seeded rules; "system rule" label; moving or deleting needs explicit confirmation | Owner | - | - |  |
 | Q-052 | Rule edit semantics (QR-20) | Edits never change existing rows; manual, then approved, then unchanged | Owner | - | [Q-052](#q-052) |  |
@@ -47,7 +47,6 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 | Q-061 | Design hooks to test NFR-EXT-01 and NFR-AI-01 (QR-30) | Action registry, test hook to deny an action, outbound host allow-list in the design | Architect | - | - |  |
 | Q-062 | Validation gaps (QR-31) | One line each; amount, description, direction, ID immutable | Owner | - | [Q-062](#q-062) |  |
 | Q-063 | "Flags" versus one ma'aser flag (P-13, Q-UX-14) | Only the ma'aser flag in V1 | Owner | Q-UX-14 | - |  |
-| Q-071 | Production deploys only when the owner presses the deploy button after each release (no auto-deploy on merge), with a short acceptance checklist (ADR 0014) | Yes | Owner | F-07 | - |  |
 
 ## Details (context for the marked questions)
 
@@ -137,3 +136,4 @@ These entries repeat a row of the answer sheet above and add the context that di
 - 2026-12-16: Q-026 (no staging copy in V1, D-060) and Q-029 (no custom domain in V1, D-061) resolved and moved to the archive.
 - 2026-12-16: Architect round 2 merged with the tidy-up: Q-025..Q-029, Q-034, Q-039, Q-040 and the new Q-064..Q-070 resolved by the owner and moved to the archive; R-010 reworded; R-020..R-027 added.
 - 2026-12-16: Architect follow-up for D-060/D-061: Q-071 and R-028 added; R-023 amended.
+- 2026-12-16: Q-071 resolved and archived; Q-049 wording changed from staging to the production-like CI job (architect).

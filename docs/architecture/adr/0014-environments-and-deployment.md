@@ -1,6 +1,7 @@
 # 0014 Environments and how deployment happens
-Status: draft
+Status: accepted
 Date: 2026-12-16
+Accepted: 2026-12-16 (owner, relayed by the coordinator)
 Owner: software architect
 
 Revised after owner decisions D-060 (no separate staging copy in V1) and D-061 (no custom domain in V1), and after the discovery that GitHub Free private repositories have no environments, required reviewers or branch protection (read 2026-12-16). Replaces the 2026-12-15 text of this draft.
@@ -49,11 +50,11 @@ Without a copy of the application, safety comes from a production-like automated
 ## Consequences
 - The owner's own acceptance after each release happens in production; the checklist keeps it read-only first. Anything that fails the control totals or the checklist is rolled back the same day.
 - Cold starts and free-tier limits are not rehearsed anywhere; they are watched in production (R-022).
-- The owner needs to press the deploy button after each release and to merge only on green (Q-071).
+- The owner presses the deploy button after each release and merges only on green. Both are PROCESS rules: on GitHub Free private repositories neither "owner-only merge" nor "FULL green before merge" can be technically enforced (no protected branches or required checks); the deploy button is the only technical control.
 - A staging copy can be reconsidered later (D-060); the pipeline above stays valid.
 
 ## Critical question (owner)
-Is it acceptable that production deploys only when the owner presses the deploy button (about one minute per release), with a short acceptance checklist, instead of deploying automatically on merge? Recommendation: yes (Q-071).
+Is it acceptable that production deploys only when the owner presses the deploy button (about one minute per release), with a short acceptance checklist, instead of deploying automatically on merge? Owner's answer (2026-12-16): yes (Q-071).
 
 ## History
 2026-12-15 text and its 2026-12-16 first revision assumed a free staging copy and GitHub environment gates; withdrawn by D-060 and by the GitHub Free limits.
