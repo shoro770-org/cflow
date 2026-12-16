@@ -146,7 +146,7 @@ The owner answered through the coordinator. Effects on this review (the PRD itse
 ### QR-12 (S2) Input-format gaps
 - **Where:** FR-IMP-01/03/05, NFR-SEC-03.
 - **Missing (each needs a stated rule, otherwise tests cannot assert):** text encoding of CSV (UTF-8, BOM, Windows-1255) and delimiter; thousands separators, decimal comma, parentheses and trailing minus; sign convention per provider; xlsx date and number cells; foreign-currency rows (which amount); the provider's own category column (ignored?); size and row limits; the transient-file timeout; what a mismatched provider produces (all rows unparseable, or a warning) and an upper bound of unparseable rows before blocking the import; zero-amount rows.
-- **Fix:** add a "file handling" requirement listing these rules (the Architect's ADR 0017 already decides several: BOM, strict UTF-8 then Windows-1255, 15-minute staging); move the per-provider ones to `reference/import-formats.md`. QA proposes limits of at least 10 MB and 20,000 rows. Tests TC-IMP-012..015, 033, 053, TC-SEC-004.
+- **Fix:** add a "file handling" requirement listing these rules (the Architect's ADR 0017 already decides several: BOM, strict UTF-8 then Windows-1255, 15-minute transient holding of the upload); move the per-provider ones to `reference/import-formats.md`. QA proposes limits of at least 10 MB and 20,000 rows. Tests TC-IMP-012..015, 033, 053, TC-SEC-004.
 
 ### QR-13 (S2) "Normalized description" is undefined
 - **Where:** FR-IMP-12, FR-RUL-02.
@@ -170,7 +170,7 @@ The owner answered through the coordinator. Effects on this review (the PRD itse
 ### QR-17 (S3) Performance NFR lacks a measurement definition
 - **Where:** NFR-PERF-01.
 - **Problem:** "several thousand transactions", "current desktop browser", "representative dataset", no machine, network, cold/warm cache, statistic; "import under 30 seconds" does not say from which click to which state.
-- **Fix:** define: reference ledger of 5,000 rows (and 10,000 headroom), reference file of 2,000 rows (fixtures/README section 8), staging environment, p95 of 10 runs, first render of the yearly dashboard, import = upload click to completed commit. Tests TC-PERF-001..004.
+- **Fix:** define: reference ledger of 5,000 rows (and 10,000 headroom), reference file of 2,000 rows (fixtures/README section 8), the production-like CI job of ADR 0014 (production image, throwaway database), p95 of 10 runs, first render of the yearly dashboard, import = upload click to completed commit. Tests TC-PERF-001..004.
 
 ### QR-18 (S2) Undo semantics gaps
 - **Where:** FR-IMP-13, FR-APR-08.

@@ -35,7 +35,7 @@ Case ranges are inclusive; "(part)" means only the sub-behavior that exists at t
 | F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-BAK-004 |
 | M2-01 may start now | TC-ID-020, TC-ID-021, TC-ID-010, TC-ID-016, TC-ID-017, TC-ID-029 (pure functions) |
 
-Exit of F: auth, audit and backup gates green; staging reachable with the synthetic seed; CI runs G0-G2 (test-strategy.md section 7).
+Exit of F: auth, audit and backup gates green; the production-like CI job is green on the synthetic seed; CI runs G0-G2 (test-strategy.md section 7).
 
 ### M1 Ledger and dashboard core (FR-DASH-01..07, FR-XC, FR-CAT)
 
@@ -149,7 +149,7 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 | Area | Cases |
 |---|---|
 | Security | TC-SEC-001 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-003, TC-AI-003, TC-EXT-004; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
-| Performance | TC-PERF-001 to TC-PERF-004 on staging with production-like resources |
+| Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
 | Backup | TC-BAK-001 to TC-BAK-004 (full restore drill, timed) |
 | Platform | TC-PLAT-001 to TC-PLAT-004, TC-I18N-007 on every supported browser (current and previous major versions) |
 | Whole product | the complete regression set (section 4) on all browsers; the household walk-through (section 6) |
@@ -192,7 +192,7 @@ Steps:
 
 | Step | Action | Pass criterion |
 |---|---|---|
-| A1 | Run the full synthetic suite on the release candidate (staging) | all gate cases and the regression set green |
+| A1 | Run the full synthetic suite on the release candidate in the production-like CI job (FULL, three engines) | all gate cases and the regression set green |
 | A2 | Owner uploads the legacy sheet through the in-app admin upload (production or a private copy) | upload accepted; no file retained afterwards (TC-IMP-050 style check) |
 | A3 | Read the migration summary | count and date range equal the sheet's (FR-MIG-01#1) |
 | A4 | Open the reconciliation report | zero differences, or each listed and explained (FR-MIG-02#1) |
@@ -209,8 +209,8 @@ Steps:
 Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner), D1/D2 defects zero, section 5 passed, backup drill passed, security review recorded.
 
 1. **Automated:** the full suite on the release candidate on every supported browser (current and previous major version); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
-2. **Non-functional:** performance cases within bounds on staging; restore drill timed; outbound-connection recording clean; secret scan clean.
-3. **Walk-through by the owner and the spouse (60 to 90 minutes, on the staging copy with synthetic data, then on real data after the migration):**
+2. **Non-functional:** performance cases within bounds in the production-like CI job; migration rehearsal from the previous release schema passes; control totals equal before and after the real deploy; restore drill timed; outbound-connection recording clean; secret scan clean.
+3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, owner and spouse) is run once for V1:
    - owner uploads one card file and one bank file; reads the preview; confirms; undoes one by mistake and re-imports (with the reason field empty once and filled once);
    - spouse classifies from the work queue (single and bulk), creates a rule from a fix, approves a month;
    - owner changes a rule, previews and re-applies, checks that approved rows stayed, then explicitly includes approved with the preview;
@@ -224,3 +224,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
+- 2026-12-16: Staging replaced by the production-like CI job and the owner acceptance checklist (D-060, ADR 0014).
