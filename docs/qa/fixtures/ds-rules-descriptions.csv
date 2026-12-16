@@ -1,18 +1,18 @@
 id,list,description,expected_rule_position,expected_sub,expected_flag,comment
-M01,expense,SHOP X ltd,7,Maintenance,0,PRD example: A ("shop") wins over B ("shop x")
+M01,expense,SHOP X ltd,7,Maintenance,0,"PRD example: A (""shop"") wins over B (""shop x"")"
 M02,expense,Shop Y,7,Maintenance,0,
-M03,expense,Alpha Market Shop,7,Maintenance,0,"shop (7) precedes market (13)"
+M03,expense,Alpha Market Shop,7,Maintenance,0,shop (7) precedes market (13)
 M04,expense,Alpha MARKET,13,Groceries,0,case-insensitive
 M05,expense,FUEL STATION,10,Fuel,0,case-insensitive
 M06,expense,fUeL 24h,10,Fuel,0,mixed case
 M07,expense,תחנת דלק FUEL 24,10,Fuel,0,Hebrew plus Latin text
 M08,expense,bit transfer Lambda,1,Unclassified,0,payment-app rule
-M09,expense,PAYBOX Alpha Market,2,Unclassified,0,"paybox (2) precedes market (13)"
-M10,expense,Orbit Cafe,1,Unclassified,0,"literal substring: contains bit (see QR-19)"
-M11,expense,Card bill debit Cal,1,Unclassified,0,"debit contains bit; early rule wins over card bill (see QR-19)"
+M09,expense,PAYBOX Alpha Market,2,Unclassified,0,paybox (2) precedes market (13)
+M10,expense,Orbit Cafe,none,Unclassified,0,"""Orbit"": bit inside a longer word does not match the whole-word rule; no other rule matches, so unclassified by default (source default, not the payment-app rule)"
+M11,expense,Card bill debit Cal,3,Internal transfer,0,"""debit"" does not match whole-word bit; rule card bill wins (OQ-6, owner 2026-12-16)"
 M12,expense,Mystery Kiosk Kappa,none,Unclassified,0,no rule matches: no guessing
 M13,expense,Zeta Tools,9,Tools,1,
-M14,expense,Shop X Tools,7,Maintenance,0,"shop (7) precedes tools (9)"
+M14,expense,Shop X Tools,7,Maintenance,0,shop (7) precedes tools (9)
 M15,expense,Delta Course Center,6,Courses,1,
 M16,expense,Gamma PHARMACY,12,Pharmacy,0,
 M17,income,Employer Payroll Alpha,1,Salary,1,
@@ -21,3 +21,14 @@ M19,income,Rent received Flat B,3,Rent income,0,
 M20,income,Transfer from own savings,4,Internal transfer,0,
 M21,income,Unknown Credit Source,none,Unclassified,0,income side with no rule
 M22,income,Alpha Market refund,13,Groceries,0,"a CREDIT is matched against the income list first (no match) then the expense list: rule market -> expense-side category -> refund (FR-RUL-01#2, D-043)"
+M23,expense,BIT,1,Unclassified,0,"whole word, case-insensitive"
+M24,expense,Bit-payment Mu,1,Unclassified,0,hyphen is a boundary
+M25,expense,תשלום ב bit למשרד,1,Unclassified,0,Hebrew words separated by spaces are boundaries
+M26,expense,תשלוםbit,none,Unclassified,0,"Hebrew letter directly touching Latin bit: no boundary, no match, unclassified by default"
+M27,expense,bit2go Kiosk,none,Unclassified,0,digit directly after bit: no boundary
+M28,expense,PAYBOX*Alpha Market,2,Unclassified,0,asterisk is a boundary; paybox before market
+M29,expense,paybox2 Market,13,Groceries,0,paybox2 is not the word paybox; market (substring rule) matches
+M30,expense,Bitan Market,13,Groceries,0,Bitan starts with bit but is a longer word; market matches
+M31,expense,Supermarket Beta,13,Groceries,0,ordinary rules stay substring rules (market inside Supermarket)
+M32,expense,Rabbit Hole Fuel,10,Fuel,0,rabbit contains bit: no match; fuel matches
+M33,expense,(bit) Lambda,1,Unclassified,0,parentheses are boundaries

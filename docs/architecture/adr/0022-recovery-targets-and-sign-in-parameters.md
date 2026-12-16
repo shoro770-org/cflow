@@ -22,7 +22,7 @@ Recommended defaults: **RPO 24 hours, RTO 4 hours**, with two reductions that co
 1. An encrypted export is also triggered automatically right after every import commit, import undo, migration step and bulk approval, so the work that is expensive to redo is covered within seconds (RPO near zero for imports).
 2. The app shows "last backup" age and a banner after 36 hours without a successful backup.
 What can still be lost, in the worst case: manual classifications and notes entered since the last export (up to a day). Files are not stored, but the owner still has the bank and card files and can re-import them (duplicates are skipped).
-Options: (A) as above, recommended; (B) additionally export every 6 hours (4 small scheduled runs a day; still free; RPO 6 hours; uses a little more of the GitHub Free allowance); (C) pay for longer recovery (Neon Launch, up to 7 days of restore, about a few dollars a month) which also shortens RTO for most cases. Q-072.
+Options: (A) as above, recommended; (B) additionally export every 6 hours (4 small scheduled runs a day; still free; RPO 6 hours; uses a little more of the GitHub Free allowance); (C) pay for longer recovery (Neon Launch, up to 7 days of restore, about a few dollars a month) which also shortens RTO for most cases. Q-072 (the PRD questions Q-072 and Q-073 carry the same numbers; this ADR gives the architect's proposal).
 Restore drill cadence: before the first real file, at M9, every 6 months; each drill measures the real RTO and records it.
 
 ### B. Sign-in parameters (Sign in with Google, ADR 0004)

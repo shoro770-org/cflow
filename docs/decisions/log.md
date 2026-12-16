@@ -42,7 +42,8 @@ Owner's answer: Keep the existing behavior.
 Rationale / consequences: Predictable, matches migrated rules. FR-RUL-01, FR-RUL-02.
 
 ### D-006: Payment-app transfers are classified manually
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-062
 Area: classification
 Decision: Descriptions containing "bit" or "paybox" are classified "unclassified" by an early order-controlling rule; the owner classifies them manually. The product surfaces unclassified items as a work queue.
 Critical question: Should the system try to guess a category for payment-app transfers?
@@ -485,4 +486,23 @@ Critical question: Buy a custom domain name or use the host's address (Q-029)?
 Owner's answer: Not in V1; use the host-provided address.
 Basis: owner, explicit
 Rationale / consequences: Saves the yearly domain cost. The sign-in redirect address (D-051) is the host-provided one.
+
+### D-062: The payment-app rule matches whole words
+Status: accepted   Date: 2026-12-16
+Area: classification
+Supersedes: D-006
+Decision: The seeded early rule classifies a description as "unclassified" when it contains the WHOLE WORD "bit" or the WHOLE WORD "paybox" (case-insensitive), not as a plain substring, so words such as "orbit", "habit" or "debit" are not caught. The owner still classifies these transfers manually, and the product still surfaces unclassified items as a work queue. Every other rule stays a plain case-insensitive substring (D-005) unless it is in whole-word mode.
+Critical question: Should "bit" and "paybox" match only as whole words (QA question OQ-6, QR-19)?
+Owner's answer: Yes, whole words.
+Basis: owner, explicit
+Rationale / consequences: FR-RUL-01, FR-RUL-02, FR-RUL-04, BR-05, BR-06. Open follow-ups: the "system rule" label and confirmation for moving or deleting it (Q-051), a whole-word option on user rules and the legacy sheet's own payment-app rules on migration (Q-074).
+
+### D-063: The charity widget is shown on a custom date range
+Status: accepted   Date: 2026-12-16
+Area: dashboard
+Decision: When the dashboard period is a custom date range, the charity widget is still shown. It shows the whole month or calendar year that contains the range, with a visible label naming the period it actually shows.
+Critical question: For a custom date range on the dashboard, should the charity widget show the whole month or year that contains it (QA question OQ-8, QR-10)?
+Owner's answer: Yes.
+Basis: owner, explicit
+Rationale / consequences: FR-DASH-07, BR-36, FR-CHR-08. A custom range spanning several calendar years, and whether chart (c) and the widget are narrowed by the dashboard filters, stay open in Q-043.
 
