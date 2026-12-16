@@ -33,6 +33,8 @@ Owner's answer (2026-12-16): Cloudflare R2 for the bucket, decryption private ke
 ## Why
 It is free, needs no secret in a place Claude can modify, and uses one export format for backup, restore, drill, portability and the Later data export.
 
+See also ADR 0022 (recovery targets RPO and RTO, backup after each import).
+
 ## Consequences
 The full-copy format becomes a tested contract (`packages/contracts`), versioned by the manifest. A scheduler outage means no daily copy; the banner and the monthly manual download cover it. If the host moves to a paid always-on plan, layer 2 can move into a native cron job without changing the format.
 
