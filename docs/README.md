@@ -27,7 +27,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `reference/glossary.md` | Hebrew terms, transliteration, English meaning | accepted | 2026-12-16 |
 | `ux/` | UX overview, information architecture, screen specs, wireframes, visual direction | draft | 2026-12-16 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability | draft | 2026-12-16 |
-| `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator and ideas-list and pr-owner-brief accepted; all-roles, architect, QA, UX, owner-communication drafts) | accepted | 2026-12-16 |
+| `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper and pr-owner-brief accepted; all-roles, architect, QA, UX, owner-communication drafts) | accepted | 2026-12-16 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |
 | `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-16 |

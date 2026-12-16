@@ -15,6 +15,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [owner-communication.md](owner-communication.md) | Owner checklist and the rules sessions follow on receiving the owner's messages | draft | 2026-12-16 |
 | [pr-owner-brief.md](pr-owner-brief.md) | PR owner brief: what the owner should look at in a PR (English in the PR, owner's language in chat), critical areas incl. charity logic | accepted | 2026-12-16 |
 | [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, commits) | accepted | 2026-12-16 |
+| [journal-keeper.md](journal-keeper.md) | Journal Keeper: a session that records the owner's AI engineering achievements in `docs/journal.md` (entry format, language, commits) | accepted | 2026-12-16 |
 
 ## Rules
 - All documentation and guidelines are written in English.
@@ -31,3 +32,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-16: Added ideas-list.md (personal ideas list sessions).
 - 2026-12-16: ideas-list.md role named Idea Keeper.
 - 2026-12-16: Added pr-owner-brief.md (owner brief on every PR).
+- 2026-12-16: Added journal-keeper.md (Journal Keeper role).
