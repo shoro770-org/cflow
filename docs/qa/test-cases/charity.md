@@ -150,12 +150,12 @@ Expect: closing balance end of Jan 1,156.00; Feb 2,680.00; Mar 4,180.00; Apr 5,7
 Pri: P0 | Level: U | Req: FR-CHR-02 | Data: generated  
 Expect: base 1,234,567.89 -> ma'aser 123,456.789, extra 123,456.789, total 246,913.578; base 0.30 (flagged income 0.10 + 0.20) -> ma'aser 0.03, extra 0.03, total 0.06 exactly; one thousand flagged income rows of 0.01 -> base 10.00, ma'aser 1.00, extra 1.00, total 2.00 exactly; base 0.01 -> ma'aser 0.001 (not 0.00).
 
-**TC-CHR-035** Charity widget when the dashboard period is a custom range  
-Pri: P1 | Level: E | Req: FR-DASH-07, FR-CHR-08 | Data: DS-CORE, dashboard range 2026-01-15..2026-02-15 [BLOCKED: QR-10]  
-Expect: the PRD limits the charity period to a month or a calendar year; the widget must state what it shows for a custom range (for example the calendar year or the months touched). The case asserts the owner's decision; until then it asserts only that the widget does not show figures for a period it does not label.
+**TC-CHR-035** Charity widget on a custom dashboard range shows the whole month or year containing it, labelled (owner decision OQ-8)  
+Pri: P1 | Level: E | Req: FR-DASH-07, FR-CHR-08 | Data: DS-CORE; dashboard ranges 2026-03-05..2026-03-20, 2026-01-15..2026-02-15, 2026-02-01..2026-03-31 [PROPOSED: choice of period when a range spans several months]  
+Expect: a custom range inside one month shows that month (March: required 2,000.00, donated 500.00, remaining 1,500.00, carried in 2,680.00); a range spanning several months of one calendar year shows the calendar year 2026 (required 6,880.00, donated 1,100.00, carried in 0.00, closing 5,780.00); a range spanning two years shows the later year [PROPOSED] or each year the range touches (the design states which); the widget always labels the period actually used ("March 2026" / "year 2026") so no figure appears for an unlabelled period; the dashboard's own totals still follow the custom range.
 
 **TC-CHR-036** Charity figures ignore dashboard filters  
-Pri: P1 | Level: E | Req: FR-CHR-02, FR-DASH-07 | Data: DS-CORE, filter provider = Cal [PROPOSED: QR-10]  
+Pri: P1 | Level: E | Req: FR-CHR-02, FR-DASH-07 | Data: DS-CORE, filter provider = Cal, custom range [PROPOSED: QR-10]  
 Expect: required/donated/remaining are computed from the whole ledger of the period (March: 2,000.00 / 500.00), not from the filtered rows, and the widget states that filters do not apply; otherwise the figures would be silently wrong.
 
 **TC-CHR-037** Sum of months for a year equals the year figure on DS-CORE  

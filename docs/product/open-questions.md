@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-16
 Owner: product/PRD owner
 
-Waiting for owner: 18
+Waiting for owner: 19
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
@@ -21,13 +21,14 @@ Waiting for owner: 18
 | Q-046 | Normalized description in the PRD (QR-13) | Summarize ADR 0013 in the PRD and require the same normalization for the ID, search and rule matching | - | [Q-046](#q-046) | |
 | Q-048 | Audit scope, history view, restore action (QR-15, P-12, Q-UX-04) | Extend NFR-AUD-01, add history view and restore action in V1 | Q-UX-04 (ux/open-questions.md) | [Q-048](#q-048) | |
 | Q-050 | Undo gaps (QR-18) | Warn about skipped duplicates; undo any batch at any time | - | [Q-050](#q-050) | |
-| Q-051 | "bit"/"paybox" rule matching (QR-19, P-07, OQ-6) | Whole-word match for these two seeded rules; "system rule" label; moving or deleting needs explicit confirmation | - | [Q-051](#q-051) | |
+| Q-051 | "bit"/"paybox" seeded rule: label and protection (QR-19, P-07). Whole-word matching is decided (D-062) | "System rule" label; moving or deleting it needs explicit confirmation | - | [Q-051](#q-051) | |
 | Q-052 | Rule edit semantics (QR-20) | Edits never change existing rows; manual, then approved, then unchanged | - | [Q-052](#q-052) | |
 | Q-055 | Date-only semantics, effective-date range, session (QR-23) | Date-only; within 12 months; session until logout | - | [Q-055](#q-055) | |
 | Q-056 | Accounts as a managed entity (QR-24, P-04) | Add FR-MGT-07 (list, nickname, provider, active flag, opening balance); never display account numbers | - | [Q-056](#q-056) | |
 | Q-057 | First tracked period; export time zone (QR-25, with Q-037) | First tracked month = month of the earliest transaction; export time stored as written; first and last transaction in file order (Q-037) | - | [Q-057](#q-057) | |
 | Q-058 | Migration details (QR-26, P-11) | Define in the migration spec; owner loads via in-app upload | Migration spec | [Q-058](#q-058) | |
 | Q-062 | Validation gaps (QR-31) | One line each; amount, description, direction, ID immutable | - | [Q-062](#q-062) | |
+| Q-074 | May you also mark your own rules as "whole word", and what happens on migration to the legacy sheet's own "bit"/"paybox" rules, which are plain substrings (FR-RUL-02, FR-MIG-03, D-062)? | Yes, a per-rule "whole word" option; on migration the legacy payment-app rules are replaced by the seeded whole-word rule and listed in the clean-up report | Migration spec; rules screen | [Q-074](#q-074) | |
 
 ## Details
 
@@ -115,7 +116,7 @@ QA finding QR-19 (S3) The "bit"/"paybox" rule as a plain substring
 
 - **Where:** FR-RUL-04, D-006, FR-RUL-02.
 - **Problem:** case-insensitive substring "bit" matches "Orbit", "habit", "debit" (a bank's own wording such as "debit"), "Bitan"; "Card bill debit" would be unclassified instead of an internal transfer because the early rule wins. Also unspecified: is the seeded rule in the income list too (incoming payment-app credits), may it be moved or deleted (FR-RUL-03 versus "ahead of all other rules"), and does the migrated rule set (which presumably contains its own "bit" rule) duplicate it or keep it first (FR-MIG-03 "in their current order").
-- **Fix:** owner decision: whole-word matching for these two seeded rules (a per-rule "whole word" option) or accept false positives; state the list scope, whether the rules are locked, and how migration merges them. Tests TC-RUL-010..014. UX P-07. OQ-6.
+- **Fix:** whole-word matching for the two seeded rules is decided (D-062); still to state: the list scope, whether the rules are locked, and how migration merges them (see Q-074). Tests TC-RUL-010..014. UX P-07. OQ-6.
 
 UX finding P-07 The early "bit"/"paybox" rule: editable or not? (FR-RUL-04, FR-RUL-03)
 
@@ -178,6 +179,10 @@ QA finding QR-31 (S4) Validation gaps
 - Zero-amount rows (FR-IMP-08); extra percentage range, decimals and maximum (FR-CHR-03); opening balance sign and maximum (FR-SET-06); which fields are immutable besides the original date (amount, description, direction, ID: QA assumes immutable; FR-DATE-01 only states the date); text filter semantics; "החזר" wording.
 - **Fix:** one line each in the relevant FR. Tests TC-NEG-004/005/006, TC-CHR-032, TC-DATE-003.
 
+### Q-074
+The two seeded payment-app keywords now match whole words only (D-062). Two things are not decided. (1) Whether you may also mark your own rules as whole word; recommended yes, a simple per-rule switch, off by default. (2) The legacy sheet probably has its own "bit" and "paybox" rules; they are plain substrings and would still catch words such as "orbit", and migration transfers rules as they are (FR-MIG-03, D-012). Recommended: replace the legacy payment-app rules with the seeded whole-word rule and list the replacement in the clean-up report; every other rule migrates as it is. Blocks the migration specification.
+
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
 - 2026-12-16: Q-034 answered (D-058) and removed; free-language answers allowed.
+- 2026-12-16: Merged main round 3: Q-051 narrowed (D-062); Q-074 added.

@@ -1,19 +1,19 @@
-list,position,keyword,parent,sub,flag,note
-expense,1,bit,Unclassified,Unclassified,0,seeded early payment-app rule
-expense,2,paybox,Unclassified,Unclassified,0,seeded early payment-app rule
-expense,3,card bill,Transfers,Internal transfer,0,
-expense,4,own savings,Transfers,Internal transfer,0,
-expense,5,donation,Charity,Donations,0,
-expense,6,course,Education,Courses,1,
-expense,7,shop,Home,Maintenance,0,rule A of the PRD order example
-expense,8,shop x,Work costs,Tools,1,rule B of the PRD order example (shadowed by A)
-expense,9,tools,Work costs,Tools,1,
-expense,10,fuel,Transport,Fuel,0,
-expense,11,parking,Transport,Parking,0,
-expense,12,pharm,Health,Pharmacy,0,
-expense,13,market,Food,Groceries,0,
-expense,14,restaurant,Food,Eating out,0,
-income,1,payroll,Work,Salary,1,
-income,2,freelance,Work,Freelance,1,
-income,3,rent received,Rental,Rent income,0,
-income,4,own savings,Transfers,Internal transfer,0,
+list,position,keyword,parent,sub,flag,note,whole_word
+expense,1,bit,Unclassified,Unclassified,0,seeded early payment-app rule,1
+expense,2,paybox,Unclassified,Unclassified,0,seeded early payment-app rule,1
+expense,3,card bill,Transfers,Internal transfer,0,,0
+expense,4,own savings,Transfers,Internal transfer,0,,0
+expense,5,donation,Charity,Donations,0,,0
+expense,6,course,Education,Courses,1,,0
+expense,7,shop,Home,Maintenance,0,rule A of the PRD order example,0
+expense,8,shop x,Work costs,Tools,1,rule B of the PRD order example (shadowed by A),0
+expense,9,tools,Work costs,Tools,1,,0
+expense,10,fuel,Transport,Fuel,0,,0
+expense,11,parking,Transport,Parking,0,,0
+expense,12,pharm,Health,Pharmacy,0,,0
+expense,13,market,Food,Groceries,0,,0
+expense,14,restaurant,Food,Eating out,0,,0
+income,1,payroll,Work,Salary,1,,0
+income,2,freelance,Work,Freelance,1,,0
+income,3,rent received,Rental,Rent income,0,,0
+income,4,own savings,Transfers,Internal transfer,0,,0

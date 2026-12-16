@@ -23,7 +23,7 @@ Waiting for owner: 16
 | Q-UX-13 | Can the permanent categories be renamed? | no in V1 (the product's texts refer to them by name); revisit with the English version. | UX screen specs | [Q-UX-13](#q-ux-13) | |
 | Q-UX-15 | Dark mode? | include both; the design is done and it costs little if built with role-based colors from the start. | UX screen specs | [Q-UX-15](#q-ux-15) | |
 | Q-UX-16 | How much "next step" guidance on the Overview? | show it. It is the answer to "what should I do now". | UX screen specs | [Q-UX-16](#q-ux-16) | |
-| Q-043 (incl. Q-UX-09) | Charity widget and charts versus filters (QR-10, P-08, Q-UX-09, OQ-8) | Original date, not narrowed by filters; visible label; 6 context months for chart (b) | - | [Q-043](#q-043) | |
+| Q-043 (incl. Q-UX-09) | Charity chart (c) and widget versus filters; chart (b) context months; custom range spanning several calendar years (QR-10, P-08, Q-UX-09). The widget on a custom range is decided (D-063) | Original date, not narrowed by filters; visible label; 6 context months for chart (b); a range spanning years shows the year of its end date, labelled | - | [Q-043](#q-043) | |
 | Q-053 | Overlapping filters and mixed totals (QR-21) | Separate filters for category state and classification source; show income, net expenses and net separately | - | [Q-053](#q-053) | |
 | Q-063 (incl. Q-UX-14) | "Flags" versus one ma'aser flag (P-13, Q-UX-14) | Only the ma'aser flag in V1 | Q-UX-14 | [Q-063](#q-063) | |
 
@@ -108,6 +108,8 @@ The "month routine" strip (imported up to which date per account, how many to cl
 Recommendation: show it. It is the answer to "what should I do now".
 
 ### Q-043
+PARTLY RESOLVED 2026-12-16: the widget is shown on a custom date range with the containing month or year and a label (D-063); what remains is below.
+
 (QR-10, P-08, Q-UX-09, OQ-8): The charity widget and chart (c) versus dashboard filters, custom range and chart (b) context months. PROPOSED DEFAULT: the widget and chart (c) always use the original date, are not narrowed by the dashboard filters, and show the month or year containing the selected period with a visible label; chart (b) may show 6 months of context while the table follows the selected period.
 
 QA finding QR-10 (S2) Charity widget and chart (c) versus filters, custom range and date basis

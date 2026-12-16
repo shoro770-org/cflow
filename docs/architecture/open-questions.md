@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-16
 Owner: architect
 
-Waiting for owner: 7
+Waiting for owner: 9
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
@@ -17,6 +17,8 @@ Waiting for owner: 7
 | Q-047 | Thin security NFRs (QR-14) | Add NFR-SEC-04.. with measurable acceptance criteria (ADR 0004, 0006, 0008) | - | [Q-047](#q-047) | |
 | Q-054 | Filter and sort semantics (QR-22) | Column registry; case-insensitive; empty last; tie-break date then ID | - | [Q-054](#q-054) | |
 | Q-061 | Design hooks to test NFR-EXT-01 and NFR-AI-01 (QR-30) | Action registry, test hook to deny an action, outbound host allow-list in the design | QA tests TC-EXT-001..004, TC-PRIV-003, TC-AI-003 | [Q-061](#q-061) | |
+| Q-072 | How much recent data may be lost, and how long may it take to get the service back after a failure? (recovery targets for backups and restore, NFR-BAK-01, QA QR-16) | Lose at most one day of data and be back within one working day, checked in the restore drill | NFR-BAK-01 acceptance criteria | [Q-072](#q-072) | |
+| Q-073 | Sign-in requirements: how long a sign-in lasts, encrypted connection, and slowing down repeated failed attempts (NFR-AUTH-01, ADR 0004, QA QR-14) | Stay signed in 14 days of inactivity and at most 90 days in a row; ask to sign in again after 15 minutes for sensitive actions; encrypted connection only; failed attempts slowed down | NFR-AUTH-01 acceptance criteria | [Q-073](#q-073) | |
 
 ## Details
 
@@ -66,6 +68,13 @@ QA finding QR-30 (S3) Design hooks needed to test NFR-EXT-01 and NFR-AI-01
 - **Problem:** "a permission check can be attached to each action without changing the feature" and "nothing sends financial data to an AI provider" are testable only with a published action registry, a test hook to deny an action, and an allow-list of outbound hosts.
 - **Fix:** require these as part of the design (Architect's action catalog and route registration test cover the first); tests TC-EXT-001..004, TC-PRIV-003, TC-AI-003.
 
+### Q-072
+Plain language: if something breaks, two things matter. First, how much of your recent work could be lost (the technical name is the recovery point). Second, how long you would be without the application (the recovery time). The application makes one encrypted off-site copy a day, so up to a day of work could be lost. Because the bank and card files can be downloaded again from the providers, a lost day is normally recovered by importing the files again. Options: (a) at most one day of data and back within one working day (recommended; matches the daily copy and the free hosting); (b) tighter, for example a few hours (needs more frequent copies, may add work or cost); (c) your own numbers. Blocks the acceptance criteria of NFR-BAK-01 (QR-16). Related: ADR 0008, Q-031.
+
+### Q-073
+Plain language: signing in is done with your Google account. Three things are not yet written down as requirements. (1) How long you stay signed in: the architecture proposes 14 days without use and at most 90 days in a row, and asking you to sign in again after 15 minutes for sensitive actions such as undoing an import or changing who may sign in. (2) The connection is always encrypted (the address always starts with https). (3) Repeated failed attempts, for example from someone who is not on the two-account list, are slowed down. Recommendation: accept these as written (ADR 0004). Options: (a) accept as proposed (recommended); (b) shorter or longer times; (c) always ask to sign in again after a day. Blocks the acceptance criteria of NFR-AUTH-01 (QR-14). Related: Q-047.
+
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
 - 2026-12-16: Merged main's owner decisions: Q-025..Q-029 and Q-040 answered (D-050, D-060, D-051, D-052, D-061, D-059) and removed; Q-007 details added; free-language answers allowed.
+- 2026-12-16: Merged main round 3: Q-072 and Q-073 added.
