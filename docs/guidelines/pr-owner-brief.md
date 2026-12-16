@@ -7,9 +7,10 @@ Every session that opens a pull request attaches an **owner brief**: a short not
 
 ## 1. Language and where it appears
 
-- This guide is in English (repo rule). **The brief itself is written in Hebrew**, because it is read by the owner.
-- Put it in **both** places: in the PR description under the heading `## Owner brief`, and in the chat message that reports the PR. In chat, give the attention level and the items in short form and link to the PR; do not paste a different text.
-- Hebrew terms follow [../reference/glossary.md](../reference/glossary.md). No real data (see [../CONVENTIONS.md](../CONVENTIONS.md)).
+- This guide is in English (repo rule).
+- **In the PR: always English.** The brief goes in the PR description under the heading `## Owner brief`, whatever language the owner writes in.
+- **In chat: the owner's language.** Give the same brief in the language the owner is currently writing in (Hebrew if they write Hebrew, English if they write English), in short form, with a link to the PR. It carries the same attention level and the same items as the PR; do not add or drop content.
+- Hebrew product terms follow [../reference/glossary.md](../reference/glossary.md). No real data (see [../CONVENTIONS.md](../CONVENTIONS.md)).
 
 ## 2. What must be in the brief (critical areas)
 
@@ -34,17 +35,17 @@ Refactors with no behavior change, formatting, naming, routine tests, routine do
 
 ## 4. Format
 
-1. **First line: the attention level**, one of:
-   - `אין צורך להסתכל` - nothing critical or important in this PR.
-   - `כדאי להסתכל` - important items exist, none blocking.
-   - `חובה להסתכל` - the owner's decision or approval is needed, or the risk is high.
+1. **First line: the attention level**, one of (the Hebrew wording is used in a Hebrew chat):
+   - `No need to look` / `אין צורך להסתכל`: nothing critical or important in this PR.
+   - `Worth a look` / `כדאי להסתכל`: important items exist, none blocking.
+   - `Must look` / `חובה להסתכל`: the owner's decision or approval is needed, or the risk is high.
 2. **Items**, at most 5, sorted by severity. For each item:
    - **What changed**, one sentence.
    - **Why it matters**, one sentence.
    - **Where to look**, file and lines, or the PR section.
    - **Risk and what the owner is asked**, if anything.
 3. If more than 5 items qualify, keep the 5 most severe and add one line: "N more items, see `<place>`".
-4. **A simple PR** gets the first line plus one sentence of reason, for example: `אין צורך להסתכל - עדכון תיעוד בלבד, בלי שינוי התנהגות.` This is a statement that the check was done, so it is never skipped.
+4. **A simple PR** gets the first line plus one sentence of reason, for example: `No need to look: documentation-only change, no behavior change.` This is a statement that the check was done, so it is never skipped.
 
 ## 5. Rules
 
@@ -53,4 +54,5 @@ Refactors with no behavior change, formatting, naming, routine tests, routine do
 - Opening and merging a PR still follows the owner's request; this guide only defines the brief.
 
 ## Changelog
+- 2026-12-16: Brief in the PR is always English; in chat it follows the owner's language.
 - 2026-12-16: First version (owner brief in Hebrew, in the PR and in chat; charity logic added to the critical areas).
