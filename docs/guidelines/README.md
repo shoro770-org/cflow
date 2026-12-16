@@ -31,3 +31,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-16: Added ideas-list.md (personal ideas list sessions).
 - 2026-12-16: ideas-list.md role named Idea Keeper.
 - 2026-12-16: Added pr-owner-brief.md (owner brief on every PR).
+- 2026-12-16: ideas-list.md: guide read from `main`, ideas branch rules, single final report from sub-agents.
