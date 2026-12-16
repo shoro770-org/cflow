@@ -4,6 +4,54 @@ Status: accepted
 Date: 2026-12-16
 Owner: product owner (household finance)
 
+## Answer sheet (open questions)
+
+The owner answers here, in the `Answer` column. The full wording, context and options of each question are in its entry below; the table repeats only a short title and the recommended default. An answer of "OK" or "OK except ..." accepts the recommended default.
+
+When an answer arrives, the coordinator marks the entry `RESOLVED <date> (D-NNN)`, adds the decision to [decisions/log.md](decisions/log.md) with its basis (`owner, explicit` or `owner, blanket approval of <date>`; see [guidelines/owner-communication.md](guidelines/owner-communication.md) section B3), and removes the row. New open questions get a row here and a full entry below. Sub-session files such as `ux/open-questions.md` and `qa/prd-review.md` are inputs, not a second list. Q-UX questions with owner-only product content stay in `ux/open-questions.md` until the coordinator merges them.
+
+| ID | Question | Recommended default | Who decides | Blocks | Answer |
+|----|----------|---------------------|-------------|--------|--------|
+| Q-007 | Trimmed Isracard, Amex, Max sample exports | Owner supplies trimmed, anonymized samples | Owner | Those three provider templates and their acceptance tests |  |
+| Q-012 | ID algorithm details that depend on real provider formats | Content-based ID with occurrence numbers; confirm D1..D8 once samples exist | Architect | Depends on Q-007 |  |
+| Q-025 | Hosting region and monthly cost ceiling | EU managed PaaS, about 15-30 USD/month | Owner | Hosting set-up F-07 |  |
+| Q-026 | Staging copy with invented data | Yes, switched off between milestones | Owner | - |  |
+| Q-027 | Authenticator-app code at login | Yes | Owner | - |  |
+| Q-028 | Off-site encrypted backup and key custody | Yes; owner keeps the key offline | Owner | - |  |
+| Q-029 | Custom domain name | Buy a custom domain | Owner | - |  |
+| Q-030 | Data policy: sessions see only invented data | Confirm as written | Owner | - |  |
+| Q-031 | Full-copy data download in V1 (NFR-BAK-01) | Technical download (ZIP of CSV plus manifest), not a polished export | Owner | - |  |
+| Q-033 | Legacy and provider sample rows for the ID compatibility check | Owner runs the check (FR-MIG-07) | Owner | M8-05 |  |
+| Q-034 | Negative monthly charity obligation allowed? | Yes, it reduces later months; confirm on one legacy sample month | Owner | - |  |
+| Q-036 | Direct edit that would unclassify an approved row | Refuse: "unapprove first" | Owner | - |  |
+| Q-037 | Meaning of first and last transaction of a file | First and last data rows in file order | Owner | - |  |
+| Q-038 | Search order of lists for a credit | Income list first, then expense list; first match wins | Owner | - |  |
+| Q-039 | Display of exact amounts (no rounding) | Exact value; two decimals only when it has no more | Architect | - |  |
+| Q-040 | Installments | Architect's proposal (own transaction, number in the ID, billing-date effective date) after samples | Owner | Installment handling |  |
+| Q-041 | Legacy sheet: refunds, transfers, totals | Owner confirms from the sheet; mapping goes in the migration spec | Owner | Migration spec |  |
+| Q-042 | Concurrency and stale preview | Recompute duplicates at commit; stale edits rejected or audited in order | Owner | - |  |
+| Q-043 | Charity widget and charts versus filters | Original date, not narrowed by filters; visible label; 6 context months for chart (b) | Owner | - |  |
+| Q-044 | Category kind versus type; charity category identity | Fixed internal marker; no ma'aser flag on it | Owner | - |  |
+| Q-045 | File handling gaps | Add a requirement; limits of at least 10 MB and 20,000 rows | Owner | - |  |
+| Q-046 | Normalized description in the PRD | Summarize ADR 0013; one normalization everywhere | Owner | - |  |
+| Q-047 | Thin security NFRs | Add NFR-SEC-04.. with measurable criteria | Owner | - |  |
+| Q-048 | Audit scope, history view, restore action | Extend NFR-AUD-01, add history view and restore action in V1 | Owner | Q-UX-04 |  |
+| Q-049 | Performance measurement definition | 5,000-row ledger, 2,000-row file, p95 of 10 runs | Owner | - |  |
+| Q-050 | Undo gaps | Warn about skipped duplicates; undo any batch at any time | Owner | - |  |
+| Q-051 | "bit"/"paybox" rule matching | Whole-word match; system-rule label; confirm to move or delete | Owner | - |  |
+| Q-052 | Rule edit semantics | Edits never change existing rows; manual, then approved, then unchanged | Owner | - |  |
+| Q-053 | Overlapping filters and mixed totals | Separate filters; show income, net expenses and net separately | Owner | - |  |
+| Q-054 | Filter and sort semantics | Column registry; case-insensitive; empty last; tie-break date then ID | Owner | - |  |
+| Q-055 | Date-only semantics, effective-date range, session | Date-only; within 12 months; session until logout | Owner | - |  |
+| Q-056 | Accounts as a managed entity | Add FR-MGT-07; never display account numbers | Owner | - |  |
+| Q-057 | First tracked period; export time zone | Month of earliest transaction; time stored as written | Owner | - |  |
+| Q-058 | Migration details | Define in the migration spec; owner loads via in-app upload | Owner | Migration spec |  |
+| Q-059 | Acceptance criteria tied to later milestones | Progressive gating per `qa/acceptance-plan.md` | Owner | - |  |
+| Q-060 | Accessibility and minimum window | WCAG 2.1 AA on key screens; 1024x768 | Owner | - |  |
+| Q-061 | Design hooks to test NFR-EXT-01 and NFR-AI-01 | Action registry, deny hook, outbound allow-list | Architect | - |  |
+| Q-062 | Validation gaps | One line each; amount, description, direction, ID immutable | Owner | - |  |
+| Q-063 | "Flags" versus one ma'aser flag | Only the ma'aser flag in V1 | Owner | Q-UX-14 |  |
+
 ## Open questions
 - Q-001, Q-002, Q-003, Q-008: RESOLVED 2026-12-15 (see D-002, D-016, D-017).
 - Q-004: RESOLVED 2026-12-15 (D-020, FR-IMP-12): deterministic IDs with occurrence numbers; earlier proposed default replaced.
@@ -109,3 +157,4 @@ Resolved by the owner's decisions or fixed as editorial changes in this change s
 ## Changelog
 - 2026-12-15: Architecture phase: Q-012 status, Q-025..Q-037, R-010..R-019 added (architect, draft input for the coordinator).
 - 2026-12-16: Owner decisions round 1: Q-032, Q-035 resolved, Q-034 narrowed, Q-018 re-parent part superseded, Q-033 became FR-MIG-07; Q-038..Q-063 added; QA/UX findings dispositioned; R-002 wording fixed.
+- 2026-12-16: Added the answer sheet (ID, question, recommended default, who decides, blocks, answer) as the single place where the owner answers; entries below stay the detailed source.
