@@ -12,26 +12,20 @@ The owner answers here, in the `Answer` column; this table is the one place for 
 
 When an answer arrives, the coordinator marks the entry `RESOLVED <date> (D-NNN)`, adds the decision to [decisions/log.md](decisions/log.md) with its basis (`owner, explicit` or `owner, blanket approval of <date>`; see [guidelines/owner-communication.md](guidelines/owner-communication.md) section B3), moves the entry to the archive in the same commit, and removes the row. New open questions get a row here, and a Details entry only if a row is not enough. Sub-session files such as `ux/open-questions.md` and `qa/prd-review.md` are inputs, not a second list. Q-UX questions with owner-only product content stay in `ux/open-questions.md` until the coordinator merges them.
 
-Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-032, Q-035.
+Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-013..Q-024, Q-025, Q-027, Q-028, Q-032, Q-034, Q-035, Q-039, Q-040, Q-064..Q-070.
 
 | ID | Question | Recommended default | Who decides | Blocks | Details below | Answer |
 |----|----------|---------------------|-------------|--------|---------------|--------|
-| Q-007 | Trimmed Isracard, Amex, Max sample exports (pending from the owner) | Owner supplies trimmed, anonymized samples | Owner | Those three provider templates and their acceptance tests | - |  |
+| Q-007 | Trimmed Isracard, Amex, Max sample exports (pending from the owner) | Owner supplies trimmed, anonymized samples | Owner | Those three provider templates and their acceptance tests | [Q-007](#q-007) |  |
 | Q-012 | ID algorithm details that depend on real provider formats | Content-based ID with occurrence numbers; confirm D1..D8 once samples exist | Architect | Depends on Q-007 | [Q-012](#q-012) |  |
-| Q-025 | Hosting region and monthly cost ceiling (ADR 0002) | EU managed PaaS, about 15-30 USD/month | Owner | Hosting set-up F-07 | [Q-025](#q-025) |  |
 | Q-026 | Staging copy with invented data only (ADR 0014); about 10-15 USD/month while it exists | Yes, switched off between milestones | Owner | - | - |  |
-| Q-027 | Authenticator-app code at login in addition to the password (ADR 0004) | Yes | Owner | - | - |  |
-| Q-028 | Off-site encrypted backup at a second provider (about 1-3 USD/month) and who keeps the decryption key (ADR 0008) | Yes; owner keeps the key offline | Owner | - | - |  |
 | Q-029 | Custom domain name (about 10-15 USD/year) or the host's address | Buy a custom domain | Owner | - | - |  |
 | Q-030 | Data policy: sessions see only invented data (ADR 0005, 0017) | Confirm as written | Owner | - | [Q-030](#q-030) |  |
 | Q-031 | Full-copy data download in V1 (NFR-BAK-01) while data export is Later | Technical download (ZIP of CSV plus manifest), not a polished export | Owner | - | - |  |
 | Q-033 | Legacy and provider sample rows for the ID compatibility check (FR-MIG-07, D-048, R-013) | Owner runs the check (FR-MIG-07) | Owner | M8-05 | [Q-033](#q-033) |  |
-| Q-034 | Negative monthly charity obligation allowed? (QA QR-07, ADR 0015, FR-CHR-02) | Yes, it reduces later months; confirm on one legacy sample month | Owner | - | [Q-034](#q-034) |  |
 | Q-036 | Direct edit that would unclassify an approved row (FR-APR-01) | Refuse: "unapprove first" | Owner | - | - |  |
 | Q-037 | Meaning of first and last transaction of a file (FR-IMP-10) | First and last data rows in file order | Owner | - | - |  |
 | Q-038 | Search order of lists for a credit (FR-RUL-01, FR-IMP-14) | Income list first, then expense list; first match wins | Owner | - | - |  |
-| Q-039 | Display of exact amounts, no rounding (D-044, NFR-MONEY-01) | Exact value; two decimals only when it has no more | Architect | - | - |  |
-| Q-040 | Installments (QA QR-06) | Architect's proposal (own transaction, number in the ID, billing-date effective date) after samples | Owner | Installment handling | [Q-040](#q-040) |  |
 | Q-041 | Legacy sheet: refunds, transfers, totals (FR-MIG-01, FR-MIG-02, R-004) | Owner confirms from the sheet; mapping goes in the migration spec | Owner | Migration spec | [Q-041](#q-041) |  |
 | Q-042 | Concurrency and stale preview (QR-09) | Confirming recomputes duplicates at commit and never leaves two rows with one ID; a concurrent edit of the same transaction is rejected as stale or both changes are audited in order | Owner | - | - |  |
 | Q-043 | Charity widget and charts versus filters (QR-10, P-08, Q-UX-09, OQ-8) | Original date, not narrowed by filters; visible label; 6 context months for chart (b) | Owner | - | [Q-043](#q-043) |  |
@@ -60,23 +54,17 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 
 These entries repeat a row of the answer sheet above and add the context that did not fit. Answer in the table, not here.
 
+### Q-007
+(Also in the answer sheet.) Not blocking and not urgent; the owner sends them when convenient, and no one reminds the owner. Sample request list for the card providers (Cal, Isracard, Max, Amex), always trimmed and anonymized, never real names, card numbers or merchants tied to real spending (ADR 0019): for each card provider, two consecutive monthly exports that contain an installment deal, showing (1) which column is the purchase date and which is the billing date; (2) where "n of N" appears (separate columns or inside the description) and whether the amount is the installment amount or the deal total; (3) whether the same deal appears in every monthly file with the same purchase date; (4) how the first installment looks and whether the last one differs in amount; (5) credits or reversals of installment deals; (6) from the legacy sheet, three installment rows as the sheet stores them (date used, description, amount). The same files serve the ID design (Q-012) and the compatibility check (FR-MIG-07).
+
 ### Q-012
 (Also in the answer sheet.) (PARTLY DESIGNED 2026-12-15: algorithm in ADR 0013 and `architecture/id-test-vectors.md`; works without any provider reference; what still depends on real samples is listed in ADR 0013 "What depends on real provider formats" D1..D8) (original text:) The exact ID algorithm, the normalization of descriptions, and which fields of each provider are reliable references. Depends on Q-007 (Isracard, Amex, Max samples). Proposed default: use the provider reference when present and stable, otherwise rely only on provider, account/card, date, amount, normalized description plus occurrence number. NOTE: when the architecture phase designs the ID algorithm, small trimmed or anonymized sample exports from each provider will be requested from the owner, because the legacy settings only show the date/description/amount/card column positions, not reference-number fields. Nothing is needed from the owner now.
-
-### Q-025
-(Also in the answer sheet.) Hosting region and monthly cost ceiling. Options: EU managed PaaS about 15-30 USD/month (recommended), Israel region about 30-60 USD, own EU server about 8-15 EUR (more upkeep). Blocks: hosting set-up F-07. (ADR 0002)
 
 ### Q-030
 (Also in the answer sheet.) Confirm the data policy: Claude sessions only ever see invented data; the real 2026 history is loaded by the owner through an in-app upload; only small anonymized sample exports are shared for templates. (ADR 0005, 0017)
 
 ### Q-033
 (Also in the answer sheet.) To check that migrated rows will dedupe against later exports, a few trimmed legacy-sheet rows and the matching rows from the provider file are needed (see the sample list). Now a PRD requirement: FR-MIG-07, an owner-run compatibility check (D-048). Blocks M8-05. (R-013)
-
-### Q-034
-(Also in the answer sheet.) RESOLVED in part 2026-12-16: the rounding part is superseded by D-044 (no rounding, ever). STILL OPEN (QA QR-07): may the charity obligation of a month be negative when flagged expenses exceed flagged income (periods are exact, nothing is floored)? PROPOSED DEFAULT: negative months are allowed and reduce later months, as the formula reads; confirm against the legacy sheet for one sample month. (ADR 0015, FR-CHR-02)
-
-### Q-040
-(Also in the answer sheet.) Installments (QA QR-06). The Architect proposes: each installment is its own transaction, its identity includes the installment number, and its effective date is set automatically to the billing date. NOT FINALIZED. PROPOSED DEFAULT: adopt the Architect's proposal once the Isracard, Amex and Max samples show how installments appear (Q-007, ADR 0013 D3).
 
 ### Q-041
 (Also in the answer sheet.) How does the legacy sheet represent refunds and internal transfers (negative amount, credit column, income row), and do its monthly totals include internal transfers and unclassified rows? PROPOSED DEFAULT: the owner confirms from the sheet; the migration specification records the mapping to (type, refund indicator) before migration (FR-MIG-01, FR-MIG-02). Related: R-004.
@@ -137,3 +125,4 @@ These entries repeat a row of the answer sheet above and add the context that di
 - 2026-12-16: Owner decisions round 1: Q-032, Q-035 resolved, Q-034 narrowed, Q-018 re-parent part superseded, Q-033 became FR-MIG-07; Q-038..Q-063 added; QA/UX findings dispositioned; R-002 wording fixed.
 - 2026-12-16: Added the answer sheet (ID, question, recommended default, who decides, blocks, answer) as the single place where the owner answers; entries below stay the detailed source.
 - 2026-12-16: Tidy-up (owner approved): resolved, withdrawn and superseded entries and the QA/UX disposition block moved unedited to [risks-and-questions-archive.md](risks-and-questions-archive.md); every open question now has one row; a `Details below` column links the 17 questions whose entry adds context; risks grouped in one section. Reason: the file was hard to work with (duplicates, resolved items mixed with open ones).
+- 2026-12-16: Owner decisions on the architecture round 2 (branch `prd/owner-feedback-2`): Q-025, Q-028, Q-034, Q-039, Q-040 resolved and Q-027 superseded (rows and details moved to the archive); Q-064..Q-070 recorded as resolved in the archive; Q-007 details added with the sample request list for the cards. Q-026 and Q-029 stay open.

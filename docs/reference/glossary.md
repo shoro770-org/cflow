@@ -37,3 +37,5 @@ Owner: product owner (household finance)
 | רשות | reshut (optional) | Marks a field that may be left empty, such as the reason for overriding an automatic category | PRD FR-RUL-11 |
 | סיבה / סיבת ביטול | siba / sibat bitul (reason) | Free-text reason recorded with an undone import, an effective-date change or a category override | PRD FR-IMP-13, FR-DATE-01, FR-RUL-11 |
 | תאריך רכישה / תאריך חיוב | taarich rechisha / taarich chiyuv | Purchase date / billing date of a card transaction; the transaction date is the purchase date | PRD FR-IMP-03, D-047 |
+| תשלומים | tashlumim (installments) | Installment payments of one card deal; each installment is its own transaction with its own number n of N, dated by the purchase date, with the billing date as its automatic effective date | PRD FR-IMP-03, FR-DATE-08, D-059 |
+

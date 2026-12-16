@@ -377,3 +377,94 @@ Decision: Every transaction gets a unique ID from a fixed, documented, determini
 Critical question: May the provider reference be required for IDs, given that the legacy sheet has none?
 Owner's answer: No. The reference must not be required for IDs.
 Rationale / consequences: FR-IMP-12, FR-MIG-04, BR-09, BR-21. Wherever D-009 or D-015 say "fingerprint" or "provider + date + reference", read: the transaction ID of this decision. Closes Q-032.
+
+### D-050: Free-first hosting for real data, with two hard gates
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: V1 runs on free hosting (a free web service and a free PostgreSQL database in Frankfurt, named in ADR 0002) for real data, at about zero cost per month, with a paid fallback of about 7 to 12 USD per month if the gates fail or the free limits hurt. Two hard gates apply before the first real file is imported: (1) a restore drill passes; (2) the providers' current free-tier terms, privacy policy and data-processing terms are re-read and the date recorded.
+Critical question: Is free-first hosting acceptable for real data, given the free-tier limits (Q-025, Q-064)?
+Owner's answer: Accepted, with the two gates; yes to re-reading the providers' terms before the first real file.
+Basis: owner, explicit
+Rationale / consequences: NFR-HOST-01, R-010, R-022. The questions about a staging copy (Q-026) and a custom domain (Q-029) are not decided here.
+
+### D-051: Sign in with Google, allow-list of two accounts
+Status: accepted   Date: 2026-12-16
+Area: settings
+Decision: Login is Sign in with Google, limited to an allow-list of the two household Google accounts; cflow stores no passwords. The owner turns on Google 2-Step Verification on both accounts. The fallback of own passwords plus an authenticator-app code stays specified in the architecture (ADR 0004) and is not built unless needed.
+Critical question: How do the two users sign in (Q-066, which replaces Q-027)?
+Owner's answer: Sign in with Google.
+Basis: owner, explicit
+Rationale / consequences: NFR-AUTH-01, NFR-PRIV-01, NFR-SEC-01, R-024.
+
+### D-052: Free encrypted daily backups, key kept by the owner
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: A daily encrypted off-site copy goes to a free object-storage bucket (Cloudflare R2 by default; Backblaze B2 is acceptable). The decryption key is kept by the owner on paper and in a password manager, never on the host or in the repository. The in-app full-copy download stays.
+Critical question: Which off-site backup and who keeps the key (Q-028)?
+Owner's answer: Free encrypted daily backups to R2 (B2 acceptable); the key on paper and in a password manager.
+Basis: owner, explicit
+Rationale / consequences: NFR-BAK-01, R-018 (losing the key makes the off-site copies unreadable).
+
+### D-053: Display of exact amounts: as many decimals as needed (option A)
+Status: accepted   Date: 2026-12-16
+Area: other
+Decision: Amounts are shown with as many decimals as needed: at least 2 and at most 6, no trailing zeros beyond 2. Transaction amounts always show 2 decimals, a non-zero fraction is never hidden, and an amount in a provider file with more than two decimals is rejected (reason `amount_precision`), never rounded.
+Critical question: How are exact values with more than two decimals shown (Q-039)?
+Owner's answer: Option A, as many decimals as needed (minimum 2, maximum 6).
+Basis: owner, explicit
+Rationale / consequences: NFR-MONEY-01, FR-SET-03, FR-IMP-09, D-044, R-027.
+
+### D-054: The extra percentage has at most two decimals
+Status: accepted   Date: 2026-12-16
+Area: charity
+Decision: The extra charity percentage accepts at most two decimals (for example 12.34).
+Critical question: How precise may the extra percentage be (Q-065)?
+Owner's answer: At most two decimals.
+Basis: owner, explicit
+Rationale / consequences: FR-CHR-03, D-002.
+
+### D-055: Effective date from the billing date for all card rows is off in V1
+Status: accepted   Date: 2026-12-16
+Area: dashboard
+Decision: Setting the effective date of every card row from its billing date is OFF in V1; a per-provider setting for it is Later. Only installment rows get an automatic effective date (D-059).
+Critical question: Should every card row, not only installments, get its effective date from the billing date (Q-067)?
+Owner's answer: Off in V1; a per-provider setting later.
+Basis: owner, explicit
+Rationale / consequences: Section 3.2 (Later), FR-DATE-08, D-047.
+
+### D-056: Category cancel with a replacement, delete only if never used
+Status: accepted   Date: 2026-12-16
+Area: classification
+Decision: A category is cancelled "from now on" with a replacement (an active, non-reserved sub category of the same kind) that charts and reports use; old transactions keep their original category. Rules that target the cancelled category are retargeted to the replacement automatically, shown in the confirmation. Past reports change retroactively, with a before/after preview and an audit entry. A cancelled category can be reactivated. A category that was never used can be deleted. Renaming is always allowed and relabels everywhere; there is no separate merge feature.
+Critical question: Should rules move to the replacement automatically, may past reports change, may a cancelled category return, may a never-used category be deleted (Q-068)?
+Owner's answer: Yes to all four.
+Basis: owner, explicit
+Rationale / consequences: FR-CAT-02, FR-CAT-05, FR-APR-03, R-020. Completes D-046 (the redesign direction) and the rename half of D-032.
+
+### D-057: Migration adoption step and in-app compatibility check
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: To make migrated legacy rows match later provider rows, the import preview offers a one-time adoption step: an incoming row that is not a duplicate by ID is paired with an unmatched legacy row (same provider and account, direction, exact amount and date, looser description match), the owner confirms or rejects each group, and a confirmed legacy row takes the incoming row's ID through an audited re-key. The owner also runs a compatibility check in the app (a dry run on a small real export) before the migration is accepted.
+Critical question: Is the adoption step plus the in-app compatibility check acceptable for dedupe of migrated history (Q-070)?
+Owner's answer: Yes.
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-07, R-013, R-025. Refines D-048.
+
+### D-058: A negative charity month is allowed
+Status: accepted   Date: 2026-12-16
+Area: charity
+Decision: When flagged expenses exceed flagged income in a period, the base and the required amount are negative, exactly and with no floor; the carry-over absorbs it.
+Critical question: May the charity obligation of a month be negative (Q-034)?
+Owner's answer: Yes, allowed, exact, no floor.
+Basis: owner, explicit
+Rationale / consequences: FR-CHR-02, BR-34, D-044, D-017.
+
+### D-059: Installments are their own transactions; charity follows the original date
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: Each installment row is its own transaction; its identity includes the installment number n of N; its original date is the purchase date; its effective date is set automatically to the billing date at import (only for installment rows), with source "import". Apart from that, installments behave exactly like any other transaction: there is no special case, and the charity period follows the original date as for every transaction (D-041). The billing-date effective date affects only the cash-flow view and the date-basis selector, as any effective date does.
+Critical question: Which date decides the charity period of an installment, and how are installments handled (Q-069, Q-040)?
+Owner's answer: Installments behave exactly like any other non-charity transaction; no special case.
+Basis: owner, explicit
+Rationale / consequences: FR-IMP-03, FR-IMP-08, FR-IMP-12, FR-DATE-08, BR-33, R-021 (closed charity years can still change when late installments arrive). Resolves the installment point left open by D-047.
+
