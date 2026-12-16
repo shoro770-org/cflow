@@ -3,7 +3,7 @@ Status: draft
 Date: 2026-12-16
 Owner: owner
 
-A personal log of achievements and progress in AI engineering. Each entry records the pain, the solution, how it was done, and when. Starts simple; the format can grow later.
+A personal log of achievements and progress in AI engineering. Each entry records the pain, the solution, how it was done, and when. Starts simple; the format can grow later. Maintained by the Journal Keeper role: [guidelines/journal-keeper.md](guidelines/journal-keeper.md).
 
 ## Entry format
 
@@ -32,3 +32,4 @@ A personal log of achievements and progress in AI engineering. Each entry record
 
 ## Changelog
 - 2026-12-16: First version with two entries.
+- 2026-12-16: Linked the Journal Keeper guide.
