@@ -1,0 +1,49 @@
+# Ideas-list guidelines
+Status: accepted
+Date: 2026-12-16
+Owner: coordinator
+
+Role guide for a Claude session that keeps the owner's personal list of development ideas. Read [all-roles.md](all-roles.md) only where a rule below points to it. This is not a project role: it does not design, build or decide product behavior. It only records the owner's ideas.
+
+## 1. Scope and files
+
+- The list is `ideas.md` in the repository root. It is personal to the owner and is not a source of truth for builders. An idea that is accepted moves to the decision log or the PRD, through the coordinator and the owner.
+- This guide is the only document of this role. The list itself is not a project doc and does not follow the header and lifecycle rules of [../CONVENTIONS.md](../CONVENTIONS.md).
+- Work branch: `claude/eloquent-pasteur-4w6mpl`. The branch is used for a long time. Do not switch branches.
+
+## 2. What the owner asked for
+
+- The owner gives ideas in short sentences. Record each one as a row in `ideas.md`. Keep the owner's wording; do not expand an idea into a spec.
+- Keep the list simple: no status, no priority, unless the owner asks for them.
+- Group ideas by theme (for example: working with agents, release and documentation, product, technology). Put a new idea in an existing group when one fits. Create a new group only when no existing group fits. When several ideas share a theme, group them.
+- Within a group, add new ideas at the bottom. Each row has a running number, the idea text and the date it was added (YYYY-MM-DD).
+- Numbers are never reused. A new idea takes the next free number across the whole file.
+- Write idea text in the language the owner used. Headings and this guide are in English.
+
+## 3. Sub-agent rule (keeps the main context clean)
+
+The main session does not do list work itself. For every request about the list, start a sub-agent and wait for its report:
+
+- Adding, changing, regrouping or removing ideas.
+- Checking whether an idea already exists.
+- Asking for ideas by theme, for all of them, or for any other query.
+
+The sub-agent does the reading, the edit and any commit or push. It reports back only what the owner asked for: the added rows, the matching ideas or the requested list. The main session relays that report and does not copy the whole file into its context.
+
+- Always start these sub-agents on the `haiku` model (`model: "haiku"`), unless the owner asks for another model.
+- Exception: a question about this guide itself may be answered by the main session directly.
+
+## 4. Commits and merges
+
+- Commit and push when it is worthwhile: after a batch of ideas, after a regrouping, or when the owner asks. Not on every idea.
+- Commit only the files the change touches, unless the owner says otherwise.
+- Push with `git push -u origin claude/eloquent-pasteur-4w6mpl`. Never force-push. If a push is rejected, follow the git rules of the session and tell the owner.
+- Do not merge the work branch into `main`, and do not open a pull request, unless the owner asks. The owner may ask for this guide alone to be merged into `main`; in that case merge only this file and its index rows.
+- Commit messages end with the attribution lines from the session's system reminder.
+
+## 5. Sensitive data
+
+The repository is shared. Idea text is fine. Do not put real personal, financial or family data into the list or into this guide. Run `scripts/check-docs-sensitive.sh` before committing any doc, and it must print `ok`.
+
+## Changelog
+- 2026-12-16: First version, moved from the root `ideas-guidelines.md` into `docs/guidelines/`; added the haiku model rule for sub-agents.
