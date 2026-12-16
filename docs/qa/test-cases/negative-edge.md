@@ -40,17 +40,17 @@ Expect: stored (or reported per documented limits), included in the correct year
 Pri: P2 | Level: E | Req: FR-IMP-02, FR-IMP-09 | Data: a Discount file with a Cal-style block appended  
 Expect: the foreign block is reported as unparseable rows with reasons; valid rows import; nothing from the block is stored.
 
-**TC-NEG-010** Double-click and repeated confirm  
+**TC-NEG-010** Double-click and repeated confirm [NON-V1: D-066, exploratory only]  
 Pri: P0 | Level: E+I | Req: FR-IMP-06#1, FR-IMP-12#1 | Data: imp-cal-a  
 Steps: click Confirm twice quickly; send the confirm request twice.  
 Expect: 8 rows added once; the second request is a no-op or reports 8 duplicates; one batch in the history (or one committed and one zero-add as documented); never 16 rows.
 
-**TC-NEG-011** Two users import the same file at the same time  
+**TC-NEG-011** Two users import the same file at the same time [NON-V1: D-066, exploratory only]  
 Pri: P0 | Level: I | Req: FR-IMP-12#1 [QR-09] | Data: imp-ident-2  
 Steps: `owner` and `spouse` confirm the same file within the same second (repeat 50 times).  
 Expect: in every run the ledger holds exactly 3 rows (two coffee rows, one fuel row); the loser reports duplicates; no failed state, no half batch, no row with a duplicated ID.
 
-**TC-NEG-012** Two users edit the same transaction at the same time  
+**TC-NEG-012** Two users edit the same transaction at the same time [NON-V1: D-066, exploratory only]  
 Pri: P1 | Level: I | Req: FR-RUL-11, NFR-AUD-01 [QR-09] | Data: DS-CORE  
 Expect: either the second save is rejected with "changed by someone else, reload", or last-write-wins with both changes audited in order; never a silent loss of an audit entry and never a mixed state (category from one edit, flag from the other without either having chosen it).
 

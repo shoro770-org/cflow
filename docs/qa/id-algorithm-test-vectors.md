@@ -132,7 +132,7 @@ Expect: identical IDs; the xlsx import after the csv import adds 0 (Architect's 
 Pri: P0 | Level: I | Req: FR-IMP-13#4, FR-IMP-12#4 | Data: imp-ident-2  
 Expect: import (3 rows), undo the batch (0 rows remain, IDs free), import again: 3 added with the same three IDs as the first time (Architect's S7). Importing a file after undoing an unrelated batch is unaffected.
 
-**TC-ID-025** Concurrent identical imports  
+**TC-ID-025** Concurrent identical imports [NON-V1 as an acceptance criterion: D-066; the engineering safeguard (lock and unique ID) is still tested at integration level]  
 Pri: P0 | Level: I | Req: FR-IMP-12#1 | Data: imp-ident-2  
 Steps: two users confirm the same previewed file simultaneously, 100 repetitions.  
 Expect: exactly 3 rows each time; no unique-constraint error visible to the user; the second import reports duplicates (or a clear "already imported" message).

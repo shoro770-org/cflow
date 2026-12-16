@@ -82,15 +82,15 @@ Expect: over-limit and malformed files are rejected with a clear message within 
 Pri: P0 | Level: I+E | Req: NFR-SEC-03#1 | Data: file whose description is `=HYPERLINK("x","y")`, `=1+1`, `<script>x</script>`, `<img src=x onerror=x>`, `'); DROP TABLE x;--`  
 Expect: the text is stored and displayed literally in every view (escaped); no script runs; no formula is evaluated in the application; in any later file output (data copy) a leading `=`, `+`, `-` or `@` is neutralized or documented; filters and search with the same strings behave as plain text and return correct results.
 
-**TC-SEC-006** Login throttling, session expiry, logout  
+**TC-SEC-006** Login throttling, session expiry, logout [NOT AN ACCEPTANCE CRITERION IN V1: D-067; ADR 0022 parameters of D-069 are design guidance, run as engineering checks]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01, NFR-SEC-01 | Data: -  
 Expect: repeated failed logins are throttled or locked per the documented policy without revealing whether the user exists; idle sessions expire after the documented time; logout invalidates the session server-side (the old session token no longer works); session cookies are not readable by scripts and are sent only over secure connections. [policy not in the PRD: QR-14]
 
-**TC-SEC-007** Transport and headers  
+**TC-SEC-007** Transport and headers [NOT AN ACCEPTANCE CRITERION IN V1: D-067; ADR 0022 parameters of D-069 are design guidance, run as engineering checks]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: production-like CI job (production image, throwaway database); production checked read-only by the owner  
 Expect: plain HTTP redirects to HTTPS or is refused; HSTS and the standard security headers present; no mixed content; TLS configuration passes a standard scan at the documented grade. [QR-14]
 
-**TC-SEC-008** Cross-site request protection  
+**TC-SEC-008** Cross-site request protection [NOT AN ACCEPTANCE CRITERION IN V1: D-067; ADR 0022 parameters of D-069 are design guidance, run as engineering checks]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: -  
 Expect: a state-changing request without the anti-forgery proof (or from a foreign origin) is rejected; GET requests never change data.
 
@@ -155,7 +155,7 @@ Expect: informational: dashboard and filter response times recorded; no timeout,
 Pri: P2 | Level: I | Req: NFR-PERF-01 | Data: DS-LV1 N=5,000, 5 years of data  
 Expect: the charity view (month and year, with the running balance) renders within the dashboard bound; values equal the oracle.
 
-**TC-BAK-001** Automatic backup at least daily  
+**TC-BAK-001** Automatic backup at least daily [no RPO/RTO is tested: D-068]  
 Pri: P0 | Level: I+M | Req: NFR-BAK-01 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
 Expect: over a 3-day observation window an encrypted off-site copy exists for each day (free independent storage, D-052), with a verifiable timestamp; a missed backup raises an alert/notification to the owner; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
 
