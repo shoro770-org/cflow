@@ -47,6 +47,7 @@ Archived IDs (resolved, withdrawn or superseded): Q-001..Q-006, Q-008..Q-011, Q-
 | Q-061 | Design hooks to test NFR-EXT-01 and NFR-AI-01 (QR-30) | Action registry, test hook to deny an action, outbound host allow-list in the design | Architect | - | - |  |
 | Q-062 | Validation gaps (QR-31) | One line each; amount, description, direction, ID immutable | Owner | - | [Q-062](#q-062) |  |
 | Q-063 | "Flags" versus one ma'aser flag (P-13, Q-UX-14) | Only the ma'aser flag in V1 | Owner | Q-UX-14 | - |  |
+| Q-071 | Production deploys only when the owner presses the deploy button after each release (no auto-deploy on merge), with a short acceptance checklist (ADR 0014) | Yes | Owner | F-07 | - |  |
 
 ## Details (context for the marked questions)
 
@@ -117,11 +118,12 @@ These entries repeat a row of the answer sheet above and add the context that di
 - R-020: Reports are not frozen: re-parenting or cancelling a category changes past reports (D-045, D-046). Mitigation: before/after preview, audit, stored migration reconciliation snapshot (ADR 0018).
 - R-021: ACCEPTED by the owner (Q-069): installments arrive months after their purchase date, so original-date months and years, including closed charity years, can change when late installments arrive. Mitigation: late-arrival warning in the import preview (ADR 0019).
 - R-022: Free-tier cold starts (about one minute) and spin-down can annoy users or lose an upload preview. Mitigation: paid fallback, short previews (ADR 0002, 0006).
-- R-023: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Mitigation: no production secret in GitHub, owner-only merges and a protected production branch (ADR 0005, 0014).
+- R-023: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Branch protection and required checks are also unavailable there. Mitigation: no production secret in GitHub, owner-only merges as a process rule, production deployed only by the owner's deploy button (ADR 0005, 0014).
 - R-024: Dependence on two Google accounts for sign-in. Mitigation: allow-list managed in the app, break-glass through the host's setting (ADR 0004).
 - R-025: The adoption step could pair legacy rows with the wrong provider rows. Mitigation: exact amount and date required, loose text match only as a proposal, side-by-side confirmation, audited rekey (ADR 0013).
 - R-026: Free GitHub Actions allowance (a dollar amount, about 2,000 Linux minutes per month) could run out with three-engine end-to-end runs. Mitigation: test impact selection, FULL only before merge, nightly drops to weekly first (ADR 0020).
 - R-027: Exact arithmetic with long decimals can confuse readers. Mitigation: display option A and a shared formatter (ADR 0015).
+- R-028: No staging copy in V1 (D-060): a bad release is first seen in production. Mitigation: production-like CI job with migration rehearsal, backup and control-total check around every release, owner acceptance checklist, rollback to the previous image, small releases (ADR 0014).
 
 ## Changelog
 - 2026-12-15: Architecture phase: Q-012 status, Q-025..Q-037, R-010..R-019 added (architect, draft input for the coordinator).
@@ -129,3 +131,4 @@ These entries repeat a row of the answer sheet above and add the context that di
 - 2026-12-16: Added the answer sheet (ID, question, recommended default, who decides, blocks, answer) as the single place where the owner answers; entries below stay the detailed source.
 - 2026-12-16: Tidy-up (owner approved): resolved, withdrawn and superseded entries and the QA/UX disposition block moved unedited to [risks-and-questions-archive.md](risks-and-questions-archive.md); every open question now has one row; a `Details below` column links the 17 questions whose entry adds context; risks grouped in one section. Reason: the file was hard to work with (duplicates, resolved items mixed with open ones).
 - 2026-12-16: Architect round 2 merged with the tidy-up: Q-025..Q-029, Q-034, Q-039, Q-040 and the new Q-064..Q-070 resolved by the owner and moved to the archive; R-010 reworded; R-020..R-027 added.
+- 2026-12-16: Architect follow-up for D-060/D-061: Q-071 and R-028 added; R-023 amended.

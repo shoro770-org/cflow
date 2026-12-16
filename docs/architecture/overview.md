@@ -40,8 +40,8 @@ previews and totals come from the server.
 
 Only in the production PostgreSQL database (and its backups): transactions, categories, rules,
 templates, settings, opening balances, import-batch metadata, audit trail, users and sessions.
-Uploaded files are never stored anywhere. Real data is never in the repository, docs, CI, staging or any
-Claude session. Development and staging use a synthetic seed.
+Uploaded files are never stored anywhere. Real data is never in the repository, docs, CI or any
+Claude session. Development and CI use a synthetic seed.
 
 ## 3. Data flow: import (FR-IMP)
 
@@ -86,7 +86,7 @@ Desktop Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari: the curren
 
 ## 11. Environments and deployment
 
-Local, CI, staging (synthetic data, auto-deploy from `main`), production (follows a protected branch moved by the owner). Every change is a branch and a pull request that only the owner merges. Hosting is free-first: Render Free web service plus Neon Free Postgres, both in Frankfurt, address under the host's own domain, with a paid fallback of about 7 to 12 USD per month (ADR 0002). Migrations run as the release step; rollback by redeploying the previous image (ADR 0014). Which tests run per change: ADR 0020 and `code-area-map.md`.
+Local, CI (including a production-like job with a migration rehearsal) and production; there is NO staging copy (D-060). Every change is a branch and a pull request that only the owner merges (a procedural rule: GitHub Free private repositories cannot enforce protected branches). Merging deploys nothing: the owner presses the production deploy button after each release, runs a short acceptance checklist and can roll back to the previous image. Hosting is free-first: Render Free web service plus Neon Free Postgres, both in Frankfurt, host-provided address (no custom domain, D-061), with a paid fallback of about 7 to 12 USD per month (ADR 0002). Migrations run as the release step; rollback by redeploying the previous image (ADR 0014). Which tests run per change: ADR 0020 and `code-area-map.md`.
 
 ## 12. Extension points
 

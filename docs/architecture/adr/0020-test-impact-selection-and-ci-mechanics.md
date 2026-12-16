@@ -29,7 +29,7 @@ Unknown input always degrades to FULL, never to less.
 ### 4. Always-run and full sets
 - Every push to a branch: lint, type-check, build, the smoke set (QA, about 15 cases) and the selected set.
 - Golden-number set (exact worked numbers: charity examples, ID vectors, dedupe scenarios, money fractions) runs whenever the selection touches money, data or migration, and always before merge.
-- FULL (everything, three browser engines): required before merge to `main` and for every release candidate; nightly on `main` including non-functional cases. FULL is a separate job triggered when the pull request is marked ready for the owner's review (label `ready-for-owner` or the ready-for-review event); it is a required status check for the merge, so the owner cannot merge a PR whose FULL run is missing or red.
+- FULL (everything, three browser engines): expected before merge to `main` (procedural rule, see below) and for every release candidate; nightly on `main` including non-functional cases. FULL is a separate job triggered when the pull request is marked ready for the owner's review (label `ready-for-owner` or the ready-for-review event); the bot comment shows its result. GitHub Free private repositories cannot enforce required checks (branch protection is a paid feature for private repositories, read 2026-12-16), so "merge only when FULL is green" is a procedural rule for the owner and the coordinator, not a technical lock.
 - Free-plan budget: GitHub Free gives a dollar allowance of compute (Linux minutes cost $0.006 each, so about 2,000 minutes; 500 MB artifact storage). Selection exists partly to stay inside it; E2E runs on three engines in parallel only in FULL; the smoke and selected sets use Chromium only on branch pushes; artifacts (traces, screenshots) are kept 3 days. If the allowance runs short, nightly runs drop to weekly first, never the pre-merge FULL.
 
 ### 5. PR checklist and bot comment
@@ -38,7 +38,7 @@ The `impact` job posts (and updates) one comment on the pull request, built from
 ### 6. How it works with the PR flow
 1. Builder branches from `main`, works, pushes: smoke + selected tests run on each push; the bot comment shows what applies.
 2. Builder marks the PR ready for the owner: FULL runs; the PR needs a green selected set and a green FULL.
-3. The owner reviews (and uses the staging preview, ADR 0014) and merges; merge to `main` deploys staging automatically; production is promoted separately (ADR 0014).
+3. The owner reviews (the PR carries screenshots and videos from the end-to-end run on synthetic data; there is no staging copy, D-060) and merges; merging deploys nothing; the owner presses the production deploy button separately (ADR 0014).
 4. Nightly FULL on `main` catches drift; a failing nightly opens an issue assigned to the coordinator.
 5. A selected test that fails blocks the PR; a test is never excluded to get green (QA S10).
 
