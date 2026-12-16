@@ -1,7 +1,7 @@
 # Proposed decision-log entries
 
 Status: accepted
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: product owner (household finance)
 
 ### D-001: Meaning of the ma'aser flag
@@ -64,7 +64,8 @@ Owner's answer: Needed to avoid double counting against itemized card transactio
 Rationale / consequences: FR-CAT-04.
 
 ### D-009: Transaction identity and dedupe
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-049 (via D-020)
 Area: import
 Decision: Each transaction has a unique ID (provider + date + reference) and a fingerprint (date + amount + description). Imports dedupe, including re-import of overlapping files.
 Owner's answer: As above.
@@ -144,7 +145,8 @@ Owner's answer: Files do not need to be retained.
 Rationale / consequences: Less sensitive data at rest. FR-IMP-10, FR-IMP-11, NFR-SEC-03, BR-20. Undo of an import (Q-005) must work from the batch reference, not from the file. Privacy remark: file names may contain personal details; they live only in the import-history record (updated 2026-12-15 after owner review).
 
 ### D-020: Deterministic unique transaction IDs with occurrence numbers
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-049
 Area: import
 Decision: Every transaction gets a unique ID from a fixed, documented, deterministic algorithm over its own attributes (provider, account/card, date, amount, normalized description, and the provider's reference number when a reliable one exists), never random and never dependent on import order or file name. Identical rows are distinguished by an occurrence number among identical rows. Re-importing a transaction always yields the same ID (duplicate); two genuinely different transactions never share an ID. The exact algorithm and the reliable provider fields are an open design item for the architecture/data-model phase (depends on Q-007), not decided here. Supersedes the ID/fingerprint wording of D-009.
 Critical question: How are genuinely identical transactions (same date, amount, merchant) kept distinct yet still deduplicated on re-import?
@@ -168,7 +170,8 @@ Owner's answer: Opening balances (e.g. how much was in each bank account at the 
 Rationale / consequences: FR-SET-06, FR-CHR-10, BR-23.
 
 ### D-023: Classification of bank credits and refund rules
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-043
 Area: classification
 Decision: A bank credit whose description says "זיכוי" is a refund (negative expense, net expense), never income; a plain "זכות" with no "זיכוי" wording is income. Rules decide the category as usual, with the "זיכוי" wording as the default refund signal; a rule or manual classification into an expense-side category also makes a credit a refund. Card credits remain refunds. This applies to new imports going forward; migrated history and rules are transferred as they are and not reclassified (rules stay editable afterwards).
 Critical question: How is a bank credit told apart as refund versus income?
@@ -236,7 +239,8 @@ Owner's answer: Accepted, a minimal cash-flow view is in V1.
 Rationale / consequences: FR-DASH-10, FR-DATE-04.
 
 ### D-032: Category rename and re-parent versus approved transactions
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-045
 Area: classification
 Decision: Renaming a category relabels it everywhere (no totals change). Re-parenting a sub category applies to unapproved transactions only; approved transactions keep the parent stored on them unless the user explicitly applies the change with a preview.
 Owner's answer: Accepted as proposed.
@@ -315,3 +319,61 @@ Decision: The reason fields for undoing an import, for changing an effective dat
 Critical question: Are the reason fields optional or mandatory?
 Owner's answer: Optional.
 Rationale / consequences: Closes Q-024. FR-IMP-13, FR-DATE-01, FR-RUL-11, D-037, D-038, D-039.
+
+### D-043: A credit is income or a refund by the kind of the category it lands in
+Status: accepted   Date: 2026-12-16
+Area: classification
+Supersedes: D-023
+Decision: A credit (bank or card) is income or a refund according to the KIND of the category it lands in, not by text matching. A matching rule wins, and the kind of the matched category (income-side or expense-side) decides: income-side makes income, expense-side makes a refund (negative expense). A credit that matches no rule is "unclassified"; the wording "זיכוי" stays only as a provisional hint for how an unclassified credit is counted until classified (a bank credit with the wording, and any card credit, counts provisionally as a refund; otherwise as income), as in D-023. A rule match beats the wording. When the user classifies a credit, the kind of the chosen category decides, with no separate switch.
+Critical question: How is a credit told apart as income or refund without circular or contradictory text-matching rules (QA finding QR-03)?
+Owner's answer: Accepted the recommendation: decide by the kind of the category the credit lands in, not by text matching.
+Rationale / consequences: FR-IMP-14 (decision table with one AC per row), FR-RUL-01, BR-19, BR-24. Refines the classification sentence of D-018. The order in which the income and expense lists are searched for a credit is open (Q-038).
+
+### D-044: No rounding, ever
+Status: accepted   Date: 2026-12-16
+Area: charity
+Decision: All amounts and charity figures are exact. There is no rounding at any step and no rounding rule (no half-up per month or otherwise). Period totals are exact. The display convention for values with more than two decimals is an open item for the Architect.
+Critical question: Should charity amounts be rounded to the agora month by month (QA finding QR-04, OQ-2)?
+Owner's answer: No rounding, ever.
+Rationale / consequences: NFR-MONEY-01, FR-CHR-02, FR-CHR-03, FR-SET-03, BR-29. Replaces the half-up-per-month proposal of ADR 0015 and Q-034 (rounding part); the Architect redesigns exact arithmetic (Q-039).
+
+### D-045: Re-parenting a sub category always applies to all transactions
+Status: accepted   Date: 2026-12-16
+Area: classification
+Supersedes: D-032 (the re-parent semantics)
+Decision: Re-parenting a sub category is always possible and applies to ALL its transactions, approved ones included. There are no split parents: a sub category has exactly one parent in every view.
+Critical question: Should approved transactions keep their old parent when a sub category is re-parented (QA finding QR-01, UX P-01)?
+Owner's answer: No. Re-parenting is always possible and applies to all transactions, approved ones included.
+Rationale / consequences: FR-CAT-02, FR-APR-03, BR-30. Renaming a category (the other half of D-032) is under redesign, see D-046.
+
+### D-046: Category removal and renaming are being redesigned
+Status: accepted   Date: 2026-12-16
+Area: classification
+Decision: A category can be marked "cancelled from now on", with a replacement category used for charts and reports. Deleting and renaming categories (FR-CAT-02, FR-CAT-05) are being redesigned by the Architect; FR-CAT-05 is marked under redesign and has no final text yet.
+Owner's answer: Accepted as the direction; the Architect redesigns delete and rename.
+Rationale / consequences: FR-CAT-05 placeholder. Final text pending the redesign. Related findings: QR-02, UX P-02.
+
+### D-047: The date of a card transaction is the purchase date
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: For card transactions, the transaction date is the PURCHASE date (the date of the deal), not the billing (charge) date. Installments are not decided here (Q-040).
+Critical question: Which date is "the date" on a card export (QA finding QR-06)?
+Owner's answer: The purchase date, not the billing date.
+Rationale / consequences: FR-IMP-03, FR-IMP-04, BR-31. Periods, the charity month and the reconciliation follow the purchase date.
+
+### D-048: Legacy refunds and internal transfers migrate as rows; same ID algorithm; owner-run check
+Status: accepted   Date: 2026-12-16
+Area: import
+Decision: The legacy sheet stored refunds and internal transfers as rows; migration transfers them as they are, and the reconciliation report lists internal transfers and refunds explicitly. Migrated rows get IDs from the SAME algorithm as future imports (the legacy data has no provider reference), so later imports of the same transactions are recognized as duplicates. The owner runs a compatibility check on a few real rows before the migration is accepted.
+Critical question: How do migrated rows dedupe against later provider files, and how are the legacy refunds and internal transfers reconciled (QA findings QR-05, QR-08)?
+Owner's answer: Migrate them as they are; the reconciliation lists them explicitly; same ID algorithm; owner-run compatibility check on a few real rows.
+Rationale / consequences: FR-MIG-01, FR-MIG-02, FR-MIG-04, FR-MIG-07, FR-DASH-05, BR-32. How the sheet represents refunds is Q-041.
+
+### D-049: The provider reference is optional and not part of the ID
+Status: accepted   Date: 2026-12-16
+Area: import
+Supersedes: D-020, D-009
+Decision: Every transaction gets a unique ID from a fixed, documented, deterministic algorithm over its own attributes (provider, account/card, date, direction, amount and normalized description), never random and never dependent on import order or file name. Identical rows are distinguished by an occurrence number among identical rows. The provider's reference number is optional: it is not required for IDs and is not part of the ID unless it is proven reliable for a provider. Re-importing a transaction always yields the same ID (a duplicate), and two genuinely different transactions never share an ID.
+Critical question: May the provider reference be required for IDs, given that the legacy sheet has none?
+Owner's answer: No. The reference must not be required for IDs.
+Rationale / consequences: FR-IMP-12, FR-MIG-04, BR-09, BR-21. Wherever D-009 or D-015 say "fingerprint" or "provider + date + reference", read: the transaction ID of this decision. Closes Q-032.

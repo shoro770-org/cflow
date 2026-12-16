@@ -1,7 +1,7 @@
 # Proposed glossary rows
 
 Status: accepted
-Date: 2026-12-15
+Date: 2026-12-16
 Owner: product owner (household finance)
 
 | Hebrew term | Transliteration | English meaning | Where used |
@@ -20,7 +20,7 @@ Owner: product owner (household finance)
 | פועלי אגודת ישראל | Poalei Agudat Israel | Bank provider | PRD 4.2 |
 | כאל / ישראכרט / מקס / אמקס | Cal / Isracard / Max / Amex | Card providers | PRD 4.2 |
 | ביט / פייבוקס | bit / paybox | Payment apps; their transfers are deliberately left unclassified | PRD 4.4 |
-| טביעת אצבע | tvi'at etzba | Fingerprint (date + amount + description) used for dedupe | PRD 4.2 |
+| טביעת אצבע | tvi'at etzba | Retired term (formerly "fingerprint = date + amount + description"). Duplicates are now recognized by the deterministic transaction ID of FR-IMP-12 (D-049) | PRD FR-IMP-12 |
 | יתרת מעשר מצטברת | yitrat ma'aser mitztaberet | Cumulative charity balance: over/under-donation carried forward across periods and years | PRD FR-CHR-10 |
 | נותר לתרומה | notar letrumah | Remaining to donate = total required (ma'aser + extra) minus total donated | PRD FR-CHR-04 |
 | זיכוי / החזר | zikui / hachzer | Credit or refund on the expense side: negative expense (net expense), not income | PRD FR-IMP-08, BR-19 |
@@ -36,3 +36,4 @@ Owner: product owner (household finance)
 | תזרים מזומנים | tazrim mezumanim (cash flow) | Money coming in and going out per period, viewed on the effective date | PRD FR-DASH-10 |
 | רשות | reshut (optional) | Marks a field that may be left empty, such as the reason for overriding an automatic category | PRD FR-RUL-11 |
 | סיבה / סיבת ביטול | siba / sibat bitul (reason) | Free-text reason recorded with an undone import, an effective-date change or a category override | PRD FR-IMP-13, FR-DATE-01, FR-RUL-11 |
+| תאריך רכישה / תאריך חיוב | taarich rechisha / taarich chiyuv | Purchase date / billing date of a card transaction; the transaction date is the purchase date | PRD FR-IMP-03, D-047 |

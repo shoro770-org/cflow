@@ -13,17 +13,20 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md).
 | Doc | Purpose | Status | Last updated |
 |-----|---------|--------|--------------|
 | `product/goal.md` | Why, for whom, non-goals | planned | - |
-| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-15 |
+| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-16 |
+| `architecture/` | Architecture overview, data model, build plan, ID test vectors and the ADRs (see the rows below) | draft | 2026-12-16 |
 | `architecture/overview.md` | Current system shape | draft | 2026-12-15 |
 | `architecture/data-model.md` | Entities, fields, invariants | draft | 2026-12-15 |
 | `architecture/build-plan.md` | Technical task sequencing aligned to M1-M9 | draft | 2026-12-15 |
 | `architecture/id-test-vectors.md` | Fixed-ID test vectors and dedupe scenarios (synthetic) | draft | 2026-12-15 |
 | `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0017 | draft | 2026-12-15 |
-| `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-15 |
-| `reference/glossary.md` | Hebrew terms, transliteration, English meaning | accepted | 2026-12-15 |
+| `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-16 |
+| `reference/glossary.md` | Hebrew terms, transliteration, English meaning | accepted | 2026-12-16 |
 | `reference/import-formats.md` | Per-provider import structure, synthetic samples only | planned | - |
+| `ux/` | UX overview, information architecture, screen specs, wireframes, visual direction, UX open questions | draft | 2026-12-16 |
+| `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability, PRD testability review | draft | 2026-12-16 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
-| `risks-and-questions.md` | Open questions (Q-NNN) and risks (R-NNN) | accepted | 2026-12-15 |
+| `risks-and-questions.md` | Open questions (Q-NNN) and risks (R-NNN) | accepted | 2026-12-16 |
 
 Files are created only when they have real content.
 
