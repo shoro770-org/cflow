@@ -49,7 +49,7 @@ Gate cases per task: [acceptance plan](../qa/acceptance-plan.md) section 2, "Pha
 [global-patterns](../ux/screens/global-patterns.md) (shell, RTL/LTR, login). No other screen.
 
 ## Risks and open questions
-- Risks: R-005, R-010, R-011, R-018, R-022, R-023, R-024, R-028; Q-089 (product, wording of Chrome on mobile) does not block. ([risk register](../risks.md)).
+- Risks: R-005, R-010, R-011, R-018, R-022, R-023, R-024, R-028. ([risk register](../risks.md)).
 - Open: Owner inputs, not questions: Google OAuth client set-up (ADR 0004 items marked NOT verified, confirmed when F-04 starts); the owner enters production secrets; provider terms re-read at F-07 (R-010). F-08 is the GATE before any real file is uploaded ([D-050](../decisions/log.md)).
 
 ## Done criteria

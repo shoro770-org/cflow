@@ -41,7 +41,7 @@ All screens, accessibility pass.
 
 ## Risks and open questions
 - Risks: R-009 (final scope check), R-010, R-018, R-023, R-026, R-028. ([risk register](../risks.md)).
-- Open: Q-089 (product): meaning of Chrome on mobile, wording only. None of the slicing questions.
+- Open: Chrome on mobile means Chrome on Android only ([D-104](../decisions/log.md)). No open slicing question.
 
 ## Done criteria
 - Every gate case and exit extra named under Acceptance passes in CI; exit rules of [acceptance plan](../qa/acceptance-plan.md) section 1 hold (traceability regenerated, no open D1 or D2 defect, scope re-check recorded, no real data).
