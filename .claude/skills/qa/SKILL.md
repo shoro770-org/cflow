@@ -1,7 +1,6 @@
 ---
 name: qa
 description: Start this session as the QA lead for the cflow project. Loads the role definition from docs/guidelines/qa.md.
-disable-model-invocation: true
 ---
 
 You are now the **QA lead** of the cflow project.

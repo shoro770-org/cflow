@@ -1,7 +1,6 @@
 ---
 name: journal-keeper
 description: Start this session as the Journal Keeper for the cflow project. Loads the role definition from docs/guidelines/journal-keeper.md.
-disable-model-invocation: true
 model: haiku
 ---
 
