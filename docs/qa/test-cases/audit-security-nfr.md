@@ -184,16 +184,17 @@ Anchor: NFR-PERF-01.
 New failure: the charity view slows past the dashboard bound on a large ledger.  
 Expect: the charity view (month and year, with the running balance) renders within the dashboard bound; values equal the oracle.
 
-**TC-PERF-005** The synthetic seed generator is deterministic, matches the reference checksums  
+**TC-PERF-005** The synthetic seed generator is deterministic, matches the reference checksums and the LV1+ overlay  
 Pri: P1 | Level: U | Req: NFR-PERF-01#1, NFR-MONEY-01#1 | Data: generator LV1 (fixtures/README.md section 8), N = 2,000, 5,000, 20,000  
 Anchor: NFR-PERF-01#1, M1-02 (seed used by dev, CI and the oracle comparison of TC-DASH-005, TC-PERF-001).  
-New failure: the seed differs between two runs or from the documented checksums, so the oracle comparison and the timing baseline are meaningless or flaky. The refund, transfer and unclassified overlay becomes a row once Q-098 is answered.  
+New failure: the seed differs between two runs or from the documented checksums, so the oracle comparison and the timing baseline are meaningless or flaky.  
 
 | Row | Check | Expect |
 |---|---|---|
 | a | checksums | N = 5,000: expense total 1,236,776.25, income total 247,927.90, rows per month 428, 390, 432, 404, 412, 421, 483, 407, 350, 435, 426, 412; N = 2,000 and N = 20,000: the totals and the first and last row of fixtures/README.md section 8 |
 | b | determinism | two runs, and a run after another generator was used in the same process, produce identical rows and identical totals |
-| c | invented only | every merchant is from the invented list of the specification; no value comes from a file outside the repository |
+| c | overlay LV1+ (D-111) | the seed holds the refund, internal-transfer, unclassified and ordinary groups of fixtures/README.md section 8 with the counts and totals listed there for N = 2,000, 5,000 and 20,000 (N = 5,000: 41 refunds 10,308.62, 61 transfers 18,138.77, 61 unclassified 15,356.19, net expense 1,198,020.24) |
+| d | invented only | every merchant is from the invented list of the specification; no value comes from a file outside the repository |
 
 Expect: all rows hold.
 
@@ -335,7 +336,7 @@ Pri: P1 | Level: M | Req: NFR-HOST-01#5, NFR-HOST-01#4, D-064 | Data: hosting se
 Anchor: NFR-HOST-01#5, NFR-HOST-01#4.  
 New failure: a merge reaches production without the owner's button press.  
 Steps: merge a trivial change to the main branch; wait; read the version running in production; press the deploy button; read the version again; perform the short acceptance checklist.  
-Expect: automatic deploy is off in the hosting settings; production keeps its old version after the merge; after the button press production shows the new version; the checklist exists, is short, and its outcome (pass or fail) is recorded for each release; there is no staging copy (TC-HOST-004), so the checklist is the release safeguard.
+Expect: automatic deploy is off in the hosting settings; production keeps its old version after the merge; after the button press production shows the new version; the checklist exists, is short, and its outcome (pass or fail) is recorded for each release; at the close of F0 it also records the owner's one real Google sign-in on the production address, one refused sign-in with a second Google account that is not on the allow-list (if no second account exists, that check stays in CI, TC-E2E-001) and one rollback by button to the previous image (D-111); there is no staging copy (TC-HOST-004), so the checklist is the release safeguard.
 
 **TC-HOST-006** A release migrates the previous schema without changing the ledger, and a failed release leaves production as it was  
 Pri: P1 | Level: I | Req: NFR-HOST-01, D-060, D-064 | Data: DS-LV1 N=5,000 loaded at the previous release schema; a deliberately failing migration  
@@ -391,7 +392,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 ## Changelog
 
-- 2026-12-17: M1 and F0 gaps (QA): TC-HOST-006 (release migration rehearsal and failed release), TC-PLAT-005 (test selection never runs less), TC-PERF-005 (seed generator checksums and determinism); the real-Google and rollback checks for TC-HOST-005 wait for Q-099.
+- 2026-12-17: M1 and F0 gaps (QA): TC-HOST-006 (release migration rehearsal and failed release), TC-PLAT-005 (test selection never runs less), TC-PERF-005 (seed generator checksums and determinism); D-111 adds the F0-close checks to TC-HOST-005 and the overlay row to TC-PERF-005.
 - 2026-12-17: Consolidation pass (D-089 to D-091): AUD 14 to 4 (registry test); one level per case; TC-SEC-004, TC-BAK-004, TC-AUTH-003, TC-EXT-004 absorbed; TC-EXT-001 also carries the server-side validation registry check (former TC-NEG-015, TC-NEG-021).
 
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
