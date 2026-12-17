@@ -187,7 +187,7 @@ exactly how installments appear.
 | D1 | Is there a reference column, is it reliable, which `reference_mode` | every provider sample, two overlapping exports |
 | D2 | Which column is the PURCHASE date for each card provider (decided: purchase date, D-047) and which is the billing date | card samples |
 | D3 | Installment representation (ADR 0019: identity extra `installment=n/N`), where n and N appear | Isracard, Max, Cal samples with installment rows |
-| D4 | How debit/credit is expressed (sign, two columns, wording) and how zero amounts appear | bank and card samples |
+| D4 | How debit/credit is expressed (sign, two columns, wording) and how zero amounts appear (decided: a zero amount is a normal row, `amount_minor = 0` is hashed like any other, D-088; vectors V14 and V15) | bank and card samples |
 | D5 | Whether the description or amount of a row changes between exports (pending vs posted, foreign currency settlement) | two exports of the same period at different times |
 | D6 | Whether the legacy sheet descriptions equal export descriptions after normalization | migration comparison sample |
 | D7 | Account identifier shown in files (last digits only?) and how it maps to the household's accounts | every sample |

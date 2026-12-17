@@ -23,7 +23,7 @@ setting (key/value)
 ## 2. Entities
 
 ### provider
-Fixed set in V1, data so more can be added. `code` (PK: `discount`, `poalim_agudat`, `cal`, `isracard`, `max`), `name_he`, `kind` (`bank` | `card`). Amex is not a provider (D-071).
+Fixed set in V1, data so more can be added. `code` (PK: `discount`, `poalim_agudat`, `cal`, `isracard`, `max`), `name_he`, `kind` (`bank` | `card`), `history_only` (boolean, default false). Amex is not a provider (D-071), but its legacy rows are migrated as history (D-083): the migration seeds one extra provider row `amex` (`kind` card, `history_only` true, name "American Express"). A `history_only` provider has no import template, is never offered in the upload, and exists only so migrated rows and their accounts keep the provider label; it cannot be reactivated without a new decision.
 
 ### account (a bank account or a card of the household)
 `id`, `key` (UNIQUE, IMMUTABLE opaque code such as `card-a`; used inside transaction IDs; never derived from a real number), `provider_code` FK, `display_name`, `source_identifiers` (text[]: what the provider's files show for this account, recommended last 4 digits), `opening_balance_minor` (default 0, FR-SET-06), `active`.
@@ -43,7 +43,7 @@ Invariants: a sub category has exactly one parent of the same kind; depth is 2; 
 
 ### rule
 `id`, `list` (`income` | `expense`), `position` (integer, UNIQUE per list, deferrable so reorder is one transaction), `keyword`, `keyword_norm`, `match_mode` (`substring` default | `whole_word`), `is_system` (seeded rule, shown with a "system rule" label; moving or deleting needs explicit confirmation), `target_category_id` (a sub category), `maaser_flag` (boolean), `created_at/by`, `updated_at/by`.
-Invariants: keyword is non-empty after normalization (FR-RUL-03); target kind matches the list (income rules target income categories, expense rules target expense, `charity`, `internal_transfer` or `unclassified`); the seeded payment-app rules ("bit", "paybox") are system rules with `match_mode = whole_word`, sit first in the expense list and target `unclassified` (FR-RUL-04, owner decision D-062: whole-word matching for the seeded rules; whether users may also set `whole_word` on their own rules is Q-074 (the column already allows it); whole word means the keyword is delimited on both sides by the start or end of the normalized text or a character that is not a letter or digit, so "bit" matches "BIT*PAY" but not "orbit" or "bit2"); first match in `position` order wins (FR-RUL-02).
+Invariants: keyword is non-empty after normalization (FR-RUL-03); target kind matches the list (income rules target income categories, expense rules target expense, `charity`, `internal_transfer` or `unclassified`); the seeded payment-app rules ("bit", "paybox") are system rules with `match_mode = whole_word`, sit first in the expense list and target `unclassified` (FR-RUL-04, owner decision D-062: whole-word matching for the seeded rules; whether users may also set `whole_word` on their own rules: yes, every rule has the switch, off by default for new rules, D-081; whole word means the keyword is delimited on both sides by the start or end of the normalized text or a character that is not a letter or digit, so "bit" matches "BIT*PAY" but not "orbit" or "bit2"); first match in `position` order wins (FR-RUL-02).
 
 ### transaction
 | Field | Notes |
@@ -60,7 +60,7 @@ Invariants: keyword is non-empty after normalization (FR-RUL-03); target kind ma
 | `effective_date_source` | `user` or `import` (automatic installment billing date, reason "installment", ADR 0019); NULL when no effective date |
 | `effective_date_reason` text NULL | last reason, shown beside the dates (FR-DATE-02); full history in the audit |
 | `direction` | `debit` or `credit`, from the file, immutable |
-| `amount_minor` bigint NOT NULL | agorot, >= 0 (CHECK); never rounded: a file amount with more than 2 decimals is unparseable |
+| `amount_minor` bigint NOT NULL | agorot, 0 <= amount <= 9,999,999,999 (CHECK; maximum 99,999,999.99); zero is valid and stored (D-088); never rounded: a file amount with more than 2 decimals is unparseable, above the maximum is unparseable (`amount_too_large`) |
 | `type` | `income` or `expense`, derived (section 3) |
 | `is_refund` boolean | derived; true only for type expense |
 | `description` text, `description_norm` text | as parsed (control characters removed); normalized text for matching and search |
@@ -75,7 +75,7 @@ Invariants: keyword is non-empty after normalization (FR-RUL-03); target kind ma
 | `created_at`, `updated_at` | |
 
 Invariants (database CHECK, trigger or constraint):
-1. `amount_minor >= 0`; `direction = debit` implies `type = expense` and `is_refund = false`.
+1. `0 <= amount_minor <= 9,999,999,999` (agorot) (zero rows are stored, D-088; they carry type from the direction and affect no total); `direction = debit` implies `type = expense` and `is_refund = false`.
 2. `is_refund` implies `type = expense`; a card credit is always `type = expense, is_refund = true`.
 3. `approval_state = approved` implies the sub category is not `unclassified` (FR-APR-01). A direct edit that would set an approved row to `unclassified` is refused ("unapprove first").
 4. An approved row's `category_id` and `maaser_flag` change only inside a transaction that set the explicit "allow approved change" variable, which only the explicit-choice commands do (FR-APR-03/04/06); a trigger enforces it.
@@ -84,6 +84,7 @@ Invariants (database CHECK, trigger or constraint):
 7. Parent grouping is derived: there is no stored parent, hence no split parents; re-parenting or cancelling a category changes reports (previewed and audited) but never a transaction row.
 8. A transaction exists only while its batch is `committed`.
 9. `effective_date_source` is set exactly when `effective_date` is set; automatic setting happens only for installment rows at import.
+10. A user-set effective date lies within 12 months before or after `original_date` (D-078, FR-DATE-01): enforced in the domain function and, for rows with `effective_date_source = user`, by a CHECK (`effective_date BETWEEN original_date - interval '12 months' AND original_date + interval '12 months'`). A bulk set reports the rows refused for this reason and changes the others (FR-DATE-01). The automatic installment date (source `import`, ADR 0019) is not limited, because the billing date of a late installment can lie further out.
 
 ### audit_entry (append-only, ADR 0009)
 `id` bigserial, `occurred_at` ts, `actor_user_id`, `action` (Action catalog name), `entity_type` (`transaction`, `rule`, `category`, `setting`, `template`, `import_batch`, `account`, `user`), `entity_id` text (no FK), `changes` JSON list of `{field, old, new}`, `reason` NULL, `operation_id` uuid NULL (groups a bulk operation), `details` JSON (counts and ids only).
@@ -109,7 +110,7 @@ A credit (bank or card) is income or a refund according to the KIND of the categ
 | credit | `unclassified`, any other bank credit | provisional `income`, `is_refund = false` |
 | any | `internal_transfer` | follows the direction rule (debit expense, credit income); excluded from totals by category kind |
 
-A matching rule wins over the wording; the order in which the income and expense lists are searched for a credit is Q-038 (proposed: income list first, then expense list). When the user classifies a credit, the chosen category's kind decides, with no separate switch. A cancelled category's roll-up never changes type or refund (replacements have the same kind, ADR 0018).
+A matching rule wins over the wording; a credit is matched against the income list first and then the expense list, first match winning (D-074, D-043). When the user classifies a credit, the chosen category's kind decides, with no separate switch. A cancelled category's roll-up never changes type or refund (replacements have the same kind, ADR 0018).
 
 Totals use the signed effect: income +amount; expense +amount; refund -amount; rows whose (rolled-up) category kind is `transfer` are excluded (FR-CAT-04). A row's type and refund indicator are recomputed whenever its category changes, in the same transaction.
 
@@ -125,3 +126,5 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 ## Changelog
 - 2026-12-15: Initial draft (architect).
 - 2026-12-16: Owner feedback round 1: parent derived at read time and no stored parent (D-045); category cancel with replacement (D-046, ADR 0018); credit type by category kind (D-043); exact amounts, no rounding (D-044); purchase date, billing date and installment fields (D-047, ADR 0019); `identity_status` and the audited `rekey` for migrated rows (D-048, D-049, ADR 0013); reference demoted to diagnostics.
+- 2026-12-17: amount_minor allows zero and has the maximum 99,999,999.99 (D-088, FR-IMP-08).
+- 2026-12-17: History-only provider `amex` (D-083); whole-word and credit-order wording settled (D-081, D-074); 12-month effective-date invariant (D-078).

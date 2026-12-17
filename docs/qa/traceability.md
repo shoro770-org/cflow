@@ -11,7 +11,7 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 - Test cases: **502** (P0: 278, P1: 167, P2: 52, P3: 5). Levels counted per case (a case may have several): unit 74, integration 303, end-to-end 282, manual 25.
 - Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 22, CHR 43, DASH 34, DATE 30, EXT 4, HIST 23, HOST 5, I18N 7, ID 36, IMP 80, MGT 11, MIG 36, MONEY 6, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 39, SEC 10, SET 9, XC 18.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
-- Acceptance criteria: **335**; with at least one case: **335** (100%); with at least one firm case: 328 (98%); covered only by blocked, proposed or manual cases: 7.
+- Acceptance criteria: **341**; with at least one case: **335** (98%); with at least one firm case: 328 (96%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
 
 ## 2 Requirement and acceptance-criterion matrix
@@ -124,7 +124,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-08#4 | a newly imported row is unapproved and has no effective date, except an installment row with a billing date... | F | TC-APR-001, TC-DATE-022, TC-IMP-037 |
 | FR-IMP-08#5 | the type of a credit row follows the kind of its category (FR-IMP-14); while the category is "unclassified"... | F | TC-IMP-044, TC-IMP-046 |
 | FR-IMP-08#6 | the amount, description, direction, original date and ID of a stored transaction cannot be edited by the user. | F | TC-DATE-003, TC-NEG-015, TC-NEG-021 |
-| FR-IMP-08#7 | value limits (zero-amount rows, opening-balance sign and maximum) are listed in the validation rules of the... | F | TC-NEG-004, TC-NEG-021 |
+| FR-IMP-08#7 | a zero amount is valid: a row with amount 0 is stored, shown and classified like any other row (type from t... | F | TC-NEG-004, TC-NEG-021 |
+| FR-IMP-08#8 | an amount has at most two decimals and is at most 99,999,999.99 in absolute value; a row above the maximum... | - |  |
+| FR-IMP-08#9 | an opening balance of an account (FR-SET-06) may be negative (an overdraft or a card debt), has at most two... | - |  |
+| FR-IMP-08#10 | the extra percentage is non-negative with at most two decimals (D-054, D-080). | - |  |
+| FR-IMP-08#11 | any other value limit is a validation rule of the design and is tested there. | - |  |
 | **FR-IMP-09** | Error handling | F | TC-IMP-030, TC-IMP-031, TC-IMP-032, TC-IMP-033, TC-IMP-065, TC-IMP-066, TC-IMP-068, TC-IMP-069, TC-IMP-074, TC-IMP-077, TC-IMP-081, TC-MONEY-002, TC-MONEY-006, TC-NEG-001, TC-NEG-002, TC-NEG-009 |
 | FR-IMP-09#1 | the import summary lists all skipped rows; the valid rows are still importable after the user confirms. | F | TC-IMP-030, TC-IMP-031, TC-IMP-032, TC-IMP-033, TC-IMP-066, TC-IMP-068, TC-IMP-069, TC-IMP-081 |
 | FR-IMP-09#2 | an amount in a file with more than two decimals is never rounded: the row is reported as unparseable with t... | F | TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-002 |
@@ -214,6 +218,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-RUL-11#6 | the reason field is offered whenever the previous category is anything other than "unclassified" (assigned... | F | TC-RUL-021, TC-RUL-029 |
 | FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-RUL-030 |
 | FR-RUL-11#8 | clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is au... | F | TC-RUL-031 |
+| FR-RUL-11#9 | clearing the manual mark of an approved transaction is a direct edit (FR-APR-06): it keeps the transaction... | - |  |
 | **FR-CHR-01** | Flag | F | TC-CHR-002, TC-CHR-003, TC-CHR-006, TC-CHR-038 |
 | FR-CHR-01#1 | flag is stored per transaction and set by rule or manually; unflagged transactions never enter the base. | F | TC-CHR-002, TC-CHR-003, TC-CHR-006, TC-CHR-038 |
 | **FR-CHR-02** | Base and ma'aser | F | TC-CHR-001, TC-CHR-004, TC-CHR-005, TC-CHR-006, TC-CHR-024, TC-CHR-027, TC-CHR-028, TC-CHR-034, TC-CHR-036, TC-CHR-039, TC-CHR-040, TC-CHR-042, TC-IMP-048, TC-NEG-006 |
@@ -325,6 +330,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-DATE-01#6 | every effective date records its source: "import" when it was set automatically at import (FR-DATE-08) or "... | F | TC-DATE-022, TC-DATE-024, TC-DATE-028 |
 | FR-DATE-01#7 | transaction dates are calendar dates without a time or a time zone. | F | TC-DATE-020, TC-DATE-029, TC-NEG-020 |
 | FR-DATE-01#8 | an effective date must lie within 12 months before or after the original date; a date further away is refus... | F | TC-DATE-030 |
+| FR-DATE-01#9 | when the user sets an effective date for a selection, the dialog shows before confirmation how many rows wi... | - |  |
 | **FR-DATE-02** | Both dates visible and distinguished | F | TC-DATE-006, TC-DATE-007, TC-DATE-008 |
 | FR-DATE-02#1 | a row with an override shows both dates with a visible text marker (not color alone) that identifies the ef... | F | TC-DATE-006 |
 | FR-DATE-02#2 | a row without an override shows no override marker. | F | TC-DATE-007 |
@@ -470,7 +476,7 @@ Requirements without an acceptance criterion in the PRD (FR-DASH-07, FR-MGT-03, 
 
 ### 3.1 Acceptance criteria with no case
 
-None: every AC has at least one case.
+FR-IMP-08#8, FR-IMP-08#9, FR-IMP-08#10, FR-IMP-08#11, FR-RUL-11#9, FR-DATE-01#9
 
 ### 3.2 Acceptance criteria covered only by conditional cases (blocked, proposed or manual)
 
