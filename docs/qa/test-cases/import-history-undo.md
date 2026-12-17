@@ -64,7 +64,7 @@ New failure: rows silently disappear because the later batch skipped them as dup
 Expect: undoing B-A removes its 10 rows, including the 5 (06..10 March) B-B skipped; B-B keeps its 5 own rows; the warning states that 5 removed rows also appeared in the later file B-B; re-importing imp-ovl-2 adds the 5 missing rows.
 
 **TC-HIST-019** File names never leak into logs or messages  
-Pri: P0 | Level: I | Req: FR-IMP-10#7, FR-IMP-11#3 | Data: canary file name  
+Pri: P1 | Level: I | Req: FR-IMP-10#7, FR-IMP-11#3 | Data: canary file name  
 Anchor: FR-IMP-10#7, privacy boundary (log canary scan, TC-SEC-010).  
 New failure: the file name, which can identify the household, appears in a log or an error.  
 Expect: after import and undo, logs, error outputs and audit entries contain no file name; it appears only in the history record.

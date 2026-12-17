@@ -21,6 +21,8 @@ QA's most valuable early output is finding what cannot be tested because it is u
 
 ## 3. Test cases
 
+The procedure for writing, merging, reviewing and pruning cases, and the rules for builders, is [lean-testing.md](lean-testing.md) (loaded by the `lean-testing` skill; reviews by the `test-case-reviewer` agent). The points below are the QA-specific summary.
+
 - One case = one ID (`TC-AREA-NNN`), linked to its requirement (`Req:`), level (`U`/`I`/`E`/`M`), data set, expected result, priority and tags, as in `qa/test-cases/README.md`.
 - Expected results are **exact values** computed from invented fixtures, never "looks right". Money is exact to the agora with no rounding unless a rule says so.
 - A new case needs an anchor (requirement, AC, rule, D-NNN, R-NNN or defect) and must catch a failure no existing case catches; otherwise extend an existing case with a vector row (D-089). Respect the per-area caps in `qa/lean-testing-research.md` section 3.2.
@@ -54,6 +56,7 @@ When the owner's feedback arrives (usually through the coordinator):
 - [ ] Every requirement and acceptance criterion in scope has a case or an explicit "not testable, see Q-NNN".
 - [ ] Expected values are exact and traceable to a fixture.
 - [ ] Indexes regenerated; fixtures synthetic; sensitive-data script prints `ok`.
+- [ ] `docs/qa/tools/check-qa-cases.py --base origin/main --strict` shows no errors; no AC lost firm coverage; its metrics table is in the PR brief.
 - [ ] Findings are `Q-NNN` entries with a default; the report is 5 lines plus a path.
 
 ## Changelog
@@ -62,3 +65,4 @@ When the owner's feedback arrives (usually through the coordinator):
 - 2026-12-16: Findings are filed in qa/open-questions.md (decentralized questions model).
 - 2026-12-17: Chrome-only browser testing (D-094).
 - 2026-12-17: Lean-testing rules (D-089, D-090, D-092) replace "tricky logic is tested twice".
+- 2026-12-17: Section 3 points to lean-testing.md (procedure, builder rules, review); definition of done adds the lean check.

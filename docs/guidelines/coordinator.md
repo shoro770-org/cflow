@@ -111,6 +111,8 @@ Files to write/update: <paths>
 Branch: <branch name; commit and push to it; do not open a PR unless told>
 Constraints: docs/CONVENTIONS.md (header, changelog, sensitive data); docs in English;
   docs/guidelines/all-roles.md; run scripts/check-docs-sensitive.sh and scripts/check-english-only.py before committing
+Tests (when the task writes or changes tests or test cases): docs/guidelines/lean-testing.md (skill `lean-testing`);
+  builders implement only the case IDs named here, one test per case ID; review with the `test-case-reviewer` agent
 Questions: do not ask what already has a D-NNN in decisions/log.md; at most <N> open
   questions, each with a recommended default; for several variants, one comparison table
   and one consolidated question list
@@ -141,3 +143,4 @@ When a task was handed to a sub session:
 - 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.
 - 2026-12-17: Handoff checklist and sub-session prompt template: English-only check added (D-087).
 - 2026-12-17: Added 4.8 (coordinator status file `docs/coordination/status.md`, edited only by the coordinator); handoff checklist step 6 and opening prompt now include it; removed the "session state is not recorded" line.
+- 2026-12-17: Prompt template: a Tests line points test work to lean-testing.md, the lean-testing skill and the test-case-reviewer agent (QA lead, D-089 to D-093).

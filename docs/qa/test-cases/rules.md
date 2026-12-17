@@ -6,7 +6,7 @@ Owner: QA lead
 
 Rule set `ds-rules.csv` (14 expense rules, 4 income rules; positions are list order). Description table `ds-rules-descriptions.csv` (M01..M22). "Classify D" means: import or classify a row whose description is D with the matching list, and read category, flag and winning rule.
 
-**Lean format (D-089 to D-091).** Consolidated from 39 to 14 case IDs. Matching is proven at unit level against the rule fixtures; what is stored, protected and audited at integration level; the rules and work-queue screens by the classification journeys (D-092). Until those journeys exist, the screen-only behaviors keep their end-to-end case here (TC-RUL-028). Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 39 to 14 case IDs. Matching is proven at unit level against the rule fixtures; what is stored, protected and audited at integration level; the rules and work-queue screens by the classification journeys (D-092). The screen-only behaviors are proven by the journeys of `journeys.md`. Absorbed IDs are listed at the end and are never reused.
 
 ## A. Matching (unit)
 
@@ -29,6 +29,7 @@ Expect (rule position in ds-rules in brackets):
 | l3 | credit "Employer Payroll Alpha" | income Salary (income list first) | FR-RUL-01#2 |
 | l4 | credit "Alpha Market refund" (M22) | no income rule, then "market": refund in Groceries | FR-RUL-01#2 |
 | l5 | credit "Unknown Credit Source" (M21); debit "Mystery Kiosk Kappa" (M12) | Unclassified/Unclassified, flag 0, source "default"; no suggested category | FR-RUL-02#2, FR-IMP-07#3 |
+| u1 | keyword "market" vs "MARKET" with a no-break space, a right-to-left mark, doubled spaces, a combining mark; a Hebrew keyword with and without vowel points | the normalization of TC-ID-020 (rows n1 to n7) applies to keywords and descriptions alike; no crash; the same result at import and at re-apply [QR-13, QR-20] | FR-RUL-02 |
 | f1 | rules "market" flag 0 and "organic" flag 1, both to Food/Groceries: "Alpha Market", "Organic Beta" | Groceries flag 0; Groceries flag 1 (flags are per rule, never per category) | FR-CHR-07#1 |
 
 **TC-RUL-012** Payment-app rules: whole words, first in the list  
@@ -58,6 +59,7 @@ Expect:
 | c | keyword "", "   " | refused with a message, no rule created (spaces-only is empty) [QR-20] |
 | d | classify C28 manually with "create a rule", keyword "kiosk kappa", position 9 | the rule is at position 9, later rules shift by one; C28 stays manual; a later import of "MYSTERY KIOSK KAPPA 20.00" uses it; no existing row changes |
 | e | search "shop"; search category Tools | rules 7 and 8 only; rules 8 and 9; positions shown |
+| f | a 500-character keyword; 1,000 rules; about 300 rules (the migrated volume) on 2,000 rows | accepted or refused by a documented limit; classification within the import bound (TC-PERF-002); reordering a 1,000-rule list stays correct and atomic |
 
 **TC-RUL-010** The seeded payment-app rules: label, guarded move and delete  
 Pri: P1 | Level: I | Req: FR-RUL-04#1, FR-RUL-04#4, FR-RUL-03#2, BR-06, D-074 | Data: fresh install; ds-rules, DS-CORE  
@@ -80,7 +82,7 @@ Expect:
 | e | switch "kiosk" with the rule at position 1 | position, category and flag unchanged; editing a seeded rule's category keeps its switch |
 | f | switch user rule "market" on; compare every stored row; import the three market descriptions as new rows; re-apply to the old unapproved non-manual rows | no stored row changes at the switch; new rows: "Alpha Market" and "Orbit Market" match, "Supermarket Beta" does not; the re-apply moves "Supermarket Beta" and reports it changed |
 
-Each switch change is audited with its previous value (TC-AUD-006). The whole-word test uses the same normalized text as the ID and the search (TC-ID-020).
+Each switch change is audited with its previous value (TC-AUD-014). The whole-word test uses the same normalized text as the ID and the search (TC-ID-020).
 
 **TC-RUL-038** Migrated legacy "bit"/"paybox" rules are replaced by the seeded whole-word rules  
 Pri: P1 | Level: I | Req: FR-MIG-03#2, FR-RUL-04, FR-RUL-02#3, FR-RUL-02#4, D-082 | Data: legacy-rules.csv (expense positions 1 and 2: bit, paybox, plain substrings), DS-LEGACY  
@@ -113,10 +115,10 @@ Expect:
 | e | change only the flag of C04 (Pharmacy 85.00) from 0 to 1 | the row is manual, its category unchanged; re-apply does not revert the flag; January net flagged expenses 805.00, base 7,195.00 |
 
 **TC-RUL-031** Clearing the manual mark re-classifies at once  
-Pri: P1 | Level: I | Req: FR-RUL-11#3, FR-RUL-11#8, D-074 | Data: DS-CORE (C33 manual Groceries, description "bit payment Mu")  
+Pri: P1 | Level: I | Req: FR-RUL-11#3, FR-RUL-11#8, FR-RUL-11#9, FR-APR-06, D-074 | Data: DS-CORE (C33 manual Groceries, description "bit payment Mu"); C33 approved; C02 manual Eating out, approved (rule "market" matches)  
 Anchor: FR-RUL-11#3, D-074.  
 New failure: a cleared row keeps its old manual category until a re-apply, or the clearing is not audited.  
-Expect: clearing is audited (who, when, previous state manual, previous category); C33 becomes Unclassified (rule "bit") at the moment of clearing; a later re-apply leaves it Unclassified; the clearing and the resulting change are in the audit trail (one entry with both facts or two linked entries).
+Expect: clearing is audited (who, when, previous state manual, previous category); C33 becomes Unclassified (rule "bit") at the moment of clearing; a later re-apply leaves it Unclassified; the clearing and the resulting change are in the audit trail (one entry with both facts or two linked entries). With C33 approved, clearing is refused because the rules would make it Unclassified (message to unapprove first; mark and category unchanged); clearing on the approved C02 is a direct edit: it becomes Groceries by rule "market", stays approved and is audited.
 
 **TC-RUL-024** Re-apply: preview equals result, protected rows skipped  
 Pri: P0 | Level: I | Req: FR-RUL-09, FR-RUL-09#1, FR-RUL-09#2, FR-RUL-10#1, D-074 | Data: DS-APR (rule "market" retargeted to Home/Maintenance); DS-CORE with rule "kiosk" -> Eating out added; DS-LV1 N=5,000 with 12 random rule edits  
@@ -136,14 +138,7 @@ Anchor: FR-RUL-06.
 New failure: the queue misses or keeps a row, disagrees with the indicator, or demands a reason.  
 Expect: the queue lists C29 (2026-03-19) then C28 (2026-03-18); C33 (manual) is not listed; an unclassified row cannot be approved. Assigning C28 to Food/Groceries flag 0 removes it at once: queue count 1 = indicator (2026-03: 1 / 150.00), C28 manual. Bulk-assigning 3 rows to Groceries flag 0 classifies all three manual, writes one audit entry per row plus one summary entry, and moves totals by exactly the three amounts. Neither path needs a reason; the audit reason is empty. Sorting and filtering every queue column is the column-registry test (TC-XC).
 
-## D. Screens and conditional
-
-**TC-RUL-028** Override reasons on screen  
-Pri: P1 | Level: E | Req: FR-RUL-11#5, FR-RUL-11#6, FR-RUL-11#7, NFR-AUD-01#3, D-039, D-042 | Data: DS-CORE  
-Anchor: FR-RUL-11#5, D-042.  
-New failure: the reason field is missing, mandatory, or shown when the row was unclassified; or the reason is not kept.  
-Steps: (a) override C02 from Groceries to Eating out with reason "this was a restaurant bill"; (b) override C07 with the reason empty; (c) assign a category to C28 from the ledger edit form.  
-Expect: (a) and (b) show a reason field; (b) saves without it; (c) shows no reason field. The classification history of C02 shows user, time, previous Groceries, new Eating out and the reason; the audit entry holds it.
+## D. Conditional
 
 **TC-RUL-014** Payment-app rules and credits  
 Pri: P2 | Level: U | Req: FR-RUL-04, FR-IMP-14#3 | Data: a bank credit "bit transfer from Nu" 50.00 [PROPOSED: QR-19]  
