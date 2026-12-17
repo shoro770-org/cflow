@@ -18,6 +18,7 @@ Last updated by the coordinator: 2026-12-17
 | T-003 | QA lean testing and Chrome-only | QA / session_01BopGAJKEbRDCR91FBHj7iy | PRs 52, 54 (merged) | done | next: write lean test cases and E2E journeys (new task when owner says) |
 | T-004 | UX: key components and 4 style directions with mockups | UX / session_01BopGAKUn6XikPLvBhUofTN | `ux/style-directions` | in progress | wait for report; owner picks a direction |
 | T-005 | Product: align PRD NFR-PLAT-01 and NFR-USE-01 with D-095, D-096 | product / session_01BopGAJA9Pi2pcCRsRvg9LJ | `product/browser-nfr-alignment` | in progress | wait for report and PR |
+| T-006 | Allow Hebrew in test cases/data (English-only check + CI + guidelines); owner decision | architect-harness / new session | `harness/hebrew-in-test-cases` | in progress | wait for report and PR (HARNESS; owner verifies the exemption paths) |
 
 ## Waiting for owner
 
