@@ -14,15 +14,13 @@ Last updated by the coordinator: 2026-12-17
 
 | ID | Task (few words) | Role / session | Branch / PR | Status | Next step / note |
 |----|------------------|----------------|-------------|--------|------------------|
-| T-002 | Architect: renumber own decisions to D-100+, align ADR 0010/0020/0014/0011 and overview with D-094..D-097, open PR (HARNESS) | architect / session_01BopGAGajSXjpfQ6rG4EeVW | `architect/phase-closure` | in progress | wait for report; then milestone slice files (D-096 old numbering) in a separate session |
-| T-003 | QA lean testing and Chrome-only | QA / session_01BopGAJKEbRDCR91FBHj7iy | PRs 52, 54 (merged) | done | next: write lean test cases and E2E journeys (new task when owner says) |
-| T-004 | UX: key components and 4 style directions with mockups | UX / session_01BopGAKUn6XikPLvBhUofTN | `ux/style-directions` | in progress | wait for report; owner picks a direction |
-| T-005 | Product: align PRD NFR-PLAT-01 and NFR-USE-01 with D-095, D-096 | product / session_01BopGAJA9Pi2pcCRsRvg9LJ | `product/browser-nfr-alignment` | in progress | wait for report and PR |
-| T-006 | Allow Hebrew in test cases/data (English-only check + CI + guidelines); owner decision | architect-harness / new session | `harness/hebrew-in-test-cases` | in progress | wait for report and PR (HARNESS; owner verifies the exemption paths) |
+| T-004 | UX: style directions; then record owner decisions (charity headline incl. carried balance, Q-UX-01..04, Q-043/053/063) | UX / session_01BopGAKUn6XikPLvBhUofTN | `ux/style-directions`, then `ux/owner-decisions-charity` | in progress | wait for report and PR (RULES check for Q-UX-02) |
+| T-005 | Product: record Q-089 (Chrome on Android only; iPhone expected to work), update NFR-PLAT-01 | product / session_01BopGAJA9Pi2pcCRsRvg9LJ | new branch, PR | in progress | wait for report and PR |
+| T-007 | Architect: milestone slice files M1-M9 | architect / session_01BopGALgy6kPE9J2zu9yfhG | `architect/milestone-slices` | in progress | wait for report and PR |
 
 ## Waiting for owner
 
-Architect (0), QA (0), Product (0), UX (7), Product (0), UX (7); no PR approvals pending.
+Architect (0), QA (0), Product (Q-089 answered, being recorded), UX (7 answered, being recorded), Product (0), UX (7); no PR approvals pending.
 
 ## Merge order (dependent PRs)
 
@@ -32,6 +30,9 @@ Architect (0), QA (0), Product (0), UX (7), Product (0), UX (7); no PR approvals
 
 | ID | Task | Role / session | Result (PR or file) | Date |
 |----|------|----------------|---------------------|------|
+| T-002 | Architect phase closure | architect | PR 57 | 2026-12-17 |
+| T-006 | Hebrew in test cases | harness | PR 59 | 2026-12-17 |
+| T-003 | QA lean testing, Chrome-only | QA | PRs 52, 54, 55, 58, 60 | 2026-12-17 |
 | T-001 | Coordinator status file and guideline 4.8 | coordinator | PR 42 (merged) | 2026-12-17 |
 
 ## Changelog
