@@ -117,6 +117,9 @@ Totals use the signed effect: income +amount; expense +amount; refund -amount; r
 ## 4. Computed, not stored
 Category and period totals (grouped by the parent of the rolled-up category), month-by-category matrix, charity figures and running balance (exact, ADR 0015), unclassified counts, import duplicate reports, date-basis views. Nothing aggregated is stored, so nothing goes stale.
 
+### Migration bookkeeping (F-02)
+`schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
+
 ## 5. Indexes (starting set)
 `transaction(original_date)`, `(account_id, original_date)`, `(category_id)`, `(import_batch_id)`, `(approval_state)`, partial index on `category_id` where unclassified, trigram on `description_norm` if search is slow; `audit_entry(entity_type, entity_id, occurred_at)`; `rule(list, position)` unique deferrable; `category(replacement_id)`; `transaction(identity_status)` partial index where `legacy`.
 
@@ -128,3 +131,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-16: Owner feedback round 1: parent derived at read time and no stored parent (D-045); category cancel with replacement (D-046, ADR 0018); credit type by category kind (D-043); exact amounts, no rounding (D-044); purchase date, billing date and installment fields (D-047, ADR 0019); `identity_status` and the audited `rekey` for migrated rows (D-048, D-049, ADR 0013); reference demoted to diagnostics.
 - 2026-12-17: amount_minor allows zero and has the maximum 99,999,999.99 (D-088, FR-IMP-08).
 - 2026-12-17: History-only provider `amex` (D-083); whole-word and credit-order wording settled (D-081, D-074); 12-month effective-date invariant (D-078).
+- 2026-12-17: Migration bookkeeping table `schema_migrations` (builder, F-02).
