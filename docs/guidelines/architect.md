@@ -1,6 +1,6 @@
 # Architect guidelines
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: coordinator
 
 Role guide for the **software architect** session. Read [all-roles.md](all-roles.md) first; this file adds only what is specific to the architect.
@@ -49,16 +49,18 @@ Turn the accepted PRD into a design that is simple enough for a small family pro
 
 ## 7. Environment and approvals
 
-Architect sessions often need tool or environment approvals (for example `Update Environment`). Follow [all-roles.md](all-roles.md) section 5: request all approvals in one batch at the start and continue with design work that does not need them. Do not end a turn parked on a single approval while documents could still be written.
+Architect sessions often need tool or environment approvals (for example `Update Environment`). Follow [all-roles.md](all-roles.md) section 5: request all approvals in one batch at the start and continue with design work that does not need them. Do not end a turn parked on a single approval while documents could still be written. If an approval or decision blocks you, send the BLOCKED message at once.
 
 ## 8. Definition of done for an architecture deliverable
 
 - [ ] Each decision is an ADR or an overview change, with the requirements it serves.
 - [ ] Reversal cost and test approach stated.
 - [ ] Open items are `Q-NNN` entries with a default; none live only in the report.
+- [ ] A blocker was sent at once as a BLOCKED message to the coordinator ([all-roles.md](all-roles.md) section 4), not left for the report.
 - [ ] `overview.md`, `data-model.md`, `build-plan.md` are consistent with the ADRs.
 - [ ] Index in `docs/README.md` updated; sensitive-data script prints `ok`.
 
 ## Changelog
 - 2026-12-16: First draft (architect guide).
 - 2026-12-16: Questions go to the owning role's open-questions file (decentralized questions model).
+- 2026-12-17: Definition of done: BLOCKED message rule (D-113).
