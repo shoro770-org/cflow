@@ -135,7 +135,7 @@ Expect: no screen, endpoint or job calls an AI service; the outbound-connection 
 
 ## Performance, backup, platform (TC-PERF, TC-BAK, TC-PLAT)
 
-Reference environment for timing (until the Architect fixes it): a mid-range desktop computer, current desktop browser, the production-like CI job of ADR 0014 (exact production image, throwaway database of the same major version, fixed runner size; absolute times are compared with the bound and with the previous run to catch regressions), warm and cold cache measured separately, 10 runs, the 95th percentile is judged. There is no staging copy (D-060). [QR-17]
+Reference definition (D-086): reference ledger of 5,000 rows and file of 2,000 rows, p95 of 10 runs, import timed from the upload click to the completed commit. Reference environment for timing: a mid-range desktop computer, current desktop browser, the production-like CI job of ADR 0014 (exact production image, throwaway database of the same major version, fixed runner size; absolute times are compared with the bound and with the previous run to catch regressions), warm and cold cache measured separately, 10 runs, the 95th percentile is judged. There is no staging copy (D-060). [QR-17]
 
 **TC-PERF-001** Dashboard for a year of data under 3 seconds  
 Pri: P1 | Level: E (measured) | Req: NFR-PERF-01#1 | Data: DS-LV1 N=5,000 (and a 10,000-row variant)  
@@ -187,7 +187,7 @@ Expect: every screen is usable (no clipped controls, no horizontal scrolling of 
 
 **TC-PLAT-004** Accessibility basics  
 Pri: P2 | Level: E+M | Req: FR-DASH-09#3, NFR-USE-01 [QR-28] | Data: DS-CORE  
-Expect: automated accessibility scan on dashboard, ledger, import, undo and charity shows no serious violations; every interactive control is reachable and operable by keyboard; text contrast meets the documented level; status is never conveyed by color alone (approval, refund, effective-date markers, over/under-paid).
+Expect: automated accessibility scan on dashboard, ledger, import, undo and charity shows no serious violations; every interactive control is reachable and operable by keyboard; text contrast meets WCAG 2.1 AA (D-086); status is never conveyed by color alone (approval, refund, effective-date markers, over/under-paid).
 
 ## Exact money (TC-MONEY), backup details, hosting gates, sign-in (round 2: D-044, D-050 to D-053, D-060)
 
