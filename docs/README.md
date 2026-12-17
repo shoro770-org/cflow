@@ -3,8 +3,9 @@
 ## Start here
 
 1. Goal: `product/goal.md` (why this exists, for whom, non-goals)
-2. PRD: `product/PRD.md` (what the product does, requirements, business rules)
-3. Architecture overview: `architecture/overview.md` (current shape of the system)
+2. First usable version: `product/mvp.md`
+3. PRD: `product/PRD.md` (what the product does, requirements, business rules)
+4. Architecture overview: `architecture/overview.md` (current shape of the system)
 
 Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All docs are written in English.
 
@@ -12,7 +13,8 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 
 | Doc | Purpose | Status | Last updated |
 |-----|---------|--------|--------------|
-| `product/goal.md` | Why, for whom, non-goals | planned | - |
+| `product/goal.md` | Why, for whom, non-goals | draft | 2026-12-17 |
+| `product/mvp.md` | First usable cut for the household: milestone in/after decisions, cut options (proposed D-105) | draft | 2026-12-17 |
 | `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-17 |
 | `architecture/` | Architecture overview, data model, build plan, ID test vectors and the ADRs (see the rows below) | accepted | 2026-12-17 |
 | `architecture/overview.md` | Current system shape | accepted | 2026-12-16 |
@@ -37,7 +39,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN); none open | draft | 2026-12-17 |
 | `qa/lean-testing-research.md` | Lean test suite: rubric, budgets, agent rules, E2E scope (D-089 to D-093) | draft | 2026-12-17 |
 | `qa/open-questions.md` | QA's open questions for the owner (Q-NNN) | draft | 2026-12-16 |
-| `product/open-questions.md` | Product open questions for the owner (Q-NNN) | draft | 2026-12-16 |
+| `product/open-questions.md` | Product open questions for the owner (Q-NNN) | draft | 2026-12-17 |
 | `ux/open-questions.md` | UX open questions for the owner (Q-NNN, Q-UX-NN) | draft | 2026-12-16 |
 
 Files are created only when they have real content.

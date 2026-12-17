@@ -878,3 +878,12 @@ Critical question: Q-089 (product): does "Chrome on mobile" mean Android only, o
 Owner's answer: Android only; iPhone expected to work, not tested (answered in the coordinator chat).
 Basis: owner, explicit
 Rationale / consequences: Refines D-095 (does not supersede it). PRD NFR-PLAT-01 and its acceptance criterion reworded. To align by their owners: architecture overview section 10 and ADR 0010 ("on mobile" to "Chrome on Android"), qa/acceptance-plan.md and TC-PLAT-001/002 (platform wording), qa/traceability.md NFR-PLAT-01#2 if it quotes the old wording.
+
+### D-105: MVP is F0, M1 to M4, part of M6 and M7, and a light M9
+Status: proposed   Date: 2026-12-17
+Area: other
+Decision: Proposed for owner confirmation. The first version the household uses with real data is F0, M1, M2, M3, M4, the categories (M6-01) and settings (M6-03) tasks of M6, M7 for the providers with a sample, and from M9 only the security review and a household walk-through. M5, M8, the rest of M6 and the rest of M9 follow in V1, M8 first. Details and the per-milestone reasons: [product/mvp.md](../product/mvp.md).
+Critical question: Q-094 to Q-097 (product open questions): cutover month, day-one providers, parallel run, no charts at first.
+Owner's answer: pending.
+Basis: pending
+Rationale / consequences: Smallest cut that serves the goal (ledger plus charity on real data) and keeps the migration risk (R-004, R-009) off the critical path. If accepted, the architect confirms the task-level slicing (M6-02/04/05 and M9-03..05 behind the gate) in the milestone files. Does not change V1 scope (D-036).
