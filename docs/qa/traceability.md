@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **502** (P0: 278, P1: 167, P2: 52, P3: 5). Levels counted per case (a case may have several): unit 74, integration 303, end-to-end 282, manual 25.
-- Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 22, CHR 43, DASH 34, DATE 30, EXT 4, HIST 23, HOST 5, I18N 7, ID 36, IMP 80, MGT 11, MIG 36, MONEY 6, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 39, SEC 10, SET 9, XC 18.
+- Test cases: **473** (P0: 257, P1: 160, P2: 51, P3: 5). Levels counted per case (a case may have several): unit 59, integration 282, end-to-end 258, manual 25.
+- Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 22, CHR 14, DASH 34, DATE 30, EXT 4, HIST 23, HOST 5, I18N 7, ID 36, IMP 80, MGT 11, MIG 36, MONEY 6, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 39, SEC 10, SET 9, XC 18.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **341**; with at least one case: **335** (98%); with at least one firm case: 328 (96%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -33,7 +33,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-DASH-05#1 | for migrated 2026 data the per-category per-month totals match the legacy sheet as compared by the reconcil... | F | TC-DASH-017, TC-MIG-014 |
 | **FR-DASH-06** | Unclassified indicator | F | TC-DASH-018, TC-DASH-019, TC-RUL-019 |
 | FR-DASH-06#1 | count equals the number of transactions with category "unclassified" in the period. | F | TC-DASH-018, TC-DASH-019, TC-RUL-019 |
-| **FR-DASH-07** | Charity widget | F | TC-CHR-020, TC-CHR-035, TC-CHR-036, TC-DASH-020 |
+| **FR-DASH-07** | Charity widget | F | TC-CHR-020, TC-CHR-035, TC-DASH-020 |
 | FR-DASH-07#1 | with a custom range inside one calendar month, the widget shows that whole month; with a custom range insid... | C | TC-CHR-035 |
 | FR-DASH-07#2 | the widget always displays a visible label naming the period it actually shows, whatever the dashboard peri... | C | TC-CHR-035 |
 | FR-DASH-07#3 | a custom range that spans more than one calendar year is open (Q-043); until it is decided, the widget is s... | C | TC-CHR-035 |
@@ -159,7 +159,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CAT-03#1 | attempts to delete them are refused with a message. | F | TC-CAT-005, TC-CAT-012, TC-NEG-015 |
 | FR-CAT-03#2 | the charity category is identified by a fixed internal marker, not by its name; its label can be renamed bu... | F | TC-CAT-012, TC-CAT-021 |
 | FR-CAT-03#3 | the charity category carries no ma'aser flag and rejects one; a debit cannot be moved into an income-side c... | F | TC-CAT-013, TC-CAT-022 |
-| **FR-CAT-04** | Internal transfers | F | TC-CAT-006, TC-CAT-007, TC-CAT-008, TC-CAT-009, TC-CHR-004, TC-DASH-004, TC-XC-018 |
+| **FR-CAT-04** | Internal transfers | F | TC-CAT-006, TC-CAT-007, TC-CAT-008, TC-CAT-009, TC-CHR-001, TC-DASH-004, TC-XC-018 |
 | FR-CAT-04#1 | for a test set with a card-bill debit and its itemized card transactions, totals count only the itemized tr... | F | TC-CAT-006, TC-CAT-008, TC-DASH-004 |
 | **FR-CAT-05** | Cancel a category with a replacement; delete only if never used | F | TC-APR-021, TC-AUD-013, TC-CAT-010, TC-CAT-011, TC-CAT-012, TC-CAT-015, TC-CAT-017, TC-CAT-018, TC-CAT-020, TC-NEG-019 |
 | FR-CAT-05#1 | cancelling a sub category requires a replacement: an active, non-reserved sub category of the same kind (in... | F | TC-CAT-010, TC-CAT-017 |
@@ -202,8 +202,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-RUL-06#2 | assigning a category from the queue (single or bulk) never asks for a reason (D-039). | F | TC-RUL-021 |
 | **FR-RUL-07** | Create rule from a manual fix | F | TC-RUL-022 |
 | FR-RUL-07#1 | a created rule appears in the rules list at the chosen position. | F | TC-RUL-022 |
-| **FR-RUL-08** | Retroactive correction per transaction | F | TC-CHR-038, TC-DASH-033, TC-MGT-005, TC-RUL-023 |
-| FR-RUL-08#1 | change is saved, marked manual, and reflected in the dashboard and charity figures. | F | TC-CHR-038, TC-DASH-033, TC-RUL-023 |
+| **FR-RUL-08** | Retroactive correction per transaction | F | TC-CHR-030, TC-DASH-033, TC-MGT-005, TC-RUL-023 |
+| FR-RUL-08#1 | change is saved, marked manual, and reflected in the dashboard and charity figures. | F | TC-CHR-030, TC-DASH-033, TC-RUL-023 |
 | **FR-RUL-09** | Re-apply rules to selection | F | TC-MGT-005, TC-RUL-024, TC-RUL-025 |
 | FR-RUL-09#1 | result summary shows how many were changed, unchanged and skipped as manual; no manual transaction changes. | F | TC-RUL-024 |
 | FR-RUL-09#2 | the re-apply summary counts a transaction that is both manual and approved once, as manual; the precedence... | F | TC-RUL-024 |
@@ -219,43 +219,43 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-RUL-030 |
 | FR-RUL-11#8 | clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is au... | F | TC-RUL-031 |
 | FR-RUL-11#9 | clearing the manual mark of an approved transaction is a direct edit (FR-APR-06): it keeps the transaction... | - |  |
-| **FR-CHR-01** | Flag | F | TC-CHR-002, TC-CHR-003, TC-CHR-006, TC-CHR-038 |
-| FR-CHR-01#1 | flag is stored per transaction and set by rule or manually; unflagged transactions never enter the base. | F | TC-CHR-002, TC-CHR-003, TC-CHR-006, TC-CHR-038 |
-| **FR-CHR-02** | Base and ma'aser | F | TC-CHR-001, TC-CHR-004, TC-CHR-005, TC-CHR-006, TC-CHR-024, TC-CHR-027, TC-CHR-028, TC-CHR-034, TC-CHR-036, TC-CHR-039, TC-CHR-040, TC-CHR-042, TC-IMP-048, TC-NEG-006 |
-| FR-CHR-02#1 | with invented data of flagged income 10,000 and flagged expenses 2,000, base = 8,000 and ma'aser due = 800;... | F | TC-CHR-001, TC-CHR-004, TC-CHR-040 |
-| FR-CHR-02#2 | a refund of a flagged expense reduces the flagged expenses deducted from the base (net flagged expenses); w... | F | TC-CHR-005, TC-CHR-006, TC-CHR-028, TC-CHR-040, TC-IMP-048 |
-| FR-CHR-02#3 | a negative base is allowed: when flagged expenses exceed flagged income, the required amount is negative, e... | F | TC-CHR-027, TC-CHR-028, TC-CHR-040, TC-CHR-042 |
-| **FR-CHR-03** | Extra percentage | F | TC-CHR-001, TC-CHR-012, TC-CHR-013, TC-CHR-024, TC-CHR-032, TC-CHR-040, TC-CHR-041, TC-MONEY-003 |
-| FR-CHR-03#1 | with the invented base of 8,000 and extra = 10, extra due = 800 and total required = 1,600 (20% of the base). | F | TC-CHR-001, TC-CHR-040 |
+| **FR-CHR-01** | Flag | F | TC-CHR-001, TC-CHR-030 |
+| FR-CHR-01#1 | flag is stored per transaction and set by rule or manually; unflagged transactions never enter the base. | F | TC-CHR-001, TC-CHR-030 |
+| **FR-CHR-02** | Base and ma'aser | F | TC-CHR-001, TC-CHR-018, TC-CHR-024, TC-CHR-035, TC-CHR-039, TC-IMP-048, TC-NEG-006 |
+| FR-CHR-02#1 | with invented data of flagged income 10,000 and flagged expenses 2,000, base = 8,000 and ma'aser due = 800;... | F | TC-CHR-001, TC-CHR-024 |
+| FR-CHR-02#2 | a refund of a flagged expense reduces the flagged expenses deducted from the base (net flagged expenses); w... | F | TC-CHR-001, TC-CHR-024, TC-IMP-048 |
+| FR-CHR-02#3 | a negative base is allowed: when flagged expenses exceed flagged income, the required amount is negative, e... | F | TC-CHR-001, TC-CHR-018, TC-CHR-024 |
+| **FR-CHR-03** | Extra percentage | F | TC-CHR-001, TC-CHR-012, TC-CHR-024, TC-CHR-032, TC-MONEY-003 |
+| FR-CHR-03#1 | with the invented base of 8,000 and extra = 10, extra due = 800 and total required = 1,600 (20% of the base). | F | TC-CHR-001, TC-CHR-024 |
 | FR-CHR-03#2 | changing the percentage in settings changes extra due and total required; the value applies to all periods... | F | TC-CHR-012, TC-CHR-032 |
-| FR-CHR-03#3 | because changing the percentage recalculates every period, the system shows a preview of the effect on past... | F | TC-CHR-012, TC-CHR-013 |
-| FR-CHR-03#4 | with the invented base 100.03 and extra = 10, ma'aser due = 10.003, extra due = 10.003 and total required =... | F | TC-CHR-041, TC-MONEY-003 |
-| FR-CHR-03#5 | two invented months with base 100.03 each have total required 20.006 each; the combined period has base 200... | F | TC-CHR-041, TC-MONEY-003 |
+| FR-CHR-03#3 | because changing the percentage recalculates every period, the system shows a preview of the effect on past... | F | TC-CHR-012 |
+| FR-CHR-03#4 | with the invented base 100.03 and extra = 10, ma'aser due = 10.003, extra due = 10.003 and total required =... | F | TC-CHR-024, TC-MONEY-003 |
+| FR-CHR-03#5 | two invented months with base 100.03 each have total required 20.006 each; the combined period has base 200... | F | TC-CHR-024, TC-MONEY-003 |
 | FR-CHR-03#6 | the extra percentage accepts at most two decimals (for example 12.34); a value with more decimals is reject... | F | TC-CHR-032 |
-| **FR-CHR-04** | Required, donated, remaining | F | TC-CHR-008, TC-CHR-009, TC-CHR-010, TC-CHR-024, TC-CHR-033, TC-CHR-039, TC-DASH-020 |
-| FR-CHR-04#1 | with invented figures total required 1,600 and donated 300, remaining = 1,300. | F | TC-CHR-008, TC-CHR-033 |
-| FR-CHR-04#2 | when donated exceeds required, remaining is shown as a negative/"overpaid" amount. | F | TC-CHR-009 |
+| **FR-CHR-04** | Required, donated, remaining | F | TC-CHR-007, TC-CHR-010, TC-CHR-020, TC-CHR-024, TC-CHR-039, TC-DASH-020 |
+| FR-CHR-04#1 | with invented figures total required 1,600 and donated 300, remaining = 1,300. | F | TC-CHR-007, TC-CHR-039 |
+| FR-CHR-04#2 | when donated exceeds required, remaining is shown as a negative/"overpaid" amount. | F | TC-CHR-007, TC-CHR-020 |
 | FR-CHR-04#3 | the ma'aser and extra portions, when displayed, sum to the total required; donated is never displayed per p... | F | TC-CHR-010, TC-CHR-024 |
-| **FR-CHR-05** | Donated is computed | F | TC-CAT-021, TC-CHR-007, TC-CHR-029, TC-CHR-030, TC-CHR-031, TC-IMP-048, TC-RUL-023 |
+| **FR-CHR-05** | Donated is computed | F | TC-CAT-021, TC-CHR-007, TC-CHR-021, TC-CHR-030, TC-CHR-031, TC-IMP-048, TC-RUL-023 |
 | FR-CHR-05#1 | reclassifying a transaction into/out of the charity category changes donated accordingly. | F | TC-CHR-030, TC-RUL-023 |
 | FR-CHR-05#2 | with invented donations of 300 and a refund of 100 in the charity category, donated = 200. | F | TC-CHR-007, TC-IMP-048 |
-| **FR-CHR-06** | (withdrawn) Allocation of donations | F | TC-CHR-011 |
-| FR-CHR-06#1 | no screen, calculation or setting allocates donations between ma'aser and extra. | F | TC-CHR-011 |
+| **FR-CHR-06** | (withdrawn) Allocation of donations | F | TC-CHR-021 |
+| FR-CHR-06#1 | no screen, calculation or setting allocates donations between ma'aser and extra. | F | TC-CHR-021 |
 | **FR-CHR-07** | Flags are rule-level | F | TC-RUL-034 |
 | FR-CHR-07#1 | two rules in the same category can have different flags and both are honored. | F | TC-RUL-034 |
-| **FR-CHR-08** | Charity period | F | TC-CHR-014, TC-CHR-015, TC-CHR-016, TC-CHR-025, TC-CHR-035, TC-DATE-017, TC-DATE-026, TC-NEG-020 |
-| FR-CHR-08#1 | required and donated both use the same period. | F | TC-CHR-014 |
+| **FR-CHR-08** | Charity period | F | TC-CHR-010, TC-CHR-015, TC-CHR-020, TC-CHR-035, TC-DATE-017, TC-DATE-026, TC-NEG-020 |
+| FR-CHR-08#1 | required and donated both use the same period. | F | TC-CHR-020 |
 | FR-CHR-08#2 | the year runs 1 January to 31 December. | F | TC-CHR-015 |
-| FR-CHR-08#3 | charity period assignment uses the transaction's original date, never the effective date (FR-DATE-06, D-041). | F | TC-CHR-016, TC-DATE-017, TC-DATE-026 |
-| **FR-CHR-09** | Drill-down | F | TC-CHR-017 |
-| FR-CHR-09#1 | the list totals equal the displayed figures. | F | TC-CHR-017 |
-| **FR-CHR-10** | Cumulative carry-over balance | F | TC-CHR-018, TC-CHR-019, TC-CHR-020, TC-CHR-021, TC-CHR-022, TC-CHR-023, TC-CHR-025, TC-CHR-026, TC-CHR-033, TC-CHR-037, TC-CHR-039, TC-CHR-042, TC-CHR-043, TC-DASH-020, TC-DASH-026, TC-MONEY-004, TC-SET-009 |
-| FR-CHR-10#1 | with invented figures, year A required 1,600 and donated 1,000, and year B required 1,000 and donated 1,000... | F | TC-CHR-018, TC-CHR-025, TC-CHR-033, TC-CHR-037, TC-CHR-042, TC-CHR-043, TC-MONEY-004 |
-| FR-CHR-10#2 | an overpayment in one month reduces the remaining-to-donate of following months and years. | F | TC-CHR-019, TC-CHR-042, TC-CHR-043 |
+| FR-CHR-08#3 | charity period assignment uses the transaction's original date, never the effective date (FR-DATE-06, D-041). | F | TC-CHR-015, TC-DATE-017, TC-DATE-026 |
+| **FR-CHR-09** | Drill-down | F | TC-CHR-020 |
+| FR-CHR-09#1 | the list totals equal the displayed figures. | F | TC-CHR-020 |
+| **FR-CHR-10** | Cumulative carry-over balance | F | TC-CHR-010, TC-CHR-018, TC-CHR-020, TC-CHR-021, TC-CHR-039, TC-DASH-020, TC-DASH-026, TC-MONEY-004, TC-SET-009 |
+| FR-CHR-10#1 | with invented figures, year A required 1,600 and donated 1,000, and year B required 1,000 and donated 1,000... | F | TC-CHR-010, TC-CHR-018, TC-CHR-039, TC-MONEY-004 |
+| FR-CHR-10#2 | an overpayment in one month reduces the remaining-to-donate of following months and years. | F | TC-CHR-018 |
 | FR-CHR-10#3 | the dashboard shows both the period figures and the running balance carried in from before the period. | F | TC-CHR-020, TC-DASH-020 |
-| FR-CHR-10#4 | the carried balance is derived from the ledger (no manual balance edits), except for an optional manual ope... | F | TC-CHR-021, TC-CHR-023 |
-| FR-CHR-10#5 | setting an opening charity balance changes the running balance of every later period by exactly that amount. | F | TC-CHR-022, TC-SET-009 |
-| FR-CHR-10#6 | the first tracked period is the month of the earliest transaction in the ledger (D-073). | F | TC-CHR-043 |
+| FR-CHR-10#4 | the carried balance is derived from the ledger (no manual balance edits), except for an optional manual ope... | F | TC-CHR-021 |
+| FR-CHR-10#5 | setting an opening charity balance changes the running balance of every later period by exactly that amount. | F | TC-CHR-018, TC-SET-009 |
+| FR-CHR-10#6 | the first tracked period is the month of the earliest transaction in the ledger (D-073). | F | TC-CHR-018 |
 | **FR-MGT-01** | Categories | F | TC-CAT-002, TC-MGT-001 |
 | FR-MGT-01#1 | changes take effect in the dashboard without a restart or redeploy. | F | TC-CAT-002, TC-MGT-001 |
 | **FR-MGT-02** | Rules | F | TC-MGT-002, TC-RUL-007, TC-RUL-035 |
@@ -314,8 +314,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-SET-03#1 | dates display per locale; amounts are displayed with as many decimals as needed, at least 2 and at most 6 (... | F | TC-I18N-004, TC-I18N-006, TC-MONEY-005, TC-SET-004 |
 | **FR-SET-04** | Mixed-direction text | F | TC-I18N-004, TC-NEG-003, TC-SET-005 |
 | FR-SET-04#1 | sample mixed descriptions render with correct order. | F | TC-I18N-004, TC-NEG-003, TC-SET-005 |
-| **FR-SET-06** | Optional opening balances | F | TC-CHR-022, TC-CHR-023, TC-IMP-071, TC-MGT-008, TC-MGT-009, TC-NEG-021, TC-SET-006, TC-SET-007, TC-SET-009 |
-| FR-SET-06#1 | the opening balances cover both per-account balances and the opening charity balance; all default to zero a... | F | TC-CHR-022, TC-CHR-023, TC-NEG-021, TC-SET-006 |
+| **FR-SET-06** | Optional opening balances | F | TC-CHR-018, TC-IMP-071, TC-MGT-008, TC-MGT-009, TC-NEG-021, TC-SET-006, TC-SET-007, TC-SET-009 |
+| FR-SET-06#1 | the opening balances cover both per-account balances and the opening charity balance; all default to zero a... | F | TC-CHR-018, TC-NEG-021, TC-SET-006 |
 | FR-SET-06#2 | with no setting, every account's opening balance is zero and nothing in V1 depends on it. | F | TC-SET-006 |
 | FR-SET-06#3 | an opening balance can be set and edited per bank account and per card and persists. | F | TC-IMP-071, TC-MGT-008, TC-MGT-009, TC-SET-006 |
 | FR-SET-06#4 | opening balances never alter income/expense totals, category totals or the charity base. | F | TC-SET-007 |
@@ -346,8 +346,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-DATE-05** | Month-by-category matrix and legacy reconciliation under each basis | F | TC-DATE-015, TC-DATE-016, TC-MIG-007 |
 | FR-DATE-05#1 | with basis = effective, a transaction with an override appears in the matrix column of its effective month. | F | TC-DATE-015 |
 | FR-DATE-05#2 | the reconciliation report gives the same result whatever the user's current date-basis selection and ignore... | F | TC-DATE-016, TC-MIG-007 |
-| **FR-DATE-06** | Charity uses the original date | F | TC-CHR-016, TC-DATE-017 |
-| FR-DATE-06#1 | a transaction dated 31 December with an effective date in January counts in the December/year-end charity p... | F | TC-CHR-016, TC-DATE-017 |
+| **FR-DATE-06** | Charity uses the original date | F | TC-CHR-015, TC-DATE-017 |
+| FR-DATE-06#1 | a transaction dated 31 December with an effective date in January counts in the December/year-end charity p... | F | TC-CHR-015, TC-DATE-017 |
 | **FR-DATE-07** | Traceability | F | TC-AUD-002, TC-DATE-005, TC-DATE-018, TC-DATE-024, TC-DATE-028 |
 | FR-DATE-07#1 | the previous effective date is visible after a change. | F | TC-DATE-018 |
 | FR-DATE-07#2 | the reason given when the effective date was set or changed is stored with the audit entry and visible afte... | F | TC-DATE-005, TC-DATE-018, TC-DATE-024 |
@@ -389,9 +389,9 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-APR-08** | Import and undo | F | TC-APR-018, TC-APR-019, TC-HIST-006, TC-HIST-008, TC-HIST-021, TC-IMP-024 |
 | FR-APR-08#1 | a re-import never changes the approval state of an existing transaction. | F | TC-APR-018, TC-IMP-024 |
 | FR-APR-08#2 | undo removes approved rows only after explicit confirmation. | F | TC-APR-019, TC-HIST-006, TC-HIST-008, TC-HIST-021 |
-| **FR-APR-09** | Settings that change past figures | F | TC-APR-020, TC-CHR-012, TC-CHR-013 |
+| **FR-APR-09** | Settings that change past figures | F | TC-APR-020, TC-CHR-012 |
 | FR-APR-09#1 | the preview shows, per affected period, the required amount before and after. | F | TC-APR-020, TC-CHR-012 |
-| FR-APR-09#2 | cancelling leaves the percentage unchanged. | F | TC-APR-020, TC-CHR-013 |
+| FR-APR-09#2 | cancelling leaves the percentage unchanged. | F | TC-APR-020, TC-CHR-012 |
 | **FR-XC-01** | Every displayed field is filterable and sortable | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-007, TC-DASH-011, TC-DASH-013, TC-HIST-005, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-004, TC-XC-006, TC-XC-007, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014, TC-XC-015, TC-XC-016, TC-XC-017 |
 | FR-XC-01#1 | for every displayed column, the user can sort ascending and descending and set a filter suitable to its typ... | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-007, TC-HIST-005, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014 |
 | FR-XC-01#2 | filters on several fields combine with AND, and clearing them restores the full list. | F | TC-AUD-010, TC-DASH-013, TC-XC-004, TC-XC-015 |
@@ -424,11 +424,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-SEC-03#3 | after processing, the only file-derived data kept is the import-history metadata of FR-IMP-10 (which includ... | F | TC-IMP-055, TC-IMP-070, TC-MGT-011 |
 | **NFR-PERF-01** | Performance | F | TC-PERF-001, TC-PERF-002, TC-PERF-003, TC-PERF-004 |
 | NFR-PERF-01#1 | measured on a representative dataset. | F | TC-PERF-001, TC-PERF-002 |
-| **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-040, TC-CHR-041, TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-001, TC-MONEY-002, TC-MONEY-003, TC-MONEY-004, TC-MONEY-005, TC-MONEY-006, TC-SET-004 |
+| **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-024, TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-001, TC-MONEY-002, TC-MONEY-003, TC-MONEY-004, TC-MONEY-005, TC-MONEY-006, TC-SET-004 |
 | NFR-MONEY-01#1 | all money values are stored and calculated with exact decimal arithmetic; no binary floating point is used... | F | TC-MONEY-001 |
 | NFR-MONEY-01#2 | amounts read from provider files are taken exactly as written (no rounding on import). | F | TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-002 |
-| NFR-MONEY-01#3 | the invented examples of FR-CHR-03 (base 100.03 gives ma'aser 10.003, extra 10.003, total required 20.006;... | F | TC-CHR-040, TC-CHR-041, TC-MONEY-003 |
-| NFR-MONEY-01#4 | ma'aser portion + extra portion equals the total required exactly, and the running balance of FR-CHR-10 is... | F | TC-CHR-040, TC-MONEY-004 |
+| NFR-MONEY-01#3 | the invented examples of FR-CHR-03 (base 100.03 gives ma'aser 10.003, extra 10.003, total required 20.006;... | F | TC-CHR-024, TC-MONEY-003 |
+| NFR-MONEY-01#4 | ma'aser portion + extra portion equals the total required exactly, and the running balance of FR-CHR-10 is... | F | TC-CHR-024, TC-MONEY-004 |
 | NFR-MONEY-01#5 | the display convention is as many decimals as needed (minimum 2, maximum 6, no trailing zeros beyond 2); tr... | F | TC-MONEY-005, TC-SET-004 |
 | NFR-MONEY-01#6 | an amount in a provider file with more than two decimals is rejected as unparseable with the reason `amount... | F | TC-IMP-065, TC-IMP-074, TC-IMP-077, TC-MONEY-006 |
 | **NFR-BAK-01** | Backup and recovery | F | TC-BAK-001, TC-BAK-002, TC-BAK-003, TC-BAK-004, TC-BAK-005, TC-BAK-006, TC-HIST-022, TC-HOST-001 |
@@ -511,10 +511,10 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 
 | BR | Mapped requirements | Cases that cite the BR directly | Coverage via mapped requirements |
 |---|---|---|---|
-| BR-01 | FR-CHR-01 | TC-CHR-003 | 4 cases; firm |
-| BR-02 | FR-CHR-02, FR-CHR-03 | TC-CHR-001, TC-SET-008 | 19 cases; firm |
-| BR-03 | FR-CHR-05 | TC-CHR-007, TC-CHR-029, TC-CHR-031 | 7 cases; firm |
-| BR-04 | FR-CHR-07 | TC-CHR-002, TC-RUL-034 | 1 cases; firm |
+| BR-01 | FR-CHR-01 | TC-CHR-001 | 2 cases; firm |
+| BR-02 | FR-CHR-02, FR-CHR-03 | TC-CHR-001, TC-SET-008 | 10 cases; firm |
+| BR-03 | FR-CHR-05 | TC-CHR-007, TC-CHR-021, TC-CHR-031 | 7 cases; firm |
+| BR-04 | FR-CHR-07 | TC-CHR-001, TC-RUL-034 | 1 cases; firm |
 | BR-05 | FR-RUL-01, FR-RUL-02 | TC-RUL-001, TC-RUL-005, TC-RUL-036 | 16 cases; firm |
 | BR-06 | FR-RUL-04 | TC-RUL-010 | 7 cases; firm |
 | BR-07 | FR-RUL-05 |  | 8 cases; firm |
@@ -524,16 +524,16 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-11 | FR-IMP-03 | TC-IMP-008, TC-IMP-009 | 28 cases; firm |
 | BR-12 | FR-MIG-01, FR-MIG-02 | TC-MIG-017, TC-MIG-020 | 20 cases; firm |
 | BR-13 | FR-MGT-01, FR-MGT-02, FR-MIG-03 |  | 9 cases; firm |
-| BR-14 | FR-CHR-03 |  | 8 cases; firm |
+| BR-14 | FR-CHR-03 |  | 5 cases; firm |
 | BR-15 | FR-IMP-06, FR-IMP-07 |  | 20 cases; firm |
-| BR-16 | FR-CHR-04 |  | 7 cases; firm |
-| BR-17 | FR-CHR-08, FR-CHR-10 |  | 24 cases; firm |
-| BR-18 | FR-CAT-04 | TC-CAT-009, TC-CHR-004, TC-DASH-004 | 7 cases; firm |
-| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-005, TC-DASH-003, TC-IMP-040 | 58 cases; firm |
+| BR-16 | FR-CHR-04 |  | 6 cases; firm |
+| BR-17 | FR-CHR-08, FR-CHR-10 |  | 14 cases; firm |
+| BR-18 | FR-CAT-04 | TC-CAT-009, TC-CHR-001, TC-DASH-004 | 7 cases; firm |
+| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-003, TC-IMP-040 | 51 cases; firm |
 | BR-20 | FR-IMP-11 |  | 15 cases; firm |
 | BR-21 | FR-IMP-12 |  | 53 cases; firm |
 | BR-22 | FR-IMP-13 |  | 20 cases; firm |
-| BR-23 | FR-SET-06 |  | 9 cases; firm |
+| BR-23 | FR-SET-06 |  | 8 cases; firm |
 | BR-24 | FR-IMP-14 | TC-IMP-040 | 12 cases; firm |
 | BR-25 | FR-DATE-01, FR-DATE-03, FR-DATE-04 |  | 30 cases; firm |
 | BR-26 | FR-APR-03, FR-APR-04 | TC-APR-009 | 15 cases; firm |
