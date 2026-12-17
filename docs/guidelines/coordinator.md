@@ -1,6 +1,6 @@
 # Coordinator guidelines
 Status: accepted
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: product owner (household finance)
 
 Role and working-style guide for the **coordinator** session in cflow: how it works with sub agents and sub sessions, and how it keeps its own context small and relevant. Every section gives do / don't rules with a short reason.
@@ -59,9 +59,9 @@ A single session holding product definition, architecture, QA, UX and design tem
 2. Every open question is in the open-questions file of its owning role (`Q-NNN`) with a recommended default and what it blocks; every risk is in [../risks.md](../risks.md) (`R-NNN`). No question lives only in the conversation.
 3. `docs/README.md` (the index) is current: status and date for every changed document.
 4. `scripts/check-docs-sensitive.sh` prints `ok` and `scripts/check-english-only.py` is clean (or the owner decided on each finding); everything is committed and pushed.
-5. For the owner: a short opening prompt for the new session: "Read `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/README.md`, `decisions/log.md`, the four `open-questions.md` files and `risks.md`."
+5. For the owner: a short opening prompt for the new session: "Read `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/coordination/status.md`, `docs/README.md`, `decisions/log.md`, the four `open-questions.md` files and `risks.md`."
 
-Session state (active sub-sessions, their branches and PRs) is deliberately not recorded for now.
+6. [../coordination/status.md](../coordination/status.md) is current (section 4.8): every task has its status, role/session, branch or PR and next step.
 
 ### 4.5 Completion notifications only at milestones
 Every notification from a finishing sub-session wakes the coordinator with its whole context (for example 340k tokens).
@@ -79,6 +79,15 @@ After the owner chooses between options (for example a UX template), selection, 
 Several PRs with notes such as "merge after ..." generate extra conversations.
 - **Do:** when work is opened as dependent PRs, write the merge order once, in the coordinator's reply that announces them (a numbered list of PRs), and keep it current when it changes.
 - **Don't:** leave the order as a note inside each PR only.
+
+### 4.8 Status file: where the coordinator stands
+A new session or a compaction must continue from the same point without losing which task is where and who holds it. The state lives in one short file: [../coordination/status.md](../coordination/status.md).
+- **Do:** only the coordinator edits it, so it stays one consistent picture. Sub-sessions never write to it; they report (section 4.1) and the coordinator records the result.
+- **Do:** one row per task, a few words each: task, role/session (who holds it), branch or PR, status, next step. Statuses: `planned`, `in progress`, `waiting for owner`, `blocked`, `in review` (PR open), `done`.
+- **Do:** update it at each change: a sub-session or sub-agent is started, finishes or gets stuck; a PR opens, merges or changes order; the owner decides something. Update the date line, then commit and push it together with the related work (or on its own, small).
+- **Do:** keep it short: move finished rows to the `Done` table, keep the last ~10 there and delete older ones (history is in git, the PRs and the decision log). Record the merge order of dependent PRs in its own section (see 4.7).
+- **Do:** at the start of a session or after compaction, read this file first, then check only the live items (`list_sessions` with `children: true`, PR list) instead of reading transcripts (4.2).
+- **Don't:** put questions, decisions or details here. Questions stay with their owning role (section 5), decisions in `decisions/log.md`; the status file only points to them by ID. No names of people, no secrets, no real data.
 
 ## 5. Questions live with their owners; the coordinator holds none
 
@@ -131,3 +140,4 @@ When a task was handed to a sub session:
 - 2026-12-16: Section 5 rewritten for the decentralized questions model: per-role open-questions files, coordinator holds none and reports "Waiting for you" per file, no archive, no blanket default; handoff checklist and section 7 updated.
 - 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.
 - 2026-12-17: Handoff checklist and sub-session prompt template: English-only check added (D-087).
+- 2026-12-17: Added 4.8 (coordinator status file `docs/coordination/status.md`, edited only by the coordinator); handoff checklist step 6 and opening prompt now include it; removed the "session state is not recorded" line.

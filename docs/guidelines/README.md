@@ -7,7 +7,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 
 | Doc | Role / topic | Status | Last updated |
 |-----|--------------|--------|--------------|
-| [coordinator.md](coordinator.md) | coordinator: sub agent vs sub session, clean context, handoff, prompt template | accepted | 2026-12-16 |
+| [coordinator.md](coordinator.md) | coordinator: sub agent vs sub session, clean context, handoff, status file, prompt template | accepted | 2026-12-17 |
 | [all-roles.md](all-roles.md) | Shared rules for every sub-session: question budget, reporting, no waiting, quality bar | draft | 2026-12-16 |
 | [architect.md](architect.md) | software architect: what it decides vs asks, ADR discipline, testability | draft | 2026-12-16 |
 | [qa.md](qa.md) | QA lead: PRD testability review, test cases, impact selection, data | draft | 2026-12-16 |
@@ -37,3 +37,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-16: Added journal-keeper.md (Journal Keeper role).
 - 2026-12-17: Added english-only.md (English-only rule with an enforced check, D-087); pr-owner-brief.md: PR brief in English.
 - 2026-12-17: pr-owner-brief.md: critical topics (AUTH, RULES, HARNESS) with a CI check.
+- 2026-12-17: coordinator.md: status file for task/session tracking (4.8).
