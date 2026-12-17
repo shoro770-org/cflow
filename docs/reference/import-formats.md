@@ -66,8 +66,10 @@ No real Cal sample structure exists yet. The Cal template is built only after a 
 3. Foreign-currency rows: which amount is the ledger amount (assumed: the shekel charge amount).
 4. Overlap between two exports: whether voucher numbers and rows are identical in both (decides Isracard `identity`).
 5. CSV encoding and delimiter.
-6. The legacy sheet's rows for the same transactions (ADR 0013 adoption, migration-spec section 9).
+6. Zero amounts: how a zero appears (for example `0.00` in a signed column, or in the debit or credit column) and which direction the file shows for it. A zero row is stored (D-088); the direction rule is in ADR 0017 stage 3.
+7. The legacy sheet's rows for the same transactions (ADR 0013 adoption, migration-spec section 9).
 Trimmed examples of installment and credit rows can be sent whenever convenient; nothing is blocked on them (the first real import shows the facts and the template can be edited, FR-IMP-04).
 
 ## Changelog
 - 2026-12-16: Created (architect) from the Isracard and Max sample files; structure only.
+- 2026-12-17: Zero amounts added to the items still to be verified (D-088).

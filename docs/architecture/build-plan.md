@@ -60,6 +60,7 @@ Parallel work is possible where dependencies allow (marked P).
 | M3-06 | Re-apply rules with preview, skip manual and approved, summary | M3-02, M3-07 | FR-RUL-09/10, FR-APR-03 |
 | M3-07 | Approval: approve/unapprove single, selection, period, batch; bulk confirmation; DB guard trigger; "include approved" explicit path with before/after preview | M3-04 | FR-APR-01..08 |
 | M3-08 | Rule-order preview and rule list UI (drag order, search) | M3-02 | FR-RUL-03, FR-MGT-02 |
+| M3-09 | History view of audited changes and restore of a single previous value (a restore is a new audited change that follows the same checks, for example an approved row cannot be restored into unclassified) | M3-04, F-05 | FR-HIS-01/02, D-077 |
 
 ## M4 Charity
 
@@ -134,3 +135,4 @@ M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 - 2026-12-15: Initial draft (architect).
 - 2026-12-16: Owner feedback round 1: F-09 test impact tooling, F-10 exact money, free-first F-07/F-08, Google sign-in F-04, category cancel/replace tasks, installment task M5-06, adoption task M8-06.
 - 2026-12-16: D-060/D-061: no staging copy, no custom domain; F-07 reworded, F-11 production-like CI job added.
+- 2026-12-17: Added M3-09 (history view and restore of a previous value, D-077).

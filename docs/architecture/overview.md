@@ -48,7 +48,7 @@ Claude session. Development and CI use a synthetic seed.
 1. User picks provider (and account), uploads .xlsx/.csv. The server reads it in memory, validates type and size, parses in a worker, drops the bytes.
 2. Template mapping turns rows into parsed rows; bad rows are listed with row number and reason.
 3. IDs are computed (ADR 0013): normalized description, content key, occurrence numbers.
-4. Parsed rows wait in memory (15 minutes) and the user sees the preview: new, duplicate, unparseable, identical-row groups, warnings. Cancel or timeout discards everything.
+4. Parsed rows wait in memory (15 minutes) and the user sees the preview: new, duplicate, unparseable, identical-row groups, warnings, and an informational "zero amount" line (zero-amount rows are stored like any row and change no total, D-088). Cancel or timeout discards everything.
 5. On confirm, one database transaction under a per-provider lock: insert only new rows, classify only those rows, derive type/refund, create the batch record (file name, date range, export time, first/last row, counts, report) and audit entries. Duplicates are never touched.
 6. Undo removes a whole batch after the row-level warning (manually changed and approved rows listed), keeps the batch as `undone` with reason, who and when.
 
@@ -103,3 +103,4 @@ Local, CI (including a production-like job with a migration rehearsal) and produ
 ## Changelog
 - 2026-12-15: Initial draft (architect).
 - 2026-12-16: Owner feedback round 1: free-first hosting and backups, Google sign-in recommendation, exact arithmetic, derived parent and category cancel with replacement, installments and purchase date, test impact selection (ADRs 0002, 0004, 0008, 0013, 0015, 0018, 0019, 0020).
+- 2026-12-17: Import preview mentions the informational zero-amount line (D-088).
