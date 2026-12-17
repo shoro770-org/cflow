@@ -17,7 +17,8 @@
     "openid-client": "^6.9.1",
     "pino": "^9.14.0",
     "postgres": "^3.4.11",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@cflow/contracts": "workspace:*"
   },
   "devDependencies": {
     "jose": "^6.3.1",

@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
 import type { AllowListLogger } from "../logging/index.js";
+import { run, type Policy } from "../command/index.js";
 import { resolveIdentity } from "./allow-list.js";
 import { Limiter } from "./limiter.js";
 import { OidcFlow, type OidcTransaction } from "./oidc.js";
@@ -26,6 +27,7 @@ export interface AuthOptions {
   sql: Sql;
   logger: AllowListLogger;
   now: () => Date;
+  policy: Policy;
   // Called on a generic failure body: keeps the error format owned by the HTTP layer.
   fail: (reply: FastifyReply, status: number, code: string, requestId: string) => FastifyReply;
 }
@@ -44,7 +46,8 @@ function needsSession(url: string): boolean {
 }
 
 export async function registerAuth(app: FastifyInstance, options: AuthOptions): Promise<void> {
-  const { config, sql, logger, now, fail } = options;
+  const { config, sql, logger, now, policy, fail } = options;
+  const deps = { sql, policy, now };
   const secure = config.secure;
   const sessionCookie = secure ? "__Host-session" : "session";
   const limiter = new Limiter();
@@ -151,7 +154,10 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
       if (blocked > 0) return tooMany(reply, request, blocked);
       return reply.redirect("/login?error=not_allowed", 303);
     }
-    const session = await createSession(sql, resolution.userId, now());
+    const session = await run(deps, { userId: resolution.userId }, "auth.sign_in", async (tx) => ({
+      result: await createSession(tx, resolution.userId, now()),
+      audit: [{ entityType: "user", entityId: resolution.userId }],
+    }));
     reply.setCookie(sessionCookie, session.token, {
       httpOnly: true,
       secure,
@@ -172,11 +178,15 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
     };
   });
 
-  app.post("/api/auth/logout", async (request, reply) => {
-    if (request.session === null) return fail(reply, 401, "unauthenticated", request.id);
+  app.post("/api/auth/logout", { config: { action: "auth.sign_out" } }, async (request, reply) => {
+    const session = request.session;
+    if (session === null) return fail(reply, 401, "unauthenticated", request.id);
     const refused = enforceCsrf(request, reply);
     if (refused !== undefined) return refused;
-    await revokeSession(sql, request.session.sessionId, now());
+    await run(deps, { userId: session.userId }, "auth.sign_out", async (tx) => ({
+      result: await revokeSession(tx, session.sessionId, now()),
+      audit: [{ entityType: "session", entityId: session.sessionId }],
+    }));
     reply.clearCookie(sessionCookie, { path: "/" });
     return reply.status(204).send();
   });

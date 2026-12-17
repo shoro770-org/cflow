@@ -120,6 +120,9 @@ Category and period totals (grouped by the parent of the rolled-up category), mo
 ### Users and sessions (F-04)
 `app_user(id, email, google_sub, display_name, role, active, created_at)`: the allow-list; `google_sub` is the identity key (set on first sign-in, unique), `email` is unique case-insensitively and only pre-registers a row; `role` is `member` in V1; no password or password-hash column exists. `auth_session(id, user_id, token_hash, csrf_token, created_at, last_seen_at, absolute_expires_at, last_signin_at, revoked_at)`: server-side sessions, the token itself is never stored (SHA-256 hash only); idle limit 8 hours and absolute limit 30 days (ADR 0022). Migration `0001_auth.sql`.
 
+### Audit trail (F-05)
+`audit_entry(id, occurred_at, actor_user_id, action, entity_type, entity_id, changes, reason, operation_id, details)` as in ADR 0009: written by the command layer in the same transaction as the change, `entity_id` is plain text (no foreign key), `action` is a name of the catalog in `packages/contracts`. Append-only: triggers refuse UPDATE, DELETE and TRUNCATE whatever role the application uses. Migration `0002_audit.sql`.
+
 ### Migration bookkeeping (F-02)
 `schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
 
@@ -136,3 +139,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-17: History-only provider `amex` (D-083); whole-word and credit-order wording settled (D-081, D-074); 12-month effective-date invariant (D-078).
 - 2026-12-17: Migration bookkeeping table `schema_migrations` (builder, F-02).
 - 2026-12-17: `app_user` and `auth_session` tables (builder, F-04).
+- 2026-12-17: `audit_entry` table with append-only triggers (builder, F-05).

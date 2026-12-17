@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import type { Tx } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 
 // ADR 0022 option B (D-069): 8 hours idle, 30 days absolute, Google re-confirmation within 15 minutes.
@@ -16,7 +17,8 @@ export interface SessionInfo {
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export async function createSession(sql: Sql, userId: string, now: Date) {
+export async function createSession(db: Sql | Tx, userId: string, now: Date) {
+  const sql = db as Sql;
   const token = randomBytes(32).toString("base64url");
   const csrfToken = randomBytes(32).toString("base64url");
   await sql`
@@ -54,7 +56,8 @@ export async function findSession(sql: Sql, token: string, now: Date): Promise<S
   };
 }
 
-export async function revokeSession(sql: Sql, sessionId: string, now: Date) {
+export async function revokeSession(db: Sql | Tx, sessionId: string, now: Date) {
+  const sql = db as Sql;
   await sql`UPDATE auth_session SET revoked_at = ${now} WHERE id = ${sessionId} AND revoked_at IS NULL`;
 }
 
