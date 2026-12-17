@@ -860,3 +860,12 @@ Critical question: Q-090: milestone slice files or a classic epics-and-stories b
 Owner's answer: OK to the recommended default (2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: Keeps one source per fact (PRD, build plan, traceability). The stories are written by the next phase, not by the architect.
+
+### D-103: Hebrew allowed in test cases and test data
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: The English-only rule (D-087) has one more exempt group: test cases and test data, `docs/qa/test-cases/**`, `docs/qa/fixtures/**`, `docs/qa/test-data.md`, `e2e/fixtures/**`, `packages/**/test/fixtures/**`, `apps/**/test/fixtures/**` (in `scripts/english-only.config`). Hebrew there must be invented or generic strings (app and merchant names, import description text), never real transactions, names or account data. Prose, code comments, commit messages and PR text stay English; the allowlist and the `hebrew-approved` label stay owner-controlled.
+Critical question: Hebrew in test cases and test data?
+Owner's answer: Allowed, because real tests compare Israeli text such as the payment app name in Hebrew letters and bank and card descriptions as they appear in imports.
+Basis: owner, explicit
+Rationale / consequences: Path-based exemption chosen over marker comments (simplest, no per-line bypass; a new path needs an owner decision and a HARNESS PR). Test code files are not exempt, so Hebrew in a code comment still fails. Adds to D-087.
