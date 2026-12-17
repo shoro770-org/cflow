@@ -16,9 +16,10 @@ Expect: file-level error naming the missing/duplicated mapped column (never the 
 Pri: P2 | Level: E+I | Req: FR-IMP-08#1, FR-SET-04#1 | Data: a row with a 4,000-character description, emoji, a right-to-left override control character, a zero-width space, a NUL byte, a tab, a newline inside quotes  
 Expect: the row is stored (control characters removed per the documented normalization, or the row reported unparseable with a reason); the table layout does not break; the long text is truncated for display with the full text available; the ID is stable across two imports.
 
-**TC-NEG-004** Zero-amount row  
-Pri: P2 | Level: U+E | Req: FR-IMP-08#1 | Data: a Cal-style row with 0.00 [BLOCKED: QR-31]  
-Expect: documented behavior (stored as a zero expense, or reported as unparseable "zero amount"); in either case it does not change totals, and a re-import of the same file is consistent.
+**TC-NEG-004** Zero-amount row is stored and noted, not an error (D-088)  
+Pri: P2 | Level: U+E | Req: FR-IMP-08#1, FR-IMP-08#7, FR-IMP-15#4, D-088 | Data: imp-cal-a plus one generated Cal-style row "Zero Kiosk Nu" 0.00 (invented)  
+Steps: import the file; read the preview and the import summary; open the ledger; read the dashboard and charity totals before and after; re-import the same file.  
+Expect: the zero row is stored as an ordinary expense with amount 0.00, shown in the ledger, classified by the usual rules and counted as an added row; the preview and the summary show an informational "zero amount" line naming the number of such rows, not an error or an unparseable row; no total, balance or charity figure changes; the re-import reports it as a duplicate like any other row.
 
 **TC-NEG-005** Negative number in a debit column; sign-only and parenthesized amounts  
 Pri: P2 | Level: U | Req: FR-IMP-03#1 [QR-12] | Data: "-50.00" in Debit; "(50.00)"; "50.00-"; "+50.00"; "--5"  
@@ -63,7 +64,7 @@ Pri: P3 | Level: U+E | Req: FR-RUL-03 | Data: a 500-character keyword; 1,000 rul
 Expect: accepted or rejected with a documented limit; with about 300 rules (the migrated volume) classification of 2,000 rows completes within the import bound (TC-PERF-002); reorder of a 1,000-rule list stays correct and atomic.
 
 **TC-NEG-015** Direct requests that bypass the UI  
-Pri: P0 | Level: I | Req: FR-APR-01#3, FR-APR-03#3, FR-CAT-03#1, FR-DATE-01#2, FR-IMP-13#2 | Data: DS-APR, DS-CORE  
+Pri: P0 | Level: I | Req: FR-APR-01#3, FR-APR-03#3, FR-CAT-03#1, FR-DATE-01#2, FR-IMP-08#6, FR-IMP-13#2 | Data: DS-APR, DS-CORE  
 Steps: send directly to the server: approve an unclassified row; change an approved row's category without the explicit option; delete a reserved category; change an original date; confirm an undo without the confirmation; set a negative amount; set a rule with an empty keyword; create a sub category without a parent.  
 Expect: every request is refused by the server with a clear error and no data change; the rules live in the server, not only in the UI.
 
@@ -85,5 +86,10 @@ Pri: P1 | Level: I | Req: FR-CAT-05#9, FR-RUL-03 | Data: DS-CORE, ds-rules
 Expect: deleting a category that has been used (transactions, rules, or as a replacement) is refused and cancellation is offered; deleting a rule that classified existing rows leaves those rows unchanged (their category is data, not a live link) and their classification source still shows the provenance.
 
 **TC-NEG-020** Clock and time-zone edges  
-Pri: P2 | Level: I | Req: FR-CHR-08, FR-DASH-02 | Data: controllable clock set to 2026-12-31 23:59 and 2027-01-01 00:01 in different time zones  
+Pri: P2 | Level: I | Req: FR-CHR-08, FR-DASH-02, FR-DATE-01#7 | Data: controllable clock set to 2026-12-31 23:59 and 2027-01-01 00:01 in different time zones  
 Expect: dates of transactions are calendar dates and do not shift with the viewer's time zone; "current year" default switches by the documented time zone at the year turn; audit timestamps are in an unambiguous zone and displayed consistently.
+
+**TC-NEG-021** Value limits are enforced by the server  
+Pri: P1 | Level: U+I | Req: FR-IMP-08#7, FR-IMP-08#6, FR-SET-06#1, D-054, D-080 | Data: validation rules of the design (limits M for the opening balance and amount maximum as documented there)  
+Steps: submit directly to the server: an import row of 0.00 (stored with a note, TC-NEG-004); an opening balance of the documented maximum, one cent above it, and a negative figure; an extra percentage of -1, 0, 10, 10.5, 10.55 and 10.555; an edit of the amount, description, direction, original date and ID of a stored transaction.  
+Expect: the opening balance at the maximum is accepted, above it or negative is refused with a message (a direction is chosen separately for the opening charity balance, TC-SET-009); the extra percentage accepts 0, 10, 10.5 and 10.55 (non-negative, at most two decimals) and refuses -1 and 10.555 with a message, leaving the stored value unchanged; the five immutable fields of a stored transaction are refused on every route (TC-DATE-003); each refusal changes nothing and writes no audit entry.

@@ -38,8 +38,8 @@ Pri: P0 | Level: I | Req: FR-MGT-06 | Data: DS-APR
 Expect: via the management page: rule edit/delete/reorder, category rename/re-parent/delete-with-reassign, template edits, extra percentage change, language and direction never change any approved transaction's category, parent or flag; only the explicit "include approved" option does (TC-APR-010).
 
 **TC-MGT-008** Accounts list and opening balances table  
-Pri: P2 | Level: E | Req: FR-SET-06#3, FR-XC-01#1 | Data: DS-CORE accounts  
-Expect: the accounts (bank accounts and cards) exist for every account/card seen in imports; each shows provider, label, opening balance (default 0.00); the table is filterable and sortable on every field. [accounts as an entity: QR-24]
+Pri: P2 | Level: E | Req: FR-SET-06#3, FR-XC-01#1, FR-MGT-07 | Data: DS-CORE accounts  
+Expect: the accounts (bank accounts and cards) exist for every account/card seen in imports; each shows provider, label, opening balance (default 0.00); the table is filterable and sortable on every field. Accounts are managed items (D-079): TC-MGT-009 to TC-MGT-011.
 
 ## Settings, language, direction
 
@@ -113,3 +113,20 @@ Expect: the dashboard, ledger and import preview render without layout breaks in
 Pri: P1 | Level: E | Req: FR-SET-06#5, FR-CHR-10#5 | Data: DS-CHR-CARRY  
 Steps: enter 250.00 with "still owed"; enter 250.00 with "overpaid"; try -250.00.  
 Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-022); "overpaid" lowers every running balance by 250.00 (carried in to 2026 = 350.00, closing 350.00); a negative number is refused; the sign convention of FR-CHR-10 (positive = still owed) is shown on the screen.
+
+## Round 4 (D-079)
+
+**TC-MGT-009** An account is created from the first import that carries a new identifier, after the user confirms the mapping  
+Pri: P1 | Level: I+E | Req: FR-MGT-07#1, FR-SET-06#3, D-079 | Data: imp-cal-a (card CARD-A, unknown), imp-isracard-real (last four 0001, unknown), then imp-cal-b  
+Steps: upload imp-cal-a; read the preview; cancel in one run; in another confirm the mapping with the nickname "Cal main"; open the accounts list; import imp-cal-a's overlap file with the same identifier; import imp-cal-b with a different identifier.  
+Expect: the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route.
+
+**TC-MGT-010** The nickname can be changed; accounts are not merged  
+Pri: P2 | Level: I+E | Req: FR-MGT-07#2, D-079, NFR-AUD-01#4 | Data: the two accounts of TC-MGT-009  
+Steps: rename "Cal main" to "Cal family"; set the account inactive and active again; look for any way to merge the two accounts (UI, direct request).  
+Expect: the new nickname shows on every screen that shows the account (ledger, filters, history, accounts list) and old transactions keep pointing to the same account; each change is audited with previous and new value; no merge control or endpoint exists in V1, and a request to merge is refused.
+
+**TC-MGT-011** Account and card numbers are never displayed, in full or in part  
+Pri: P0 | Level: E+I | Req: FR-MGT-07#3, FR-IMP-03#6, NFR-SEC-03#3, D-079 | Data: imp-isracard-real (card ending 0001, holder-name canary), imp-max-real (two cards), canary procedure of test-data.md section 6  
+Steps: import both and open every screen and list that can show an account (accounts list, ledger rows, filters and their value lists, import preview, import history with the first and last transaction, audit and history views, error messages, settings, the opening-balance table, the print or full-copy view); search each screen's text and its accessible names for the last four digits and for any digit run of four or more.  
+Expect: only the nickname is shown, never the number, the last four digits or any part of it, on any screen or in any message; the identifier used for mapping is kept only as the stored account reference (TC-IMP-070) and never returned to the browser for display; the filter value list shows nicknames.

@@ -1,7 +1,7 @@
 # Acceptance plan: milestones M1-M9 and the V1 acceptance run
 
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: QA lead
 
 For each milestone: entry checks, the tests that gate it (case ids from `test-cases/` and `id-algorithm-test-vectors.md`), exit criteria, and what is deliberately deferred. The final section describes the V1 acceptance run, including the migration reconciliation against the legacy sheet. The milestone outline is PRD section 8; the Architect's task sequencing is `architecture/build-plan.md` (Phase F, M1-M9) and this plan adds the gates to it.
@@ -54,14 +54,15 @@ Exit extra: the generated column-registry test lists every column of every M1 vi
 
 ### M2 Import one provider (recommended: Cal)
 
-Entry: QR-06 (which date), QR-09 (concurrency), QR-12 (file rules), QR-13 (normalization), QR-18 (undo gaps), QR-33 decided or waived; a trimmed synthetic copy of the real Cal layout exists (or the invented layout is accepted as a stand-in and recorded).
+Entry: QR-06 (which date), QR-09 (concurrency), QR-33 decided or waived (file rules, normalization and the undo warning are decided: D-073, D-075); a trimmed synthetic copy of the real Cal layout exists (or the invented layout is accepted as a stand-in and recorded).
 
 | Area | Cases |
 |---|---|
 | Card dates, installments, precision (first card provider) | TC-IMP-059 to TC-IMP-065 (TC-IMP-066 to TC-IMP-076 at M7 for Isracard and Max) |
 | Upload, template, preview | TC-IMP-001, 002, 003, 004, 005, 006, 007 (Cal), 009 (Cal), 010, 011 (if the layout has a preamble), 014, 015, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 057, 058 (template edit, if M6 is not needed) |
-| Dedupe and identity | TC-IMP-016, 017, 018, 019, 020, 021 (the duplicate-untouched parts that exist), 023, 024 (part); TC-ID-001 to TC-ID-010, 013 to 019, 021 to 025, 027 to 035; TC-ID-020 |
-| History and undo | TC-HIST-001 to TC-HIST-005, 007 to 014, 016 to 020, 022; TC-HIST-006 and 021 (the approved list is added at M3) |
+| Dedupe and identity | TC-IMP-016, 017, 018, 019, 020, 021 (the duplicate-untouched parts that exist), 023, 024 (part); TC-ID-001 to TC-ID-010, 013 to 019, 021 to 025, 027 to 036; TC-ID-020 |
+| History and undo | TC-HIST-001 to TC-HIST-005, 007 to 014, 016 to 020, 022, 023; TC-HIST-006 and 021 (the approved list is added at M3) |
+| File handling (D-073) | TC-IMP-078 (per provider: M7), TC-IMP-079, 080, 081; TC-IMP-015 and TC-IMP-053 carry the encoding and 15-minute rules |
 | No retention | TC-IMP-050 to TC-IMP-056, TC-AUD-005, TC-SEC-004, TC-SEC-005, TC-SEC-009, TC-SEC-010 (full) |
 | Negative | TC-NEG-001, 002, 003, 005, 006, 007, 009, 010, 011, 018, 020 |
 | Performance | TC-PERF-002 |
@@ -71,14 +72,14 @@ Exit extra: the file-residue and log scans (canary procedure) are green; a 2,000
 
 ### M3 Classification and approval (FR-RUL, FR-APR)
 
-Entry: QR-03 residual (OQ-10, which list first), QR-19 (bit/paybox), QR-20 (rule semantics), QR-32 (approval invariants) decided or waived; QR-15 (audit scope) decided.
+Entry: QR-03 residual (OQ-10, which list first) decided or waived; the rule and approval semantics are decided (D-074, D-081, D-082) and the audit scope is decided (D-077).
 
 | Area | Cases |
 |---|---|
-| Rules | TC-RUL-001 to TC-RUL-036 (TC-RUL-012/013/014 follow the QR-19 decision) |
+| Rules | TC-RUL-001 to TC-RUL-039 (TC-RUL-038 is exercised at M8 with the migration) |
 | Classification on import | TC-IMP-021 to TC-IMP-027 (full), TC-IMP-040, TC-IMP-043 to TC-IMP-048 (card credits; bank credits at M7), TC-ID-019 |
-| Approval | TC-APR-001 to TC-APR-007, 009 to 015, 016, 018, 019, 022, 023; TC-HIST-006, TC-HIST-021 (approved rows listed); TC-DASH-018 (link), TC-DASH-019, TC-DASH-033 |
-| Audit | TC-AUD-001, 002, 003, 006, 007, 008 |
+| Approval | TC-APR-001 to TC-APR-007, 009 to 015, 016, 018, 019, 022, 023, 026; TC-HIST-006, TC-HIST-021 (approved rows listed); TC-DASH-018 (link), TC-DASH-019, TC-DASH-033 |
+| Audit and history | TC-AUD-001, 002, 003, 006, 007, 008, 009, 010, 011, 012 (TC-AUD-013 at M6 with category cancel; TC-AUD-014 is completed progressively as each audited kind lands, D-086) |
 | Negative | TC-NEG-012, 013, 015, 016, 019 |
 
 Exit extra: TC-APR-009 (no automatic process changes an approved row; property run on 5,000 rows with 30% approved) passes, including the direct-request bypass of TC-NEG-015.
@@ -89,7 +90,7 @@ Entry: QR-07 (negative base), QR-10 (widget scope), QR-11 (charity category) dec
 
 | Area | Cases |
 |---|---|
-| Calculation | TC-CHR-001 to TC-CHR-011, 014 to 031, 033, 034, 036 to 042, TC-MONEY-001 to TC-MONEY-006 (TC-CHR-012/013 gate at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
+| Calculation | TC-CHR-001 to TC-CHR-011, 014 to 031, 033, 034, 036 to 043, TC-CAT-021, TC-CAT-022, TC-MONEY-001 to TC-MONEY-006 (TC-CHR-012/013 gate at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
 | Widget | TC-DASH-020, TC-CHR-035 (after QR-10) |
 | Performance | TC-PERF-004 |
 | Cross-check | SQL aggregates equal the domain functions on DS-CORE and DS-LV1 (TC-CHR-026) |
@@ -102,7 +103,7 @@ Entry: QR-23 (date validity, session), QR-10, QR-28 (chart accessibility) decide
 
 | Area | Cases |
 |---|---|
-| Effective date and installments | TC-DATE-001 to TC-DATE-028, TC-APR-025 |
+| Effective date and installments | TC-DATE-001 to TC-DATE-030, TC-APR-025 |
 | Date basis in views | TC-DASH-021, 022, 023, TC-XC-008, TC-APR-024 |
 | Charts | TC-DASH-024, 025, 026, 027, 028; TC-I18N-003 |
 | Cash flow | TC-DASH-029, TC-DASH-030 |
@@ -116,7 +117,7 @@ Entry: QR-24 (accounts), QR-28, QR-31 decided or waived.
 
 | Area | Cases |
 |---|---|
-| Management | TC-MGT-001 to TC-MGT-008 |
+| Management | TC-MGT-001 to TC-MGT-011; TC-NEG-021 |
 | Categories (UI) | TC-CAT-003, 004, 010 to 012, 015, 017 to 020; TC-APR-008, TC-APR-021 |
 | Settings and language | TC-SET-001 to TC-SET-008, TC-I18N-001 to TC-I18N-006 |
 | Extra percentage | TC-CHR-012, 013, 022, 023, 032; TC-SET-009; TC-APR-020 |
@@ -135,12 +136,12 @@ Exit per provider: all of the above pass; the provider is listed as "accepted" i
 
 ### M8 Migration of 2026 (FR-MIG)
 
-Entry: QR-05, QR-08, QR-26 decided; the owner knows how the sheet stores refunds and the date column (OQ-4); the in-app admin upload exists (no real data through builder sessions).
+Entry: the migration details are decided (D-080 to D-085: in-app upload, replacement of the legacy payment-app rules, dropped-provider rows as history, sheet totals including unclassified rows and, for now, internal transfers, the owner-run compatibility check); the owner knows how the sheet stores refunds and the date column (OQ-4); the in-app admin upload exists (no real data through builder sessions).
 
 | Area | Cases |
 |---|---|
-| Migration | TC-MIG-001 to TC-MIG-016, 018 to 032 |
-| Dependent | TC-DASH-017, TC-ID-011, TC-DATE-016, TC-APR-017, TC-DASH-016 against DS-LEGACY |
+| Migration | TC-MIG-001 to TC-MIG-016, 018 to 036 (TC-MIG-036 is a document and process check) |
+| Dependent | TC-RUL-038, TC-DASH-017, TC-ID-011, TC-DATE-016, TC-APR-017, TC-DASH-016 against DS-LEGACY |
 | Owner run | TC-MIG-017 (section 5 below) |
 
 Exit: synthetic reconciliation reports zero differences; planted differences are detected exactly; the owner's real run is complete (section 5) or scheduled with a date; if some provider samples are missing, TC-MIG-011/TC-ID-011 are re-run for them when their templates land.
@@ -149,7 +150,7 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 
 | Area | Cases |
 |---|---|
-| Security | TC-SEC-001 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-003, TC-AI-003, TC-EXT-004; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
+| Security | TC-SEC-001 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-EXT-004; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
 | Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
 | Backup | TC-BAK-001 to TC-BAK-004 (full restore drill, timed) |
 | Platform | TC-PLAT-001 to TC-PLAT-004, TC-I18N-007 on every supported browser (current and previous major versions) |
@@ -160,7 +161,7 @@ Exit: section 6 sign-off.
 ### Scope notes from the owner's decisions of 2026-12-16 (D-066 to D-068, D-071)
 
 - Cases for concurrent imports, stale previews and concurrent edits (TC-IMP-039, TC-NEG-010 to TC-NEG-012, TC-APR-022, TC-ID-025) are not V1 acceptance gates (D-066); they run as exploratory or engineering checks and never block a milestone.
-- Security cases beyond NFR-SEC-01..03 and NFR-AUTH-01 (TC-SEC-006 to TC-SEC-008, and the throttling, transport and session parameters of ADR 0022) are design guidance, not gates (D-067, D-069).
+- Security cases beyond NFR-SEC-01..03 and NFR-AUTH-01 (TC-SEC-006 to TC-SEC-008) are engineering checks, not gates (D-067). The session lifetime, the re-confirmation for sensitive actions, HTTPS with HSTS and the throttling of ADR 0022 became acceptance criteria NFR-AUTH-01#4 to #6 (D-069) and are tested by TC-AUTH-004 to TC-AUTH-006.
 - No recovery-point or recovery-time numbers are tested (D-068); the restore drill still gates real data.
 - Amex is not a provider (D-071): its fixture became `imp-cal-b.csv`, a second Cal card.
 - Real-structure cases for Isracard and Max (TC-IMP-066 to TC-IMP-076) belong to M7 for those two providers; Cal remains the recommended first provider (M2), and its real sample structure is not yet in `reference/import-formats.md`.
@@ -236,3 +237,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-16: Open-item references now point to the per-role open-questions files (decentralized questions model).
 - 2026-12-16: Gates extended for round 2 (MONEY, HOST, AUTH, installments, adoption, category cancellation).
 - 2026-12-16: Staging replaced by the production-like CI job and the owner acceptance checklist (D-060, ADR 0014).
+- 2026-12-17: Synced with PRD D-072 to D-085: cases for the 49 uncovered criteria, legacy payment-app replacement (D-082), dropped-provider rows (D-083), sheet totals (D-084), owner-run compatibility check (D-085), whole-word switch (D-081); milestone tables extended.

@@ -73,8 +73,8 @@ Pri: P0 | Level: I | Req: FR-IMP-12#1, R-007 | Data: imp-ident-1 (one coffee row
 Expect: after ident-1: 1 coffee, 1 Alpha Market. After ident-2: added = 1 coffee (the second) + 1 Beta Fuel = 2; duplicates = 1 (the first coffee, with its original ID and untouched record); ledger: 2 coffee rows. The first coffee row's classification and notes set by the user between the two imports are intact.
 
 **TC-ID-010** Normalization variants give the same ID  
-Pri: P0 | Level: U+I | Req: FR-IMP-12#1, FR-IMP-12#3 | Data: imp-variants-cal vs imp-cal-a line 2; the Architect's vectors V02, V08, V09, V10  
-Expect: "  ALPHA   market " with amount "420.5" on 05/03/2026 CARD-A is the same transaction as "Alpha Market" 420.50 (duplicate when imported after imp-cal-a). Hebrew with vowel points equals the plain word; typographic quotes/dashes equal plain ones; invisible direction marks and no-break spaces are ignored. Two descriptions that differ in a real character ("Alpha Market" vs "Alpha Markets") are different transactions. [PROPOSED: QR-13 for the contract; the Architect's ADR 0013 defines it, the owner confirms that two real transactions differing only by case/spacing may merge]
+Pri: P0 | Level: U+I | Req: FR-IMP-12#1, FR-IMP-12#3, FR-IMP-12#11 | Data: imp-variants-cal vs imp-cal-a line 2; the Architect's vectors V02, V08, V09, V10  
+Expect: "  ALPHA   market " with amount "420.5" on 05/03/2026 CARD-A is the same transaction as "Alpha Market" 420.50 (duplicate when imported after imp-cal-a). Hebrew with vowel points equals the plain word; typographic quotes/dashes equal plain ones; invisible direction marks and no-break spaces are ignored. Two descriptions that differ in a real character ("Alpha Market" vs "Alpha Markets") are different transactions. The procedure is fixed by ADR 0013 and D-073; TC-ID-036 tests each step on its own.
 
 **TC-ID-011** Migrated rows and later imports share IDs  
 Pri: P0 | Level: I | Req: FR-MIG-04#1, FR-IMP-12#1, FR-IMP-12#9, FR-MIG-04#2 | Data: DS-LEGACY, imp-legacy-overlap-cal  
@@ -189,3 +189,8 @@ Expect: never share an ID; each can be classified, noted and approved independen
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
+
+**TC-ID-036** One normalization procedure serves the ID, the search and the rule matching  
+Pri: P0 | Level: U+I | Req: FR-IMP-12#11, FR-IMP-12#3, FR-RUL-02, D-073 | Data: unit inputs, one per step: "ＡＬＰＨＡ market" (full-width letters, NFKC), "Alpha\u200f market" and "Alpha\u202b market\u202c" (direction and invisible marks), a Hebrew word with vowel points (U+05D0 U+05B8 ... , invented), "Alpha \u201cMarket\u201d \u2013 2" against "Alpha \"Market\" - 2" (typographic quotes and dashes), "  Alpha \t\u00a0 market  " (whitespace runs, trim), "ALPHA MARKET" (lower-casing); the same descriptions as imported rows, as search text and as a rule keyword  
+Steps: normalize each input and compare with the plain form "alpha market"; import the variants after the plain row; search the ledger with a variant; add a rule whose keyword is a variant and classify the plain description.  
+Expect: each step on its own gives the plain normalized text; every variant has the same ID as the plain row and is reported as a duplicate; the search finds the plain row from any variant; the rule matches the plain description (and the other way round); the normalization is one function with a fixed version (ADR 0013, frozen with the ID version): the unit test calls the same function from the ID builder, the search and the rule matcher; two descriptions that differ in a real character ("Alpha Market" vs "Alpha Markets") stay different.
