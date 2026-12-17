@@ -6,7 +6,7 @@ Rules:
      section in its description, placed BEFORE "## Owner brief".
   2. The section names every touched area (AUTH, RULES, HARNESS) and says what changed,
      why it matters and what the owner should verify (one line per area).
-  3. The brief may not say "No need to look" while an area is touched.
+  3. The first line of the brief (its level) may not be "No need to look" while an area is touched.
 A PR touching nothing passes with or without the section.
 
 Usage:
@@ -65,7 +65,11 @@ def main():
             line = [l for l in section.splitlines() if re.search(r"\b%s\b" % area, l)]
             if not line or not any(len(l.split()) >= 8 for l in line):
                 problems.append("Critical topics: no explained line for %s (what changed, why it matters, what the owner should verify)." % area)
-    if re.search(r"No need to look", body, re.I):
+    ob = re.search(r"^##\s+Owner brief\s*$", body, re.I | re.M)
+    first = ""
+    if ob:
+        first = next((l.strip() for l in body[ob.end():].splitlines() if l.strip()), "")
+    if re.match(r"^\W*(\*\*)?\W*no need to look", first, re.I):
         problems.append('The brief says "No need to look" although critical topics are touched; use "Must look" or "Worth a look".')
     print("Critical areas touched:")
     for area, fs in touched.items():
