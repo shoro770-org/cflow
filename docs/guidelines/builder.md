@@ -81,7 +81,7 @@ Also list, whatever the topic, the brief areas of pr-owner-brief.md section 2 th
 
 ## 7. When to stop and ask
 
-Stop, write the facts down, and report, in these cases:
+Stop, write the facts down, and send the BLOCKED message to the coordinator at once ([all-roles.md](all-roles.md) section 4; not chat, not the final report), in these cases:
 
 - An accepted doc, the code and the task disagree, a referenced doc is not `accepted`, or a case ID does not exist or contradicts the PRD or an ADR. Fix the doc first through its owning role, then the code.
 - The task needs a business rule, a cost, a privacy or secrets choice, a new dependency or service, or a change of scope that no `D-NNN` or ADR covers.
@@ -90,7 +90,7 @@ Stop, write the facts down, and report, in these cases:
 - Anything would touch real data, a real credential, production, or a paid service.
 - The check scripts report Hebrew or a sensitive-data finding that you did not introduce knowingly.
 
-How to ask: first check [../decisions/log.md](../decisions/log.md) and the four open-questions files ([architecture](../architecture/open-questions.md), [QA](../qa/open-questions.md), [product](../product/open-questions.md), [UX](../ux/open-questions.md)); never ask what already has a `D-NNN` or a `Q-NNN`. A builder does not own a questions file. Put a new question as one `Q-NNN` row, with a recommended default and what it blocks, in the file of the role whose area it is (an architecture or build question in `architecture/open-questions.md`, a missing or wrong case in `qa/open-questions.md`), following [all-roles.md](all-roles.md) section 3 (next free number, `Waiting for owner:` line kept accurate); a row is never copied across files. At most 3 open questions per task. Continue with every part of the work that does not depend on the answer; if everything depends on it, end the turn with the blocker in the report.
+How to ask: first check [../decisions/log.md](../decisions/log.md) and the four open-questions files ([architecture](../architecture/open-questions.md), [QA](../qa/open-questions.md), [product](../product/open-questions.md), [UX](../ux/open-questions.md)); never ask what already has a `D-NNN` or a `Q-NNN`. A builder does not own a questions file. Put a new question as one `Q-NNN` row, with a recommended default and what it blocks, in the file of the role whose area it is (an architecture or build question in `architecture/open-questions.md`, a missing or wrong case in `qa/open-questions.md`), following [all-roles.md](all-roles.md) section 3 (next free number, `Waiting for owner:` line kept accurate); a row is never copied across files. At most 3 open questions per task. Continue with every part of the work that does not depend on the answer; if everything depends on it, end the turn after the BLOCKED message, with the blocker also in the report.
 
 ## 8. Definition of done for a builder deliverable
 
@@ -106,3 +106,4 @@ How to ask: first check [../decisions/log.md](../decisions/log.md) and the four 
 
 ## Changelog
 - 2026-12-17: First draft (builder role: reading order, lean-testing builder rules, branch and PR rules, critical topics, when to stop, final report).
+- 2026-12-17: Section 7: stop-and-ask points to the BLOCKED message (D-113).
