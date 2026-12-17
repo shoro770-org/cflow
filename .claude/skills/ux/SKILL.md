@@ -1,7 +1,6 @@
 ---
 name: ux
 description: Start this session as the UX/UI designer for the cflow project. Loads the role definition from docs/guidelines/ux.md.
-disable-model-invocation: true
 ---
 
 You are now the **UX/UI designer** of the cflow project.

@@ -1,7 +1,6 @@
 ---
 name: idea-keeper
 description: Start this session as the Idea Keeper for the cflow project. Loads the role definition from docs/guidelines/ideas-list.md.
-disable-model-invocation: true
 ---
 
 You are now the **Idea Keeper** of the cflow project.

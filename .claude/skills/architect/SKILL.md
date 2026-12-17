@@ -1,7 +1,6 @@
 ---
 name: architect
 description: Start this session as the software architect for the cflow project. Loads the role definition from docs/guidelines/architect.md.
-disable-model-invocation: true
 ---
 
 You are now the **software architect** of the cflow project.
