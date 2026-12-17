@@ -207,6 +207,7 @@ To try another direction only the token values change; names, roles, spacing sca
 Both need a fresh chart-palette validation and a contrast pass before use.
 
 ## Changelog
+- 2026-12-17: Owner accepted the defaults for traits, side navigation, comfortable density, self-hosted font family and the first component set (D-091).
 - 2026-12-17: Owner chose direction A, Calm Paper (D-090); sections 1 and 9 keep B and C as history, a fourth option D was compared in style-direction-review.md. Status stays draft until the open style questions (Q-UX-18..Q-UX-22) are answered.
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

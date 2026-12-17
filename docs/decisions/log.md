@@ -753,3 +753,12 @@ Critical question: Q-UX-01 (which visual style: A, B, C or D).
 Owner's answer: "I definitively choose style A, Calm Paper" (chat, 2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: UX applies A to the remaining screens and writes requirements per this choice. Q-UX-18 (borrowing traits from another direction), Q-UX-19 (navigation shape), Q-UX-20 (density), Q-UX-21 (fonts) and Q-UX-22 stay open; A's defaults are the recommendations on those rows. The mockups of B-D stay in `ux/style-directions/` as reference.
+
+### D-091: Style round defaults: traits, navigation, density, fonts, first component set
+Status: accepted   Date: 2026-12-17
+Area: ux
+Decision: (1) Direction A is the single base; borrowing traits from other directions is allowed up to two, each named explicitly and recorded when used (none named yet). (2) Navigation is the labeled side bar with the live "To classify" badge. (3) Default table density is comfortable (44 px rows) with a dense option (32 px). (4) One open-licensed Hebrew-capable font family is self-hosted, with no third-party font server; the stack in `ux/visual-direction.md` section 3 is the contract, and architecture confirms the packaging. (5) The first set of eight components and screens in `ux/style-direction-review.md` section 1 is confirmed.
+Critical question: Q-UX-18, Q-UX-19, Q-UX-20, Q-UX-21, Q-UX-22.
+Owner's answer: "All recommended defaults" (chat, 2026-12-17). Interpretation: the recommended default of each of the five rows.
+Basis: owner, explicit
+Rationale / consequences: Follows D-090. UX applies these to the remaining screens; architecture to record the font packaging (self-hosting) in the relevant ADR or the overview.

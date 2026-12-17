@@ -4,17 +4,12 @@ Status: draft
 Date: 2026-12-16
 Owner: UX designer
 
-Waiting for owner: 11
+Waiting for owner: 6
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
-| Q-UX-18 | May the chosen direction (A, D-090) borrow up to two traits from another direction? | Yes: A as the base plus at most two named traits. | UX screen specs | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
-| Q-UX-19 | Navigation shape: labeled side bar, top bar or icon rail? | Labeled side bar (as in A). | UX screen specs | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
-| Q-UX-20 | Default table density: comfortable or dense? | Comfortable with a dense option. | UX screen specs | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
-| Q-UX-21 | Fonts: self-hosted open-licensed family or system fonts only? | Self-host one open-licensed family (architecture confirms packaging). | UX tokens, build | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
-| Q-UX-22 | Is the first set of 8 components and screens right? | Yes. | Style mockups | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
 | Q-UX-02 | Approve automatically while classifying? | yes, on by default with the switch, and the toast says "סווג ואושר" so it is never hidden. | UX screen specs | [Q-UX-02](#q-ux-02) | |
 | Q-UX-03 | The ma'aser flag when classifying by hand? | "same as last time", clearly displayed. If mistakes show up in the charity figures, switch to forcing a choice. | UX screen specs | [Q-UX-03](#q-ux-03) | |
 | Q-UX-04 | "Undo the last change" button? | yes. It removes most of the fear of touching approved data. | -; depends on Q-048 (product/open-questions.md) | [Q-UX-04](#q-ux-04) | |
@@ -87,6 +82,7 @@ UX finding P-13 "Flags" wording (FR-MGT-04, owner brief)
 UX question Q-UX-14 is the same question and is folded into this row. Brief lists "flags" in settings; the PRD has one flag (ma'aser). Options: only ma'aser in V1 (the Settings section explains it and links to the rules that use it, as designed), or a list of flags you can manage (more design needed). UX recommendation: only ma'aser in V1; design the list when a second flag is needed.
 
 ## Changelog
+- 2026-12-17: Q-UX-18..Q-UX-22 answered by the owner (all recommended defaults, D-091) and removed.
 - 2026-12-17: Q-UX-01 answered by the owner (direction A Calm Paper, D-090) and removed.
 - 2026-12-17: Q-UX-17 answered by the owner (Hebrew allowed in mockups, D-089) and removed.
 - 2026-12-17: Visual-direction round: Q-UX-01 reshaped to four directions (new D, no recommendation), Q-UX-17..Q-UX-22 added, answered in style-direction-review.md (style-directions/ mockups).
