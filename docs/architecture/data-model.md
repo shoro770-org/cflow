@@ -23,7 +23,7 @@ setting (key/value)
 ## 2. Entities
 
 ### provider
-Fixed set in V1, data so more can be added. `code` (PK: `discount`, `poalim_agudat`, `cal`, `isracard`, `max`, `amex`), `name_he`, `kind` (`bank` | `card`).
+Fixed set in V1, data so more can be added. `code` (PK: `discount`, `poalim_agudat`, `cal`, `isracard`, `max`), `name_he`, `kind` (`bank` | `card`). Amex is not a provider (D-071).
 
 ### account (a bank account or a card of the household)
 `id`, `key` (UNIQUE, IMMUTABLE opaque code such as `card-a`; used inside transaction IDs; never derived from a real number), `provider_code` FK, `display_name`, `source_identifiers` (text[]: what the provider's files show for this account, recommended last 4 digits), `opening_balance_minor` (default 0, FR-SET-06), `active`.

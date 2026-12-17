@@ -1,0 +1,122 @@
+# English-only check for pull requests. Rules and how to resolve a finding: docs/guidelines/english-only.md
+# Make it mandatory: Settings > Branches > branch protection rule for main > "Require status checks to pass"
+# > select "English-only check".
+name: English-only check
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: english-only-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  APPROVAL_LABEL: hebrew-approved
+
+jobs:
+  check:
+    name: English-only check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Make sure the approval label exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/labels" -f name="$APPROVAL_LABEL" -f color=fbca04 \
+            -f description="Owner approved the Hebrew text in this PR" >/dev/null 2>&1 || true
+
+      - name: Read the previous report and the owner's approval
+        id: prev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          json=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | contains("<!-- english-only-check"))] | last // {}')
+          echo "comment_id=$(jq -r '.id // empty' <<<"$json")" >> "$GITHUB_OUTPUT"
+          echo "fp=$(jq -r '.body // empty' <<<"$json" | grep -o 'fp=[0-9a-f]*' | head -1 | cut -d= -f2 || true)" >> "$GITHUB_OUTPUT"
+
+          approved=false; ignored=false
+          if gh api "repos/$REPO/issues/$PR/labels?per_page=100" --jq '.[].name' | grep -qx "$APPROVAL_LABEL"; then
+            actor=$(gh api --paginate "repos/$REPO/issues/$PR/events?per_page=100" \
+              | jq -rs --arg l "$APPROVAL_LABEL" '[.[][] | select(.event=="labeled" and .label.name==$l)] | last | "\(.actor.login) \(.actor.type)"')
+            if [ "${actor,,}" = "${OWNER,,} user" ]; then approved=true; else ignored=true; fi
+          fi
+          echo "approved=$approved" >> "$GITHUB_OUTPUT"
+          echo "ignored=$ignored" >> "$GITHUB_OUTPUT"
+
+      - name: Check for Hebrew
+        id: check
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          APPROVED: ${{ steps.prev.outputs.approved }}
+          PREV_FP: ${{ steps.prev.outputs.fp }}
+        run: |
+          printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr-title.txt"
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body.txt"
+          printf '%s\n' "$HEAD_REF" > "$RUNNER_TEMP/branch-name.txt"
+          args=(--base "origin/$BASE_REF" --commits
+            --text "PR title=$RUNNER_TEMP/pr-title.txt"
+            --text "PR description=$RUNNER_TEMP/pr-body.txt"
+            --text "Branch name=$RUNNER_TEMP/branch-name.txt"
+            --report "$RUNNER_TEMP/report.md" --outputs "$GITHUB_OUTPUT")
+          if [ "$APPROVED" = true ]; then args+=(--approved --previous-fp "$PREV_FP"); fi
+          python3 scripts/check-english-only.py "${args[@]}" || true
+
+      - name: Remove a label that no longer applies
+        if: steps.check.outputs.status == 'stale' || steps.prev.outputs.ignored == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/$APPROVAL_LABEL" >/dev/null || true
+
+      - name: Report on the pull request
+        if: steps.check.outputs.status != '' && (steps.check.outputs.status != 'clean' || steps.prev.outputs.comment_id != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          COMMENT_ID: ${{ steps.prev.outputs.comment_id }}
+          STATUS: ${{ steps.check.outputs.status }}
+          IGNORED: ${{ steps.prev.outputs.ignored }}
+        run: |
+          body="$RUNNER_TEMP/comment.md"
+          cp "$RUNNER_TEMP/report.md" "$body"
+          if [ "$IGNORED" = true ]; then
+            printf '\n> The `%s` label was ignored and removed: only the repository owner may add it.\n' "$APPROVAL_LABEL" >> "$body"
+          fi
+          if [ "$STATUS" = findings ] || [ "$STATUS" = stale ]; then
+            cat >> "$body" <<EOF
+
+          **What to do.** Translate the text to English (the default). If a Hebrew term is legitimate and recurring,
+          ask the owner to add it to \`docs/reference/hebrew-allowlist.txt\`. To allow exactly this Hebrew in this PR,
+          the **owner** adds the \`$APPROVAL_LABEL\` label; any new Hebrew pushed afterwards cancels the approval.
+          Sessions never add the label themselves. Details: \`docs/guidelines/english-only.md\`.
+          EOF
+          fi
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$COMMENT_ID" -F body=@"$body" >/dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$body" >/dev/null
+          fi
+
+      - name: Fail when Hebrew needs a decision
+        if: steps.check.outputs.status != 'clean' && steps.check.outputs.status != 'approved'
+        run: |
+          echo "Hebrew needs the owner's decision (status: '${{ steps.check.outputs.status }}'). See the report on the PR."
+          exit 1

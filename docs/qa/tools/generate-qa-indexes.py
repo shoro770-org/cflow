@@ -15,9 +15,7 @@ for ln in t:
     if m:
         cur=m.group(1); reqs[cur]={'title':ln[:110],'acs':[]}; order.append(cur); continue
     if cur and re.match(r'\s+- AC',ln):
-        # PRD layout quirk: the decision table and the row ACs of FR-IMP-14 sit after FR-IMP-15
-        tgt='FR-IMP-14' if (cur=='FR-IMP-15' and ('AC (row' in ln or 'provisional treatment ends' in ln)) else cur
-        reqs[tgt]['acs'].append(re.sub(r'^\s+- ','',ln))
+        reqs[cur]['acs'].append(re.sub(r'^\s+- ','',ln))
 files=sorted(glob.glob(base+'test-cases/*.md'))+[base+'id-algorithm-test-vectors.md']
 cases={}
 for f in files:
