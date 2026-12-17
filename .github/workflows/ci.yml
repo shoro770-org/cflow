@@ -45,6 +45,29 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm run build
+      - run: pnpm run check:test-tags
+
+  e2e:
+    name: End-to-end (Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @cflow/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @cflow/e2e run e2e
+      - name: Keep screenshots of failures for 3 days
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e/test-results
+          retention-days: 3
 
   e2e:
     name: End-to-end (Chrome)

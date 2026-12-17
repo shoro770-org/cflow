@@ -1,0 +1,68 @@
+# FULL run (ADR 0020 section 4): everything, Chrome only. Starts when the pull request is marked ready for review
+# or gets the label `ready-for-owner`. GitHub Free private repositories cannot enforce required checks, so
+# "merge only when FULL is green" is a procedural rule for the owner and the coordinator.
+name: FULL
+
+on:
+  pull_request:
+    types: [ready_for_review, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: full-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  full:
+    name: FULL
+    if: github.event.action == 'ready_for_review' || github.event.label.name == 'ready-for-owner'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cflow
+          POSTGRES_PASSWORD: cflow
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cflow" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://cflow:cflow@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run build
+      - run: pnpm run check:test-tags
+      - run: pnpm --filter @cflow/e2e exec playwright install --with-deps chromium
+        if: hashFiles('e2e/package.json') != ''
+      - run: pnpm --filter @cflow/e2e run e2e
+        if: hashFiles('e2e/package.json') != ''
+      - name: Report the result on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          RESULT: ${{ job.status }}
+        run: |
+          printf '<!-- full-comment -->\n### FULL run\n\nResult: **%s** (run %s). FULL must be green before the owner merges.\n' \
+            "$RESULT" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/full.md"
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | contains("<!-- full-comment -->"))] | last | .id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/full.md" > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/full.md" > /dev/null
+          fi

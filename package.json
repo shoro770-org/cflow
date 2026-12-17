@@ -11,13 +11,16 @@
     "lint": "eslint . && pnpm run check:logical-css && pnpm run check:money",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "pnpm -r run typecheck",
+    "typecheck": "pnpm -r run typecheck && pnpm run typecheck:scripts",
     "test": "vitest run",
     "build": "pnpm -r run build",
     "check:logical-css": "node scripts/check-logical-css.mjs",
     "check:secrets": "python3 -I scripts/check-secrets.py",
     "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test && pnpm run build",
-    "check:money": "node scripts/check-money-guard.mjs"
+    "check:money": "node scripts/check-money-guard.mjs",
+    "select-tests": "tsx scripts/select-tests/cli.ts",
+    "check:test-tags": "tsx scripts/select-tests/check-tags.ts",
+    "typecheck:scripts": "tsc -p scripts/tsconfig.json"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
@@ -30,6 +33,7 @@
     "vitest": "^3.2.0",
     "@playwright/test": "1.63.0",
     "@types/jsdom": "^30.0.0",
-    "jsdom": "^26.1.0"
+    "jsdom": "^26.1.0",
+    "tsx": "^4.23.16"
   }
 }
