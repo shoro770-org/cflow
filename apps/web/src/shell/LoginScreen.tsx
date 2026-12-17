@@ -26,7 +26,7 @@ export function LoginScreen({
             aria-label={t("language.switchLabel")}
             onClick={() => onSwitchLanguage(next)}
           >
-            {t("language.switchTo")}
+            {t("language.nativeName", { lng: next })}
           </Button>
         </Stack>
       </Paper>

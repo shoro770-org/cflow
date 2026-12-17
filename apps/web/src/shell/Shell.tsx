@@ -16,7 +16,7 @@ export function Shell({ onSwitchLanguage }: { onSwitchLanguage: (language: Langu
             aria-label={t("language.switchLabel")}
             onClick={() => onSwitchLanguage(next)}
           >
-            {t("language.switchTo")}
+            {t("language.nativeName", { lng: next })}
           </Button>
         </Group>
       </AppShell.Header>

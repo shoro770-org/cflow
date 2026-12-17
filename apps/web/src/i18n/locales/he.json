@@ -11,6 +11,6 @@
     "title": "סקירה",
     "empty": "עדיין אין נתונים. הם יופיעו כאן אחרי הייבוא הראשון."
   },
-  "language": { "switchTo": "English", "switchLabel": "החלפת שפה" },
+  "language": { "nativeName": "עברית", "switchLabel": "החלפת שפה" },
   "error": { "notFound": "הדף לא נמצא." }
 }

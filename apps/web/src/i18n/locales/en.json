@@ -11,6 +11,6 @@
     "title": "Overview",
     "empty": "No data yet. It will appear here after the first import."
   },
-  "language": { "switchTo": "עברית", "switchLabel": "Switch language" },
+  "language": { "nativeName": "English", "switchLabel": "Switch language" },
   "error": { "notFound": "Page not found." }
 }
