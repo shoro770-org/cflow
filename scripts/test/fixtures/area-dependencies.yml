@@ -1,0 +1,10 @@
+risk:
+  money: [DASH, CHR, MONEY]
+  data: [IMP]
+  ux: [XC]
+  perf: [PERF]
+depends:
+  CHR: [DASH, DATE]
+  MONEY: [DASH, CHR, IMP, XC]
+  XC: [DASH, IMP]
+  DASH: [XC, CHR]
