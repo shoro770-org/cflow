@@ -208,8 +208,8 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Risk: The adoption step could pair legacy rows with the wrong provider rows.
 - Status: mitigation-planned
 - Mitigation: Exact amount and date required, loose text match with fixed thresholds only as a proposal, ambiguous groups need per-row choice, side-by-side confirmation, audited rekey (ADR 0013, 0021).
-- Next action: The exact comparison is defined in ADR 0021; the owner accepts its thresholds (Q-076) and QA asserts it in the M8 tests.
-- Depends on question: Q-076
+- Next action: The exact comparison is defined in ADR 0021; the owner accepted its thresholds (D-094); QA asserts it in the M8 tests.
+- Depends on question: -
 - Owner role: architect
 
 ## R-026
@@ -240,3 +240,4 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - 2026-12-16: Created from the risks section of the former central questions file (decentralized model); statuses assigned.
 - 2026-12-16: Merged main's risk changes: R-010 reworded; R-020..R-028 added; R-005, R-014, R-018 next actions updated after D-050, D-052, D-059.
 - 2026-12-17: Architect phase closure: R-004 next action updated after D-084 (no open question); R-025 next action updated after ADR 0021 (depends on Q-076).
+- 2026-12-17: R-025 no longer depends on Q-076 (answered, D-094).
