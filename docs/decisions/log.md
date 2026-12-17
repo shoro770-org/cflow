@@ -735,3 +735,12 @@ Critical question: Proposed defaults were: drop zero-amount rows as unparseable;
 Owner's answer: Keep zero-amount rows; the threshold is 50 (relayed by the coordinator, 2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: FR-IMP-08, FR-IMP-09, NFR-AUTH-01. Architect to align ADR 0022 (500 -> 50). QA to align TC-NEG-004 (stored as a zero row, informational note) and any large-change test. The maximum amount 99,999,999.99 and the negative account opening balance stay as proposed.
+
+### D-089: Hebrew allowed in the style-direction mockups
+Status: accepted   Date: 2026-12-17
+Area: process, ux
+Decision: Hebrew UI sample text is allowed in the static style mockups under `docs/ux/style-directions/**`; that folder is exempt from the English-only check. Everything else stays English only (D-087), including `docs/ux/style-direction-review.md`.
+Critical question: Q-UX-17 (Hebrew sample text in mockups: English placeholders, or Hebrew?).
+Owner's answer: "Allow Hebrew in the mockups" (chat, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Adds one exempt path to `scripts/english-only.config` (a HARNESS change: a PR carrying it needs a Critical topics section). Mockups use invented data only and glossary terms (`reference/glossary.md`); the Hebrew applies to this folder only and does not exempt other `docs/ux/` files. Interpretation: all four directions, not only the chosen one. Supersedes nothing; amends D-087 by one exempt path.

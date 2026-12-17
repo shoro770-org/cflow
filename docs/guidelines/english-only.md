@@ -21,9 +21,10 @@ Hebrew is sometimes the right word (for example ma'aser). The rule therefore doe
 Exempt paths (`scripts/english-only.config`, owner decision D-087):
 
 - `docs/reference/glossary.md`: the term glossary.
+- `docs/ux/style-directions/**`: static style mockups with Hebrew sample UI text and invented data (D-089).
 - Hebrew translation files (`**/locales/he.*`, `**/locales/he/**`; provisional until the i18n layout is chosen). **Translation keys are always English**; only the values are Hebrew. Texts are managed as key + translation so they can be translated later.
 
-There are no other exempt paths. Adding one is an owner decision and goes in the decision log.
+There are no other exempt paths (D-087, D-089). Adding one is an owner decision and goes in the decision log.
 
 ## 2. The allowlist
 
@@ -79,4 +80,5 @@ Ways to allow Hebrew, from narrowest to widest:
 - "Translation keys are English" is a convention for now; the check does not read translation files.
 
 ## Changelog
+- 2026-12-17: Exempt path `docs/ux/style-directions/**` for Hebrew mockups (D-089).
 - 2026-12-17: First version (D-087).

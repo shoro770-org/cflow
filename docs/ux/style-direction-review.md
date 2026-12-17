@@ -6,7 +6,7 @@ Owner: UX designer
 
 The owner picks one visual direction. This file holds the component list, one comparison table and the questions for this round. Nothing here is chosen: requirements and the remaining screens are written after the owner answers. Rules and tokens already agreed stay as they are ([ux-overview.md](ux-overview.md), [visual-direction.md](visual-direction.md)); this round only compares looks.
 
-Waiting for owner: 6 new questions plus Q-UX-01 (reshaped). Answer in the `Answer` column of section 4 (free language; `OK` accepts the recommendation; an unmarked row is not approved). The same rows are listed in [open-questions.md](open-questions.md), which points here for the answer, so there is one place to answer. The UX session then handles each answer and deletes the row.
+Waiting for owner: Q-UX-01 (reshaped) plus 5 new questions (Q-UX-17 is answered: D-089). Answer in the `Answer` column of section 4 (free language; `OK` accepts the recommendation; an unmarked row is not approved). The same rows are listed in [open-questions.md](open-questions.md), which points here for the answer, so there is one place to answer. The UX session then handles each answer and deletes the row.
 
 ## 1. Components and screens to design first (8)
 
@@ -52,14 +52,13 @@ A and B and C match the three earlier directions in [visual-direction.md](visual
 
 ## 3. How the mockups handle language
 
-The UI is Hebrew, right-to-left. Hebrew text in committed files is blocked by the English-only check unless the owner decides otherwise (D-087, [guidelines/english-only.md](../guidelines/english-only.md)), so the mockups use English placeholder labels inside the already mirrored right-to-left layout (right-hand navigation, charts running right to left, first table column on the right). The real UI uses the Hebrew terms from the glossary. Question Q-UX-17 asks how to handle Hebrew sample text from here on.
+The mockups use Hebrew UI text, right-to-left (owner decision D-089: Hebrew is allowed in `style-directions/**`, which is exempt from the English-only check). Right-hand navigation, charts running right to left and the first table column on the right are all mirrored. Terms follow the glossary; copy is gender-neutral (UXD-09); merchants are invented Latin names so mixed-script text is visible. Only the mockup folder is exempt; this file stays English.
 
 ## 4. Questions for the owner
 
 | ID | Question | Recommendation | Answer |
 |----|----------|----------------|--------|
 | Q-UX-01 | Which visual direction: A Calm Paper, B Clear Ledger, C Friendly Pop or D Midnight Focus (section 2)? | None in this round: the owner picks by looking at the mockups. A combination is allowed (see Q-UX-18). | |
-| Q-UX-17 | Hebrew sample text in mockups: keep English placeholders until a direction is chosen, then show Hebrew in the chosen direction only? | Yes. After the choice, put the Hebrew copy of the chosen mockups in files covered by an owner-approved exemption (a decision-log entry plus a path rule), or attach the `hebrew-approved` label for that PR. Nothing is added to the allowlist or exempt paths without your decision. | |
 | Q-UX-18 | May the chosen direction borrow up to two traits from another (for example A's look with D's dark theme, or B's density with A's colors)? | Yes: one base direction plus at most two named traits. | |
 | Q-UX-19 | Navigation shape: labeled side bar (A, C), top bar (B) or icon rail (D)? Independent of the look if you want to mix. | Labeled side bar: eight destinations with a live "To classify" badge, and labels help non-technical users. | |
 | Q-UX-20 | Default table density: comfortable (44 px rows) with a dense option, or dense (32 px) with a comfortable option? | Comfortable by default with a dense option (the existing token spec). | |
@@ -67,4 +66,5 @@ The UI is Hebrew, right-to-left. Hebrew text in committed files is blocked by th
 | Q-UX-22 | Is the component set in section 1 (8 items) the right first set? | Yes. | |
 
 ## Changelog
+- 2026-12-17: Owner allowed Hebrew in the mockups (D-089): mockups switched to Hebrew, section 3 rewritten, Q-UX-17 removed.
 - 2026-12-17: First version: component list, four style directions with mockups, comparison table, questions (UX designer; owner request to prepare the visual-direction choice).
