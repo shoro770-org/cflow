@@ -869,3 +869,12 @@ Critical question: Hebrew in test cases and test data?
 Owner's answer: Allowed, because real tests compare Israeli text such as the payment app name in Hebrew letters and bank and card descriptions as they appear in imports.
 Basis: owner, explicit
 Rationale / consequences: Path-based exemption chosen over marker comments (simplest, no per-line bypass; a new path needs an owner decision and a HARNESS PR). Test code files are not exempt, so Hebrew in a code comment still fails. Adds to D-087.
+
+### D-104: "Chrome on mobile" means Chrome on Android only
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: The mobile part of the supported browser (D-095) is Chrome on Android only, current and previous major version. Chrome on iPhone, like every other browser, is "expected to work, not tested": no support claim and no test. Tests keep using Chrome (Playwright Chromium) at a mobile viewport (D-094).
+Critical question: Q-089 (product): does "Chrome on mobile" mean Android only, or also iPhone? (The ID Q-089 was also used by an earlier architecture question, D-101.)
+Owner's answer: Android only; iPhone expected to work, not tested (answered in the coordinator chat).
+Basis: owner, explicit
+Rationale / consequences: Refines D-095 (does not supersede it). PRD NFR-PLAT-01 and its acceptance criterion reworded. To align by their owners: architecture overview section 10 and ADR 0010 ("on mobile" to "Chrome on Android"), qa/acceptance-plan.md and TC-PLAT-001/002 (platform wording), qa/traceability.md NFR-PLAT-01#2 if it quotes the old wording.
