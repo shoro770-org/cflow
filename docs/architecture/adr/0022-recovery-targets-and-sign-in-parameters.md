@@ -53,7 +53,8 @@ Stating numbers makes the requirements testable (QR-14, QR-16) and lets the owne
 ## Consequences
 Test cases can assert the numbers (session expiry, throttle responses, backup-after-import). The PRD session may promote these values into NFR-BAK-01 (RPO and RTO) and NFR-AUTH-01 (session, transport, throttling). If the owner chooses differently, only constants change.
 
-## Critical questions (owner)
+## Critical questions (owner) - answered
+Both are answered: Q-072 is not a V1 requirement (D-068; section A stays as non-binding guidance) and Q-073 is accepted as option B (D-069). Kept for history:
 1. Q-072: Is "lose at most about a day of manual classification, be back within about 4 hours" acceptable (recommended A), or export every 6 hours (B), or pay for 7-day restore (C)?
 2. Q-073: Session lifetime: A (14 days idle), B (8 hours idle, 30 days absolute; recommended) or C (30 minutes idle)?
 

@@ -47,6 +47,7 @@ Decision table the owner fills in, one answer per row type **[OWNER]**:
 | Refund/credit of an expense | negative amount in the expense list; or an income row with an expense category; or a credit column | direction credit, category expense-side, type expense with refund indicator (never income) |
 | Internal transfer | a row in category "internal transfer", amount sign **[OWNER]** | its direction as shown; category kind `transfer`; excluded from totals |
 | Card-bill debit in the bank sheet | a row in "internal transfer" | as above |
+| Legacy row of the dropped American Express provider | any row whose provider label is American Express | migrated as history under the `history_only` provider `amex` (data model, D-083): no template, no future import |
 | Zero amount | amount 0 in any column | stored like any other row (D-088): direction as shown in the sheet (a zero without a sign takes the direction of a positive amount, ADR 0017 stage 3), counted, no effect on totals; listed in the report as an informational "zero amount" line |
 | Unclassified | category "unclassified" or empty | `unclassified`, unapproved |
 | Installment | description or column with "n of N" **[OWNER]**, date used (purchase or billing) **[OWNER]** | no installment fields (the sheet lacks them); handled later by adoption (ADR 0013, 0019) |
