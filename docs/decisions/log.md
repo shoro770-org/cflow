@@ -932,3 +932,30 @@ Critical question: Q-043 (incl. Q-UX-09), Q-053, Q-063 (incl. Q-UX-14).
 Owner's answer: Proposed defaults, approved ("approves", coordinator chat 2026-12-17; confirmed in the UX chat the same day).
 Basis: owner, explicit
 Rationale / consequences: `ux/screens/dashboard.md`, `ux/screens/settings.md`. Other roles to align their own files: Product (FR-DASH-09 ACs, FR-DASH-03/04/06 filter wording and totals, FR-MGT-04 flags) and QA (TC-DASH-026, TC-CHR-035/036, TC-DASH-011/012/015). The shared rows lived in the UX file; their text is removed there.
+
+### D-111: M1 seed overlay and the F0-close production checks
+Status: accepted   Date: 2026-12-17
+Area: qa, test data
+Decision: (1) The M1 seed keeps generator LV1 unchanged (its checksums stay) and adds a documented overlay "LV1+": over the expense rows in order, every 80th is unclassified, else every 60th an internal transfer, else every 40th a refund; the counts and totals are fixed in `qa/fixtures/README.md` section 8 and checked by TC-PERF-005. (2) At the close of F0 the owner does one real Google sign-in on the production address, one refused sign-in with a second Google account that is not on the allow-list, and one rollback by button; the outcome goes in the release checklist (TC-HOST-005). If the owner has no second account, the stranger check stays in CI (TC-E2E-001).
+Critical question: Q-098 (seed with refunds, transfers and unclassified rows) and Q-099 (real Google and rollback check at F0 close).
+Owner's answer: "Questions 98 and 99: I approve the default answer" (owner chat 2026-12-17, relayed verbatim by the coordinator). Q-098 default: overlay on LV1 (refund every 40th expense row, transfer every 60th, unclassified every 80th) with oracle checksums before M1-02; the "first matching rule wins" order (unclassified, transfer, refund) is QA's reading, because 80 is a multiple of 40.
+Basis: owner, explicit
+Rationale / consequences: `qa/fixtures/README.md` section 8, TC-PERF-005, TC-HOST-005, `qa/acceptance-plan.md`. The architect's M1-02 builds the seed to this specification.
+
+### D-112: MVP is F0, M1 to M4, part of M6 and M7, and a light M9
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: The first version the household uses with real data is F0, M1, M2, M3, M4, the categories (M6-01) and settings (M6-03) tasks of M6, M7 for the providers with a sample, and from M9 only the security review and a household walk-through. M5, M8, the rest of M6 and the rest of M9 follow in V1, M8 first. Details and the per-milestone reasons: [product/mvp.md](../product/mvp.md).
+Critical question: Q-094 to Q-097 (product open questions): cutover month, day-one providers, parallel run, no charts at first.
+Owner's answer: Agrees with option B (the recommended MVP cut) and accepts the recommended defaults of all four questions (interpretation, confirmed in chat): Q-094 fresh start from a cutover month with the opening charity balance entered by hand, categories and rules built in the app; Q-095 day-one providers Max, Isracard and Discount (Poalei Agudat Israel and Cal join when their samples arrive); Q-096 one full month in parallel with the spreadsheet, then owner sign-off; Q-097 no charts, effective dates or cash-flow view at first.
+Basis: owner, approval of 2026-12-17
+Rationale / consequences: Smallest cut that serves the goal (ledger plus charity on real data) and keeps the migration risk (R-004, R-009) off the critical path. If accepted, the architect confirms the task-level slicing (M6-02/04/05 and M9-03..05 behind the gate) in the milestone files. Does not change V1 scope (D-036).
+
+### D-113: Blocked sub-sessions send a BLOCKED message; the coordinator checks status
+Status: accepted   Date: 2026-12-17
+Area: harness, coordination
+Decision: (1) Progress updates stay forbidden, but a blocked sub-session must send ONE message to the coordinator at once: `BLOCKED: <blocker> | recommended default: <default> | what I continue with meanwhile`, keep working on what does not depend on it, and never wait silently or save a blocker for the final report. A question only in a sub-session chat is not a report. (2) After starting a sub-session the coordinator sets one status check a few minutes later reading only `status_bucket` and `post_turn_summary.needs_action`, scans blocked children at the start of every turn, and treats a session waiting for input as BLOCKED. Automatic updates cover completion and failure only.
+Critical question: How to avoid a sub-session waiting silently for hours (a builder was blocked 14 seconds after start and the coordinator learned of it many minutes later).
+Owner's answer: Asked for these changes in chat, 2026-12-17.
+Basis: owner, explicit
+Rationale / consequences: A BLOCKED message costs one small notification; silent waiting costs hours, and a blocked session never finishes, so no completion notification comes. Changed: coordinator.md (4.2, 4.5, 6), all-roles.md (4, 5), builder.md (7), qa.md, ux.md, architect.md, new-role.md (4).

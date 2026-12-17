@@ -1,0 +1,58 @@
+// The Action catalog (ADR 0004, ADR 0009, NFR-EXT-01): every mutation of the system is one of these named,
+// stable actions. The server runs each through the command layer (authorize, change, audit in one transaction).
+// `audit` states in words what each action must leave in the trail; a catalog entry without it fails the
+// registry test (TC-AUD-014).
+export interface ActionDefinition {
+  readonly audit: string;
+}
+
+export const ACTIONS = {
+  "auth.sign_in": { audit: "one entry: actor, time, user entity; no e-mail, subject or token" },
+  "auth.sign_out": { audit: "one entry: actor, time, session entity" },
+  "user.add": {
+    audit: "one entry: actor, new user entity; the identity is stored as an account reference",
+  },
+  "user.remove": {
+    audit: "one entry: actor, removed user entity; sessions of that user end at once",
+  },
+  "import.commit": {
+    audit: "one entry per added or changed row plus one summary entry with an operation id",
+  },
+  "import.undo": { audit: "one entry per removed row plus one summary entry with an operation id" },
+  "transaction.classify": {
+    audit: "one entry: previous and new category, actor, reason when given",
+  },
+  "transaction.flag": { audit: "one entry: previous and new flag" },
+  "transaction.note": { audit: "one entry: previous and new note" },
+  "transaction.set_effective_date": {
+    audit: "one entry: previous and new effective date, reason, source",
+  },
+  "transaction.approve": { audit: "one entry: approval state change" },
+  "transaction.unapprove": { audit: "one entry: approval state change" },
+  "transaction.clear_manual_mark": { audit: "one entry: previous and new mark" },
+  "rule.change": { audit: "one entry: previous and new rule values" },
+  "rule.reapply": {
+    audit: "one entry per changed row plus one summary entry with an operation id",
+  },
+  "category.change": {
+    audit:
+      "one entry: previous and new values (cancel, replacement, rename, re-parent, delete, reactivate)",
+  },
+  "template.change": { audit: "one entry: previous and new template values" },
+  "setting.change": {
+    audit: "one entry: previous and new value (both percentages for the extra percentage)",
+  },
+  "account.set_opening_balance": { audit: "one entry: previous and new opening balance" },
+  "account.rename": { audit: "one entry: previous and new nickname" },
+  "bulk.operation": {
+    audit: "one entry per affected row plus one summary entry with an operation id",
+  },
+} as const satisfies Record<string, ActionDefinition>;
+
+export type ActionName = keyof typeof ACTIONS;
+
+export const ACTION_NAMES = Object.keys(ACTIONS) as ActionName[];
+
+export function isActionName(value: unknown): value is ActionName {
+  return typeof value === "string" && Object.hasOwn(ACTIONS, value);
+}

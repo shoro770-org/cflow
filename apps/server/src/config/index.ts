@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+const ConfigSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  HOST: z.string().min(1).default("0.0.0.0"),
+  // Directory of the built web app; absent in development and tests.
+  WEB_DIST_DIR: z.string().min(1).optional(),
+  DATABASE_URL: z.string().min(1).optional(),
+  // Public address of the app (exact redirect URI base). Required whenever sign-in is configured.
+  PUBLIC_BASE_URL: z.string().url().optional(),
+  // Sign in with Google (ADR 0004). The client secret comes only from the environment (ADR 0005).
+  OIDC_ISSUER: z.string().url().default("https://accounts.google.com"),
+  OIDC_CLIENT_ID: z.string().min(1).optional(),
+  OIDC_CLIENT_SECRET: z.string().min(1).optional(),
+  // One-time setting that lets the first user in; also the owner's break-glass path (ADR 0004).
+  BOOTSTRAP_EMAIL: z.string().email().optional(),
+  // Secure cookies, HSTS and the HTTP-to-HTTPS redirect. Defaults to on in production.
+  COOKIE_SECURE: z.enum(["true", "false"]).optional(),
+});
+
+export type Config = z.infer<typeof ConfigSchema> & { secure: boolean };
+
+export class ConfigError extends Error {}
+
+/** Validates the environment at start-up. The message names the failing variables, never their values. */
+export function loadConfig(env: Record<string, string | undefined>): Config {
+  const parsed = ConfigSchema.safeParse(env);
+  if (!parsed.success) {
+    const names = [...new Set(parsed.error.issues.map((issue) => issue.path.join(".")))];
+    throw new ConfigError(`Invalid configuration: ${names.join(", ")}`);
+  }
+  return {
+    ...parsed.data,
+    secure: (parsed.data.COOKIE_SECURE ?? String(parsed.data.NODE_ENV === "production")) === "true",
+  };
+}

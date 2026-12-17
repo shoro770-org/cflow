@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import ts from "typescript";
+import { beforeAll, describe, expect, it } from "vitest";
+import { App } from "../src/App.js";
+
+const SRC = join(import.meta.dirname, "../src");
+const USER_VISIBLE_ATTRIBUTES = new Set(["title", "placeholder", "aria-label", "alt", "label"]);
+
+function* sourceFiles(dir: string): Generator<string> {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) yield* sourceFiles(path);
+    else if (path.endsWith(".tsx")) yield path;
+  }
+}
+
+// Step 1: literal user-visible strings in JSX (text children and text attributes) outside the catalog.
+function literalStrings(file: string): string[] {
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const found: string[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxText(node) && node.text.trim() !== "") found.push(node.text.trim());
+    if (ts.isJsxAttribute(node) && USER_VISIBLE_ATTRIBUTES.has(node.name.getText(source))) {
+      const init = node.initializer;
+      if (init !== undefined && ts.isStringLiteral(init) && /\p{L}/u.test(init.text))
+        found.push(init.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+beforeAll(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  // Browser APIs that Mantine expects and jsdom lacks.
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    onchange: null,
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+  class ResizeObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  (globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverStub;
+});
+
+async function visibleTexts(path: string, signedIn: boolean): Promise<string[]> {
+  window.history.pushState({}, "", `${path}?lng=qps`);
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  await act(async () => {
+    createRoot(container).render(<App signedIn={signedIn} />);
+  });
+  const texts: string[] = [];
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node.textContent?.trim() ?? "";
+    const tag = node.parentElement?.tagName;
+    if (text !== "" && tag !== "STYLE" && tag !== "SCRIPT") texts.push(text);
+  }
+  container.querySelectorAll("[aria-label], [title], [placeholder]").forEach((element) => {
+    for (const name of ["aria-label", "title", "placeholder"]) {
+      const value = element.getAttribute(name);
+      if (value !== null && value.trim() !== "") texts.push(value);
+    }
+  });
+  return texts;
+}
+
+describe("translatable text", () => {
+  it("TC-SET-001 FR-SET-01#1 NFR-I18N-01 all user-visible text comes from the catalog", async () => {
+    // (1) static scan: no literal user-visible string in the front-end source.
+    const literals = [...sourceFiles(SRC)].flatMap((file) =>
+      literalStrings(file).map((text) => `${file}: ${text}`),
+    );
+    expect(literals).toEqual([]);
+
+    // (2) pseudo-locale: every visible word on every screen is marked.
+    for (const [path, signedIn] of [
+      ["/login", false],
+      ["/", true],
+    ] as const) {
+      const texts = await visibleTexts(path, signedIn);
+      expect(texts.length).toBeGreaterThan(0);
+      for (const text of texts) {
+        expect(text, `${path}: "${text}"`).toMatch(/^\[!!.+!!\]$/s);
+      }
+      document.body.innerHTML = "";
+    }
+  });
+});
