@@ -59,7 +59,27 @@ The mockups use Hebrew UI text, right-to-left (owner decision D-089: Hebrew is a
 | ID | Question | Recommendation | Answer |
 |----|----------|----------------|--------|
 
+## 5. Direction A applied to the remaining screens
+
+After the choice (D-090, D-091) the remaining screens were drawn in A, Calm Paper, in Hebrew right-to-left, from the screen specs, with invented data. All use the same tokens, side navigation, comfortable density and light/dark switch as the first five pages. Open them in a browser from `style-directions/a-calm-paper/`:
+
+| Screen | File | Spec |
+|---|---|---|
+| Classification rules (ordered list, tester, shadowed and system tags) | `rules.html` | [screens/rules.md](screens/rules.md) |
+| Categories (tree, reserved categories, re-parent preview, cancel with replacement) | `categories.html` | [screens/categories.md](screens/categories.md) |
+| Settings (language and direction, charity percentage with impact preview, opening balances, flags, display) | `settings.html` | [screens/settings.md](screens/settings.md) |
+| Charity (hero, required breakdown, chart with running balance, base explainer, period table) | `charity.html` | [screens/charity.md](screens/charity.md) |
+| Cash flow (effective date default, moved-transactions column) | `cashflow.html` | [screens/cash-flow.md](screens/cash-flow.md) |
+| Approval (approval column, bulk approve, protected-change confirmation) | `approval.html` | [screens/approval.md](screens/approval.md) |
+| History migration (wizard step 2 and reconciliation) | `migration.html` | [screens/migration.md](screens/migration.md) |
+| Import history and undo (list and undo confirmation) | `import-history.html` | [screens/import-history-undo.md](screens/import-history-undo.md) |
+
+The side navigation of A now links to rules, categories, charity and settings. Not drawn yet: provider templates and the global patterns page (they reuse the components on `states.html`).
+
+Note for the screen-spec owner: the example in [screens/charity.md](screens/charity.md) shows a remaining-to-donate hero of 1,300 next to a required 1,600, a donated 300 and a carried balance of 600 owed, which does not add up if the carried balance counts towards the remaining amount (1,600 + 600 - 300 = 1,900). The charity mockup uses consistent invented figures (carried 760 owed + required 1,600 - donated 300 = 2,060 remaining, equal to the running balance in the table). Please confirm that the hero includes the carried balance (FR-CHR-04, FR-CHR-10).
+
 ## Changelog
+- 2026-12-17: Direction A applied to the remaining screens (section 5).
 - 2026-12-17: Q-UX-18..Q-UX-22 answered (recommended defaults, D-091); round closed.
 - 2026-12-17: Owner chose A Calm Paper (D-090); Q-UX-01 removed.
 - 2026-12-17: Owner allowed Hebrew in the mockups (D-089): mockups switched to Hebrew, section 3 rewritten, Q-UX-17 removed.
