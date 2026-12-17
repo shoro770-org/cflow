@@ -153,7 +153,7 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 | Security | TC-SEC-001 to TC-SEC-003, TC-SEC-005 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-AUD-014; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
 | Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
 | Backup | TC-BAK-001, 002, 003, 005, 006; TC-IMP-050 (backup row) (full restore drill, timed) |
-| Platform | TC-PLAT-001 to TC-PLAT-004 on Chrome, desktop and mobile viewport (D-094, D-095) |
+| Platform | TC-PLAT-001 to TC-PLAT-004 on Chrome, desktop and mobile viewport (D-094, D-095); supported mobile is Chrome on Android, iPhone is not tested (D-104) |
 | Whole product | the complete regression set (section 4) on Chrome (D-094); the household walk-through (section 6) |
 
 Exit: section 6 sign-off.
@@ -218,7 +218,7 @@ Steps:
 
 Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner), D1/D2 defects zero, section 5 passed, backup drill passed, security review recorded.
 
-1. **Automated:** the full suite on the release candidate on Chrome, desktop and mobile viewport (D-094; Chrome is the supported browser, D-095); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
+1. **Automated:** the full suite on the release candidate on Chrome, desktop and mobile viewport (D-094; Chrome on desktop and Android is the supported browser, D-095, D-104; iPhone is not tested); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
 2. **Non-functional:** performance cases within bounds in the production-like CI job; migration rehearsal from the previous release schema passes; control totals equal before and after the real deploy; restore drill timed; outbound-connection recording clean; secret scan clean.
 3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, owner and spouse) is run once for V1:
    - owner uploads one card file and one bank file; reads the preview; confirms; undoes one by mistake and re-imports (with the reason field empty once and filled once);
@@ -240,3 +240,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-17: Synced with PRD D-072 to D-085: cases for the 49 uncovered criteria, legacy payment-app replacement (D-082), dropped-provider rows (D-083), sheet totals (D-084), owner-run compatibility check (D-085), whole-word switch (D-081); milestone tables extended.
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
+- 2026-12-17: Platform wording: supported mobile is Chrome on Android only, iPhone expected to work, not tested (D-104).

@@ -197,17 +197,17 @@ New failure: a restore loses rules, settings, history or audit.
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
 Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
 
-**TC-PLAT-001** Every V1 function works in the supported browsers with nothing installed  
+**TC-PLAT-001** Every V1 function works in the supported browser with nothing installed  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
 Anchor: NFR-PLAT-01#1, NFR-PLAT-01#2.  
 New failure: a function needs an installation or fails in Chrome.  
-Expect: the full end-to-end suite passes on Chrome (current major) at the desktop and the mobile viewport (D-094, D-095; at the mobile viewport only the read-only journeys, D-096); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
+Expect: the full end-to-end suite passes on Chrome (current major) at the desktop and the mobile viewport (D-094, D-095; the mobile viewport stands for Chrome on Android, not iPhone, D-104; at the mobile viewport only the read-only journeys, D-096); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
 
 **TC-PLAT-002** The supported browser list is documented and used by the acceptance run  
 Pri: P1 | Level: M | Req: NFR-PLAT-01#2 | Data: architecture overview  
 Anchor: NFR-PLAT-01#2.  
 New failure: the acceptance run uses browsers other than the documented list.  
-Expect: the overview lists browsers and minimum versions; the V1 acceptance report states the browser versions actually used and they match the list.
+Expect: the overview lists the supported browser (Chrome on desktop and on Android, current and previous major; iPhone and other browsers "expected to work, not tested", D-104) and its versions; the V1 acceptance report states the browser versions actually used (Chrome only, no iPhone run) and they match the list.
 
 **TC-PLAT-003** Desktop-sized windows and the phone viewport  
 Pri: P2 | Level: E | Req: NFR-USE-01#1, NFR-USE-01#2, D-096, D-098 | Data: DS-CORE  
@@ -358,3 +358,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
+- 2026-12-17: TC-PLAT-001 and TC-PLAT-002 wording: mobile means Chrome on Android; iPhone not tested (D-104).

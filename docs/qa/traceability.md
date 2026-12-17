@@ -447,7 +447,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-USE-01#2 | at a phone-sized (mobile) viewport, sign-in, the dashboard and the charity widget are usable: no broken lay... | F | TC-PLAT-003 |
 | **NFR-PLAT-01** | Web application, nothing to install | F | TC-PLAT-001, TC-PLAT-002 |
 | NFR-PLAT-01#1 | every V1 function works in a browser with no installation step on the user's device. | F | TC-PLAT-001 |
-| NFR-PLAT-01#2 | the supported browser list above (Chrome, current and previous major version, desktop and mobile) is the li... | F | TC-PLAT-001, TC-PLAT-002 |
+| NFR-PLAT-01#2 | the supported browser list above (Chrome, current and previous major version, on desktop and on Android) is... | F | TC-PLAT-001, TC-PLAT-002 |
 | **NFR-HOST-01** | Free-first hosting with two gates | F | TC-HOST-001, TC-HOST-002, TC-HOST-003, TC-HOST-004, TC-HOST-005, TC-PRIV-005 |
 | NFR-HOST-01#1 | before the first real file, a restore drill has passed (a backup restored into a throwaway database). | F | TC-HOST-001 |
 | NFR-HOST-01#2 | before the first real file, the providers' current free-tier terms, privacy policy and data-processing term... | C | TC-HOST-002 |

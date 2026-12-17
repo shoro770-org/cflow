@@ -9,7 +9,7 @@ This page describes the design as it is intended for V1. Decisions and reasons a
 ## 1. Components
 
 ```
- Household browser (Chrome: current and previous major; desktop and mobile)
+ Household browser (Chrome: current and previous major; desktop and Android)
         |  HTTPS, cookie session
         v
  +--------------------------------------------------------------+
@@ -82,7 +82,7 @@ Free layers (ADR 0008): the app builds an encrypted export daily (age, owner's p
 
 ## 10. Supported browsers (NFR-PLAT-01, D-040)
 
-Supported browser: Google Chrome, current and previous major version, on desktop and on mobile (D-095, ADR 0010); other browsers are expected to work but are not tested and not promised. Tested browser (D-094): automated runs use Chrome only (Playwright Chromium), at a desktop and a mobile viewport; real devices or other browsers only when a case needs them. On a phone only viewing is required (D-096).
+Supported browser: Google Chrome, current and previous major version, on desktop and on Android (D-095, D-104, ADR 0010); other browsers, Chrome on iPhone included, are expected to work but are not tested and not promised. Tested browser (D-094): automated runs use Chrome only (Playwright Chromium), at a desktop and a mobile viewport (the mobile viewport is an emulation, not a claim about iPhone or Android); real devices or other browsers only when a case needs them. On a phone only viewing is required (D-096).
 
 ## 11. Environments and deployment
 
@@ -107,3 +107,4 @@ Local, CI (including a production-like job with a migration rehearsal) and produ
 - 2026-12-17: Import preview mentions the informational zero-amount line (D-088).
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Section 10 and the diagram aligned with D-094, D-095 (Chrome only) and D-097 (lighter CI cadence).
+- 2026-12-17: Section 10 and the diagram: "mobile" means Chrome on Android only, iPhone expected to work, not tested (D-104).
