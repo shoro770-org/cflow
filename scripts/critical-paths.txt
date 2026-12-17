@@ -1,0 +1,42 @@
+# Path patterns that make a PR touch a critical topic (docs/guidelines/pr-owner-brief.md section 6).
+# Format: AREA <whitespace> glob. AREA is AUTH, RULES or HARNESS. "**" matches any number of directories.
+# Adding or changing a pattern is itself a HARNESS change.
+
+# AUTH: sign-in, sessions, permissions, allow-list, re-confirmation
+AUTH    docs/architecture/adr/0004-*.md
+AUTH    docs/architecture/adr/0005-*.md
+AUTH    docs/architecture/adr/0022-*.md
+AUTH    docs/**/*auth*
+AUTH    docs/**/*session*
+AUTH    docs/**/*permission*
+AUTH    apps/**/auth/**
+AUTH    packages/**/auth/**
+AUTH    packages/contracts/**
+
+# RULES: classification rules, matching, seeds, anything deciding how money is categorised
+RULES   docs/**/*rule*
+RULES   docs/architecture/adr/0018-*.md
+RULES   docs/architecture/adr/0021-*.md
+RULES   apps/**/rules/**
+RULES   packages/**/rules/**
+RULES   packages/**/classification/**
+RULES   **/*seed*
+
+# HARNESS: anything that enforces or steers how sessions and CI behave
+HARNESS CLAUDE.md
+HARNESS docs/CONVENTIONS.md
+HARNESS docs/guidelines/**
+HARNESS docs/architecture/adr/0011-*.md
+HARNESS docs/architecture/adr/0014-*.md
+HARNESS docs/architecture/adr/0020-*.md
+HARNESS docs/architecture/code-area-map.md
+HARNESS docs/qa/area-dependencies.yml
+HARNESS docs/qa/test-impact-selection.md
+HARNESS docs/qa/tools/**
+HARNESS docs/reference/hebrew-allowlist.txt
+HARNESS .github/**
+HARNESS .claude/**
+HARNESS .husky/**
+HARNESS scripts/**
+HARNESS Dockerfile
+HARNESS docker-compose*

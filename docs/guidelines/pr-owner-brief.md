@@ -35,6 +35,7 @@ Refactors with no behavior change, formatting, naming, routine tests, routine do
 
 ## 4. Format
 
+0. **Before the level, the critical topics** (section 6), when the PR touches AUTH, RULES or HARNESS.
 1. **First line: the attention level**, one of (in a Hebrew chat use the Hebrew labels in the glossary, section "PR owner brief levels"):
    - `No need to look`: nothing critical or important in this PR.
    - `Worth a look`: important items exist, none blocking.
@@ -53,7 +54,35 @@ Refactors with no behavior change, formatting, naming, routine tests, routine do
 - Do not hide a critical item under a lower level to keep the owner relaxed. When unsure between two levels, choose the higher one.
 - Opening and merging a PR still follows the owner's request; this guide only defines the brief.
 
+## 6. Critical topics (standing owner rule)
+
+Three topics always need a human owner's eye, even when the diff looks small:
+
+| Area | Covers |
+|------|--------|
+| **AUTH** | authentication, sign-in, sessions, permissions, the allow-list, re-confirmation with Google, anything in ADR 0004, 0005 or 0022 |
+| **RULES** | classification rules, rule matching, rule seeds and the migration of rules, anything that decides how money is categorised |
+| **HARNESS** | anything that enforces or steers how sessions and CI behave: `CLAUDE.md`, `docs/guidelines/**`, CI workflows and required checks, the check scripts (sensitive-data, English-only, critical-topics), permission settings, hooks, test-selection config, branch and merge rules, deploy controls |
+
+The path patterns are in `scripts/critical-paths.txt` (changing them is itself a HARNESS change).
+
+**What the PR author does.** When the PR touches any of the three:
+1. The PR description starts with a `## Critical topics` section, **before** `## Owner brief` (the template in `.github/pull_request_template.md` has it).
+2. The section has one line per touched area, ticked, saying **what exactly changed, why it matters, and what the owner should verify**.
+3. The attention level of the brief is `Must look` or `Worth a look`; `No need to look` is not allowed. Lowering a critical topic to routine is the failure this rule exists to stop (section 5 applies).
+4. If none of the three is touched, write `None of AUTH, RULES, HARNESS is touched.` (the section is optional then, the line is the explicit statement).
+
+Checklist for the author, tick before opening the PR:
+- [ ] Did I change sign-in, sessions, permissions, the allow-list or re-confirmation (AUTH)?
+- [ ] Did I change classification rules, matching, seeds or rule migration (RULES)?
+- [ ] Did I change `CLAUDE.md`, a guideline, CI, a check script, a setting, a hook, test selection, branch or merge rules, or a deploy control (HARNESS)?
+- [ ] For every yes: one line with what changed, why it matters, what the owner should verify.
+- [ ] The level is not `No need to look`.
+
+**Enforcement.** `scripts/check-critical-topics.py`, run by `.github/workflows/critical-topics.yml` ("Critical-topics check"), fails a PR that touches a path of `scripts/critical-paths.txt` and lacks the section, lacks a line for a touched area, puts the section after the brief, or has `No need to look` as the level (first line of the brief). The script and the path list are read from the base branch, so a PR cannot weaken them for itself. The check is only as strong as its path list: a change outside the listed paths that still affects one of the three topics is the author's duty to declare. In chat the same items are given in the owner's language, first.
+
 ## Changelog
 - 2026-12-16: Brief in the PR is always English; in chat it follows the owner's language.
 - 2026-12-16: First version (owner brief in Hebrew, in the PR and in chat; charity logic added to the critical areas).
 - 2026-12-17: PR description brief is now English (enforced by CI, D-087); the chat brief stays Hebrew.
+- 2026-12-17: Section 6, critical topics (AUTH, RULES, HARNESS): mandatory section before the brief, author checklist, CI check `Critical-topics check`.

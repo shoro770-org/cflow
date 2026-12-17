@@ -51,6 +51,8 @@ The owner's attention is the scarcest resource in the project.
 - Say what is unknown. Do not fill a gap with an invented business rule: file it as a question with a proposed default.
 - Use only invented, obviously fake data.
 
+- **Critical topics in the PR.** A PR that touches AUTH, RULES or HARNESS (patterns in `scripts/critical-paths.txt`) opens its description with a `## Critical topics` section before the owner brief, and its brief level is never "No need to look" ([pr-owner-brief.md](pr-owner-brief.md) section 6). CI enforces it.
+
 ## 7. Git in cloud sessions: "unpushed commits and no remote branch"
 
 - **Symptom.** After a turn the Stop hook says "Branch 'X' has N unpushed commit(s) and no remote branch. Please push", although `git ls-remote origin refs/heads/X` already shows the same commit as `git rev-parse HEAD`.
@@ -67,3 +69,4 @@ The owner's attention is the scarcest resource in the project.
 - 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.
 - 2026-12-16: Section 7 added: Git in cloud sessions, the cause of the recurring "no remote branch" Stop-hook message and the one-line fix.
 - 2026-12-17: Quality bar: English-only check added (D-087).
+- 2026-12-17: Quality bar: critical topics (AUTH, RULES, HARNESS) section in the PR, enforced by CI.

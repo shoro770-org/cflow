@@ -1,0 +1,45 @@
+# Critical-topics check for pull requests. Rules: docs/guidelines/pr-owner-brief.md section 6.
+# Path patterns: scripts/critical-paths.txt. Make it mandatory: Settings > Branches > branch protection
+# rule for main > "Require status checks to pass" > select "Critical-topics check".
+name: Critical-topics check
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: critical-topics-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Critical-topics check
+    runs-on: ubuntu-latest
+    steps:
+      # The check script and the path list come from the BASE branch, so a PR cannot weaken them
+      # for itself; a PR that changes them is a HARNESS change and shows up in its own file list.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      # Bootstrap only: until the script exists on the base branch, use the PR's own copy.
+      - name: Use the PR copy while the base has no check script
+        if: ${{ hashFiles('scripts/check-critical-topics.py') == '' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files.txt"
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/body.txt"
+          python3 scripts/check-critical-topics.py --files "$RUNNER_TEMP/files.txt" --body "$RUNNER_TEMP/body.txt"
