@@ -18,6 +18,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, own branch per change from `main`, merge on request) | accepted | 2026-12-17 |
 | [journal-keeper.md](journal-keeper.md) | Journal Keeper: a session that records the owner's AI engineering achievements in `docs/journal.md` (always on Haiku; entry format, language, commits) | accepted | 2026-12-16 |
 | [lean-testing.md](lean-testing.md) | Lean testing for every role: rubric for a case, one level per case, vector tables, journeys, absorbed IDs, checks, builder rules, review checklist (skill `lean-testing`, agent `test-case-reviewer`) | draft | 2026-12-17 |
+| [builder.md](builder.md) | Builder (developer): reading order, one test per assigned case ID, small PRs per milestone slice, critical topics for builder work, when to stop and ask, final report (skill `builder`) | draft | 2026-12-17 |
 | [new-role.md](new-role.md) | Creating a new role: guideline plus slash skill, steps, checklist, test in a fresh session | accepted | 2026-12-17 |
 
 ## Rules
@@ -44,3 +45,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-17: Added new-role.md (how to create a new role: guideline plus slash skill).
 - 2026-12-17: new-role.md accepted.
 - 2026-12-17: Added lean-testing.md (procedure loaded by the `lean-testing` skill; reviews by the `test-case-reviewer` agent in `.claude/agents/`).
+- 2026-12-17: Added builder.md (Builder role) and the `builder` skill.

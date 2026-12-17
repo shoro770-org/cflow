@@ -13,8 +13,6 @@ Waiting for owner: 0
 
 ## Details
 
-No open details.
-
 ## Changelog
 - 2026-12-16: Created from the former central questions file and from the QA PRD review (which was removed; its open findings are in Details).
 - 2026-12-16: Q-049 wording follows D-060 (production-like CI job instead of staging); free-language answers allowed.
@@ -26,3 +24,5 @@ No open details.
 - 2026-12-17: Q-080 to Q-083 answered (owner accepted all defaults); recorded as D-089 to D-093 and removed.
 - 2026-12-17: Q-084 to Q-088 added (Chrome-only follow-up and over-reach review).
 - 2026-12-17: Q-084 to Q-088 answered; recorded as D-095 to D-099 and removed.
+- 2026-12-17: Q-098 and Q-099 added from the M1 and F0 test-case pass.
+- 2026-12-17: Q-098 and Q-099 answered by the owner (accepted the defaults); recorded as D-111 and removed.

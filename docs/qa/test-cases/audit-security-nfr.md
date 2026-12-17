@@ -184,6 +184,20 @@ Anchor: NFR-PERF-01.
 New failure: the charity view slows past the dashboard bound on a large ledger.  
 Expect: the charity view (month and year, with the running balance) renders within the dashboard bound; values equal the oracle.
 
+**TC-PERF-005** The synthetic seed generator is deterministic, matches the reference checksums and the LV1+ overlay  
+Pri: P1 | Level: U | Req: NFR-PERF-01#1, NFR-MONEY-01#1 | Data: generator LV1 (fixtures/README.md section 8), N = 2,000, 5,000, 20,000  
+Anchor: NFR-PERF-01#1, M1-02 (seed used by dev, CI and the oracle comparison of TC-DASH-005, TC-PERF-001).  
+New failure: the seed differs between two runs or from the documented checksums, so the oracle comparison and the timing baseline are meaningless or flaky.  
+
+| Row | Check | Expect |
+|---|---|---|
+| a | checksums | N = 5,000: expense total 1,236,776.25, income total 247,927.90, rows per month 428, 390, 432, 404, 412, 421, 483, 407, 350, 435, 426, 412; N = 2,000 and N = 20,000: the totals and the first and last row of fixtures/README.md section 8 |
+| b | determinism | two runs, and a run after another generator was used in the same process, produce identical rows and identical totals |
+| c | overlay LV1+ (D-111) | the seed holds the refund, internal-transfer, unclassified and ordinary groups of fixtures/README.md section 8 with the counts and totals listed there for N = 2,000, 5,000 and 20,000 (N = 5,000: 41 refunds 10,308.62, 61 transfers 18,138.77, 61 unclassified 15,356.19, net expense 1,198,020.24) |
+| d | invented only | every merchant is from the invented list of the specification; no value comes from a file outside the repository |
+
+Expect: all rows hold.
+
 **TC-BAK-001** Automatic backup at least daily [no RPO/RTO is tested: D-068]  
 Pri: P1 | Level: I | Req: NFR-BAK-01, NFR-BAK-01#4 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
 Anchor: NFR-BAK-01, NFR-BAK-01#4.  
@@ -197,17 +211,17 @@ New failure: a restore loses rules, settings, history or audit.
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
 Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
 
-**TC-PLAT-001** Every V1 function works in the supported browsers with nothing installed  
+**TC-PLAT-001** Every V1 function works in the supported browser with nothing installed  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
 Anchor: NFR-PLAT-01#1, NFR-PLAT-01#2.  
 New failure: a function needs an installation or fails in Chrome.  
-Expect: the full end-to-end suite passes on Chrome (current major) at the desktop and the mobile viewport (D-094, D-095; at the mobile viewport only the read-only journeys, D-096); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
+Expect: the full end-to-end suite passes on Chrome (current major) at the desktop and the mobile viewport (D-094, D-095; the mobile viewport stands for Chrome on Android, not iPhone, D-104; at the mobile viewport only the read-only journeys, D-096); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
 
 **TC-PLAT-002** The supported browser list is documented and used by the acceptance run  
 Pri: P1 | Level: M | Req: NFR-PLAT-01#2 | Data: architecture overview  
 Anchor: NFR-PLAT-01#2.  
 New failure: the acceptance run uses browsers other than the documented list.  
-Expect: the overview lists browsers and minimum versions; the V1 acceptance report states the browser versions actually used and they match the list.
+Expect: the overview lists the supported browser (Chrome on desktop and on Android, current and previous major; iPhone and other browsers "expected to work, not tested", D-104) and its versions; the V1 acceptance report states the browser versions actually used (Chrome only, no iPhone run) and they match the list.
 
 **TC-PLAT-003** Desktop-sized windows and the phone viewport  
 Pri: P2 | Level: E | Req: NFR-USE-01#1, NFR-USE-01#2, D-096, D-098 | Data: DS-CORE  
@@ -221,6 +235,23 @@ Pri: P2 | Level: E | Req: FR-DASH-09#3, NFR-USE-01 [QR-28] | Data: DS-CORE
 Anchor: FR-DASH-09#3, NFR-USE-01.  
 New failure: an accessibility violation or a status shown by color alone.  
 Expect: automated accessibility scan on dashboard, ledger, import, undo and charity shows no serious violations; every interactive control is reachable and operable by keyboard; text contrast meets WCAG 2.1 AA (D-086); status is never conveyed by color alone (approval, refund, effective-date markers, over/under-paid).
+
+**TC-PLAT-005** Test selection never runs less than it must  
+Pri: P1 | Level: U | Req: D-097 | Data: a fixture area map, a fixture tag index, a list of changed paths  
+Anchor: ADR 0020 section 3 ("unknown input always degrades to FULL"), acceptance plan section 1 (FULL before merge).  
+New failure: a change to money, data or migration code runs without the golden set, or an unmapped path runs less than everything, so a wrong number reaches `main` with a green selected run.  
+
+| Row | Changed paths | Expect |
+|---|---|---|
+| a | one file of the money module | golden set selected; areas MONEY, DASH, CHR and their dependents; smoke included |
+| b | a path that matches no pattern of the area map | `full = true` with the reason "unmapped path" |
+| c | a shared module (database layer, query layer) | golden set selected and dependent areas expanded |
+| d | only a documentation file with no requirement ID | smoke only; no golden set |
+| e | a PR description citing FR-CHR-02 | every test whose name contains that ID is added |
+| f | the tag index lists a case that no test carries, or a test names a case that is not in the index | the consistency check fails and names the case |
+| g | an empty diff, a malformed diff, a missing area map | `full = true`, never an empty selection |
+
+Expect: each row as written; the selection output is JSON with `full`, `reasons`, `areas`, `golden`.
 
 ## Exact money (TC-MONEY), backup details, hosting gates, sign-in (round 2: D-044, D-050 to D-053, D-060)
 
@@ -305,7 +336,14 @@ Pri: P1 | Level: M | Req: NFR-HOST-01#5, NFR-HOST-01#4, D-064 | Data: hosting se
 Anchor: NFR-HOST-01#5, NFR-HOST-01#4.  
 New failure: a merge reaches production without the owner's button press.  
 Steps: merge a trivial change to the main branch; wait; read the version running in production; press the deploy button; read the version again; perform the short acceptance checklist.  
-Expect: automatic deploy is off in the hosting settings; production keeps its old version after the merge; after the button press production shows the new version; the checklist exists, is short, and its outcome (pass or fail) is recorded for each release; there is no staging copy (TC-HOST-004), so the checklist is the release safeguard.
+Expect: automatic deploy is off in the hosting settings; production keeps its old version after the merge; after the button press production shows the new version; the checklist exists, is short, and its outcome (pass or fail) is recorded for each release; at the close of F0 it also records the owner's one real Google sign-in on the production address, one refused sign-in with a second Google account that is not on the allow-list (if no second account exists, that check stays in CI, TC-E2E-001) and one rollback by button to the previous image (D-111); there is no staging copy (TC-HOST-004), so the checklist is the release safeguard.
+
+**TC-HOST-006** A release migrates the previous schema without changing the ledger, and a failed release leaves production as it was  
+Pri: P1 | Level: I | Req: NFR-HOST-01, D-060, D-064 | Data: DS-LV1 N=5,000 loaded at the previous release schema; a deliberately failing migration  
+Anchor: D-060 (the production-like CI job replaces a staging copy), NFR-HOST-01.  
+New failure: a migration changes, drops or duplicates ledger rows on the way to production, or a failing release leaves the new image running on a half-migrated database; with no staging copy nothing else would see it before the owner does.  
+Steps: (1) apply all migrations to an empty database; (2) load the seed at the previous release schema, record control totals, apply the new migrations through the release step; (3) repeat with a migration that fails midway; (4) start the production image against each result.  
+Expect: (1) the schema equals the schema snapshot of the repository; (2) row counts and per-category totals equal those recorded before (expense 1,236,776.25, income 247,927.90 for N = 5,000) and the health check passes; (3) the release step stops, the database is the pre-release state, the pre-release backup exists and the previous image still serves the dashboard with the same totals; (4) no log line of the run contains a seed merchant name or amount (log-residue scan, TC-SEC-010).
 
 **TC-AUTH-004** A user stays signed in 8 hours without use and at most 30 days in a row  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#4, D-069 | Data: simulated identity provider; controllable clock  
@@ -354,7 +392,9 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 ## Changelog
 
+- 2026-12-17: M1 and F0 gaps (QA): TC-HOST-006 (release migration rehearsal and failed release), TC-PLAT-005 (test selection never runs less), TC-PERF-005 (seed generator checksums and determinism); D-111 adds the F0-close checks to TC-HOST-005 and the overlay row to TC-PERF-005.
 - 2026-12-17: Consolidation pass (D-089 to D-091): AUD 14 to 4 (registry test); one level per case; TC-SEC-004, TC-BAK-004, TC-AUTH-003, TC-EXT-004 absorbed; TC-EXT-001 also carries the server-side validation registry check (former TC-NEG-015, TC-NEG-021).
 
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
+- 2026-12-17: TC-PLAT-001 and TC-PLAT-002 wording: mobile means Chrome on Android; iPhone not tested (D-104).

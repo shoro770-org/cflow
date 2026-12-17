@@ -72,6 +72,24 @@ Anchor: FR-CAT-05#11.
 New failure: a category operation leaves no trace.  
 Expect: cancellation with replacement, replacement change, reactivation, rename, re-parent and deletion each leave an audit entry with who, when, old and new values, optional reason and the number of rows affected where relevant. (To be absorbed into the action-registry audit test when the audit area is consolidated.)
 
+**TC-CAT-024** The database refuses invalid rows even when the service is bypassed (M1-01 guards)  
+Pri: P1 | Level: I | Req: FR-IMP-08#1, FR-CAT-03#1 | Data: fresh store; DS-CORE loaded through the seed loader  
+Anchor: FR-IMP-08#1, FR-CAT-03#1, data-model section 3 invariants 1, 2, 5, 7, 8 and ADR 0018 (replacement-chain trigger).  
+New failure: a seed script, a migration step or a later feature writes a row that the service-level cases never try (a negative amount, a refund typed as income, a replacement cycle), and every total built on it is silently wrong. The service cases (TC-CAT-013, TC-CAT-017) cannot see this because they go through the service.  
+Steps: for each row, send the statement straight to the database as the application role, not through the service, then count rows and read the audit trail.  
+
+| Row | Statement | Expect |
+|---|---|---|
+| a | insert a transaction with amount -1 agorot; with 10,000,000,000 agorot (one above the maximum); with a missing category, account or batch | each refused; row count unchanged |
+| b | insert a transaction with amount 0 | stored with the type from its direction (D-088); no total changes |
+| c | insert a debit typed income; a refund typed income | each refused |
+| d | update the amount, the original date or the direction of a stored row (C02) | refused; the row is unchanged |
+| e | insert a transaction whose batch is not committed; read the schema of the transaction table | refused; there is no stored parent column (the parent is read through `category_resolved`) |
+| f | with Parking cancelled and replaced by Fuel, set Fuel's replacement to Parking (cycle); build a chain of 11 replacements | each refused by the trigger; the chain of 10 is accepted |
+| g | delete or cancel "unclassified", "internal transfer" and the charity category by direct statement | each refused; transactions unchanged |
+
+Expect: every refused row leaves the data exactly as before; the totals of TC-DASH-001 are unchanged after the whole table. Approved-row guards (data-model invariants 3 and 4) belong to TC-APR and arrive with M3.
+
 ## Absorbed IDs (D-091)
 
 Retired IDs are never reused. A reference to an old ID means the row named here.
@@ -95,6 +113,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 
 ## Changelog
 
+- 2026-12-17: TC-CAT-024 added for M1-01 (database guards when the service is bypassed; QA).
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Re-parenting applies to all rows (QR-01); TC-CAT-016 retired.
 - 2026-12-17: Round 4: TC-CAT-021, TC-CAT-022 (D-076).
