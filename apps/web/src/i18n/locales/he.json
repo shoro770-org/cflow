@@ -1,0 +1,16 @@
+{
+  "app": { "name": "cflow" },
+  "login": {
+    "title": "כניסה",
+    "description": "ניהול הכנסות והוצאות של משק הבית במקום אחד.",
+    "button": "כניסה עם Google",
+    "notAllowed": "החשבון הזה לא מורשה לגשת. אפשר להתחבר עם חשבון Google אחר."
+  },
+  "nav": { "overview": "סקירה", "label": "ניווט ראשי" },
+  "overview": {
+    "title": "סקירה",
+    "empty": "עדיין אין נתונים. הם יופיעו כאן אחרי הייבוא הראשון."
+  },
+  "language": { "nativeName": "עברית", "switchLabel": "החלפת שפה" },
+  "error": { "notFound": "הדף לא נמצא." }
+}
