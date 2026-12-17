@@ -39,7 +39,7 @@ Fallback if the owner dislikes depending on Google: B (own password + TOTP), kep
 - Authorization code flow with PKCE, `state` and `nonce`, exact redirect URI on the host address; server validates `iss`, `aud`, `exp`, `nonce`, `email_verified = true`; identity key is `sub`. Scopes: `openid email profile` only. No refresh tokens, no Google API access.
 - Allow-list: table `user` with `google_sub` (set on first sign-in) and `email` (pre-registered by the existing user or by the bootstrap setting); a Google account not on the list gets a plain "not authorized" page and no data. Adding a user is an audited action `user.manage`.
 - Bootstrap and break-glass: the first user's email comes from a one-time host setting `BOOTSTRAP_EMAIL`; after the first sign-in it is ignored. Re-using it (the owner editing the setting) is the break-glass path and is audited on use.
-- Sessions: own server-side sessions in the database after sign-in: random 256-bit token in an HttpOnly, Secure, SameSite=Lax cookie, hash stored, sliding expiry (14 days idle, 90 days absolute), revocation, "sign out everywhere". Optional re-sign-in with Google for sensitive actions (import undo, user.manage) older than 15 minutes.
+- Sessions: own server-side sessions in the database after sign-in: random 256-bit token in an HttpOnly, Secure, SameSite=Lax cookie, hash stored, sliding expiry (8 hours idle, 30 days absolute; values and the Google re-confirmation window of 15 minutes are in ADR 0022, D-069), revocation, "sign out everywhere". Optional re-sign-in with Google for sensitive actions (import undo, user.manage) older than 15 minutes.
 - CSRF: SameSite plus double-submit header on state-changing requests; CORS closed; security headers (CSP without inline script, HSTS, no-sniff, frame-deny, referrer none).
 - The Google OAuth client secret lives only in the host's secret settings (ADR 0005); it is rotatable.
 - Permission-ready: every mutation is a named Action from the catalog in `packages/contracts`; all run through `run(actor, action, input)` which calls `authorize(actor, action, resource)`, performs the change and writes the audit entry in one transaction. V1 policy: role `member` may do everything. A test fails if a mutating route lacks an Action.
@@ -57,3 +57,4 @@ Use Google sign-in for both household accounts, or separate cflow passwords with
 
 ## History
 2026-12-15 text recommended own passwords plus TOTP; replaced at the owner's request after an evaluation of Google sign-in.
+2026-12-17: Session lifetime corrected to 8 hours idle and 30 days absolute (D-069, ADR 0022); the 14/90 days were a draft value.

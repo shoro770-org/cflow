@@ -29,6 +29,8 @@ invisible and non-ASCII characters, written as escapes).
 | V11 | max | card-d | 2026-06-02 | debit | 8333 | 1 | [['installment', '2/12']] | `t1_8df894b6f6fc73740eda6116a7b5b1dc` |
 | V12 | max | card-d | 2026-06-02 | debit | 8333 | 1 | [['installment', '3/12']] | `t1_d6823244a094ed3bf0098a6be3671b07` |
 | V13 | max | card-d | 2026-06-02 | debit | 5 | 1 | - | `t1_51009e718bd35aeb2e67b95264808f40` |
+| V14 | max | card-d | 2026-06-02 | debit | 0 | 1 | - | `t1_4e9309d1e5caf4ab7031fbd29da3f8b0` |
+| V15 | max | card-d | 2026-06-02 | credit | 0 | 1 | - | `t1_6d9d1c4a26e7edb7b1fe3ee6c11fdb82` |
 
 Assertions that must hold:
 
@@ -38,6 +40,7 @@ Assertions that must hold:
 - V09 = V10 (typographic quotes and en dash equal plain quotes and hyphen).
 - V11 != V12 (identity extra `installment` differs).
 - V13 shows a very small amount (5 agorot) is hashed like any other.
+- V14 and V15 show a zero amount is hashed like any other (zero rows are stored, D-088); V14 != V15 (direction), both use the description "ZERO FEE NOTICE".
 
 ## B. Scenarios (behavior of `assignOccurrences` plus duplicate lookup)
 
@@ -61,6 +64,7 @@ Let X be a row content (any), written X{k} for its occurrence k.
 | S14 | two identical legacy rows and an export with two identical rows, differing description prefix | the file | 2 adoptions paired in occurrence order; no row inserted | ADR 0013 adoption |
 | S15 | export amount `12.345` (three decimals) | the file | the row is unparseable (`amount_precision`), nothing rounded | D-044 |
 | S16 | card installment rows 2/12 and 3/12 of one deal with equal date, amount, description | two monthly files | 2 transactions (V11 and V12), re-import of either file adds 0 | ADR 0019 |
+| S17 | empty | a file with the zero rows V14 and V15 | 2 new rows stored (amount 0), the preview shows the informational `zero_amount` line with both row numbers, no totals change; re-import adds 0 | D-088, FR-IMP-08 |
 
 ## C. Fixture file for builders
 
@@ -234,9 +238,34 @@ and date are already normalized values).
   "extras": [],
   "occurrence": 1,
   "id": "t1_51009e718bd35aeb2e67b95264808f40"
+ },
+ {
+  "case": "V14",
+  "provider": "max",
+  "account_key": "card-d",
+  "original_date": "2026-06-02",
+  "direction": "debit",
+  "amount_minor": 0,
+  "description": "ZERO FEE NOTICE",
+  "extras": [],
+  "occurrence": 1,
+  "id": "t1_4e9309d1e5caf4ab7031fbd29da3f8b0"
+ },
+ {
+  "case": "V15",
+  "provider": "max",
+  "account_key": "card-d",
+  "original_date": "2026-06-02",
+  "direction": "credit",
+  "amount_minor": 0,
+  "description": "ZERO FEE NOTICE",
+  "extras": [],
+  "occurrence": 1,
+  "id": "t1_6d9d1c4a26e7edb7b1fe3ee6c11fdb82"
  }
 ]
 ```
 
 ## Changelog
 - 2026-12-15: Initial vectors (architect).
+- 2026-12-17: Added V14, V15 and scenario S17 for zero-amount rows (D-088); IDs computed with the same independent method as V13 (the method reproduces V13).
