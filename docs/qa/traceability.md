@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **351** (P0: 168, P1: 133, P2: 45, P3: 5). Levels counted per case (a case may have several): unit 38, integration 213, end-to-end 176, manual 24.
-- Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 22, CHR 14, DASH 13, DATE 30, EXT 4, HIST 8, HOST 5, I18N 7, ID 8, IMP 25, MGT 11, MIG 36, MONEY 3, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 39, SEC 10, SET 9, XC 18.
+- Test cases: **326** (P0: 155, P1: 123, P2: 43, P3: 5). Levels counted per case (a case may have several): unit 29, integration 208, end-to-end 149, manual 24.
+- Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 22, CHR 14, DASH 13, DATE 30, EXT 4, HIST 8, HOST 5, I18N 7, ID 8, IMP 25, MGT 11, MIG 36, MONEY 3, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 14, SEC 10, SET 9, XC 18.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **341**; with at least one case: **335** (98%); with at least one firm case: 328 (96%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -31,8 +31,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-DASH-04#1 | group subtotals sum to the overall total of the filtered set. | F | TC-DASH-015 |
 | **FR-DASH-05** | Month-by-category view | F | TC-DASH-015, TC-DASH-017, TC-MIG-014 |
 | FR-DASH-05#1 | for migrated 2026 data the per-category per-month totals match the legacy sheet as compared by the reconcil... | F | TC-DASH-017, TC-MIG-014 |
-| **FR-DASH-06** | Unclassified indicator | F | TC-DASH-018, TC-RUL-019 |
-| FR-DASH-06#1 | count equals the number of transactions with category "unclassified" in the period. | F | TC-DASH-018, TC-RUL-019 |
+| **FR-DASH-06** | Unclassified indicator | F | TC-DASH-018, TC-RUL-018 |
+| FR-DASH-06#1 | count equals the number of transactions with category "unclassified" in the period. | F | TC-DASH-018, TC-RUL-018 |
 | **FR-DASH-07** | Charity widget | F | TC-CHR-020, TC-CHR-035 |
 | FR-DASH-07#1 | with a custom range inside one calendar month, the widget shows that whole month; with a custom range insid... | C | TC-CHR-035 |
 | FR-DASH-07#2 | the widget always displays a visible label naming the period it actually shows, whatever the dashboard peri... | C | TC-CHR-035 |
@@ -113,10 +113,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-15#2 | for CSV files the text encoding is detected as follows: a byte-order mark is respected; otherwise strict UT... | F | TC-IMP-015 |
 | FR-IMP-15#3 | an uploaded file is held only transiently, for at most 15 minutes, for the preview (FR-IMP-05, FR-IMP-11). | F | TC-IMP-050 |
 | FR-IMP-15#4 | per-provider details (columns, delimiter, sign convention, foreign-currency rows, zero-amount rows) are rec... | F | TC-IMP-008, TC-IMP-012, TC-IMP-030, TC-IMP-078, TC-IMP-081, TC-NEG-004 |
-| **FR-IMP-07** | Classification on import | F | TC-IMP-007, TC-IMP-021, TC-IMP-025, TC-RUL-006 |
+| **FR-IMP-07** | Classification on import | F | TC-IMP-007, TC-IMP-021, TC-IMP-025, TC-RUL-001 |
 | FR-IMP-07#1 | every newly added row ends with a category and a flag value. | F | TC-IMP-007, TC-IMP-025 |
 | FR-IMP-07#2 | the classification step runs only on the set of newly added rows; skipped duplicates are not passed to it. | F | TC-IMP-021, TC-IMP-025 |
-| FR-IMP-07#3 | a new row that matches no rule is stored with category "unclassified"; no category is guessed or suggested... | F | TC-IMP-007, TC-IMP-025, TC-RUL-006 |
+| FR-IMP-07#3 | a new row that matches no rule is stored with category "unclassified"; no category is guessed or suggested... | F | TC-IMP-007, TC-IMP-025, TC-RUL-001 |
 | **FR-IMP-08** | Unified row | F | TC-APR-001, TC-DASH-001, TC-DATE-003, TC-DATE-022, TC-IMP-007, TC-IMP-008, TC-IMP-040, TC-IMP-044, TC-IMP-061, TC-IMP-066, TC-MIG-018, TC-NEG-003, TC-NEG-004, TC-NEG-008, TC-NEG-015, TC-NEG-021 |
 | FR-IMP-08#1 | no stored row has a negative amount or a missing field in this list (notes may be empty); every row carries... | F | TC-IMP-007, TC-IMP-008, TC-IMP-066, TC-MIG-018, TC-NEG-003, TC-NEG-004 |
 | FR-IMP-08#2 | a credit row that refunds an expense (for example a card credit, or a bank credit classified as an expense-... | F | TC-DASH-001, TC-IMP-007, TC-IMP-040 |
@@ -173,50 +173,50 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CAT-05#9 | a category can be deleted outright only if it has never been used (no transactions, no rules, not a replace... | F | TC-CAT-011, TC-NEG-019 |
 | FR-CAT-05#10 | there is no separate "merge" feature: cancelling A with replacement B is the non-destructive merge; physica... | F | TC-CAT-015 |
 | FR-CAT-05#11 | every cancellation, replacement change, reactivation, rename, re-parent and deletion is audited. | F | TC-CAT-020 |
-| **FR-RUL-01** | Rule structure | F | TC-IMP-040, TC-RUL-005 |
-| FR-RUL-01#1 | a debit is matched only against expense rules. | F | TC-RUL-005 |
-| FR-RUL-01#2 | a credit is matched against income rules and then expense rules, the first match winning, and its type then... | F | TC-IMP-040, TC-RUL-005 |
-| **FR-RUL-02** | Matching | F | TC-ID-001, TC-IMP-025, TC-NEG-013, TC-RUL-001, TC-RUL-002, TC-RUL-003, TC-RUL-004, TC-RUL-006, TC-RUL-009, TC-RUL-012, TC-RUL-036, TC-RUL-037, TC-RUL-038, TC-RUL-039 |
-| FR-RUL-02#1 | with rules [A: "shop", B: "shop x"] a description "SHOP X ltd" gets A's category; reordering B above A chan... | F | TC-RUL-001, TC-RUL-002 |
-| FR-RUL-02#2 | a transaction that matches no rule is classified "unclassified" automatically; there is no guessing at this... | F | TC-IMP-025, TC-RUL-006 |
-| FR-RUL-02#3 | a rule in whole-word mode matches its keyword only when the keyword is not part of a longer word; a word is... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038, TC-RUL-039 |
-| FR-RUL-02#4 | every rule is plain substring unless it is in whole-word mode; the seeded payment-app rules of FR-RUL-04 ar... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038, TC-RUL-039 |
-| **FR-RUL-03** | Rule editing | F | TC-MGT-002, TC-NEG-014, TC-NEG-019, TC-RUL-002, TC-RUL-007, TC-RUL-008, TC-RUL-013, TC-RUL-033, TC-RUL-037, TC-RUL-039, TC-XC-017 |
-| FR-RUL-03#1 | saved order is exactly what the user set and is used on the next classification run. | F | TC-RUL-002, TC-RUL-007 |
-| FR-RUL-03#2 | adding, editing, reordering or removing a rule never changes existing transactions; a rule affects only new... | F | TC-RUL-013, TC-RUL-033, TC-RUL-039 |
-| FR-RUL-03#3 | each rule has a whole-word switch, off by default for a new rule; switching it changes how the rule matches... | F | TC-RUL-037, TC-RUL-039 |
-| **FR-RUL-04** | Payment-app rule | F | TC-RUL-010, TC-RUL-011, TC-RUL-012, TC-RUL-013, TC-RUL-014, TC-RUL-037, TC-RUL-038 |
+| **FR-RUL-01** | Rule structure | F | TC-IMP-040, TC-RUL-001 |
+| FR-RUL-01#1 | a debit is matched only against expense rules. | F | TC-RUL-001 |
+| FR-RUL-01#2 | a credit is matched against income rules and then expense rules, the first match winning, and its type then... | F | TC-IMP-040, TC-RUL-001 |
+| **FR-RUL-02** | Matching | F | TC-ID-001, TC-IMP-025, TC-NEG-013, TC-RUL-001, TC-RUL-012, TC-RUL-036, TC-RUL-037, TC-RUL-038 |
+| FR-RUL-02#1 | with rules [A: "shop", B: "shop x"] a description "SHOP X ltd" gets A's category; reordering B above A chan... | F | TC-RUL-001 |
+| FR-RUL-02#2 | a transaction that matches no rule is classified "unclassified" automatically; there is no guessing at this... | F | TC-IMP-025, TC-RUL-001 |
+| FR-RUL-02#3 | a rule in whole-word mode matches its keyword only when the keyword is not part of a longer word; a word is... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038 |
+| FR-RUL-02#4 | every rule is plain substring unless it is in whole-word mode; the seeded payment-app rules of FR-RUL-04 ar... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038 |
+| **FR-RUL-03** | Rule editing | F | TC-MGT-002, TC-NEG-014, TC-NEG-019, TC-RUL-001, TC-RUL-002, TC-RUL-010, TC-RUL-033, TC-RUL-037, TC-XC-017 |
+| FR-RUL-03#1 | saved order is exactly what the user set and is used on the next classification run. | F | TC-RUL-001, TC-RUL-002 |
+| FR-RUL-03#2 | adding, editing, reordering or removing a rule never changes existing transactions; a rule affects only new... | F | TC-RUL-010, TC-RUL-033, TC-RUL-037 |
+| FR-RUL-03#3 | each rule has a whole-word switch, off by default for a new rule; switching it changes how the rule matches... | F | TC-RUL-037 |
+| **FR-RUL-04** | Payment-app rule | F | TC-RUL-010, TC-RUL-012, TC-RUL-014, TC-RUL-037, TC-RUL-038 |
 | FR-RUL-04#1 | with invented descriptions, "BIT transfer", "pay via bit", "bit-123" and "PayBox 2026" are classified "uncl... | F | TC-RUL-010, TC-RUL-012 |
 | FR-RUL-04#2 | with invented descriptions, "Orbit Cafe", "habit store" and "card bill debit" are not caught by this rule a... | F | TC-RUL-012 |
-| FR-RUL-04#3 | a description matching both this rule and a later keyword rule is "unclassified". | F | TC-RUL-011 |
-| FR-RUL-04#4 | the seeded rule carries a visible "system rule" label; moving or deleting it needs an explicit confirmation... | F | TC-RUL-010, TC-RUL-013 |
-| **FR-RUL-05** | Manual classification sticks | F | TC-IMP-021, TC-NEG-016, TC-RUL-015, TC-RUL-016, TC-RUL-017, TC-RUL-027, TC-RUL-032 |
+| FR-RUL-04#3 | a description matching both this rule and a later keyword rule is "unclassified". | F | TC-RUL-012 |
+| FR-RUL-04#4 | the seeded rule carries a visible "system rule" label; moving or deleting it needs an explicit confirmation... | F | TC-RUL-010 |
+| **FR-RUL-05** | Manual classification sticks | F | TC-IMP-021, TC-NEG-016, TC-RUL-015 |
 | FR-RUL-05#1 | after a manual change, re-importing an overlapping file and re-applying all rules leave that transaction un... | F | TC-RUL-015 |
-| FR-RUL-05#2 | re-importing a file that contains a manually classified transaction (category, flag or notes set by the use... | F | TC-IMP-021, TC-RUL-016 |
+| FR-RUL-05#2 | re-importing a file that contains a manually classified transaction (category, flag or notes set by the use... | F | TC-IMP-021, TC-RUL-015 |
 | FR-RUL-05#3 | re-importing a file that contains a transaction matched by the early "bit"/"paybox" rule and since classifi... | F | TC-IMP-021 |
-| FR-RUL-05#4 | user-entered notes are never overwritten by an import or a rule run. | F | TC-NEG-016, TC-RUL-017 |
-| FR-RUL-05#5 | explicit user overrides of any automatic classification are covered by FR-RUL-11. | F | TC-RUL-027 |
-| FR-RUL-05#6 | a manual change of only the flag also marks the transaction manual (D-074). | F | TC-RUL-032 |
-| **FR-RUL-06** | Unclassified work queue | F | TC-DASH-018, TC-RUL-018, TC-RUL-019, TC-RUL-020, TC-RUL-021 |
-| FR-RUL-06#1 | assigning a category removes the row from the queue immediately; the queue count matches FR-DASH-06. | F | TC-DASH-018, TC-RUL-019 |
-| FR-RUL-06#2 | assigning a category from the queue (single or bulk) never asks for a reason (D-039). | F | TC-RUL-021 |
-| **FR-RUL-07** | Create rule from a manual fix | F | TC-RUL-022 |
-| FR-RUL-07#1 | a created rule appears in the rules list at the chosen position. | F | TC-RUL-022 |
-| **FR-RUL-08** | Retroactive correction per transaction | F | TC-CHR-030, TC-DASH-018, TC-MGT-005, TC-RUL-023 |
-| FR-RUL-08#1 | change is saved, marked manual, and reflected in the dashboard and charity figures. | F | TC-CHR-030, TC-DASH-018, TC-RUL-023 |
-| **FR-RUL-09** | Re-apply rules to selection | F | TC-MGT-005, TC-RUL-024, TC-RUL-025 |
+| FR-RUL-05#4 | user-entered notes are never overwritten by an import or a rule run. | F | TC-NEG-016, TC-RUL-015 |
+| FR-RUL-05#5 | explicit user overrides of any automatic classification are covered by FR-RUL-11. | F | TC-RUL-015 |
+| FR-RUL-05#6 | a manual change of only the flag also marks the transaction manual (D-074). | F | TC-RUL-015 |
+| **FR-RUL-06** | Unclassified work queue | F | TC-DASH-018, TC-RUL-018 |
+| FR-RUL-06#1 | assigning a category removes the row from the queue immediately; the queue count matches FR-DASH-06. | F | TC-DASH-018, TC-RUL-018 |
+| FR-RUL-06#2 | assigning a category from the queue (single or bulk) never asks for a reason (D-039). | F | TC-RUL-018 |
+| **FR-RUL-07** | Create rule from a manual fix | F | TC-RUL-002 |
+| FR-RUL-07#1 | a created rule appears in the rules list at the chosen position. | F | TC-RUL-002 |
+| **FR-RUL-08** | Retroactive correction per transaction | F | TC-CHR-030, TC-DASH-018, TC-MGT-005 |
+| FR-RUL-08#1 | change is saved, marked manual, and reflected in the dashboard and charity figures. | F | TC-CHR-030, TC-DASH-018 |
+| **FR-RUL-09** | Re-apply rules to selection | F | TC-MGT-005, TC-RUL-024 |
 | FR-RUL-09#1 | result summary shows how many were changed, unchanged and skipped as manual; no manual transaction changes. | F | TC-RUL-024 |
 | FR-RUL-09#2 | the re-apply summary counts a transaction that is both manual and approved once, as manual; the precedence... | F | TC-RUL-024 |
-| **FR-RUL-10** | Rule preview | F | TC-MGT-005, TC-RUL-024, TC-RUL-026 |
-| FR-RUL-10#1 | preview count equals the number actually changed on confirm. | F | TC-RUL-024, TC-RUL-026 |
-| **FR-RUL-11** | Manual override of any automatic category | F | TC-APR-015, TC-HIST-006, TC-NEG-012, TC-NEG-016, TC-RUL-015, TC-RUL-021, TC-RUL-027, TC-RUL-028, TC-RUL-029, TC-RUL-030, TC-RUL-031, TC-RUL-032 |
-| FR-RUL-11#1 | a user can change the category and flag of any single transaction regardless of how it was classified; the... | F | TC-RUL-027, TC-RUL-032 |
+| **FR-RUL-10** | Rule preview | F | TC-MGT-005, TC-RUL-024 |
+| FR-RUL-10#1 | preview count equals the number actually changed on confirm. | F | TC-RUL-024 |
+| **FR-RUL-11** | Manual override of any automatic category | F | TC-APR-015, TC-HIST-006, TC-NEG-012, TC-NEG-016, TC-RUL-015, TC-RUL-018, TC-RUL-028, TC-RUL-031 |
+| FR-RUL-11#1 | a user can change the category and flag of any single transaction regardless of how it was classified; the... | F | TC-RUL-015 |
 | FR-RUL-11#2 | a manual override is never overwritten by a later import, rule edit, re-apply or any other automatic proces... | F | TC-RUL-015 |
 | FR-RUL-11#3 | the user can clear the manual mark of a transaction; its classification then follows the current rules agai... | F | TC-HIST-006, TC-RUL-031 |
-| FR-RUL-11#4 | an override of an approved transaction follows FR-APR-06. | F | TC-APR-015, TC-RUL-027 |
+| FR-RUL-11#4 | an override of an approved transaction follows FR-APR-06. | F | TC-APR-015, TC-RUL-015 |
 | FR-RUL-11#5 | when the user overrides an automatic category, a reason field is offered; it is optional (רשות) and the ove... | F | TC-RUL-028 |
-| FR-RUL-11#6 | the reason field is offered whenever the previous category is anything other than "unclassified" (assigned... | F | TC-RUL-021, TC-RUL-029 |
-| FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-RUL-030 |
+| FR-RUL-11#6 | the reason field is offered whenever the previous category is anything other than "unclassified" (assigned... | F | TC-RUL-018, TC-RUL-028 |
+| FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-RUL-028 |
 | FR-RUL-11#8 | clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is au... | F | TC-RUL-031 |
 | FR-RUL-11#9 | clearing the manual mark of an approved transaction is a direct edit (FR-APR-06): it keeps the transaction... | - |  |
 | **FR-CHR-01** | Flag | F | TC-CHR-001, TC-CHR-030 |
@@ -236,13 +236,13 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CHR-04#1 | with invented figures total required 1,600 and donated 300, remaining = 1,300. | F | TC-CHR-007, TC-CHR-039 |
 | FR-CHR-04#2 | when donated exceeds required, remaining is shown as a negative/"overpaid" amount. | F | TC-CHR-007, TC-CHR-020 |
 | FR-CHR-04#3 | the ma'aser and extra portions, when displayed, sum to the total required; donated is never displayed per p... | F | TC-CHR-010, TC-CHR-024 |
-| **FR-CHR-05** | Donated is computed | F | TC-CAT-021, TC-CHR-007, TC-CHR-021, TC-CHR-030, TC-CHR-031, TC-IMP-040, TC-RUL-023 |
-| FR-CHR-05#1 | reclassifying a transaction into/out of the charity category changes donated accordingly. | F | TC-CHR-030, TC-RUL-023 |
+| **FR-CHR-05** | Donated is computed | F | TC-CAT-021, TC-CHR-007, TC-CHR-021, TC-CHR-030, TC-CHR-031, TC-IMP-040 |
+| FR-CHR-05#1 | reclassifying a transaction into/out of the charity category changes donated accordingly. | F | TC-CHR-030 |
 | FR-CHR-05#2 | with invented donations of 300 and a refund of 100 in the charity category, donated = 200. | F | TC-CHR-007, TC-IMP-040 |
 | **FR-CHR-06** | (withdrawn) Allocation of donations | F | TC-CHR-021 |
 | FR-CHR-06#1 | no screen, calculation or setting allocates donations between ma'aser and extra. | F | TC-CHR-021 |
-| **FR-CHR-07** | Flags are rule-level | F | TC-RUL-034 |
-| FR-CHR-07#1 | two rules in the same category can have different flags and both are honored. | F | TC-RUL-034 |
+| **FR-CHR-07** | Flags are rule-level | F | TC-RUL-001 |
+| FR-CHR-07#1 | two rules in the same category can have different flags and both are honored. | F | TC-RUL-001 |
 | **FR-CHR-08** | Charity period | F | TC-CHR-010, TC-CHR-015, TC-CHR-020, TC-CHR-035, TC-DATE-017, TC-DATE-026, TC-NEG-020 |
 | FR-CHR-08#1 | required and donated both use the same period. | F | TC-CHR-020 |
 | FR-CHR-08#2 | the year runs 1 January to 31 December. | F | TC-CHR-015 |
@@ -258,8 +258,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CHR-10#6 | the first tracked period is the month of the earliest transaction in the ledger (D-073). | F | TC-CHR-018 |
 | **FR-MGT-01** | Categories | F | TC-CAT-002, TC-MGT-001 |
 | FR-MGT-01#1 | changes take effect in the dashboard without a restart or redeploy. | F | TC-CAT-002, TC-MGT-001 |
-| **FR-MGT-02** | Rules | F | TC-MGT-002, TC-RUL-007, TC-RUL-035 |
-| FR-MGT-02#1 | finding a rule by keyword returns all rules containing it. | F | TC-MGT-002, TC-RUL-035 |
+| **FR-MGT-02** | Rules | F | TC-MGT-002, TC-RUL-002 |
+| FR-MGT-02#1 | finding a rule by keyword returns all rules containing it. | F | TC-MGT-002, TC-RUL-002 |
 | **FR-MGT-03** | Provider templates | F | TC-IMP-057, TC-MGT-003 |
 | **FR-MGT-04** | Settings | F | TC-MGT-004 |
 | FR-MGT-04#1 | each setting persists across sessions. | F | TC-MGT-004 |
@@ -436,10 +436,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-BAK-01#2 | the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only... | F | TC-BAK-005 |
 | NFR-BAK-01#3 | the application shows the age of the last full-copy download and a banner when the daily copy fails. | F | TC-BAK-006 |
 | NFR-BAK-01#4 | V1 has no numeric recovery-point or recovery-time requirement (D-068); the daily encrypted copy, the tested... | F | TC-BAK-001, TC-HOST-001 |
-| **NFR-AUD-01** | Change traceability | F | TC-APR-014, TC-AUD-001, TC-AUD-002, TC-AUD-003, TC-AUD-004, TC-AUD-005, TC-AUD-006, TC-AUD-007, TC-AUD-008, TC-AUD-009, TC-AUD-014, TC-AUTH-002, TC-CAT-020, TC-DATE-018, TC-DATE-028, TC-HIST-001, TC-MGT-010, TC-NEG-012, TC-RUL-030 |
+| **NFR-AUD-01** | Change traceability | F | TC-APR-014, TC-AUD-001, TC-AUD-002, TC-AUD-003, TC-AUD-004, TC-AUD-005, TC-AUD-006, TC-AUD-007, TC-AUD-008, TC-AUD-009, TC-AUD-014, TC-AUTH-002, TC-CAT-020, TC-DATE-018, TC-DATE-028, TC-HIST-001, TC-MGT-010, TC-NEG-012, TC-RUL-028 |
 | NFR-AUD-01#1 | the previous category of a transaction can be seen after a change. | F | TC-AUD-001, TC-AUD-007, TC-AUD-009 |
 | NFR-AUD-01#2 | changes to classification, flags, notes, effective dates, approval state and import undo record who, when a... | F | TC-APR-014, TC-AUD-001, TC-AUD-002, TC-AUD-004, TC-AUD-014, TC-AUTH-002, TC-DATE-018, TC-DATE-028, TC-HIST-001 |
-| NFR-AUD-01#3 | where the user gave a reason (undo of an import, effective date change, override of an automatic category),... | F | TC-AUD-003, TC-RUL-030 |
+| NFR-AUD-01#3 | where the user gave a reason (undo of an import, effective date change, override of an automatic category),... | F | TC-AUD-003, TC-RUL-028 |
 | NFR-AUD-01#4 | the audit covers changes to transactions (classification, flags, notes, effective dates, approvals), rules,... | F | TC-AUD-006, TC-AUD-014, TC-AUTH-002, TC-MGT-010 |
 | NFR-AUD-01#5 | audit entries survive an import undo; they hold identifiers and changed values only, never file content. | F | TC-AUD-004, TC-AUD-005 |
 | **NFR-USE-01** | Desktop-sized screens first | F | TC-PLAT-003, TC-PLAT-004 |
@@ -513,23 +513,23 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 |---|---|---|---|
 | BR-01 | FR-CHR-01 | TC-CHR-001 | 2 cases; firm |
 | BR-02 | FR-CHR-02, FR-CHR-03 | TC-CHR-001, TC-SET-008 | 9 cases; firm |
-| BR-03 | FR-CHR-05 | TC-CHR-007, TC-CHR-021, TC-CHR-031 | 7 cases; firm |
-| BR-04 | FR-CHR-07 | TC-CHR-001, TC-RUL-034 | 1 cases; firm |
-| BR-05 | FR-RUL-01, FR-RUL-02 | TC-RUL-001, TC-RUL-005, TC-RUL-036 | 16 cases; firm |
-| BR-06 | FR-RUL-04 | TC-RUL-010 | 7 cases; firm |
-| BR-07 | FR-RUL-05 |  | 7 cases; firm |
+| BR-03 | FR-CHR-05 | TC-CHR-007, TC-CHR-021, TC-CHR-031 | 6 cases; firm |
+| BR-04 | FR-CHR-07 | TC-CHR-001, TC-RUL-001 | 1 cases; firm |
+| BR-05 | FR-RUL-01, FR-RUL-02 | TC-RUL-001, TC-RUL-036 | 9 cases; firm |
+| BR-06 | FR-RUL-04 | TC-RUL-010 | 5 cases; firm |
+| BR-07 | FR-RUL-05 |  | 3 cases; firm |
 | BR-08 | FR-CAT-04 | TC-CAT-006, TC-DASH-001 | 8 cases; firm |
 | BR-09 | superseded by BR-21 (D-020); stale text, see QR-27 |  | n/a |
 | BR-10 | FR-IMP-02, FR-IMP-03 |  | 19 cases; firm |
 | BR-11 | FR-IMP-03 | TC-IMP-008 | 17 cases; firm |
 | BR-12 | FR-MIG-01, FR-MIG-02 | TC-MIG-017, TC-MIG-020 | 20 cases; firm |
-| BR-13 | FR-MGT-01, FR-MGT-02, FR-MIG-03 |  | 9 cases; firm |
+| BR-13 | FR-MGT-01, FR-MGT-02, FR-MIG-03 |  | 8 cases; firm |
 | BR-14 | FR-CHR-03 |  | 4 cases; firm |
 | BR-15 | FR-IMP-06, FR-IMP-07 |  | 10 cases; firm |
 | BR-16 | FR-CHR-04 |  | 5 cases; firm |
 | BR-17 | FR-CHR-08, FR-CHR-10 |  | 12 cases; firm |
 | BR-18 | FR-CAT-04 | TC-CAT-009, TC-CHR-001, TC-DASH-001 | 8 cases; firm |
-| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 35 cases; firm |
+| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 34 cases; firm |
 | BR-20 | FR-IMP-11 |  | 9 cases; firm |
 | BR-21 | FR-IMP-12 |  | 21 cases; firm |
 | BR-22 | FR-IMP-13 |  | 10 cases; firm |
@@ -537,7 +537,7 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-24 | FR-IMP-14 | TC-IMP-040 | 6 cases; firm |
 | BR-25 | FR-DATE-01, FR-DATE-03, FR-DATE-04 |  | 29 cases; firm |
 | BR-26 | FR-APR-03, FR-APR-04 | TC-APR-009 | 15 cases; firm |
-| BR-27 | FR-IMP-07, FR-RUL-02, FR-RUL-11 | TC-IMP-025 | 28 cases; firm |
+| BR-27 | FR-IMP-07, FR-RUL-02, FR-RUL-11 | TC-IMP-025 | 18 cases; firm |
 | BR-28 | FR-XC-01 |  | 22 cases; firm |
 
 Decisions D-001..D-042 are traced through the requirements they changed (each `Decision` line of the log names its FR ids); cases cite D-ids directly where the decision is the oracle (for example D-018 refunds, D-020 IDs, D-032 re-parenting, D-033 extra percentage, D-041 charity date, D-042 optional reasons).

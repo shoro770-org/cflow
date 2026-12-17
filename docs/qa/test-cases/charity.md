@@ -136,6 +136,7 @@ Expect:
 | b | then reclassify H06 (300.00) from Donations to Groceries | donated 800.00, remaining 800.00 |
 | c | DS-CORE: set the flag of C05 (Courses 600.00, January) from 1 to 0 | January net flagged expenses 120.00, base 7,880.00, ma'aser 788.00, extra 788.00, required 1,576.00 (was 1,456.00); the row is manual |
 | d | change the flag of the rule that set a stored row's flag | the stored row keeps its flag |
+| e | DS-CORE: C02 (Alpha Market 420.50) -> Charity/Donations, then C06 (donation 300.00, January) -> Food/Groceries | both manual; January Groceries 310.25 (C07) + 300.00 = 610.25; Charity 420.50; January expenses unchanged 2,085.75; donated 420.50 (was 300.00); required unchanged 1,456.00; remaining 1,035.50 |
 
 **TC-CHR-021** No action sets a balance, allocates donations or enters a donation  
 Pri: P0 | Level: I | Req: FR-CHR-10#4, FR-CHR-06#1, FR-CHR-05, BR-03, D-016 | Data: action registry; DS-CHR-CARRY  
@@ -209,7 +210,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-CHR-042 | TC-CHR-018 | row d |
 | TC-CHR-043 | TC-CHR-018 | rows f, g |
 
-Also absorbed from other areas: TC-CHR-020 (charity widget) into TC-CHR-020; TC-CHR-024 into TC-CHR-024; TC-CHR-010 into TC-CHR-010 and TC-CHR-039.
+Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020; TC-MONEY-003 into TC-CHR-024; TC-MONEY-004 into TC-CHR-010 and TC-CHR-039; TC-RUL-023 into TC-CHR-030 (row e).
 
 ## Changelog
 
