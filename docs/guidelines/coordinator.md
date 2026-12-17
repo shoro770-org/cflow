@@ -41,7 +41,9 @@ A long report (lists, warnings, format notes) enters the context in full, and ev
 "What is the status of the three sessions?" once pulled three full transcripts into context, a minute after the user asked for an update and one session finished.
 - **Do:** read `post_turn_summary` (from `list_sessions` with `children: true`) or the PR list (`gh api repos/shoro770/cflow/pulls`).
 - **Don't:** use `list_events`, `get_event` or full transcripts for status. Only if a session is stuck and needs diagnosis, and then only with `kinds: ["result"]`.
-- **Don't:** ask for status when an automatic update is already expected (a session's completion message). Wait for it.
+- **Do:** after starting any sub-session, set one status check a few minutes later (`send_later`) that reads only `status_bucket` and `post_turn_summary.needs_action` (not transcripts). A session in `need_input` / `blocked` counts as BLOCKED even if it sent nothing; handle it like a BLOCKED message (answer from the docs, or take it to the owner).
+- **Do:** at the start of every turn run `list_sessions` with `children: true` and look only at the blocked ones.
+- **Don't:** ask for status when an automatic update is already expected. Automatic updates cover completion and failure only, never a wait for input; that is what the status check is for.
 
 ### 4.3 Don't use the coordinator for technical work
 A request for "a direct link to the PRD in the repo" led to a 403, then `add_repo`, then thousands of characters of clone instructions. The link could have been built from the known file name and commit.
@@ -65,9 +67,11 @@ A single session holding product definition, architecture, QA, UX and design tem
 
 ### 4.5 Completion notifications only at milestones
 Every notification from a finishing sub-session wakes the coordinator with its whole context (for example 340k tokens).
-- **Do:** tell every sub-session to report only when a milestone (the requested deliverable) is done, with no intermediate-step messages.
+- **Do:** tell every sub-session to report only when a milestone (the requested deliverable) is done: **no progress updates** (forbidden).
+- **Do:** tell every sub-session that a **BLOCKED message is mandatory**: if it needs a decision or input it cannot find in the docs, it sends ONE message to the coordinator immediately (`BLOCKED: <blocker> | recommended default: <default> | what I continue with meanwhile`), keeps working on whatever does not depend on the blocker, and never waits silently. A blocker is never saved for the final report.
 - **Do:** prefer one sub-session with a whole task over several small ones that each finish and notify.
-- **Don't:** ask "update me when you finish a stage", or have sessions `send_message` to the parent about progress.
+- **Don't:** ask "update me when you finish a stage", or have sessions `send_message` to the parent about progress. (A BLOCKED message is not progress.)
+- **Why a BLOCKED message is different:** it costs one small notification; silent waiting costs hours of lost work, and a blocked session never finishes, so no completion notification will ever come.
 
 ### 4.6 Iteration stays in the sub-session
 After the owner chooses between options (for example a UX template), selection, notes, refinements and applying the choice to the remaining screens would otherwise flow through the coordinator and grow its context with every visual round.
@@ -114,11 +118,15 @@ Constraints: docs/CONVENTIONS.md (header, changelog, sensitive data); docs in En
 Tests (when the task writes or changes tests or test cases): docs/guidelines/lean-testing.md (skill `lean-testing`);
   builders implement only the case IDs named here, one test per case ID; review with the `test-case-reviewer` agent
 Questions: do not ask what already has a D-NNN in decisions/log.md; at most <N> open
-  questions, each with a recommended default; for several variants, one comparison table
+  questions, each with a recommended default (recorded as Q-NNN in the file; a question that blocks you
+  also goes out as a BLOCKED message, below); for several variants, one comparison table
   and one consolidated question list
-No intermediate updates: do not send progress messages; report only when finished.
+No progress updates. If you are blocked (you need a decision or input you cannot find in the docs),
+  send ONE message to the coordinator immediately: "BLOCKED: <blocker> | recommended default: <default> |
+  what I continue with meanwhile". Then continue with any work that does not depend on the blocker.
+  Do not wait silently. Report only when finished.
 Final report: Report in 5 lines maximum, plus a file path. 3-5 lines: what was done,
-  what is open/blocking, and a link to the file on the branch
+  what is open, and a link to the file on the branch
   (https://github.com/shoro770/cflow/blob/<branch>/<path>). Details, warnings and notes go in the file, not in the report.
 ```
 
@@ -144,3 +152,4 @@ When a task was handed to a sub session:
 - 2026-12-17: Handoff checklist and sub-session prompt template: English-only check added (D-087).
 - 2026-12-17: Added 4.8 (coordinator status file `docs/coordination/status.md`, edited only by the coordinator); handoff checklist step 6 and opening prompt now include it; removed the "session state is not recorded" line.
 - 2026-12-17: Prompt template: a Tests line points test work to lean-testing.md, the lean-testing skill and the test-case-reviewer agent (QA lead, D-089 to D-093).
+- 2026-12-17: Blocked-reporting rule (D-113): 4.5 separates forbidden progress updates from the mandatory BLOCKED message; 4.2 adds the post-start status check and the per-turn blocked scan; prompt template updated.
