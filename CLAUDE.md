@@ -1,6 +1,8 @@
 # cflow: guidance for Claude sessions
 
-Planning phase (no code yet): a household income/expense dashboard; the UI is Hebrew (RTL).
+A household income/expense dashboard; the UI is Hebrew (RTL). Planning is done; code is being built slice by slice (milestone F0 first, `docs/milestones/F0-foundation.md`).
+
+- Code: pnpm workspace (`apps/server`, `apps/web`, `packages/domain`, `packages/contracts`, `e2e`), TypeScript strict, Node 22 (`.nvmrc`). Before committing code run `pnpm run check` (lint, format check, type-check, test, build) and `python3 -I scripts/check-secrets.py`. Rules: `docs/architecture/adr/0012-project-structure-and-conventions.md`. No real data or secrets anywhere; `.env.example` holds placeholders only.
 
 - Everything official is English only: docs, guidelines, code comments, commit messages, PR title/description (including the owner brief); only invented Hebrew test strings in test cases and fixtures are allowed. Chat may use Hebrew. CI enforces it; see `docs/guidelines/english-only.md`.
 - Start from `docs/README.md` (index) and `docs/CONVENTIONS.md` (doc rules, including the sensitive-data rule: no real data).
