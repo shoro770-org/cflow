@@ -184,6 +184,19 @@ Anchor: NFR-PERF-01.
 New failure: the charity view slows past the dashboard bound on a large ledger.  
 Expect: the charity view (month and year, with the running balance) renders within the dashboard bound; values equal the oracle.
 
+**TC-PERF-005** The synthetic seed generator is deterministic, matches the reference checksums  
+Pri: P1 | Level: U | Req: NFR-PERF-01#1, NFR-MONEY-01#1 | Data: generator LV1 (fixtures/README.md section 8), N = 2,000, 5,000, 20,000  
+Anchor: NFR-PERF-01#1, M1-02 (seed used by dev, CI and the oracle comparison of TC-DASH-005, TC-PERF-001).  
+New failure: the seed differs between two runs or from the documented checksums, so the oracle comparison and the timing baseline are meaningless or flaky. The refund, transfer and unclassified overlay becomes a row once Q-098 is answered.  
+
+| Row | Check | Expect |
+|---|---|---|
+| a | checksums | N = 5,000: expense total 1,236,776.25, income total 247,927.90, rows per month 428, 390, 432, 404, 412, 421, 483, 407, 350, 435, 426, 412; N = 2,000 and N = 20,000: the totals and the first and last row of fixtures/README.md section 8 |
+| b | determinism | two runs, and a run after another generator was used in the same process, produce identical rows and identical totals |
+| c | invented only | every merchant is from the invented list of the specification; no value comes from a file outside the repository |
+
+Expect: all rows hold.
+
 **TC-BAK-001** Automatic backup at least daily [no RPO/RTO is tested: D-068]  
 Pri: P1 | Level: I | Req: NFR-BAK-01, NFR-BAK-01#4 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
 Anchor: NFR-BAK-01, NFR-BAK-01#4.  
@@ -221,6 +234,23 @@ Pri: P2 | Level: E | Req: FR-DASH-09#3, NFR-USE-01 [QR-28] | Data: DS-CORE
 Anchor: FR-DASH-09#3, NFR-USE-01.  
 New failure: an accessibility violation or a status shown by color alone.  
 Expect: automated accessibility scan on dashboard, ledger, import, undo and charity shows no serious violations; every interactive control is reachable and operable by keyboard; text contrast meets WCAG 2.1 AA (D-086); status is never conveyed by color alone (approval, refund, effective-date markers, over/under-paid).
+
+**TC-PLAT-005** Test selection never runs less than it must  
+Pri: P1 | Level: U | Req: D-097 | Data: a fixture area map, a fixture tag index, a list of changed paths  
+Anchor: ADR 0020 section 3 ("unknown input always degrades to FULL"), acceptance plan section 1 (FULL before merge).  
+New failure: a change to money, data or migration code runs without the golden set, or an unmapped path runs less than everything, so a wrong number reaches `main` with a green selected run.  
+
+| Row | Changed paths | Expect |
+|---|---|---|
+| a | one file of the money module | golden set selected; areas MONEY, DASH, CHR and their dependents; smoke included |
+| b | a path that matches no pattern of the area map | `full = true` with the reason "unmapped path" |
+| c | a shared module (database layer, query layer) | golden set selected and dependent areas expanded |
+| d | only a documentation file with no requirement ID | smoke only; no golden set |
+| e | a PR description citing FR-CHR-02 | every test whose name contains that ID is added |
+| f | the tag index lists a case that no test carries, or a test names a case that is not in the index | the consistency check fails and names the case |
+| g | an empty diff, a malformed diff, a missing area map | `full = true`, never an empty selection |
+
+Expect: each row as written; the selection output is JSON with `full`, `reasons`, `areas`, `golden`.
 
 ## Exact money (TC-MONEY), backup details, hosting gates, sign-in (round 2: D-044, D-050 to D-053, D-060)
 
@@ -307,6 +337,13 @@ New failure: a merge reaches production without the owner's button press.
 Steps: merge a trivial change to the main branch; wait; read the version running in production; press the deploy button; read the version again; perform the short acceptance checklist.  
 Expect: automatic deploy is off in the hosting settings; production keeps its old version after the merge; after the button press production shows the new version; the checklist exists, is short, and its outcome (pass or fail) is recorded for each release; there is no staging copy (TC-HOST-004), so the checklist is the release safeguard.
 
+**TC-HOST-006** A release migrates the previous schema without changing the ledger, and a failed release leaves production as it was  
+Pri: P1 | Level: I | Req: NFR-HOST-01, D-060, D-064 | Data: DS-LV1 N=5,000 loaded at the previous release schema; a deliberately failing migration  
+Anchor: D-060 (the production-like CI job replaces a staging copy), NFR-HOST-01.  
+New failure: a migration changes, drops or duplicates ledger rows on the way to production, or a failing release leaves the new image running on a half-migrated database; with no staging copy nothing else would see it before the owner does.  
+Steps: (1) apply all migrations to an empty database; (2) load the seed at the previous release schema, record control totals, apply the new migrations through the release step; (3) repeat with a migration that fails midway; (4) start the production image against each result.  
+Expect: (1) the schema equals the schema snapshot of the repository; (2) row counts and per-category totals equal those recorded before (expense 1,236,776.25, income 247,927.90 for N = 5,000) and the health check passes; (3) the release step stops, the database is the pre-release state, the pre-release backup exists and the previous image still serves the dashboard with the same totals; (4) no log line of the run contains a seed merchant name or amount (log-residue scan, TC-SEC-010).
+
 **TC-AUTH-004** A user stays signed in 8 hours without use and at most 30 days in a row  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#4, D-069 | Data: simulated identity provider; controllable clock  
 Anchor: NFR-AUTH-01#4, D-069.  
@@ -354,6 +391,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 ## Changelog
 
+- 2026-12-17: M1 and F0 gaps (QA): TC-HOST-006 (release migration rehearsal and failed release), TC-PLAT-005 (test selection never runs less), TC-PERF-005 (seed generator checksums and determinism); the real-Google and rollback checks for TC-HOST-005 wait for Q-099.
 - 2026-12-17: Consolidation pass (D-089 to D-091): AUD 14 to 4 (registry test); one level per case; TC-SEC-004, TC-BAK-004, TC-AUTH-003, TC-EXT-004 absorbed; TC-EXT-001 also carries the server-side validation registry check (former TC-NEG-015, TC-NEG-021).
 
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.

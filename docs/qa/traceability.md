@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **186** (P0: 61, P1: 109, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 18, integration 127, end-to-end 32, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 4, CAT 8, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 5, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 2, PERF 4, PLAT 4, PRIV 5, RUL 13, SEC 9, SET 7, XC 2.
+- Test cases: **190** (P0: 61, P1: 113, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 20, integration 129, end-to-end 32, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 4, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 6, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 2, PERF 5, PLAT 5, PRIV 5, RUL 13, SEC 9, SET 7, XC 2.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **342**; with at least one case: **342** (100%); with at least one firm case: 335 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -117,8 +117,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-07#1 | every newly added row ends with a category and a flag value. | F | TC-IMP-007, TC-IMP-025 |
 | FR-IMP-07#2 | the classification step runs only on the set of newly added rows; skipped duplicates are not passed to it. | F | TC-IMP-021, TC-IMP-025 |
 | FR-IMP-07#3 | a new row that matches no rule is stored with category "unclassified"; no category is guessed or suggested... | F | TC-IMP-007, TC-IMP-025, TC-RUL-001 |
-| **FR-IMP-08** | Unified row | F | TC-DASH-001, TC-DASH-007, TC-DATE-001, TC-DATE-022, TC-E2E-006, TC-EXT-001, TC-IMP-007, TC-IMP-008, TC-IMP-030, TC-IMP-040, TC-IMP-061, TC-IMP-066, TC-MIG-001 |
-| FR-IMP-08#1 | no stored row has a negative amount or a missing field in this list (notes may be empty); every row carries... | F | TC-IMP-007, TC-IMP-008, TC-IMP-030, TC-IMP-066, TC-MIG-001 |
+| **FR-IMP-08** | Unified row | F | TC-CAT-024, TC-DASH-001, TC-DASH-007, TC-DATE-001, TC-DATE-022, TC-E2E-006, TC-EXT-001, TC-IMP-007, TC-IMP-008, TC-IMP-030, TC-IMP-040, TC-IMP-061, TC-IMP-066, TC-MIG-001 |
+| FR-IMP-08#1 | no stored row has a negative amount or a missing field in this list (notes may be empty); every row carries... | F | TC-CAT-024, TC-IMP-007, TC-IMP-008, TC-IMP-030, TC-IMP-066, TC-MIG-001 |
 | FR-IMP-08#2 | a credit row that refunds an expense (for example a card credit, or a bank credit classified as an expense-... | F | TC-DASH-001, TC-IMP-007, TC-IMP-040 |
 | FR-IMP-08#3 | every stored row can be traced to the import batch that created it. | F | TC-IMP-007, TC-MIG-001 |
 | FR-IMP-08#4 | a newly imported row is unapproved and has no effective date, except an installment row with a billing date... | F | TC-DATE-022, TC-IMP-007 |
@@ -155,8 +155,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CAT-02#3 | past reports change retroactively when a sub category is re-parented; before it is applied, a preview shows... | F | TC-CAT-003, TC-E2E-009 |
 | FR-CAT-02#4 | re-parenting needs no "include approved" option (FR-APR-04) and is audited (who, when, old parent, new pare... | F | TC-AUD-014, TC-CAT-003, TC-CAT-020 |
 | FR-CAT-02#5 | renaming a category changes no total and is refused when a sibling of the same kind already has that name (... | F | TC-CAT-001 |
-| **FR-CAT-03** | Reserved categories | F | TC-CAT-005, TC-CAT-013, TC-EXT-001 |
-| FR-CAT-03#1 | attempts to delete them are refused with a message. | F | TC-CAT-005, TC-EXT-001 |
+| **FR-CAT-03** | Reserved categories | F | TC-CAT-005, TC-CAT-013, TC-CAT-024, TC-EXT-001 |
+| FR-CAT-03#1 | attempts to delete them are refused with a message. | F | TC-CAT-005, TC-CAT-024, TC-EXT-001 |
 | FR-CAT-03#2 | the charity category is identified by a fixed internal marker, not by its name; its label can be renamed bu... | F | TC-CAT-005 |
 | FR-CAT-03#3 | the charity category carries no ma'aser flag and rejects one; a debit cannot be moved into an income-side c... | F | TC-CAT-013 |
 | **FR-CAT-04** | Internal transfers | F | TC-CAT-006, TC-CHR-001, TC-DASH-001, TC-DASH-010, TC-XC-005 |
@@ -422,10 +422,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-SEC-03#1 | malformed or oversized files are rejected without side effects. | F | TC-E2E-004, TC-IMP-003, TC-SEC-005 |
 | NFR-SEC-03#2 | no uploaded file persists after processing, including on parse failure. | F | TC-IMP-050 |
 | NFR-SEC-03#3 | after processing, the only file-derived data kept is the import-history metadata of FR-IMP-10 (which includ... | F | TC-IMP-050, TC-IMP-070 |
-| **NFR-PERF-01** | Performance | F | TC-PERF-001, TC-PERF-002, TC-PERF-003, TC-PERF-004 |
-| NFR-PERF-01#1 | measured on a representative dataset. | F | TC-PERF-001, TC-PERF-002 |
-| **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-010, TC-CHR-024, TC-E2E-002, TC-E2E-011, TC-IMP-030, TC-IMP-077, TC-MONEY-001, TC-MONEY-002, TC-SET-004 |
-| NFR-MONEY-01#1 | all money values are stored and calculated with exact decimal arithmetic; no binary floating point is used... | F | TC-MONEY-001 |
+| **NFR-PERF-01** | Performance | F | TC-PERF-001, TC-PERF-002, TC-PERF-003, TC-PERF-004, TC-PERF-005 |
+| NFR-PERF-01#1 | measured on a representative dataset. | F | TC-PERF-001, TC-PERF-002, TC-PERF-005 |
+| **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-010, TC-CHR-024, TC-E2E-002, TC-E2E-011, TC-IMP-030, TC-IMP-077, TC-MONEY-001, TC-MONEY-002, TC-PERF-005, TC-SET-004 |
+| NFR-MONEY-01#1 | all money values are stored and calculated with exact decimal arithmetic; no binary floating point is used... | F | TC-MONEY-001, TC-PERF-005 |
 | NFR-MONEY-01#2 | amounts read from provider files are taken exactly as written (no rounding on import). | F | TC-IMP-030, TC-IMP-077, TC-MONEY-002 |
 | NFR-MONEY-01#3 | the invented examples of FR-CHR-03 (base 100.03 gives ma'aser 10.003, extra 10.003, total required 20.006;... | F | TC-CHR-024 |
 | NFR-MONEY-01#4 | ma'aser portion + extra portion equals the total required exactly, and the running balance of FR-CHR-10 is... | F | TC-CHR-010, TC-CHR-024 |
@@ -448,7 +448,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **NFR-PLAT-01** | Web application, nothing to install | F | TC-PLAT-001, TC-PLAT-002 |
 | NFR-PLAT-01#1 | every V1 function works in a browser with no installation step on the user's device. | F | TC-PLAT-001 |
 | NFR-PLAT-01#2 | the supported browser list above (Chrome, current and previous major version, on desktop and on Android) is... | F | TC-PLAT-001, TC-PLAT-002 |
-| **NFR-HOST-01** | Free-first hosting with two gates | F | TC-HOST-001, TC-HOST-002, TC-HOST-003, TC-HOST-004, TC-HOST-005, TC-PRIV-005 |
+| **NFR-HOST-01** | Free-first hosting with two gates | F | TC-HOST-001, TC-HOST-002, TC-HOST-003, TC-HOST-004, TC-HOST-005, TC-HOST-006, TC-PRIV-005 |
 | NFR-HOST-01#1 | before the first real file, a restore drill has passed (a backup restored into a throwaway database). | F | TC-HOST-001 |
 | NFR-HOST-01#2 | before the first real file, the providers' current free-tier terms, privacy policy and data-processing term... | C | TC-HOST-002 |
 | NFR-HOST-01#3 | no real file is imported while either gate is not recorded as passed. | F | TC-HOST-003, TC-PRIV-005 |
@@ -530,7 +530,7 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-16 | FR-CHR-04 |  | 5 cases; firm |
 | BR-17 | FR-CHR-08, FR-CHR-10 |  | 10 cases; firm |
 | BR-18 | FR-CAT-04 | TC-CAT-006, TC-CHR-001, TC-DASH-001 | 5 cases; firm |
-| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 29 cases; firm |
+| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 30 cases; firm |
 | BR-20 | FR-IMP-11 |  | 9 cases; firm |
 | BR-21 | FR-IMP-12 |  | 16 cases; firm |
 | BR-22 | FR-IMP-13 |  | 10 cases; firm |

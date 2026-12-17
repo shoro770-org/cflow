@@ -33,6 +33,7 @@ Case ranges are inclusive; "(part)" means only the sub-behavior that exists at t
 | F-06 web shell | TC-SET-001 (setup of the pseudo-locale), TC-I18N-001 (login screen baseline), TC-E2E-015 |
 | F-03 logging | TC-SEC-009, TC-SEC-010 (skeleton with canaries) |
 | F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-IMP-050, TC-BAK-005, TC-BAK-006, TC-HOST-001, TC-HOST-002, TC-HOST-003 |
+| F-09 test selection, F-10 money module, F-07/F-11 release rehearsal | TC-PLAT-005; TC-MONEY-001, TC-MONEY-002; TC-HOST-006 |
 | M2-01 may start now | TC-ID-020, TC-ID-021 (pure functions) |
 
 Exit of F: auth, audit and backup gates green; the production-like CI job is green on the synthetic seed; CI runs G0-G2 (test-strategy.md section 7).
@@ -45,11 +46,12 @@ Entry: QR-11, QR-21, QR-22 decided or waived (QR-01 resolved 2026-12-16: re-pare
 |---|---|
 | Dashboard | TC-DASH-001, 005, 007, 010, 014, 015; TC-DASH-018 (indicator rows a to c; reclassification rows at M3) |
 | Cross-cutting | TC-XC-001 (views existing at M1), TC-XC-005, TC-E2E-010 |
-| Categories | TC-CAT-001, 005, 006, 010, 013, 017 (rows a to d) |
-| Data typing | TC-AI-001, TC-AI-002 (schema part) |
+| Categories | TC-CAT-001, 003 (service part: rename, re-parent preview), 005, 006, 010, 013, 017 (rows a to d), 020, 021 |
+| Data typing | TC-AI-001, TC-AI-002 (schema part), TC-MONEY-001 |
+| Seed | TC-PERF-005 (overlay row added after Q-098) |
 | Baseline measurement | TC-PERF-001 (informational, 5,000-row seed) |
 
-Deferred: TC-DASH-017 (M8), TC-E2E-011 widget (M4), TC-DASH-024, 026 and TC-E2E-010, 013, 014 (M5), TC-CAT-003 and TC-CAT-017 rows e, f (at M6; domain rules at M3), TC-XC-001 row f (M5).
+Deferred: TC-DASH-017 (M8), TC-E2E-011 widget (M4), TC-DASH-024, 026, the effective-basis steps of TC-E2E-010 and TC-E2E-013, 014 (M5), TC-CAT-003 screen part and TC-CAT-017 rows e, f (at M6; domain rules at M3), TC-XC-001 row f (M5).
 Exit extra: the generated column-registry test lists every column of every M1 view with a sort and a filter; the oracle comparison of TC-DASH-005 runs on DS-CORE and DS-LV1 (N=5,000) with zero differences.
 
 ### M2 Import one provider (recommended: Cal)
@@ -240,4 +242,5 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-17: Synced with PRD D-072 to D-085: cases for the 49 uncovered criteria, legacy payment-app replacement (D-082), dropped-provider rows (D-083), sheet totals (D-084), owner-run compatibility check (D-085), whole-word switch (D-081); milestone tables extended.
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
+- 2026-12-17: Gate rows for F-07, F-09, F-10, F-11 and M1-01/02/07 added (QA M1 pass): TC-PLAT-005, TC-MONEY-001/002, TC-HOST-006, TC-CAT-003 (service part), TC-CAT-020, TC-CAT-024, TC-PERF-005.
 - 2026-12-17: Platform wording: supported mobile is Chrome on Android only, iPhone expected to work, not tested (D-104).
