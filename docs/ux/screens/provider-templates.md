@@ -11,7 +11,7 @@ Hebrew name: **תבניות ספקים** (under ניהול). Wireframe: none in 
 **PRD coverage.** FR-IMP-03, FR-IMP-04, FR-MGT-03, FR-XC-01, R-001.
 
 ## 1. List
-Data table, one row per provider (5 in V1: Discount, Poalei Agudat Israel, Cal, Isracard, Max; no other provider, D-071): ספק, סוג (בנק / כרטיס), תבנית תאריך (טקסט כפי שבקובץ, למשל dd.mm.yy, dd-mm-yyyy, MM/DD/YYYY), שורות לדילוג, עמודת זכות נפרדת (כן/לא), עודכן לאחרונה, מצב (`מוכנה` / `ממתינה לדוגמה`, the latter for providers whose sample is missing, Q-007). Every column filterable and sortable.
+Data table, one row per provider (5 in V1: Discount, Poalei Agudat Israel, Cal, Isracard, Max; no other provider, D-071): Provider, Type (bank / card), Date pattern (text as in the file, for example dd.mm.yy, dd-mm-yyyy, MM/DD/YYYY), Rows to skip, Separate credit column (yes/no), Last updated, Status (`Ready` / `Awaiting sample`, the latter for providers whose sample is missing, Q-007). Every column filterable and sortable.
 
 ## 2. Edit template (page with two columns)
 Left/end: form; right/start: a **live preview** of the mapping against a small sample.
@@ -20,25 +20,25 @@ Fields (FR-IMP-03):
 
 | Field | Control | Notes |
 |---|---|---|
-| ספק | read only | |
-| סוג | radio: בנק / כרטיס אשראי | bank-vs-card flag |
-| תבנית תאריך | text pattern with a live example | dates in the files are **text** in provider-specific patterns, including two-digit years (Isracard `dd.mm.yy`, read as 20yy; Max `dd-mm-yyyy`); Discount `MM/DD/YYYY` (import-formats.md) |
-| שורת הכותרת | row number or a header-text marker | the template skips the preamble above it |
-| סוף הנתונים (שורת סיכום) | stop rule: first row whose first cell is empty or equals a marker (for example the Hebrew word for total) | footer and totals are ignored, never reported as unparseable |
-| מקור זיהוי החשבון | per-row column (Max: card last digits) or a pattern on a named preamble cell (Isracard: one card per file) | digits are used only to map to the household's account and are never displayed |
-| סכום ומטבע | "סכום חיוב" is the ledger amount; "מטבע חיוב" must be the shekel | other currencies are reported as unparseable |
-| אסמכתה / מספר שובר | mode: none / check (stored, not part of the ID) | Isracard voucher number is a candidate only (D-049) |
-| שורות כותרת לדילוג | number | |
-| עמודת תאריך (בכרטיס אשראי: תמיד תאריך הקנייה, D-047), תיאור, סכום, מזהה כרטיס/חשבון | column pickers: by column letter or header name | |
-| עמודות לכרטיס אשראי (רשות): מספר תשלום, סך התשלומים, תאריך חיוב (D-059) | column pickers | |
-| עמודת זכות (לבנקים עם חובה וזכות בעמודות נפרדות) | column picker, optional | |
+| Provider | read only | |
+| Type | radio: Bank / Credit card | bank-vs-card flag |
+| Date pattern | text pattern with a live example | dates in the files are **text** in provider-specific patterns, including two-digit years (Isracard `dd.mm.yy`, read as 20yy; Max `dd-mm-yyyy`); Discount `MM/DD/YYYY` (import-formats.md) |
+| Header row | row number or a header-text marker | the template skips the preamble above it |
+| End of data (summary row) | stop rule: first row whose first cell is empty or equals a marker (for example the Hebrew word for total) | footer and totals are ignored, never reported as unparseable |
+| Account identification source | per-row column (Max: card last digits) or a pattern on a named preamble cell (Isracard: one card per file) | digits are used only to map to the household's account and are never displayed |
+| Amount and currency | "Charge amount" is the ledger amount; "Charge currency" must be the shekel | other currencies are reported as unparseable |
+| Reference / voucher number | mode: none / check (stored, not part of the ID) | Isracard voucher number is a candidate only (D-049) |
+| Header rows to skip | number | |
+| Date column (for credit cards: always the purchase date, D-047), description, amount, card/account identifier | column pickers: by column letter or header name | |
+| Credit card columns (optional): installment number, total installments, billing date (D-059) | column pickers | |
+| Credit column (for banks with debit and credit in separate columns) | column picker, optional | |
 
-Preview: the person drops a sample file (kept only transiently, never stored, FR-IMP-11) and sees the first 10 rows mapped with the parsed date, amount and sign, and unparseable rows flagged. Message: "השינוי משפיע על הייבוא הבא בלבד. תנועות קיימות לא משתנות." (FR-IMP-04 AC).
+Preview: the person drops a sample file (kept only transiently, never stored, FR-IMP-11) and sees the first 10 rows mapped with the parsed date, amount and sign, and unparseable rows flagged. Message: "The change affects the next import only. Existing transactions do not change." (FR-IMP-04 AC).
 
-Save is level 1; a template used by recent imports shows "בשימוש בייבוא מ-<date>".
+Save is level 1; a template used by recent imports shows "Used by imports since <date>".
 
 ## 3. States
-Standard. The holder name in a preamble is never read. Missing template: "התבנית עוד לא מוכנה. כדי להשלים אותה נדרש קובץ לדוגמה מהספק." plus [לצרף קובץ לדוגמה] (transient preview only).
+Standard. The holder name in a preamble is never read. Missing template: "The template is not ready yet. A sample file from the provider is needed to complete it." plus [Attach a sample file] (transient preview only).
 
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
