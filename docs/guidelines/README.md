@@ -13,7 +13,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [qa.md](qa.md) | QA lead: PRD testability review, test cases, impact selection, data | draft | 2026-12-16 |
 | [ux.md](ux.md) | UX/UI designer: options without flooding the owner, iteration, Hebrew RTL checklist | draft | 2026-12-16 |
 | [owner-communication.md](owner-communication.md) | Owner checklist and the rules sessions follow on receiving the owner's messages | draft | 2026-12-16 |
-| [pr-owner-brief.md](pr-owner-brief.md) | PR owner brief: what the owner should look at in a PR (English in the PR, owner's language in chat), critical areas incl. charity logic | accepted | 2026-12-17 |
+| [pr-owner-brief.md](pr-owner-brief.md) | PR owner brief and critical topics (AUTH, RULES, HARNESS): what the owner should look at in a PR (English in the PR, owner's language in chat), critical areas incl. charity logic | accepted | 2026-12-17 |
 | [english-only.md](english-only.md) | English-only rule for files, PRs and commits; the check, the allowlist, the owner's approval flow, making it a required check | accepted | 2026-12-17 |
 | [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, commits) | accepted | 2026-12-16 |
 | [journal-keeper.md](journal-keeper.md) | Journal Keeper: a session that records the owner's AI engineering achievements in `docs/journal.md` (always on Haiku; entry format, language, commits) | accepted | 2026-12-16 |
@@ -36,3 +36,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-16: ideas-list.md: guide read from `main`, ideas branch rules, single final report from sub-agents.
 - 2026-12-16: Added journal-keeper.md (Journal Keeper role).
 - 2026-12-17: Added english-only.md (English-only rule with an enforced check, D-087); pr-owner-brief.md: PR brief in English.
+- 2026-12-17: pr-owner-brief.md: critical topics (AUTH, RULES, HARNESS) with a CI check.
