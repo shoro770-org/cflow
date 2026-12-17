@@ -44,12 +44,28 @@ importers:
 
   apps/server:
     dependencies:
+      '@fastify/static':
+        specifier: ^8.3.0
+        version: 8.3.0
       drizzle-orm:
         specifier: ^0.44.7
         version: 0.44.7(postgres@3.4.11)
+      fastify:
+        specifier: ^5.12.10
+        version: 5.12.10
+      pino:
+        specifier: ^9.14.0
+        version: 9.14.0
       postgres:
         specifier: ^3.4.11
         version: 3.4.11
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
 
   apps/web:
     dependencies:
