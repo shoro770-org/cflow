@@ -16,9 +16,10 @@ Expect: file-level error naming the missing/duplicated mapped column (never the 
 Pri: P2 | Level: E+I | Req: FR-IMP-08#1, FR-SET-04#1 | Data: a row with a 4,000-character description, emoji, a right-to-left override control character, a zero-width space, a NUL byte, a tab, a newline inside quotes  
 Expect: the row is stored (control characters removed per the documented normalization, or the row reported unparseable with a reason); the table layout does not break; the long text is truncated for display with the full text available; the ID is stable across two imports.
 
-**TC-NEG-004** Zero-amount row  
-Pri: P2 | Level: U+E | Req: FR-IMP-08#1, FR-IMP-08#7, FR-IMP-15#4 | Data: a Cal-style row with 0.00  
-Expect: the behavior documented in the validation rules and in reference/import-formats.md (stored as a zero expense, or reported as unparseable "zero amount" with its row number); the case asserts the documented one; in either case it does not change totals, and a re-import of the same file is consistent.
+**TC-NEG-004** Zero-amount row is stored and noted, not an error (D-088)  
+Pri: P2 | Level: U+E | Req: FR-IMP-08#1, FR-IMP-08#7, FR-IMP-15#4, D-088 | Data: imp-cal-a plus one generated Cal-style row "Zero Kiosk Nu" 0.00 (invented)  
+Steps: import the file; read the preview and the import summary; open the ledger; read the dashboard and charity totals before and after; re-import the same file.  
+Expect: the zero row is stored as an ordinary expense with amount 0.00, shown in the ledger, classified by the usual rules and counted as an added row; the preview and the summary show an informational "zero amount" line naming the number of such rows, not an error or an unparseable row; no total, balance or charity figure changes; the re-import reports it as a duplicate like any other row.
 
 **TC-NEG-005** Negative number in a debit column; sign-only and parenthesized amounts  
 Pri: P2 | Level: U | Req: FR-IMP-03#1 [QR-12] | Data: "-50.00" in Debit; "(50.00)"; "50.00-"; "+50.00"; "--5"  
@@ -90,5 +91,5 @@ Expect: dates of transactions are calendar dates and do not shift with the viewe
 
 **TC-NEG-021** Value limits are enforced by the server  
 Pri: P1 | Level: U+I | Req: FR-IMP-08#7, FR-IMP-08#6, FR-SET-06#1, D-054, D-080 | Data: validation rules of the design (limits M for the opening balance and amount maximum as documented there)  
-Steps: submit directly to the server: an import row of 0.00 (see TC-NEG-004); an opening balance of the documented maximum, one cent above it, and a negative figure; an extra percentage of -1, 0, 10, 10.5, 10.55 and 10.555; an edit of the amount, description, direction, original date and ID of a stored transaction.  
+Steps: submit directly to the server: an import row of 0.00 (stored with a note, TC-NEG-004); an opening balance of the documented maximum, one cent above it, and a negative figure; an extra percentage of -1, 0, 10, 10.5, 10.55 and 10.555; an edit of the amount, description, direction, original date and ID of a stored transaction.  
 Expect: the opening balance at the maximum is accepted, above it or negative is refused with a message (a direction is chosen separately for the opening charity balance, TC-SET-009); the extra percentage accepts 0, 10, 10.5 and 10.55 (non-negative, at most two decimals) and refuses -1 and 10.555 with a message, leaving the stored value unchanged; the five immutable fields of a stored transaction are refused on every route (TC-DATE-003); each refusal changes nothing and writes no audit entry.

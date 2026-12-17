@@ -46,3 +46,4 @@ Expect: exact expected result
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Owner decisions applied (exact arithmetic, credits by category kind, re-parent applies to all, blocked category delete/rename and installments); tag index added.
 - 2026-12-17: Round 4 (PRD D-072 to D-085): every acceptance criterion now has at least one case; new cases TC-IMP-078 to 081, TC-ID-036, TC-HIST-023, TC-RUL-039, TC-CAT-021/022, TC-DATE-029/030, TC-APR-026, TC-NEG-021, TC-MGT-009 to 011, TC-CHR-043, TC-MIG-033 to 036, TC-AUD-009 to 014, TC-PRIV-004/005, TC-HOST-005, TC-AUTH-004 to 006; TC-IMP-015, 053, TC-SEC-004, TC-RUL-013, 037, 038 and TC-MIG-008 rewritten to the decided rules.
+- 2026-12-17: D-088 owner rulings: a large category change is more than 50 affected transactions (TC-AUTH-005); zero-amount import rows are stored with an informational note (TC-NEG-004, TC-NEG-021).
