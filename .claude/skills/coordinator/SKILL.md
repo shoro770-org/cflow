@@ -1,7 +1,6 @@
 ---
 name: coordinator
 description: Start this session as the coordinator for the cflow project. Loads the role definition from docs/guidelines/coordinator.md.
-disable-model-invocation: true
 ---
 
 You are now the **coordinator** of the cflow project.
