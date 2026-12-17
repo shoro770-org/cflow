@@ -17,12 +17,13 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `architecture/` | Architecture overview, data model, build plan, ID test vectors and the ADRs (see the rows below) | draft | 2026-12-16 |
 | `architecture/overview.md` | Current system shape | draft | 2026-12-16 |
 | `architecture/data-model.md` | Entities, fields, invariants | draft | 2026-12-16 |
-| `architecture/build-plan.md` | Technical task sequencing aligned to M1-M9 | draft | 2026-12-16 |
+| `architecture/build-plan.md` | Technical task sequencing aligned to M1-M9 | draft | 2026-12-17 |
 | `architecture/id-test-vectors.md` | Fixed-ID test vectors and dedupe scenarios (synthetic) | draft | 2026-12-16 |
 | `reference/import-formats.md` | Per-provider import structure (Isracard, Max), invented examples | draft | 2026-12-16 |
-| `architecture/migration-spec.md` | Migration specification skeleton (2026 history, mapping, reconciliation, compatibility check) | draft | 2026-12-16 |
+| `architecture/phase-closure.md` | Architect phase exit criteria, what is met, hand-off to the next phase | draft | 2026-12-17 |
+| `architecture/migration-spec.md` | Migration specification skeleton (2026 history, mapping, reconciliation, compatibility check) | draft | 2026-12-17 |
 | `architecture/code-area-map.md` | Code paths to test areas, for test impact selection | draft | 2026-12-16 |
-| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0022 (0002, 0004, 0008, 0013, 0014, 0015, 0018, 0019, 0020 accepted; others draft) | draft | 2026-12-16 |
+| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0022 (0002, 0004, 0008, 0013, 0014, 0015, 0018, 0019, 0020, 0022 accepted; the other 12 draft until the owner answers Q-080) | draft | 2026-12-17 |
 | `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-16 |
 | `reference/glossary.md` | Hebrew terms, transliteration, English meaning (exempt from the English-only check) | accepted | 2026-12-17 |
 | `reference/hebrew-allowlist.txt` | Hebrew words allowed in English-only files (owner decides additions) | accepted | 2026-12-17 |
@@ -32,8 +33,8 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
 | `coordination/status.md` | Coordinator's live task/session status (edited only by the coordinator), for resuming in new sessions | accepted | 2026-12-17 |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |
-| `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-16 |
-| `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN) | draft | 2026-12-16 |
+| `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-17 |
+| `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN) | draft | 2026-12-17 |
 | `qa/open-questions.md` | QA's open questions for the owner (Q-NNN) | draft | 2026-12-16 |
 | `product/open-questions.md` | Product open questions for the owner (Q-NNN) | draft | 2026-12-16 |
 | `ux/open-questions.md` | UX open questions for the owner (Q-NNN, Q-UX-NN) | draft | 2026-12-16 |

@@ -1,7 +1,7 @@
 # Risk register
 
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: coordinator
 
 Risks are not answered by the owner. Each risk has a status, a mitigation, a next action, an owning role and, where relevant, the open question it depends on (the question lives in its owner's `open-questions.md`; here it is only referenced by ID). A risk is removed only when it no longer applies; do not delete it just because it was mitigated. Nothing is implemented yet (planning phase), so no risk is `mitigation-implemented`.
@@ -40,8 +40,8 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Risk: Legacy sheet quirks may prevent exact reconciliation; mitigate with a difference report (FR-MIG-02).
 - Status: mitigation-planned
 - Mitigation: Difference report (FR-MIG-02); legacy-to-unified mapping in the migration spec.
-- Next action: Owner confirms how the sheet stores refunds, transfers and totals; write the migration spec.
-- Depends on question: Q-041
+- Next action: Owner fills the structure blanks of the migration specification from the real sheet (M8-00); refunds, unclassified and transfer totals are answered (D-084).
+- Depends on question: -
 - Owner role: product
 
 ## R-005
@@ -208,8 +208,8 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Risk: The adoption step could pair legacy rows with the wrong provider rows.
 - Status: mitigation-planned
 - Mitigation: Exact amount and date required, loose text match with fixed thresholds only as a proposal, ambiguous groups need per-row choice, side-by-side confirmation, audited rekey (ADR 0013, 0021).
-- Next action: Architect to define the exact comparison so QA can assert it.
-- Depends on question: -
+- Next action: The exact comparison is defined in ADR 0021; the owner accepts its thresholds (Q-076) and QA asserts it in the M8 tests.
+- Depends on question: Q-076
 - Owner role: architect
 
 ## R-026
@@ -239,3 +239,4 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 ## Changelog
 - 2026-12-16: Created from the risks section of the former central questions file (decentralized model); statuses assigned.
 - 2026-12-16: Merged main's risk changes: R-010 reworded; R-020..R-028 added; R-005, R-014, R-018 next actions updated after D-050, D-052, D-059.
+- 2026-12-17: Architect phase closure: R-004 next action updated after D-084 (no open question); R-025 next action updated after ADR 0021 (depends on Q-076).

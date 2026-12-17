@@ -21,7 +21,7 @@ Parallel work is possible where dependencies allow (marked P).
 | F-11 | Production-like CI job: production image + throwaway Postgres, migration rehearsal from the previous release schema with seed data, smoke/E2E, performance check, log-residue scan, screenshots and videos attached to the PR (ADR 0014) | F-02, F-07 | the job is green on a sample PR |
 | F-08 | Backups (ADR 0008, 0022): full-copy export format and download, token-triggered daily job (plus an automatic export after every import commit, undo, migration step and bulk approval; "last backup" age and banner) (age-encrypted export to free R2/B2 with a write-only key), scheduler workflow, restore importer, runbook, first restore drill into a throwaway Neon project | F-07 | drill passes; GATE before any real file is uploaded |
 | F-09 | Test impact selection (ADR 0020): `select-tests` script, code-area map reader, tag-index consistency check, `impact` PR comment, FULL job and result in the PR comment (FULL-before-merge is a procedural rule: required checks need a paid GitHub plan), nightly job | F-01 | a sample PR shows the computed selection |
-| F-10 | Exact money module (ADR 0015): `Minor`/`Micro` bigint types, decimal-string codec, formatter (display option chosen in Q-039), lint bans on rounding, SQL guard check | F-01 | money property tests green |
+| F-10 | Exact money module (ADR 0015): `Minor`/`Micro` bigint types, decimal-string codec, formatter (option A, as many decimals as needed, D-053), lint bans on rounding, SQL guard check | F-01 | money property tests green |
 
 ## M1 Ledger and dashboard core
 
@@ -110,7 +110,7 @@ M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 | M8-03 | History migration as `migration` batch: IDs by ADR 0013, classified rows approved, unclassified unapproved, re-runnable | M8-01, M3-07 | FR-MIG-01/04/05, FR-APR-07 |
 | M8-04 | Reconciliation report on original-date basis | M8-03 | FR-MIG-02, FR-DATE-05 |
 | M8-05 | In-app owner-run compatibility check (dry run: matched by ID, matched loosely, unmatched; differing fields shown on screen only) and the legacy description profile hook | M8-03, M7 samples | FR-MIG-07, D-048 |
-| M8-00 | Migration specification filled in by the owner from the real sheet (structure only; `architecture/migration-spec.md` sections 2 to 5 and 12), then accepted | - | Q-041, Q-058 |
+| M8-00 | Migration specification filled in by the owner from the real sheet (structure only; `architecture/migration-spec.md` sections 2 to 5 and 12), then accepted | - | D-084, D-085 |
 | M8-06 | Adoption step in the import preview for `legacy` rows exactly as ADR 0021 (loose key, classes A and B, thresholds, ambiguity, side-by-side view), audited `rekey`, identity_status handling | M2-05, M8-03 | FR-MIG-04, ADR 0013 |
 
 ## M9 Hardening
@@ -136,3 +136,4 @@ M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 - 2026-12-16: Owner feedback round 1: F-09 test impact tooling, F-10 exact money, free-first F-07/F-08, Google sign-in F-04, category cancel/replace tasks, installment task M5-06, adoption task M8-06.
 - 2026-12-16: D-060/D-061: no staging copy, no custom domain; F-07 reworded, F-11 production-like CI job added.
 - 2026-12-17: Added M3-09 (history view and restore of a previous value, D-077).
+- 2026-12-17: Q-039, Q-041 and Q-058 are answered; F-10 and M8-00 now cite D-053, D-084 and D-085.
