@@ -16,5 +16,9 @@ export function formatIsoDate(value: IsoDate, locale: string): string {
   if (match === null) throw new Error("Invalid IsoDate");
   // Noon UTC avoids any day shift; the Date is used only to name the already-known calendar day.
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
-  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", calendar: "gregory", dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
+    calendar: "gregory",
+    dateStyle: "medium",
+  }).format(date);
 }

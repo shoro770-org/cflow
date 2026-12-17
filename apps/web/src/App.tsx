@@ -6,6 +6,11 @@ import { createI18n, directionOf, isLanguage, type Language } from "./i18n/index
 import { LoginScreen } from "./shell/LoginScreen.js";
 import { Shell } from "./shell/Shell.js";
 
+// Font stack from the visual direction (docs/ux/visual-direction.md); Heebo is self-hosted (D-107).
+const THEME = {
+  fontFamily: '"Heebo", "Assistant", "Noto Sans Hebrew", system-ui, "Segoe UI", sans-serif',
+};
+
 function initialLanguage(): Language {
   const fromUrl = new URLSearchParams(window.location.search).get("lng");
   return isLanguage(fromUrl) ? fromUrl : "he";
@@ -25,13 +30,19 @@ export function App({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <I18nextProvider i18n={i18n}>
       <DirectionProvider initialDirection={direction} detectDirection={false} key={direction}>
-        <MantineProvider defaultColorScheme="light">
+        <MantineProvider defaultColorScheme="light" theme={THEME}>
           <BrowserRouter>
             <Routes>
               <Route path="/login" element={<LoginScreen onSwitchLanguage={setLanguage} />} />
               <Route
                 path="/"
-                element={signedIn ? <Shell onSwitchLanguage={setLanguage} /> : <Navigate to="/login" replace />}
+                element={
+                  signedIn ? (
+                    <Shell onSwitchLanguage={setLanguage} />
+                  ) : (
+                    <Navigate to="/login" replace />
+                  )
+                }
               />
             </Routes>
           </BrowserRouter>

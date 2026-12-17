@@ -2,7 +2,11 @@ import { Button, Center, Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { Language } from "../i18n/index.js";
 
-export function LoginScreen({ onSwitchLanguage }: { onSwitchLanguage: (language: Language) => void }) {
+export function LoginScreen({
+  onSwitchLanguage,
+}: {
+  onSwitchLanguage: (language: Language) => void;
+}) {
   const { t, i18n } = useTranslation();
   const next: Language = i18n.language === "en" ? "he" : "en";
   return (
@@ -16,7 +20,12 @@ export function LoginScreen({ onSwitchLanguage }: { onSwitchLanguage: (language:
           <Button component="a" href="/api/auth/google/start">
             {t("login.button")}
           </Button>
-          <Button variant="subtle" aria-label={t("language.switchLabel")} onClick={() => onSwitchLanguage(next)}>
+          <Button
+            variant="subtle"
+            data-testid="language-switch"
+            aria-label={t("language.switchLabel")}
+            onClick={() => onSwitchLanguage(next)}
+          >
             {t("language.switchTo")}
           </Button>
         </Stack>

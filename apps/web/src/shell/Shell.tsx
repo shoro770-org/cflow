@@ -10,12 +10,17 @@ export function Shell({ onSwitchLanguage }: { onSwitchLanguage: (language: Langu
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
           <Title order={3}>{t("app.name")}</Title>
-          <Button variant="subtle" aria-label={t("language.switchLabel")} onClick={() => onSwitchLanguage(next)}>
+          <Button
+            variant="subtle"
+            data-testid="language-switch"
+            aria-label={t("language.switchLabel")}
+            onClick={() => onSwitchLanguage(next)}
+          >
             {t("language.switchTo")}
           </Button>
         </Group>
       </AppShell.Header>
-      <AppShell.Navbar p="md" aria-label={t("nav.label")}>
+      <AppShell.Navbar p="md" data-testid="main-nav" aria-label={t("nav.label")}>
         <NavLink href="/" label={t("nav.overview")} active />
       </AppShell.Navbar>
       <AppShell.Main>
