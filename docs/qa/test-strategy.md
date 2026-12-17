@@ -23,7 +23,7 @@ The owner's requirement is that we must be SURE the product is correct. cflow ha
 | Acceptance | The PRD's criteria are met and the owner can use the product: acceptance matrix per milestone, the V1 walk-through, the real-data migration reconciliation | Release candidate in the production-like CI job; owner acceptance checklist on production after the owner-pressed deploy | Milestone close, V1 |
 | Non-functional | Performance, security, backup/restore, accessibility, browser support, visual (RTL) regression | The production-like CI job (ADR 0014); production backup records | Nightly and at M9 |
 
-Rule of thumb: logic that decides a number or a rule is tested at unit level with the PRD's worked examples AND again end-to-end on the same fixture, so the displayed number is proven, not only the function. Aggregates computed by the database are compared with the domain functions and with an independent oracle (a plain script that sums the fixture rows with exact decimals).
+Rule of thumb (D-090): each case has one level, the cheapest that proves it. Logic that decides a number or a rule is tested at unit level with the PRD's worked examples; the displayed numbers are proven by the end-to-end user journeys (about 20, cap 30, D-092) on the golden fixture, compared with the oracle, once per screen rather than once per rule. Which cases may exist at all follows the rubric of D-089 (`lean-testing-research.md` section 3). Aggregates computed by the database are compared with the domain functions and with an independent oracle (a plain script that sums the fixture rows with exact decimals).
 
 ## 3 Risk-based priorities
 
@@ -38,7 +38,7 @@ Rule of thumb: logic that decides a number or a rule is tested at unit level wit
 | 7 | Usability and RTL correctness | Wrong reading of correct numbers | TC-SET-*, TC-I18N-*, TC-PLAT-* |
 | 8 | Performance and availability | Annoying rather than harmful | TC-PERF-*, TC-BAK-* |
 
-Priorities in the case files: P0 = ranks 1 to 3 and the parts of 4 to 6 that decide a number; P1 = core behavior; P2 = secondary; P3 = nice to have. P0 cases run on every build and are never skipped.
+Priorities in the case files (D-090): P0 = the case checks a number the household reads, a data-loss or silent-change scenario, or a privacy boundary (target about 30% of case IDs); P1 = core behavior; P2 = secondary; P3 = nice to have. P0 cases run on every build and are never skipped.
 
 ## 4 Traceability
 
@@ -75,7 +75,7 @@ Escalation: if reality disagrees with an accepted document, the builder stops an
 |---|---|---|---|
 | G0 | Every commit/push | `scripts/check-docs-sensitive.sh`; secret scan of the diff and history of the change; lint (including no hard-coded user-visible strings and logical CSS properties); unit tests | merge |
 | G1 | Every merge to main | G0 plus integration tests; the generated column-registry and action-registry tests; the fixed-ID golden test | asking the owner to review the pull request |
-| G2 | Nightly and on release candidates | G1 plus end-to-end P0/P1 on all supported browser engines, P2/P3 nightly, visual RTL/LTR comparison, accessibility scan, dependency audit, performance run, outbound-connection recording | milestone close |
+| G2 | Nightly and on release candidates | G1 plus the end-to-end journeys (Chromium; cross-browser subset on Firefox and WebKit, D-093), P2/P3 nightly, visual RTL/LTR comparison, accessibility scan, dependency audit, performance run, outbound-connection recording | milestone close |
 | G3 | Milestone close | The gate cases of acceptance-plan.md section 2, the regression set, traceability regenerated, no open D1/D2, outcome notes | start of the next milestone |
 | G4 | Before the FIRST real file or credential is used | Auth and session tests, backup and restore drill, log-redaction test, upload residue tests, secret scan | any use of real data |
 | G5 | Real migration run | Owner run of acceptance-plan.md section 5 | declaring M8 closed |
@@ -144,4 +144,5 @@ Testing with synthetic data cannot prove behavior on the real providers' files u
 
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Open-item references now point to the per-role open-questions files (decentralized questions model).
+- 2026-12-17: Lean testing (D-089 to D-093): one level per case, P0 redefined, end-to-end journeys, engines per run; bloat metrics in `lean-testing-research.md` section 4.5 reported at milestone close.
 - 2026-12-16: No staging copy (D-060, ADR 0014): environments are Local, CI (with the production-like job) and Production.

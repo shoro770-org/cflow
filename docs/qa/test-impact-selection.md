@@ -84,6 +84,10 @@ TC-DASH-001, TC-DASH-004, TC-IMP-017, TC-IMP-021, TC-ID-004, TC-RUL-001, TC-RUL-
 
 TC-DASH-001, 003, 004, 006, 015, 016, 022; TC-CHR-001, 005, 007, 008, 018, 019, 024, 025, 033, 034, 039, 040, 041; TC-MONEY-001, 004; TC-IMP-016, 018, 019, 020; TC-ID-001 to 009 and 020; TC-MIG-005, 022, 023, 030; TC-APR-007; TC-HIST-008; TC-RUL-001, 002, 011, 024.
 
+The money core of `acceptance-plan.md` section 4 is merged into the golden set during the consolidation (D-091).
+
+**End-to-end journeys** (D-092): each journey carries the area tags of every area it crosses and is selected when any of them is; Chromium for branch, selected and FULL runs, plus a cross-browser subset on Firefox and WebKit in FULL; all engines on release candidates (D-093).
+
 **Core**: all P0 and P1 cases. **Full**: everything.
 
 ## 6 Selection rules (CI; mechanics by the Architect)
@@ -129,4 +133,5 @@ Module table (4.2); how tags map to the test runner; whether CI can compute the 
 ## Changelog
 
 - 2026-12-16: Initial draft (QA lead) after the owner's request.
+- 2026-12-17: Journeys and engines per run (D-092, D-093); golden set to absorb the money core (D-091).
 - 2026-12-16: New areas MONEY, AUTH, HOST; golden set extended (round 2); machine-readable `area-dependencies.yml` added next to this file.

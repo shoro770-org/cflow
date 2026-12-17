@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-17
 Owner: QA lead
 
-How to keep the cflow test suite small and fast without losing the confidence the owner asked for ("we must be SURE the numbers are right"). This document is a proposal: nothing in it changes an accepted rule until the owner answers the questions in [open-questions.md](open-questions.md) (Q-080 to Q-083). The proposed decisions in section 8 are **drafts**, not entries in `decisions/log.md`.
+How to keep the cflow test suite small and fast without losing the confidence the owner asked for ("we must be SURE the numbers are right"). The owner accepted all recommended defaults (Q-080 to Q-083) on 2026-12-17; the decisions are D-089 to D-093 in `decisions/log.md`. This document is the research and rationale behind them.
 
 Sources inside the repo: [test-strategy.md](test-strategy.md), [test-impact-selection.md](test-impact-selection.md), [acceptance-plan.md](acceptance-plan.md), [traceability.md](traceability.md), [test-cases/README.md](test-cases/README.md), [../guidelines/qa.md](../guidelines/qa.md), ADR 0011 (draft) and ADR 0020 (accepted), D-086, D-088.
 
@@ -205,15 +205,13 @@ Nothing in the mechanism changes. Lean cases make each selection cheaper:
 
 Not end to end (kept elsewhere): arithmetic variants (unit vectors), dedupe scenarios S1..S10 (integration), every column sortable and filterable (registry test), every action audited and authorized (registry test), visual RTL comparison and accessibility scan of key screens (non-functional jobs, nightly), performance (D-086).
 
-## 8 Proposed decisions (drafts for owner approval; not accepted)
+## 8 Decisions (accepted 2026-12-17, see `decisions/log.md`)
 
-Numbers are provisional and are assigned in `decisions/log.md` only after the owner answers.
-
-- **D-089 (draft) Lean case rubric.** A case ID needs an anchor (requirement, AC, rule, decision, risk or defect) and a failure no other case catches; otherwise the check extends an existing case. Per-area caps of section 3.2 are soft ceilings. Answers Q-080.
-- **D-090 (draft) One level per case.** Each case has one level, the cheapest that proves it; the "tested twice" rule is replaced by section 3.3 (logic at unit level with the oracle; displayed numbers through the end-to-end journeys). P0 is redefined per section 3.5. Answers Q-080.
-- **D-091 (draft) Consolidation pass.** QA consolidates the 502 cases to about 240 IDs before builders write tests, with no loss of firm AC coverage (checked by the generator). Answers Q-081.
-- **D-092 (draft) End-to-end budget.** About 20 journeys, hard cap 30, per section 7. Answers Q-082.
-- **D-093 (draft) Browser engines.** Chromium for branch, selected and FULL runs; Firefox and WebKit for a cross-browser subset in FULL and for every journey on release candidates. Supersedes the "three engines in FULL" part of ADR 0020 section 4. Answers Q-083.
+- **D-089 Lean case rubric.** A case ID needs an anchor (requirement, AC, rule, decision, risk or defect) and a failure no other case catches; otherwise the check extends an existing case. Per-area caps of section 3.2 are soft ceilings. Answers Q-080.
+- **D-090 One level per case.** Each case has one level, the cheapest that proves it; the "tested twice" rule is replaced by section 3.3 (logic at unit level with the oracle; displayed numbers through the end-to-end journeys). P0 is redefined per section 3.5. Answers Q-080.
+- **D-091 Consolidation pass.** QA consolidates the 502 cases to about 240 IDs before builders write tests, with no loss of firm AC coverage (checked by the generator). Answers Q-081.
+- **D-092 End-to-end budget.** About 20 journeys, hard cap 30, per section 7. Answers Q-082.
+- **D-093 Browser engines.** Chromium for branch, selected and FULL runs; Firefox and WebKit for a cross-browser subset in FULL and for every journey on release candidates. Supersedes the "three engines in FULL" part of ADR 0020 section 4. Answers Q-083.
 
 ## Sources
 
@@ -225,3 +223,4 @@ Numbers are provisional and are assigned in `decisions/log.md` only after the ow
 ## Changelog
 
 - 2026-12-17: Initial research and recommendation (QA lead).
+- 2026-12-17: Owner accepted Q-080 to Q-083; recorded as D-089 to D-093.

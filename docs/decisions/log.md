@@ -735,3 +735,48 @@ Critical question: Proposed defaults were: drop zero-amount rows as unparseable;
 Owner's answer: Keep zero-amount rows; the threshold is 50 (relayed by the coordinator, 2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: FR-IMP-08, FR-IMP-09, NFR-AUTH-01. Architect to align ADR 0022 (500 -> 50). QA to align TC-NEG-004 (stored as a zero row, informational note) and any large-change test. The maximum amount 99,999,999.99 and the negative account opening balance stay as proposed.
+
+### D-089: Lean test-case rubric
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: A test case ID is created only if it has an anchor (a requirement or acceptance criterion, a business rule, a D-NNN, a risk R-NNN or a fixed defect) and catches a failure that no existing case catches; otherwise the check extends an existing case (a vector row or an assertion). Per-area caps (qa/lean-testing-research.md section 3.2) are soft ceilings on case IDs; vector rows are not counted; exceeding a cap needs a one-line justification accepted by QA. Builder agents implement one automated test per assigned case ID and do not invent cases (a fixed defect still adds a row or a case).
+Critical question: Q-080 (adopt the lean-testing rules).
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: 502 cases for 341 criteria before any code (qa/lean-testing-research.md section 1). Updates guidelines/qa.md section 3, qa/test-strategy.md, qa/test-cases/README.md.
+
+### D-090: One level per test case; P0 redefined
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Each case has exactly one level, the cheapest that proves it: logic (a number, a rule, an ID) at unit level with the PRD's worked examples and the independent oracle; persistence (constraints, undo, approved protection, audit) at integration level; the displayed numbers through the end-to-end journeys on the golden fixture, compared with the oracle. This replaces the rule "tricky logic is tested twice". P0 is reserved for cases that check a number the household reads, a data-loss or silent-change scenario, or a privacy boundary (target about 30% of case IDs); "P0 is never skipped" is unchanged.
+Critical question: Q-080.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: 175 cases listed two or three levels; 55% were P0. The guarantee that the screen shows the right number is kept, once per screen instead of once per rule.
+
+### D-091: Consolidation of the existing test cases
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Before builders write tests, QA consolidates the 502 case IDs to about 240 (similar cases merged into vector tables, one level per case, priorities re-rated, the golden set and the money core merged into one golden list), in one pull request per group of areas, money and data areas first. A pass is accepted only if every acceptance criterion that had a firm case still has one (checked by the traceability generator). Absorbed IDs are retired, not reused, and listed in an "absorbed into" table.
+Critical question: Q-081.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: qa/lean-testing-research.md sections 3.2 and 3.6. Blocks builder test writing (F-02, M1) until the money and data groups are done.
+
+### D-092: End-to-end budget: user journeys
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: End-to-end (browser) tests are user journeys: about 20 (hard cap 30), each under about 60 seconds on one engine, on the synthetic golden fixture, every displayed number compared with the independent oracle; the initial list is qa/lean-testing-research.md section 7. Arithmetic variants, dedupe scenarios, per-column and per-action checks are not end to end. A journey carries the area tags of every area it crosses.
+Critical question: Q-082.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: Replaces about 280 cases with an end-to-end level. The journeys are written as TC-E2E-NN cases in the next QA step.
+
+### D-093: Browser engines per run
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Branch pushes, the selected set and the FULL run before merge run the end-to-end journeys on Chromium. FULL also runs a cross-browser subset (sign-in, import, dashboard, RTL) on Firefox and WebKit. Release candidates run every journey on all three engines.
+Critical question: Q-083.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: Supersedes the "three browser engines" part of FULL in ADR 0020 section 4 and the engine line of ADR 0011 layer 3; the Architect aligns both ADR texts. Saves most of the GitHub Free CI allowance.
