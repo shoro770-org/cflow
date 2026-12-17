@@ -117,6 +117,9 @@ Totals use the signed effect: income +amount; expense +amount; refund -amount; r
 ## 4. Computed, not stored
 Category and period totals (grouped by the parent of the rolled-up category), month-by-category matrix, charity figures and running balance (exact, ADR 0015), unclassified counts, import duplicate reports, date-basis views. Nothing aggregated is stored, so nothing goes stale.
 
+### Users and sessions (F-04)
+`app_user(id, email, google_sub, display_name, role, active, created_at)`: the allow-list; `google_sub` is the identity key (set on first sign-in, unique), `email` is unique case-insensitively and only pre-registers a row; `role` is `member` in V1; no password or password-hash column exists. `auth_session(id, user_id, token_hash, csrf_token, created_at, last_seen_at, absolute_expires_at, last_signin_at, revoked_at)`: server-side sessions, the token itself is never stored (SHA-256 hash only); idle limit 8 hours and absolute limit 30 days (ADR 0022). Migration `0001_auth.sql`.
+
 ### Migration bookkeeping (F-02)
 `schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
 
@@ -132,3 +135,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-17: amount_minor allows zero and has the maximum 99,999,999.99 (D-088, FR-IMP-08).
 - 2026-12-17: History-only provider `amex` (D-083); whole-word and credit-order wording settled (D-081, D-074); 12-month effective-date invariant (D-078).
 - 2026-12-17: Migration bookkeeping table `schema_migrations` (builder, F-02).
+- 2026-12-17: `app_user` and `auth_session` tables (builder, F-04).

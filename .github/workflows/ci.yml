@@ -19,6 +19,19 @@ jobs:
     name: Lint, types, tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Throwaway database for the integration tests (ADR 0011); credentials are placeholders.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cflow
+          POSTGRES_PASSWORD: cflow
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cflow" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://cflow:cflow@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
