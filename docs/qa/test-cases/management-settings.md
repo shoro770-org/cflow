@@ -17,7 +17,7 @@ Expect: add/remove/reorder/edit as TC-RUL-007; search "shop" returns rules 7 and
 
 **TC-MGT-003** Provider templates: view and edit  
 Pri: P1 | Level: E | Req: FR-MGT-03, FR-IMP-04#1 | Data: six templates  
-Expect: every provider has a viewable template showing: column mapping, credit column (banks), date format (Discount MM/DD/YYYY, others DD/MM/YYYY), rows to skip, bank-or-card flag; edits save and apply to the next import only (TC-IMP-057); invalid edits are refused (TC-IMP-058); template changes are audited.
+Expect: every provider has a viewable template showing: column mapping, credit column (banks), date format (Discount MM/DD/YYYY, others DD/MM/YYYY), rows to skip, bank-or-card flag; edits save and apply to the next import only (TC-IMP-057); invalid edits are refused (TC-IMP-057); template changes are audited.
 
 **TC-MGT-004** Settings persist across sessions  
 Pri: P0 | Level: E+I | Req: FR-MGT-04#1, FR-SET-05 | Data: -  
@@ -73,7 +73,7 @@ Expect: fresh: every account opening balance 0.00 and opening charity balance 0.
 **TC-SET-007** Opening balances never alter totals, categories or the charity base  
 Pri: P0 | Level: I | Req: FR-SET-06#4 | Data: DS-CORE  
 Steps: record income, expenses, category totals, matrix, charity figures; set non-zero opening balances on all accounts; re-read.  
-Expect: all those figures identical (the opening CHARITY balance is the one exception: it changes only the running balance, TC-CHR-022).
+Expect: all those figures identical (the opening CHARITY balance is the one exception: it changes only the running balance, TC-CHR-018).
 
 **TC-SET-008** Settings are data, not constants  
 Pri: P1 | Level: I | Req: FR-SET-05, BR-02 | Data: -  
@@ -112,7 +112,7 @@ Expect: the dashboard, ledger and import preview render without layout breaks in
 **TC-SET-009** Opening charity balance entry: non-negative amount plus an explicit direction  
 Pri: P1 | Level: E | Req: FR-SET-06#5, FR-CHR-10#5 | Data: DS-CHR-CARRY  
 Steps: enter 250.00 with "still owed"; enter 250.00 with "overpaid"; try -250.00.  
-Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-022); "overpaid" lowers every running balance by 250.00 (carried in to 2026 = 350.00, closing 350.00); a negative number is refused; the sign convention of FR-CHR-10 (positive = still owed) is shown on the screen.
+Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-018); "overpaid" lowers every running balance by 250.00 (carried in to 2026 = 350.00, closing 350.00); a negative number is refused; the sign convention of FR-CHR-10 (positive = still owed) is shown on the screen.
 
 ## Round 4 (D-079)
 
