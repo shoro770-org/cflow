@@ -58,8 +58,6 @@ export async function buildApp({
   const app = Fastify({
     logger: false,
     genReqId: () => randomUUID(),
-    // Never echo request data into errors or logs.
-    disableRequestLogging: true,
   });
 
   // The application's own route registry (used by the access and action checks).
@@ -87,10 +85,6 @@ export async function buildApp({
     return reply.status(status).send(errorBody(code, request.id));
   });
 
-  app.setNotFoundHandler(async (request, reply) =>
-    reply.status(404).send(errorBody("not_found", request.id)),
-  );
-
   if (db !== undefined) {
     await registerAuth(app, {
       config,
@@ -104,17 +98,18 @@ export async function buildApp({
 
   app.get("/health", async () => ({ status: "ok" }));
 
-  if (config.WEB_DIST_DIR !== undefined && existsSync(config.WEB_DIST_DIR)) {
-    const root = resolve(config.WEB_DIST_DIR);
-    await app.register(fastifyStatic, { root });
-    // Single-page app: unknown non-API paths serve the shell; API paths keep the JSON error format.
-    app.setNotFoundHandler(async (request, reply) => {
-      if (request.method === "GET" && !request.url.startsWith("/api/")) {
-        return reply.sendFile("index.html");
-      }
-      return reply.status(404).send(errorBody("not_found", request.id));
-    });
-  }
+  const staticRoot =
+    config.WEB_DIST_DIR !== undefined && existsSync(config.WEB_DIST_DIR)
+      ? resolve(config.WEB_DIST_DIR)
+      : undefined;
+  if (staticRoot !== undefined) await app.register(fastifyStatic, { root: staticRoot });
+  // Single-page app: unknown non-API paths serve the shell; API paths keep the JSON error format.
+  app.setNotFoundHandler(async (request, reply) => {
+    if (staticRoot !== undefined && request.method === "GET" && !request.url.startsWith("/api/")) {
+      return reply.sendFile("index.html");
+    }
+    return reply.status(404).send(errorBody("not_found", request.id));
+  });
 
   return app;
 }
