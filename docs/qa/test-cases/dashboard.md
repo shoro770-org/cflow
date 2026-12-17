@@ -144,7 +144,7 @@ Pri: P1 | Level: M | Req: FR-DASH-05#1 | Data: DS-LEGACY, then the owner's real 
 Anchor: FR-DASH-05#1.  
 New failure: the matrix disagrees with the sheet the owner trusts.  
 Pre: migration done (TC-MIG-005).  
-Expect: see TC-MIG-014 and acceptance-plan.md section 5 step A6 (gated at M8). [QR-08]
+Expect: see TC-MIG-005 and acceptance-plan.md section 5 step A6 (gated at M8). [QR-08]
 
 **TC-DASH-026** Chart (c) ignores the date basis and the filters  
 Pri: P1 | Level: I | Req: FR-DASH-09, FR-CHR-10 | Data: DS-CORE [PROPOSED: QR-10; contradicts the literal wording of FR-DASH-09#1/#2, so the PRD must say which wins]  

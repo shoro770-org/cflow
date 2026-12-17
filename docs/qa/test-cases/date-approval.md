@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-17
 Owner: QA lead
 
-**Lean format (D-089 to D-091).** Consolidated from 30 DATE and 26 APR case IDs to 7 and 8, including one pointer each that the migration pass will absorb. Protection and date rules are proven at integration level with a real database; the date and approval screens by the journeys (D-092). Until those journeys exist, the screen-only behaviors keep their end-to-end cases here (TC-DATE-006, TC-APR-002). Cases that only pointed to another case were absorbed by it. Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 30 DATE and 26 APR case IDs to 6 and 7. Protection and date rules are proven at integration level with a real database; the date and approval screens by the journeys (D-092). Until those journeys exist, the screen-only behaviors keep their end-to-end cases here (TC-DATE-006, TC-APR-002). Cases that only pointed to another case were absorbed by it. Absorbed IDs are listed at the end and are never reused.
 
 ## Effective date and date basis
 
@@ -127,20 +127,6 @@ Anchor: FR-APR-01#2.
 New failure: a list hides whether a row is approved.  
 Expect: every transaction list (ledger, queue, drill-downs, batch list, charity drill-downs) shows the state as text; filter approved / unapproved returns P1, P2 / P3 to P6; sorting groups the approved rows (the column itself is in the column-registry test, TC-XC).
 
-## Pointers kept until the migration area is consolidated
-
-**TC-DATE-016** Reconciliation uses the original basis  
-Pri: P0 | Level: I | Req: FR-DATE-05#2, FR-MIG-02#5 | Data: DS-LEGACY  
-Anchor: FR-DATE-05#2.  
-New failure: see TC-MIG-007.  
-Expect: see TC-MIG-007.
-
-**TC-APR-017** Migrated classified rows are protected  
-Pri: P0 | Level: I | Req: FR-APR-07#1 | Data: DS-LEGACY  
-Anchor: FR-APR-07#1.  
-New failure: see TC-MIG-004.  
-Expect: see TC-MIG-004.
-
 ## Absorbed IDs (D-091)
 
 Retired IDs are never reused. A reference to an old ID means the row named here.
@@ -159,6 +145,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-DATE-012 | TC-DATE-014 | |
 | TC-DATE-013 | TC-DASH-029 | defaults per view |
 | TC-DATE-015 | TC-DATE-014 | matrix |
+| TC-DATE-016 | TC-MIG-005 | row f |
 | TC-DATE-017 | TC-CHR-015 | row b |
 | TC-DATE-018 | TC-DATE-001 | row c |
 | TC-DATE-019 | TC-DATE-001 | row f |
@@ -181,6 +168,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-APR-013 | TC-APR-004 | row d |
 | TC-APR-014 | TC-APR-004 | row e |
 | TC-APR-016 | TC-APR-015 | refused unclassify |
+| TC-APR-017 | TC-MIG-001 | row e |
 | TC-APR-018 | TC-IMP-021 | re-import keeps approval |
 | TC-APR-019 | TC-HIST-007 | |
 | TC-APR-020 | TC-CHR-012 | |
@@ -194,4 +182,4 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Installments and effective-date source (D-059, FR-DATE-08).
 - 2026-12-17: Round 4: TC-DATE-029, TC-DATE-030, TC-APR-026 (D-074, D-078).
-- 2026-12-17: Consolidation pass (D-089 to D-091): DATE 30 to 7, APR 26 to 8 (one pointer each remains until the migration pass); absorbed IDs listed above.
+- 2026-12-17: Consolidation pass (D-089 to D-091): DATE 30 to 6, APR 26 to 7; absorbed IDs listed above.

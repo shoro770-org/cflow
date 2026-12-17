@@ -267,11 +267,11 @@ Expect: only the chosen field changes (category back to Groceries; the note, the
 **TC-AUD-012** Restoring on an approved transaction is an explicit choice, audited, and keeps it classified  
 Pri: P0 | Level: I+E | Req: FR-HIS-02#2, FR-APR-06#1, FR-APR-06#3, FR-APR-01#4 | Data: DS-CORE with C27 approved after one earlier category change; DS-APR P1  
 Steps: restore the earlier category of the approved C27; restore the earlier note; on P1 (approved, previously Unclassified) try to restore the category "Unclassified".  
-Expect: the first two restores are allowed, the screen shows that the transaction is approved, it stays approved and each writes an audit entry; the restore on P1 is refused with the message to unapprove first and changes nothing (TC-APR-016); no approved row is ever unclassified.
+Expect: the first two restores are allowed, the screen shows that the transaction is approved, it stays approved and each writes an audit entry; the restore on P1 is refused with the message to unapprove first and changes nothing (TC-APR-015); no approved row is ever unclassified.
 
 **TC-AUD-013** Restoring a category that has since been cancelled is refused  
 Pri: P1 | Level: I+E | Req: FR-HIS-02#3, FR-CAT-05, D-077 | Data: DS-CORE; C02 changed Groceries -> Eating out; then "Groceries" cancelled with replacement (TC-CAT-010)  
-Expect: restoring Groceries on C02 is refused with a message that the category is cancelled; nothing changes and no audit entry is written; restoring a non-category field is unaffected; after reactivating the category (TC-CAT-018) the restore succeeds.
+Expect: restoring Groceries on C02 is refused with a message that the category is cancelled; nothing changes and no audit entry is written; restoring a non-category field is unaffected; after reactivating the category (TC-CAT-017) the restore succeeds.
 
 **TC-AUD-014** The audit covers every listed kind of change and event  
 Pri: P0 | Level: I | Req: NFR-AUD-01#4, NFR-AUD-01#2, D-077 | Data: DS-CORE, two allow-listed identities (simulated)  

@@ -9,11 +9,11 @@ Owner: QA lead
 **TC-MGT-001** Category changes take effect without restart  
 Pri: P1 | Level: E | Req: FR-MGT-01#1 | Data: DS-CORE  
 Steps: add, rename, re-parent and cancel (with replacement) a category on the management page; switch to the dashboard (no reload, no restart).  
-Expect: the dashboard, filters, the rule target pickers and the work queue show the change at once (see TC-CAT-002 for numbers).
+Expect: the dashboard, filters, the rule target pickers and the work queue show the change at once (see TC-CAT-001 for numbers).
 
 **TC-MGT-002** Rules are edited on the management page with search  
 Pri: P1 | Level: E | Req: FR-MGT-02#1, FR-RUL-03 | Data: ds-rules  
-Expect: add/remove/reorder/edit as TC-RUL-007; search "shop" returns rules 7 and 8; search by category works; the list shows both income and expense lists.
+Expect: add/remove/reorder/edit as TC-RUL-002; search "shop" returns rules 7 and 8; search by category works; the list shows both income and expense lists.
 
 **TC-MGT-003** Provider templates: view and edit  
 Pri: P1 | Level: E | Req: FR-MGT-03, FR-IMP-04#1 | Data: six templates  

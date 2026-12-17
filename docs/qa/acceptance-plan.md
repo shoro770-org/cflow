@@ -45,11 +45,11 @@ Entry: QR-11, QR-21, QR-22 decided or waived (QR-01 resolved 2026-12-16: re-pare
 |---|---|
 | Dashboard | TC-DASH-001, 005, 007, 010, 014, 015; TC-DASH-018 (indicator rows a to c; reclassification rows at M3) |
 | Cross-cutting | TC-XC-001 (views existing at M1), 002, 003, 004, 005, 006, 007, 009, 010, 011, 012, 013, 015 |
-| Categories | TC-CAT-001, 002 (domain), 005, 006, 007, 008, 009, 010, 011, 013, 014 |
+| Categories | TC-CAT-001, 005, 006, 010, 013, 017 (rows a to d) |
 | Data typing | TC-AI-001, TC-AI-002 (schema part) |
 | Baseline measurement | TC-PERF-001 (informational, 5,000-row seed) |
 
-Deferred: TC-DASH-017 (M8), TC-CHR-020 widget (M4), TC-DASH-021, 024, 026, 028, 029 (M5), TC-CAT-003/004/012/015/016 (UI at M6; domain rules at M3), TC-XC-008 (M5).
+Deferred: TC-DASH-017 (M8), TC-CHR-020 widget (M4), TC-DASH-021, 024, 026, 028, 029 (M5), TC-CAT-003 and TC-CAT-017 rows e, f (at M6; domain rules at M3), TC-XC-008 (M5).
 Exit extra: the generated column-registry test lists every column of every M1 view with a sort and a filter; the oracle comparison of TC-DASH-005 runs on DS-CORE and DS-LV1 (N=5,000) with zero differences.
 
 ### M2 Import one provider (recommended: Cal)
@@ -76,13 +76,13 @@ Entry: QR-03 residual (OQ-10, which list first) decided or waived; the rule and 
 
 | Area | Cases |
 |---|---|
-| Rules | TC-RUL-001 to TC-RUL-039 (TC-RUL-038 is exercised at M8 with the migration) |
+| Rules | TC-RUL-001, 002, 010, 012, 014, 015, 018, 024, 028, 031, 033, 036, 037 (TC-RUL-038 is exercised at M8 with the migration) |
 | Classification on import | TC-IMP-007, TC-IMP-021, TC-IMP-025 (full), TC-IMP-040 (card-credit rows; bank-credit rows at M7), TC-IMP-044, TC-ID-018 |
-| Approval | TC-APR-001 to TC-APR-007, 009 to 015, 016, 018, 019, 022, 023, 026; TC-HIST-006, TC-HIST-007 (approved rows listed); TC-DASH-018 (rows d, e) |
+| Approval | TC-APR-002, 004, 007, 010, 015, 022, 026; TC-HIST-006, TC-HIST-007 (approved rows listed); TC-DASH-018 (rows d, e) |
 | Audit and history | TC-AUD-001, 002, 003, 006, 007, 008, 009, 010, 011, 012 (TC-AUD-013 at M6 with category cancel; TC-AUD-014 is completed progressively as each audited kind lands, D-086) |
 | Negative | TC-NEG-012, 013, 015, 016, 019 |
 
-Exit extra: TC-APR-009 (no automatic process changes an approved row; property run on 5,000 rows with 30% approved) passes, including the direct-request bypass of TC-NEG-015.
+Exit extra: TC-APR-007 (no automatic process changes an approved row; property run on 5,000 rows with 30% approved) passes, including the direct-request bypass of TC-NEG-015.
 
 ### M4 Charity (FR-CHR, FR-DASH-07)
 
@@ -90,7 +90,7 @@ Entry: QR-07 (negative base), QR-10 (widget scope), QR-11 (charity category) dec
 
 | Area | Cases |
 |---|---|
-| Calculation | TC-CHR-001, 007, 010, 015, 018, 021, 024, 030, 031, 032, 039, TC-CAT-021, TC-CAT-022, TC-MONEY-001, TC-MONEY-002 (TC-CHR-012 gates at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
+| Calculation | TC-CHR-001, 007, 010, 015, 018, 021, 024, 030, 031, 032, 039, TC-CAT-005, TC-CAT-013, TC-MONEY-001, TC-MONEY-002 (TC-CHR-012 gates at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
 | Widget | TC-CHR-020, TC-CHR-035 (after QR-10) |
 | Performance | TC-PERF-004 |
 | Cross-check | SQL aggregates equal the domain functions on DS-CORE and DS-LV1 (TC-CHR-039) |
@@ -103,11 +103,11 @@ Entry: QR-23 (date validity, session), QR-10, QR-28 (chart accessibility) decide
 
 | Area | Cases |
 |---|---|
-| Effective date and installments | TC-DATE-001 to TC-DATE-030, TC-APR-025 |
-| Date basis in views | TC-DASH-021, TC-DASH-001 (rows e to g), TC-XC-008, TC-APR-024 |
+| Effective date and installments | TC-DATE-001, 006, 014, 022, 029, 030; TC-APR-004 (row c) |
+| Date basis in views | TC-DASH-021, TC-DASH-001 (rows e to g), TC-XC-008 |
 | Charts | TC-DASH-024, 026, 028; TC-I18N-003 |
 | Cash flow | TC-DASH-029, TC-DASH-001 (row g) |
-| Interactions | TC-CHR-015, TC-ID-018, TC-MIG-007 (later at M8) |
+| Interactions | TC-CHR-015, TC-ID-018, TC-MIG-005 row f (later at M8) |
 
 Exit extra: property test TC-DATE-014 (totals equal under both bases when both dates are inside the period) passes on DS-LV1 with random overrides.
 
@@ -118,9 +118,9 @@ Entry: QR-24 (accounts), QR-28, QR-31 decided or waived.
 | Area | Cases |
 |---|---|
 | Management | TC-MGT-001 to TC-MGT-011; TC-NEG-021 |
-| Categories (UI) | TC-CAT-003, 004, 010 to 012, 015, 017 to 020; TC-APR-008, TC-APR-021 |
+| Categories (UI) | TC-CAT-003, 010, 017, 020; TC-APR-007 (cancelled category) |
 | Settings and language | TC-SET-001 to TC-SET-008, TC-I18N-001 to TC-I18N-006 |
-| Extra percentage | TC-CHR-012, 018 (row c), 021, 032; TC-SET-009; TC-APR-020 |
+| Extra percentage | TC-CHR-012, 018 (row c), 021, 032; TC-SET-009 |
 | Templates | TC-IMP-057 |
 | Audit | TC-AUD-006, TC-AUD-007 |
 | Full copy | TC-BAK-003 |
@@ -140,11 +140,11 @@ Entry: the migration details are decided (D-080 to D-085: in-app upload, replace
 
 | Area | Cases |
 |---|---|
-| Migration | TC-MIG-001 to TC-MIG-016, 018 to 036 (TC-MIG-036 is a document and process check) |
-| Dependent | TC-RUL-038, TC-DASH-017, TC-ID-011, TC-DATE-016, TC-APR-017, TC-DASH-015 (matrix) against DS-LEGACY |
+| Migration | TC-MIG-001, 005, 008, 011, 012, 019, 025, 027, 029, 033, 034 (TC-MIG-025 is a document and process check) |
+| Dependent | TC-RUL-038, TC-DASH-017, TC-DASH-015 (matrix) against DS-LEGACY |
 | Owner run | TC-MIG-017 (section 5 below) |
 
-Exit: synthetic reconciliation reports zero differences; planted differences are detected exactly; the owner's real run is complete (section 5) or scheduled with a date; if some provider samples are missing, TC-MIG-011/TC-ID-011 are re-run for them when their templates land.
+Exit: synthetic reconciliation reports zero differences; planted differences are detected exactly; the owner's real run is complete (section 5) or scheduled with a date; if some provider samples are missing, TC-MIG-011 is re-run for them when their templates land.
 
 ### M9 Hardening and household acceptance
 

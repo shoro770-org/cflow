@@ -6,7 +6,7 @@ Owner: QA lead
 
 Behavior-level tests for the deterministic transaction ID (FR-IMP-12, FR-IMP-06, FR-DATE-03, D-020, risk R-007). QA does not define the algorithm: the Architect's ADR 0013 ("ID v1") and `architecture/id-test-vectors.md` (fixed IDs V01..V13 and scenarios S1..S10) are the design. These cases state what ANY correct design must do, check ADR 0013 against the PRD, and add the behaviors and properties around it. If the Architect changes the algorithm, the behavior cases must still pass unchanged; only the fixed-ID golden file changes (through a new ADR and a documented re-key, because IDs are stored).
 
-**Lean format (D-089 to D-091).** Consolidated from 36 to 8 case IDs: the vectors are rows of the fixed-ID golden test (TC-ID-020), two property tests (TC-ID-021), and integration cases for what only a real import shows. The added/duplicate counts of the identical-row scenarios are in TC-IMP-016; the cases here assert the IDs. Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 36 to 7 case IDs (TC-ID-011 moved to TC-MIG-011 in the second pass): the vectors are rows of the fixed-ID golden test (TC-ID-020), two property tests (TC-ID-021), and integration cases for what only a real import shows. The added/duplicate counts of the identical-row scenarios are in TC-IMP-016; the cases here assert the IDs. Absorbed IDs are listed at the end and are never reused.
 
 ## 1 Coverage of the PRD's FR-IMP-12 criteria
 
@@ -86,12 +86,6 @@ Anchor: FR-DATE-03, FR-IMP-12#8 (owner decision 2026-12-16 g).
 New failure: an edit or a provider reference changes the identity, so a re-import duplicates the row.  
 Expect: setting, changing and clearing an effective date, a category, a flag, approval, notes, and setting and clearing the manual mark leave the ID unchanged; re-import skips the row and keeps the override (S8). The description is not editable (no control, direct request rejected). The ID is equal in the three reference variants; the later rows are duplicates; the reference is stored for diagnostics only and may add a "possible changed row" note; no setting makes it an identity input.
 
-**TC-ID-011** Migrated rows and later imports share IDs  
-Pri: P0 | Level: I | Req: FR-MIG-04#1, FR-MIG-04#2, FR-IMP-12#1, FR-IMP-12#9 | Data: DS-LEGACY, imp-legacy-overlap-cal  
-Anchor: FR-MIG-04#1 (owner decision 2026-12-16 f).  
-New failure: migrated history is counted twice when the first real export overlaps it.  
-Expect: the 5 overlapping rows (L01, L02, L03, L08, L09) are duplicates; L08 and L09 take occurrences 1 and 2; the new row (12/01/2026 99.00) is added. Failure signature: 6 added. [requires legacy descriptions equal to export descriptions after normalization, verified on the owner's real sheet in M8 (ADR 0013 risk R-013); refund and transfer rows: TC-MIG-022]
-
 **TC-ID-032** Storage refuses a second row with an existing ID  
 Pri: P1 | Level: I | Req: FR-IMP-12#1, FR-IMP-12#2 | Data: imp-ident-2  
 Anchor: FR-IMP-12#2 (engineering safeguard; concurrency as an acceptance criterion is NON-V1, D-066).  
@@ -133,6 +127,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-ID-008 | TC-ID-001 | row j |
 | TC-ID-009 | TC-ID-001 | row k |
 | TC-ID-010 | TC-ID-020, TC-ID-001 | rows n1 to n6; row p |
+| TC-ID-011 | TC-MIG-011 | migrated rows share IDs |
 | TC-ID-012 | TC-ID-001 | row m |
 | TC-ID-013 | TC-ID-001 | row d |
 | TC-ID-014 | TC-ID-001 | row e |
