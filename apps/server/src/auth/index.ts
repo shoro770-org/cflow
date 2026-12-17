@@ -11,7 +11,7 @@ import {
   createSession,
   findSession,
   revokeSession,
-  ABSOLUTE_MS,
+  ABSOLUTE_SECONDS,
   type SessionInfo,
 } from "./sessions.js";
 
@@ -157,7 +157,7 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
       secure,
       sameSite: "lax",
       path: "/",
-      maxAge: Math.floor(ABSOLUTE_MS / 1000),
+      maxAge: ABSOLUTE_SECONDS,
     });
     logger.log("sign_in", { requestId: request.id, userId: resolution.userId });
     return reply.redirect("/", 303);
