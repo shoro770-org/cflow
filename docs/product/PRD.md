@@ -185,7 +185,11 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a newly imported row is unapproved and has no effective date, except an installment row with a billing date, whose effective date is set automatically at import from the billing date, with source "import" (FR-DATE-08).
   - AC: the type of a credit row follows the kind of its category (FR-IMP-14); while the category is "unclassified" the type is provisional.
   - AC: the amount, description, direction, original date and ID of a stored transaction cannot be edited by the user.
-  - AC: value limits (zero-amount rows, opening-balance sign and maximum) are listed in the validation rules of the design and tested there; the extra percentage is non-negative with at most two decimals (D-054, D-080).
+  - AC: a row whose amount is zero is not stored: it is reported in the import summary as unparseable with the reason "zero amount" (FR-IMP-09) and never blocks the other rows.
+  - AC: an amount has at most two decimals and is at most 99,999,999.99 in absolute value; a row above the maximum is reported as unparseable with the reason "amount too large".
+  - AC: an opening balance of an account (FR-SET-06) may be negative (an overdraft or a card debt), has at most two decimals and is at most 99,999,999.99 in absolute value; the opening charity balance is non-negative with the same maximum (FR-SET-06).
+  - AC: the extra percentage is non-negative with at most two decimals (D-054, D-080).
+  - AC: any other value limit is a validation rule of the design and is tested there.
 - **FR-IMP-09 Error handling.** Rows that cannot be parsed are reported with row number and reason and are not silently dropped.
   - AC: the import summary lists all skipped rows; the valid rows are still importable after the user confirms.
   - AC: an amount in a file with more than two decimals is never rounded: the row is reported as unparseable with the reason `amount_precision` (NFR-MONEY-01, D-044).
@@ -281,6 +285,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the reason field is offered whenever the previous category is anything other than "unclassified" (assigned by a rule, set manually, or migrated); no reason is asked for when the previous category is "unclassified": assigning a category to an unclassified transaction needs no explanation and shows no reason field.
   - AC: a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classification history.
   - AC: clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is audited (D-074).
+  - AC: clearing the manual mark of an approved transaction is a direct edit (FR-APR-06): it keeps the transaction approved and is audited; if the current rules would re-classify it as "unclassified" (no rule matches), the clearing is refused with the message to unapprove the transaction first, and the manual mark and category stay as they were.
 
 ### 4.5 Charity tracking (FR-CHR)
 
@@ -408,6 +413,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: every effective date records its source: "import" when it was set automatically at import (FR-DATE-08) or "user" when a user set or changed it; clearing it by a user keeps it cleared.
   - AC: transaction dates are calendar dates without a time or a time zone.
   - AC: an effective date must lie within 12 months before or after the original date; a date further away is refused with a message (D-078).
+  - AC: when the user sets an effective date for a selection, the dialog shows before confirmation how many rows will change and which rows are refused because the date is more than 12 months from their original date (listed); the rows within range are changed, the refused rows stay unchanged and do not block the rest, and the summary after the action repeats both counts.
 - **FR-DATE-02 Both dates visible and distinguished.** Wherever a transaction is shown, the user sees the original date and, when an override exists, the effective date, clearly distinguished: every effective date is clearly marked as such and shows the original date information, and the reason for the change is shown next to the dates.
   - AC: a row with an override shows both dates with a visible text marker (not color alone) that identifies the effective date as an override.
   - AC: a row without an override shows no override marker.
@@ -463,7 +469,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 - **FR-APR-06 Direct edits are explicit choices.** A direct user edit of a single approved transaction (category, flag, notes, effective date) is allowed, is an explicit choice by nature, keeps it approved, and is audited (D-035).
   - AC: the editing screen shows that the transaction is approved.
   - AC: the previous values are recorded and visible after the edit.
-  - AC: a direct edit that would put an approved transaction into "unclassified" is refused with the message to unapprove it first (D-074).
+  - AC: a direct edit that would put an approved transaction into "unclassified" is refused with the message to unapprove it first (D-074); this includes clearing the manual mark when the current rules would re-classify the transaction as "unclassified" (FR-RUL-11).
 - **FR-APR-07 Migration.** Migrated transactions that are classified arrive approved; those unclassified in the sheet arrive unapproved (D-034).
   - AC: after migration, no rule edit or re-apply changes a migrated classified transaction unless the user chooses FR-APR-04.
 - **FR-APR-08 Import and undo.** Rows added by an import are unapproved. A duplicate skipped on re-import keeps its approval state. Undo of an import removes the whole batch including approved rows, after the warning of FR-IMP-13 lists them individually.
@@ -591,7 +597,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: adding or removing an allow-listed account is an audited action.
   - AC: unauthenticated requests return no data (NFR-PRIV-01).
   - AC: a user stays signed in for 8 hours without use and at most 30 days in a row (D-069).
-  - AC: for sensitive actions (undo of an import, user management, backup download, change of the extra percentage, large category changes) the user is asked to confirm with Google again when the last sign-in is older than 15 minutes.
+  - AC: for sensitive actions (undo of an import, user management, backup download, change of the extra percentage, large category changes: cancelling or re-parenting a category when more than 500 transactions are affected, ADR 0022) the user is asked to confirm with Google again when the last sign-in is older than 15 minutes.
   - AC: the application is reachable over HTTPS only, with HSTS; repeated failed sign-in attempts are slowed down within the limits of ADR 0022.
 - **NFR-EXT-01 Permission-ready design.** Today every user may do everything, but different permissions per user type (for example edit vs view-only) are expected later. V1 must not hard-code the assumption that every user may do every action.
   - AC: every user action (for example import, undo import, classify, approve, change rules, change settings, set effective date) is a distinctly identifiable action that a permission check can be attached to without changing the feature itself.
@@ -678,6 +684,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-17: Closed four QA gaps (QA PR #38): clearing the manual mark of an approved row that would become unclassified is refused (FR-RUL-11, FR-APR-06); zero-amount rows, maximum amount and opening-balance limits written into FR-IMP-08; bulk effective-date set with rows outside the 12-month window (FR-DATE-01); the large-category-change threshold of 500 transactions stated in NFR-AUTH-01 (ADR 0022). Proposed defaults, no owner question needed; the owner can overrule at review.
 - 2026-12-17: Structure fix (QA finding): FR-IMP-15 (File handling) had been inserted in the middle of FR-IMP-14, so the credit decision table and the row ACs sat under FR-IMP-15. FR-IMP-15 now follows the whole FR-IMP-14 block. No wording, ID or AC order changed (FR-IMP-14 rows 1..7 and the provisional-treatment AC; FR-IMP-15#1-4 as before). Other requirement blocks checked: none interleaved.
 - 2026-12-17: Owner approves the recommended default for Q-033: the compatibility check is run by the owner in the application and no real rows are sent to any session; FR-MIG-07 unchanged; D-085.
 - 2026-12-17: Owner answers Q-041: the sheet's monthly totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional, the owner is undecided); refund and transfer mapping taken from the owner's examples: FR-MIG-01, FR-MIG-02; D-084.
