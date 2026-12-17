@@ -1,0 +1,50 @@
+# Basic CI (F-01, ADR 0012, ADR 0020 section 4): lint, type-check, test, build, secret scan, docs checks.
+# Selection, FULL and the production-like job arrive with F-09 and F-11.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run format:check
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run build
+
+  repo-checks:
+    name: Secret scan and docs checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan
+        run: python3 -I scripts/check-secrets.py
+      - name: Docs sensitive-data check
+        run: |
+          out=$(bash scripts/check-docs-sensitive.sh)
+          echo "$out"
+          test "$(echo "$out" | tail -1)" = ok
