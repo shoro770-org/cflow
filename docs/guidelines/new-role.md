@@ -41,7 +41,7 @@ Shared rules for every role: [all-roles.md](all-roles.md). The coordinator decid
 - **Files:** what it reads and writes; where its open questions live (one file, per [all-roles.md](all-roles.md) section 3).
 - **Model:** only if the role must run on a specific model (set `model:` in the skill header and state it in the guideline; example: [journal-keeper.md](journal-keeper.md)).
 - **Output rules:** report format (5 lines plus a file path), language, commit and PR rules.
-- **Escalation:** when it asks the owner, using the question budget of all-roles.md section 2.
+- **Escalation:** when it asks the owner, using the question budget of all-roles.md section 2. Checklist item for every new role guide: a "when blocked" rule that points to the BLOCKED message to the coordinator ([all-roles.md](all-roles.md) section 4), never to chat or to the final report, and does not contradict it.
 
 ## 5. Skill file rules
 
@@ -64,3 +64,4 @@ Shared rules for every role: [all-roles.md](all-roles.md). The coordinator decid
 - 2026-12-17: First version (new-role guide: guideline plus skill, steps, checklist, testing in a fresh session).
 - 2026-12-17: Accepted by the owner.
 - 2026-12-17: Section 5b: procedure skills and sub agents for reviews (QA lead).
+- 2026-12-17: Section 4: every new role guide must carry the BLOCKED rule (D-113).
