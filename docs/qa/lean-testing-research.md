@@ -160,7 +160,7 @@ Nothing in the mechanism changes. Lean cases make each selection cheaper:
 - **Smoke** (15 cases) stays as is.
 - **Golden set** becomes the single always-run money list (merged with the money core, 3.6 step 4); it is mostly unit and integration vector tests and therefore fast.
 - **End-to-end journeys** carry the tags of every area they cross (a journey is selected when any of its areas is), so a money-area change always runs the journeys that show that money.
-- **Browser engines.** Proposed: branch pushes and the selected set on Chromium only (as ADR 0020 already says); FULL runs all journeys on Chromium plus a cross-browser subset (sign-in, import, dashboard, RTL) on Firefox and WebKit; release candidates run every journey on all three engines. Today ADR 0020 says FULL runs end to end on three engines, so this is an owner decision (Q-083).
+- **Browser engines.** Superseded by D-094 (Chrome only, desktop and mobile viewport). Original proposal: branch pushes and the selected set on Chromium only (as ADR 0020 already says); FULL runs all journeys on Chromium plus a cross-browser subset (sign-in, import, dashboard, RTL) on Firefox and WebKit; release candidates run every journey on all three engines. Today ADR 0020 says FULL runs end to end on three engines, so this is an owner decision (Q-083).
 - The budget line of 4.3 is added to the existing impact comment (Architect: script; QA: thresholds).
 
 ## 6 What changes in existing documents (after owner approval)
@@ -211,7 +211,24 @@ Not end to end (kept elsewhere): arithmetic variants (unit vectors), dedupe scen
 - **D-090 One level per case.** Each case has one level, the cheapest that proves it; the "tested twice" rule is replaced by section 3.3 (logic at unit level with the oracle; displayed numbers through the end-to-end journeys). P0 is redefined per section 3.5. Answers Q-080.
 - **D-091 Consolidation pass.** QA consolidates the 502 cases to about 240 IDs before builders write tests, with no loss of firm AC coverage (checked by the generator). Answers Q-081.
 - **D-092 End-to-end budget.** About 20 journeys, hard cap 30, per section 7. Answers Q-082.
-- **D-093 Browser engines.** Chromium for branch, selected and FULL runs; Firefox and WebKit for a cross-browser subset in FULL and for every journey on release candidates. Supersedes the "three engines in FULL" part of ADR 0020 section 4. Answers Q-083.
+- **D-093 Browser engines** (superseded by D-094: Chrome only, desktop and mobile viewport). Chromium for branch, selected and FULL runs; Firefox and WebKit for a cross-browser subset in FULL and for every journey on release candidates. Supersedes the "three engines in FULL" part of ADR 0020 section 4. Answers Q-083.
+
+## 9 Over-reach review: test requirements beyond what the product needs
+
+Requested by the owner with the Chrome-only ruling (D-094, already applied). Each row below is a proposal only; nothing beyond D-094 is applied until the owner answers the question named in the last column. "Risk of dropping" is what could reach the household undetected.
+
+| # | Where | Required now | Proposed lean alternative | Risk of dropping | Question |
+|---|---|---|---|---|---|
+| O1 | NFR-PLAT-01#2, D-040, ADR 0010, overview section 10 | The product claims support for Chrome, Edge, Firefox and Safari (current and previous major), and the V1 acceptance run must use them | Supported = Chrome (desktop and mobile); other browsers "expected to work, not tested"; the PRD AC refers to the tested list | A household member on Safari or Firefox meets an RTL or date bug that CI never saw | Q-084 |
+| O2 | NFR-USE-01, TC-PLAT-003 ("smaller/mobile sizes are out of scope") vs. D-094 (mobile viewport) | Desktop screens only; mobile layout not required | At the mobile viewport, run only the read-only journeys (sign-in, dashboard, charity widget) and check "usable, no broken layout"; full mobile layout stays Later | Mobile layout issues on editing screens are found by the owner, not by CI | Q-085 |
+| O3 | test-impact-selection.md S9; ADR 0020 section 4 | Nightly FULL on main including P2/P3 and non-functional (performance, accessibility, visual, dependency audit, outbound recording) | Nightly FULL only when main changed since the last nightly; non-functional jobs weekly and on release candidates | A regression from an external change (dependency data, browser update) is found up to a week later | Q-086 |
+| O4 | test-strategy.md section 9 (production-like CI job "on every pull request that touches the app") | Production image, migration rehearsal from the previous release schema on a 5,000-row seed, performance check and log-residue scan on every app PR | Run the production-like job on PRs that touch schema, migrations, query layer, import, Dockerfile or dependencies, and always in FULL before merge; performance only there and in the weekly run (method unchanged, D-086) | A slow query or image problem is found at the FULL run before merge instead of on the first push | Q-086 |
+| O5 | TC-PLAT-003 | Every V1 screen at four desktop sizes (1024x768, 1280x720, 1440x900, 1920x1080) | Two sizes: the minimum 1024x768 (D-086) and 1920x1080, on the key screens of the journeys | A layout break only at a middle size | Q-087 |
+| O6 | acceptance-plan.md section 1 rule 5 and section 3 | A 60-minute exploratory session before every milestone close (M1 to M9) | Exploratory sessions only for milestones that move money or data (M2 import, M3 classification, M4 charity, M8 migration, M9); other milestones rely on the journeys | A usability issue in a low-risk milestone (settings, charts) is found later by the owner | Q-088 |
+| O7 | test-strategy.md section 10 and acceptance-plan.md section 4 | Mutation check once per milestone | Keep, but limited to the critical rule list (money, dedupe, approval, charity date) | none worth the saving | no question: kept |
+| O8 | test-strategy.md section 7 G4 and acceptance-plan.md section 6 | Owner walk-through 60 to 90 minutes (owner and spouse) for V1, plus a per-release checklist | Keep: already once for V1 and one safe action per changed feature per release | none worth the saving | no question: kept |
+
+Not reviewed again because a decision already exists: performance method (D-086), accessibility target (D-086), progressive gating (D-086), the number of end-to-end journeys (D-092).
 
 ## Sources
 
@@ -224,3 +241,4 @@ Not end to end (kept elsewhere): arithmetic variants (unit vectors), dedupe scen
 
 - 2026-12-17: Initial research and recommendation (QA lead).
 - 2026-12-17: Owner accepted Q-080 to Q-083; recorded as D-089 to D-093.
+- 2026-12-17: D-094 (Chrome only) applied; section 9 over-reach review added with Q-084 to Q-088.

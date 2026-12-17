@@ -82,7 +82,7 @@ Free layers (ADR 0008): the app builds an encrypted export daily (age, owner's p
 
 ## 10. Supported browsers (NFR-PLAT-01, D-040)
 
-Desktop Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari: the current and previous major version of each (ADR 0010). V1 acceptance runs on these; automated runs use Chromium, Firefox and WebKit engines.
+Desktop Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari: the current and previous major version of each (ADR 0010). Tested browser (D-094): automated runs use Chrome only, desktop and mobile viewport; whether the supported list should shrink to match is Q-084.
 
 ## 11. Environments and deployment
 
@@ -101,6 +101,8 @@ Local, CI (including a production-like job with a migration rehearsal) and produ
 | Other languages | i18n keys and direction setting |
 
 ## Changelog
+
 - 2026-12-15: Initial draft (architect).
 - 2026-12-16: Owner feedback round 1: free-first hosting and backups, Google sign-in recommendation, exact arithmetic, derived parent and category cancel with replacement, installments and purchase date, test impact selection (ADRs 0002, 0004, 0008, 0013, 0015, 0018, 0019, 0020).
 - 2026-12-17: Import preview mentions the informational zero-amount line (D-088).
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.

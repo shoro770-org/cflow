@@ -3,6 +3,7 @@ Status: accepted
 Date: 2026-12-16
 Accepted: 2026-12-16 (owner, relayed by the coordinator)
 Owner: software architect
+Amended by: D-094 ("FULL run (three engines)" now means FULL on Chrome, desktop and mobile viewport)
 
 Revised after owner decisions D-060 (no separate staging copy in V1) and D-061 (no custom domain in V1), and after the discovery that GitHub Free private repositories have no environments, required reviewers or branch protection (read 2026-12-16). Replaces the 2026-12-15 text of this draft.
 

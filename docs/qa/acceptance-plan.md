@@ -153,8 +153,8 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 | Security | TC-SEC-001 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-EXT-004; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
 | Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
 | Backup | TC-BAK-001 to TC-BAK-004 (full restore drill, timed) |
-| Platform | TC-PLAT-001 to TC-PLAT-004, TC-I18N-007 on every supported browser (current and previous major versions) |
-| Whole product | the complete regression set (section 4) on all browsers; the household walk-through (section 6) |
+| Platform | TC-PLAT-001 to TC-PLAT-004, TC-I18N-007 on Chrome, desktop and mobile viewport (D-094); other browsers only per Q-084 |
+| Whole product | the complete regression set (section 4) on Chrome (D-094); the household walk-through (section 6) |
 
 Exit: section 6 sign-off.
 
@@ -182,7 +182,7 @@ Exit: section 6 sign-off.
 
 ## 4 Regression set
 
-- After every milestone: all gate cases of earlier milestones that are marked P0 or P1 run on every CI build (the "fast regression", target under 10 minutes using parallel browser engines as in ADR 0011); P2/P3 cases run nightly.
+- After every milestone: all gate cases of earlier milestones that are marked P0 or P1 run on every CI build (the "fast regression", target under 10 minutes running in parallel on Chrome, D-094); P2/P3 cases run nightly.
 - The money core is never skipped: TC-DASH-001, 003, 004, 005, 015, 016; TC-CHR-001, 005, 007, 008, 018, 019, 024, 025, 026, 033, 039; TC-IMP-016 to TC-IMP-021; TC-ID-001 to TC-ID-009, 020; TC-APR-009; TC-HIST-006 to TC-HIST-009.
 - Every fixed defect adds a case to its area (or extends one) and the case id is recorded in the defect note.
 - Mutation check: once per milestone, QA (or the builder) deliberately breaks one critical rule (for example drop the refund sign, round anything to 2 decimals, ignore the approved flag, use the effective date for charity, include the reference in the ID) and confirms that at least one case fails; surviving mutants become new cases.
@@ -202,7 +202,7 @@ Steps:
 
 | Step | Action | Pass criterion |
 |---|---|---|
-| A1 | Run the full synthetic suite on the release candidate in the production-like CI job (FULL; every journey on all three engines for a release candidate, D-093) | all gate cases and the regression set green |
+| A1 | Run the full synthetic suite on the release candidate in the production-like CI job (FULL, Chrome, desktop and mobile viewport, D-094) | all gate cases and the regression set green |
 | A2 | Owner uploads the legacy sheet through the in-app admin upload (production or a private copy) | upload accepted; no file retained afterwards (TC-IMP-050 style check) |
 | A3 | Read the migration summary | count and date range equal the sheet's (FR-MIG-01#1) |
 | A4 | Open the reconciliation report | zero differences, or each listed and explained (FR-MIG-02#1) |
@@ -218,7 +218,7 @@ Steps:
 
 Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner), D1/D2 defects zero, section 5 passed, backup drill passed, security review recorded.
 
-1. **Automated:** the full suite on the release candidate on every supported browser (current and previous major version); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
+1. **Automated:** the full suite on the release candidate on Chrome, desktop and mobile viewport (D-094; whether the supported list needs more is Q-084); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
 2. **Non-functional:** performance cases within bounds in the production-like CI job; migration rehearsal from the previous release schema passes; control totals equal before and after the real deploy; restore drill timed; outbound-connection recording clean; secret scan clean.
 3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, owner and spouse) is run once for V1:
    - owner uploads one card file and one bank file; reads the preview; confirms; undoes one by mistake and re-imports (with the reason field empty once and filled once);
@@ -238,3 +238,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-16: Gates extended for round 2 (MONEY, HOST, AUTH, installments, adoption, category cancellation).
 - 2026-12-16: Staging replaced by the production-like CI job and the owner acceptance checklist (D-060, ADR 0014).
 - 2026-12-17: Synced with PRD D-072 to D-085: cases for the 49 uncovered criteria, legacy payment-app replacement (D-082), dropped-provider rows (D-083), sheet totals (D-084), owner-run compatibility check (D-085), whole-word switch (D-081); milestone tables extended.
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.

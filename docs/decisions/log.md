@@ -773,10 +773,19 @@ Basis: owner, explicit
 Rationale / consequences: Replaces about 280 cases with an end-to-end level. The journeys are written as TC-E2E-NN cases in the next QA step.
 
 ### D-093: Browser engines per run
-Status: accepted   Date: 2026-12-17
+Status: superseded   Date: 2026-12-17   Superseded by: D-094
 Area: process
 Decision: Branch pushes, the selected set and the FULL run before merge run the end-to-end journeys on Chromium. FULL also runs a cross-browser subset (sign-in, import, dashboard, RTL) on Firefox and WebKit. Release candidates run every journey on all three engines.
 Critical question: Q-083.
 Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
 Basis: owner, explicit
 Rationale / consequences: Supersedes the "three browser engines" part of FULL in ADR 0020 section 4 and the engine line of ADR 0011 layer 3; the Architect aligns both ADR texts. Saves most of the GitHub Free CI allowance.
+
+### D-094: Tested browser: Chrome only, desktop and mobile viewport
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Automated browser tests (the end-to-end journeys, visual RTL/LTR comparison, accessibility scan) run on Chrome (Playwright Chromium) only, at a desktop viewport and a mobile viewport. Real iPhone or Android devices, and other browsers, are used only when a specific case needs them (a platform-specific behavior), never by default. There is no multi-browser matrix on any run, including release candidates. "Tested browsers" (what CI runs) is kept separate from "supported browsers" (what the product claims, D-040, ADR 0010); the supported list is not changed by this decision (see Q-084). What the mobile viewport must show is Q-085.
+Critical question: Does browser testing need a three-browser matrix?
+Owner's answer: Chrome only, desktop and mobile viewport; real devices only when a case needs them (relayed by the coordinator and confirmed by the owner in the QA session, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Supersedes D-093. ADR 0010, 0011, 0014 and 0020, the architecture overview and the build plan are aligned or marked; QA docs updated (test-strategy, test-impact-selection, acceptance-plan, TC-PLAT-001, TC-I18N-007). Conflicts with NFR-PLAT-01#2 ("the V1 acceptance run uses" the supported list) until Q-084 is answered.
