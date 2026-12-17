@@ -1,5 +1,5 @@
 # Creating a new role
-Status: draft
+Status: accepted
 Date: 2026-12-17
 Owner: coordinator
 
@@ -56,3 +56,4 @@ Shared rules for every role: [all-roles.md](all-roles.md). The coordinator decid
 
 ## Changelog
 - 2026-12-17: First version (new-role guide: guideline plus skill, steps, checklist, testing in a fresh session).
+- 2026-12-17: Accepted by the owner.
