@@ -153,10 +153,10 @@ Steps: Settings: change extra to 5; read the preview; cancel (also: close the di
 Expect: preview per period (required before -> after): Jan 1,456.00 -> 1,092.00; Feb 1,824.00 -> 1,368.00; Mar 2,000.00 -> 1,500.00; Apr 1,600.00 -> 1,200.00; other months 0.00 -> 0.00 or not listed; year 2026 6,880.00 -> 5,160.00; on DS-CHR-ROUND July 20.010 -> 15.0075. Cancel: setting still 10, all figures unchanged, no change audited, no partial recomputation. Confirm: all periods recompute; January ma'aser 728.00, extra 364.00, required 1,092.00; running balance at the end of April 5,160.00 - 1,100.00 = 4,060.00 (was 5,780.00); no per-period setting exists.
 
 **TC-CHR-020** Charity widget and drill-down show the period figures  
-Pri: P1 | Level: E | Req: FR-CHR-08, FR-CHR-08#1, FR-CHR-09#1, FR-CHR-10#3, FR-CHR-04#2, FR-DASH-07 | Data: DS-CORE (clock 2026-12-15), DS-CHR-A, DS-CHR-B, DS-CHR-OVER, DS-CHR-ROUND  
+Pri: P1 | Level: E | Req: FR-CHR-08, FR-CHR-08#1, FR-CHR-09#1, FR-CHR-10#3, FR-CHR-04, FR-CHR-04#2, FR-DASH-07 | Data: DS-CORE (clock 2026-12-15), DS-CHR-A, DS-CHR-B, DS-CHR-OVER, DS-CHR-ROUND  
 Anchor: FR-CHR-08#1, FR-CHR-09#1, FR-CHR-10#3.  
 New failure: the screen shows a figure for another period than labelled, or a drill-down list does not add up to the figure.  
-Expect: the charity view opens on the calendar year 2026 (required 6,880.00, donated 1,100.00); the month view of March shows 2,000.00 / 500.00, and switching period changes required and donated together. DS-CHR-OVER April 2026: required 0.00, donated 1,500.00, period remaining -1,500.00, carried in 600.00, running balance -900.00 shown negative as overpaid, each labelled; year view carried in 600.00, closing 100.00. Drill-down: DS-CHR-A base income H01 10,000.00; base expenses H02 1,500.00 + H03 500.00 = 2,000.00; donated H06 300.00. DS-CHR-B base expenses H02, H03 and refund H10 (-500.00) = 1,500.00; donated H06 300.00 and refund H11 -100.00 = 200.00. Internal-transfer rows H07-H09 appear in no list. DS-CHR-ROUND: August shows required 20.006 and August-September 40.012 (no hidden fraction).
+Expect: the charity view opens on the calendar year 2026 (required 6,880.00, donated 1,100.00); the month view of March shows required 2,000.00 (ma'aser 1,000.00 + extra 1,000.00), donated 500.00, remaining for the period 1,500.00, carried in 2,680.00, running balance 4,180.00; June (no rows) shows required 0.00, donated 0.00 and carried balance 5,780.00; switching period changes required and donated together. DS-CHR-OVER April 2026: required 0.00, donated 1,500.00, period remaining -1,500.00, carried in 600.00, running balance -900.00 shown negative as overpaid, each labelled; year view carried in 600.00, closing 100.00. Drill-down: DS-CHR-A base income H01 10,000.00; base expenses H02 1,500.00 + H03 500.00 = 2,000.00; donated H06 300.00. DS-CHR-B base expenses H02, H03 and refund H10 (-500.00) = 1,500.00; donated H06 300.00 and refund H11 -100.00 = 200.00. Internal-transfer rows H07-H09 appear in no list. DS-CHR-ROUND: August shows required 20.006 and August-September 40.012 (no hidden fraction).
 
 **TC-CHR-035** Charity widget on a custom dashboard range and under filters  
 Pri: P1 | Level: E | Req: FR-DASH-07#1, FR-DASH-07#2, FR-DASH-07#3, FR-CHR-08, FR-CHR-02, FR-DASH-07 | Data: DS-CORE; ranges 2026-03-05..2026-03-20, 2026-01-15..2026-02-15, 2026-02-01..2026-03-31; filter provider = Cal [PROPOSED: QR-10; a range across several calendar years is open: Q-043; the label rule is firm]  
@@ -209,9 +209,12 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-CHR-042 | TC-CHR-018 | row d |
 | TC-CHR-043 | TC-CHR-018 | rows f, g |
 
+Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020.
+
 ## Changelog
 
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Owner decisions applied (exact arithmetic, no rounding).
 - 2026-12-17: Round 4: TC-CHR-043 (D-073).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 43 case IDs to 15; vector tables, one level per case, priorities re-rated; absorbed IDs listed above.
+- 2026-12-17: TC-CHR-020 absorbs the dashboard charity widget (TC-DASH-020) and the empty-month carried balance (TC-DASH-031).
