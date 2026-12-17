@@ -16,7 +16,7 @@ Pri: P0 | Level: E | Req: FR-DATE-01#1 | Data: DS-CORE (C27)
 Expect: after clear, effective-basis March income is 13,000.00 again and April 8,000.00; the effective-date field is empty; the audit shows the clear with the previous value 2026-04-01.
 
 **TC-DATE-003** The original date cannot be edited  
-Pri: P0 | Level: E+I | Req: FR-DATE-01#2, FR-IMP-12#3 | Data: DS-CORE  
+Pri: P0 | Level: E+I | Req: FR-DATE-01#2, FR-IMP-12#3, FR-IMP-08#6 | Data: DS-CORE  
 Steps: look for any control to edit the original date; submit an update request for a transaction's original date (and amount, description, direction, ID) directly to the server.  
 Expect: no control; the direct request is rejected and nothing changes (original date, amount, description, direction and ID are immutable for users).
 
@@ -90,10 +90,10 @@ Pri: P1 | Level: E | Req: FR-DATE-01 | Data: DS-CORE
 Steps: select C01, C11 and C22 (the three salaries of January, February and March) and set one effective date for each as the 1st of the following month (one reason for all).  
 Expect: each row gets its own override and its own audit entry (same reason), plus one summary entry; none of amount, category, flag or ID changes; an empty selection is refused.
 
-**TC-DATE-020** Effective date validity  
-Pri: P2 | Level: E+I | Req: FR-DATE-01 [QR-23] | Data: DS-CORE  
-Steps: set effective date earlier than the original; equal to the original; 5 years later; impossible (2026-02-31); empty string.  
-Expect: the documented behavior: impossible dates and malformed input rejected with a message; "equal to the original" is stored as an override with a marker or treated as clear (documented); far dates allowed or limited by a documented bound; in every case the stored value round-trips unchanged.
+**TC-DATE-020** Effective date validity: format and value  
+Pri: P2 | Level: E+I | Req: FR-DATE-01, FR-DATE-01#7 | Data: DS-CORE  
+Steps: set the effective date of C02 to: the same date as the original; a date with a time part ("2026-02-01 10:30"); an impossible date (2026-02-31); malformed text; an empty string.  
+Expect: impossible dates, dates with a time part and malformed input are refused with a message and the stored value is unchanged; an effective date equal to the original is stored as an override with its marker or is treated as clear, as the design documents, and the case asserts that; an empty value clears the override (TC-DATE-002); the stored value round-trips unchanged. The range limit is TC-DATE-030.
 
 **TC-DATE-021** Direct edit of the effective date on an approved transaction  
 Pri: P1 | Level: E+I | Req: FR-APR-06, FR-DATE-01 | Data: DS-CORE with C27 approved  
@@ -110,7 +110,7 @@ Pri: P1 | Level: E | Req: FR-APR-01#2, FR-XC-01#1 | Data: DS-APR
 Expect: every transaction list (ledger, queue, drill-downs, batch list, charity drill-downs) shows the approval state as text; filter approved/unapproved returns P1, P2 / P3-P6 of DS-APR; sort puts all approved rows together.
 
 **TC-APR-003** Approving an unclassified transaction is refused  
-Pri: P0 | Level: E+I | Req: FR-APR-01#3 | Data: DS-APR (P5), DS-CORE (C28)  
+Pri: P0 | Level: E+I | Req: FR-APR-01#3, FR-APR-01#4 | Data: DS-APR (P5), DS-CORE (C28)  
 Expect: a message states that unclassified rows cannot be approved; the state stays unapproved (UI and direct request).
 
 **TC-APR-004** Approve single, selection, period, batch  
@@ -166,8 +166,9 @@ Steps: open P1 for editing; change category to Eating out, flag, notes; save.
 Expect: the edit screen displays "approved"; the change is accepted without the "include approved" option (an explicit edit); the row stays approved; the previous values (Groceries, flag 0, notes empty) are recorded and visible afterwards; the row is manual.
 
 **TC-APR-016** Edit that would make an approved row unclassified  
-Pri: P1 | Level: E+I | Req: FR-APR-01#3, FR-APR-06 [QR-32] | Data: DS-APR (P1)  
-Expect: the documented behavior: refused with "unapprove first" (the Architect's data model) so that no approved row is ever unclassified; never silently both approved and unclassified.
+Pri: P1 | Level: E+I | Req: FR-APR-01#3, FR-APR-01#4, FR-APR-06#3, D-074 | Data: DS-APR (P1)  
+Steps: change the category of the approved row P1 to Unclassified (UI and direct request); then unapprove P1 and repeat.  
+Expect: the first attempt is refused with a message telling the user to unapprove the transaction first; P1 stays approved with its category; no audit entry is written for the refused edit; after unapproving, the same edit succeeds and is audited; no row is ever both approved and unclassified.
 
 **TC-APR-017** Migrated classified rows are protected  
 Pri: P0 | Level: I | Req: FR-APR-07#1 | Data: DS-LEGACY  
@@ -236,3 +237,20 @@ Expect: an audit entry exists for the automatic date (actor: the importing user;
 **TC-APR-025** Approving a period uses the original date  
 Pri: P1 | Level: E | Req: FR-APR-02#3 | Data: DS-CORE, dashboard basis effective  
 Expect: with the screen showing the effective-date basis, approving period 2026-04 still selects by original date (C31, C32, C33; not C27 whose effective date is in April) and the dialog states "by original date".
+
+## Round 4 (D-074, D-078)
+
+**TC-DATE-029** Transaction dates are calendar dates without a time or a time zone  
+Pri: P1 | Level: U+I+E | Req: FR-DATE-01#7, D-078 | Data: DS-CORE; controllable clock and browser time zone (UTC-8, UTC+3 and UTC+14)  
+Steps: read the original and effective dates of C27 (2026-03-31) in the UI, the API and a full-copy download under each time zone; set an effective date of 2026-04-01; import a file whose date text is "31/03/2026" while the server clock is 2026-03-31 23:59 UTC and 2026-04-01 00:01 UTC; assert the stored type.  
+Expect: the stored and returned date is "2026-03-31" (a date only, no time part, no offset) in every time zone and at both clock readings; the screen shows the same day everywhere; March totals and period filters do not move with the time zone; the effective date round-trips as "2026-04-01"; the schema column type is a date, not a timestamp (inspection). The export date and time of FR-IMP-10 is not a transaction date and is covered by TC-HIST-004.
+
+**TC-DATE-030** An effective date must lie within 12 months of the original date  
+Pri: P1 | Level: U+E+I | Req: FR-DATE-01#8, D-078 | Data: DS-CORE row with original date 2026-03-05, and a row with original date 2026-01-31  
+Steps: set the effective date of the first row to 2025-03-05, 2025-03-04, 2027-03-05 and 2027-03-06; of the second to 2027-01-31 and 2027-02-01; repeat each by a direct request; select both rows and set 2027-03-06 in a bulk action.  
+Expect: 2025-03-05 and 2027-03-05 are accepted (exactly 12 months before and after); 2025-03-04 and 2027-03-06 are refused with a message naming the 12-month limit and the stored value is unchanged; 2027-01-31 is accepted and 2027-02-01 is refused; a direct request is refused the same way; in the bulk action the out-of-range row is refused with the message and the outcome for the in-range row follows the documented bulk behavior (TC-DATE-019); no audit entry is written for a refused change.
+
+**TC-APR-026** An approved transaction is never unclassified, whatever the route  
+Pri: P0 | Level: I | Req: FR-APR-01#4, FR-APR-01#3, FR-APR-06#3, D-074 | Data: DS-APR and DS-CORE with 10 approved rows  
+Steps: after each of these operations check the invariant "no row is both approved and unclassified" over the whole ledger: approve a selection that includes unclassified rows; re-apply with the "include approved" option after a rule change that would give Unclassified (a new rule targeting Unclassified); cancel a category with the replacement "unclassified" attempted; re-parent; bulk category change; undo and re-import; migration (DS-LEGACY); direct requests that set category to Unclassified on approved rows; restore of a previous value (TC-AUD-012).  
+Expect: every operation either leaves approved rows out, or refuses the change that would unclassify an approved row with the message to unapprove first, or (for the preview) lists it as skipped; the invariant query returns 0 rows after each step.

@@ -48,8 +48,8 @@ Pri: P1 | Level: U | Req: FR-RUL-02 | Data: rules "a.c", "(", "*", "50%", "[x]";
 Expect: "a.c" matches only "a.c" (not "abc"); "(" and "*" and "[x]" and "50%" match as plain characters; no error and no catastrophic slowness (a 200-character keyword of repeated "a" against a 5,000-character description of "a" characters finishes in well under a second).
 
 **TC-RUL-010** The payment-app rules are seeded first  
-Pri: P0 | Level: I+E | Req: FR-RUL-04#1, BR-06, D-006 | Data: fresh install  
-Expect: a fresh store has the expense rules "bit" and "paybox" at positions 1 and 2, both targeting Unclassified; they appear in the rules list like any rule (editable per FR-RUL-03).
+Pri: P0 | Level: I+E | Req: FR-RUL-04#1, FR-RUL-04#4, BR-06 | Data: fresh install  
+Expect: a fresh store has the expense rules "bit" and "paybox" at positions 1 and 2, both targeting Unclassified, both in whole-word mode, both carrying the visible "system rule" label (TC-RUL-013); otherwise they appear in the rules list like any rule (editable per FR-RUL-03).
 
 **TC-RUL-011** The payment-app rule beats later rules  
 Pri: P0 | Level: U+E | Req: FR-RUL-04#3 | Data: ds-rules M08, M09; imp-payapp  
@@ -59,22 +59,24 @@ Expect: "bit transfer Lambda" -> Unclassified (rule 1); "PAYBOX Alpha Market" ->
 Pri: P0 | Level: U | Req: FR-RUL-04#1, FR-RUL-04#2, FR-RUL-02#3, FR-RUL-02#4, D-062 | Data: ds-rules M08, M10, M11, M23 to M37  
 Expect (the PRD examples are M34 to M37): matches (Unclassified by rules 1/2): "pay via bit", "bit-123", "PayBox 2026", "bit transfer Lambda", "BIT", "Bit-payment Mu", "תשלום ב bit למשרד", "PAYBOX*Alpha Market", "(bit) Lambda". Not matches: "Orbit Cafe" (unclassified by default), "Card bill debit Cal" -> rule 3 Internal transfer (debit contains bit inside a word), "Bitan Market" -> Groceries, "Rabbit Hole Fuel" -> Fuel, "paybox2 Market" -> Groceries, "bit2go Kiosk" and "תשלוםbit" -> unclassified by default (letters or digits touching the keyword, in any script, remove the boundary). Case-insensitive. The same input classified at import and by re-apply gives the same result.
 
-**TC-RUL-013** Seeded rules can be edited like any rule; behavior when removed or moved  
-Pri: P2 | Level: E | Req: FR-RUL-03, FR-RUL-04 | Data: ds-rules  
-Steps: move "bit" to position 14; classify "PAYBOX Alpha Market"; delete "paybox"; classify again.  
-Expect: the system either forbids moving/deleting the seeded rules (clear message) or applies the user's change exactly, with the effect stated in the confirmation (FR-MGT-06: number of affected rows); the case records the chosen behavior. [QR-19]
+**TC-RUL-013** The seeded payment-app rules: system label, confirmation to move or delete, otherwise a normal rule  
+Pri: P1 | Level: E+I | Req: FR-RUL-03#2, FR-RUL-04#4, D-074 | Data: ds-rules, DS-CORE  
+Steps: (1) open the rules list and read the rows "bit" and "paybox"; (2) try to move "bit" to position 14 and read the confirmation; cancel; (3) move it again and confirm; (4) try to delete "paybox", read the confirmation, confirm; (5) classify "PAYBOX Alpha Market"; (6) change the category of the moved "bit" rule to Food/Eating out and its flag, with no confirmation expected; (7) send the move and the delete directly to the server without the confirmation.  
+Expect: both seeded rules show a visible "system rule" label, in text and not only by colour (TC-PLAT-004). Moving or deleting one first shows a confirmation that restates its purpose (payment-app rows are left unclassified for manual classification, ahead of all other rules); cancelling leaves the order and the rules unchanged and writes no audit entry. After confirming, the move and the delete are applied exactly and audited (who, when, previous position or rule); "PAYBOX Alpha Market" is then classified by rule "market" (Groceries) because "paybox" no longer exists; no existing transaction changes (TC-RUL-033). Editing the category, flag or keyword of a system rule needs no confirmation and the label stays (otherwise it is a normal editable rule). The direct requests without the confirmation are refused with a clear error and change nothing.
 
 **TC-RUL-014** Payment-app rules also apply to credits  
 Pri: P2 | Level: U | Req: FR-RUL-04, FR-IMP-14#3 | Data: a bank credit "bit transfer from Nu" 50.00 [PROPOSED: QR-19]  
 Expect: credits are searched in the income list then the expense list (FR-RUL-01#2); the seeded rules sit in the expense list, so the credit matches rule 1 and is Unclassified (a payment-app credit is classified manually); the owner confirms whether the rule also exists in the income list.
 
-**TC-RUL-037** Whole-word is a property of the seeded rules; other rules stay substring  
-Pri: P1 | Level: E | Req: FR-RUL-03, FR-RUL-02, FR-RUL-04 | Data: ds-rules; user-created rule "bit" -> Food/Eating out [PROPOSED: a per-rule whole-word option, product question Q-074]  
-Expect: the rules list shows the whole-word property of the seeded rules (visible text, not hidden); editing the seeded rules' category does not remove it; a user-created rule is a substring rule unless the per-rule option exists and is chosen; whichever the design is, "Orbit Cafe" is classified by the new user rule only if that rule is a substring rule; the case asserts the documented behavior.
+**TC-RUL-037** Every rule has a whole-word switch: off for a new rule, on for the seeded rules (D-081)  
+Pri: P1 | Level: E+I | Req: FR-RUL-03#3, FR-RUL-02#3, FR-RUL-02#4, FR-RUL-04 | Data: ds-rules; descriptions "Kiosk Nu", "Mini-kiosk Nu", "Minikiosk Nu", "Orbit Market", "Alpha Market"  
+Steps: (1) open the rules list and read the whole-word switch of rules 1 and 2 and of rule "market"; (2) add a user rule "kiosk" -> Food/Eating out and read its switch; classify the three kiosk descriptions; (3) switch it on and classify again; (4) switch the seeded rule "bit" off and classify "Orbit Market"; switch it on again and classify the same text; (5) switch the user rule "kiosk" on a rule list reordered with the rule at position 1.  
+Expect: (1) the switch is visible text (not hidden) and is on for "bit" and "paybox", off for "market"; (2) a new rule has the switch off; with it off all three kiosk descriptions are Eating out (plain substring); (3) with it on only "Kiosk Nu" and "Mini-kiosk Nu" match (a hyphen or space is not a letter or digit); "Minikiosk Nu" no longer does and falls to the other rules or to unclassified; (4) with the seeded switch off "Orbit Market" is caught inside the word and is Unclassified; with it on it is Groceries by rule "market"; (5) the switch can be changed on any rule regardless of its position and never changes the position, category or flag; editing a seeded rule's category does not remove its switch. Each switch change is audited (TC-AUD-006). The switch decides only the matching of the rule itself; the whole-word test uses the same normalized text as the ID and search (TC-ID-036).
 
-**TC-RUL-038** Migrated legacy "bit"/"paybox" rules and the seeded whole-word rules  
-Pri: P1 | Level: I | Req: FR-MIG-03#2, FR-RUL-04 | Data: legacy-rules.csv (positions 1 and 2: bit, paybox, plain substring in the legacy sheet) [BLOCKED: Q-074]  
-Expect: after migration there is exactly one active "bit" and one "paybox" payment-app rule at the top, not duplicated; whether the migrated legacy versions replace the seeded whole-word ones (changing behavior to substring) or are merged into them is decided by the owner/PRD; the clean-up report states what happened; the reconciliation is unaffected (rows are not reclassified).
+**TC-RUL-038** Migrated legacy "bit"/"paybox" rules are replaced by the seeded whole-word rules (D-082)  
+Pri: P1 | Level: I | Req: FR-MIG-03#2, FR-RUL-04, FR-RUL-02#3, FR-RUL-02#4, D-082 | Data: legacy-rules.csv (expense positions 1 and 2: bit, paybox, plain substrings in the legacy sheet), DS-LEGACY  
+Steps: run the migration; read the stored rules and the clean-up report; classify "Orbit Cafe", "bit transfer Lambda" and "PAYBOX Alpha Market" with the stored rules; compare the reconciliation with TC-MIG-005.  
+Expect: exactly one active "bit" rule and one active "paybox" rule exist, the seeded whole-word ones at positions 1 and 2 (system label, switch on); the two legacy substring versions are not stored; the clean-up report lists the two replacements as their own lines (legacy expense position 1 "bit" replaced by the seeded whole-word rule; position 2 "paybox" likewise), apart from the two removals of TC-MIG-008; every other legacy rule is stored as it was; "Orbit Cafe" is not caught by a payment-app rule (it would have been by the legacy substring rule), "bit transfer Lambda" and "PAYBOX Alpha Market" are Unclassified by the seeded rules; the reconciliation is unaffected (migrated rows keep the classification of the sheet and are not re-classified).
 
 ## B. Manual classification, notes, work queue
 
@@ -122,10 +124,10 @@ Steps: change C02 (Alpha Market 420.50) category to Charity/Donations; then chan
 Expect: both saved and marked manual. January: Groceries = 310.25 (C07) + 300.00 (C06) = 610.25; Charity = 420.50 (C02 only); January expense total unchanged (2,085.75). Charity donated for January = 420.50 (was 300.00); required unchanged 1,456.00; remaining 1,456.00 - 420.50 = 1,035.50.
 
 **TC-RUL-024** Re-apply rules to a selection  
-Pri: P0 | Level: E+I | Req: FR-RUL-09#1, FR-RUL-10#1 | Data: DS-APR  
+Pri: P0 | Level: E+I | Req: FR-RUL-09#1, FR-RUL-09#2, FR-RUL-10#1 | Data: DS-APR  
 Pre: ds-apr-ledger, rule "market" retargeted to Home/Maintenance.  
 Steps: select all six rows; open the preview; confirm.  
-Expect: preview: 1 would change (P3); on confirm P3 -> Maintenance; the summary: changed 1, unchanged 2 (P5, P6), skipped 3 (P1 approved; P2 manual and approved; P4 manual). The three counts add up to 6; P2 is counted once; no manual or approved row changed. (Fixtures/README section 4; precedence for rows both manual and approved: QR-20.)
+Expect: preview: 1 would change (P3); on confirm P3 -> Maintenance; the summary: changed 1, unchanged 2 (P5, P6), skipped 3 (P1 approved; P2 manual and approved; P4 manual). The three counts add up to 6; P2 is counted once; no manual or approved row changed. (Fixtures/README section 4; precedence for a row both manual and approved: manual, then approved, then unchanged, so P2 is counted once, as manual: FR-RUL-09#2, D-074.)
 
 **TC-RUL-025** Re-apply by filter selection  
 Pri: P1 | Level: E | Req: FR-RUL-09 | Data: DS-CORE with rule changes  
@@ -156,19 +158,19 @@ Pri: P1 | Level: E+I | Req: FR-RUL-11#7, NFR-AUD-01#3 | Data: TC-RUL-028 (a)
 Expect: the transaction's classification history shows: user, time, previous category Groceries, new category Eating out, reason "this was a restaurant bill"; the audit entry holds the reason.
 
 **TC-RUL-031** Clear the manual mark  
-Pri: P1 | Level: E+I | Req: FR-RUL-11#3 | Data: DS-CORE (C33 manual Groceries, description "bit payment Mu")  
+Pri: P1 | Level: E+I | Req: FR-RUL-11#3, FR-RUL-11#8 | Data: DS-CORE (C33 manual Groceries, description "bit payment Mu")  
 Steps: clear the manual mark of C33; observe; run re-apply on C33.  
-Expect: audited (who, when, previous state manual); the row is no longer protected; its classification follows the current rules: after re-apply it becomes Unclassified (rule "bit"). Whether the category changes at the moment of clearing or only at the next re-apply is stated by the design and the case asserts that behavior. [QR-20]
+Expect: audited (who, when, previous state manual, previous category); the row is no longer protected; the clearing re-classifies the transaction at once by the current rules (D-074): C33 becomes Unclassified (rule "bit") at the moment of clearing, before any re-apply; a later re-apply leaves it Unclassified; the clearing and the resulting change are in the audit trail (two facts in one entry or two linked entries).
 
 **TC-RUL-032** Flag changes alone mark the row manual  
-Pri: P1 | Level: E | Req: FR-RUL-11#1, FR-RUL-05 | Data: DS-CORE  
+Pri: P1 | Level: E | Req: FR-RUL-11#1, FR-RUL-05#6 | Data: DS-CORE  
 Steps: change only the flag of C04 (Pharmacy 85.00) from 0 to 1.  
-Expect: the row is marked manual; re-apply does not revert the flag; charity base for January changes by the flagged expense (net flagged expenses 805.00; base 7,195.00). [QR-20 for flag-only changes]
+Expect: the row is marked manual; re-apply does not revert the flag; charity base for January changes by the flagged expense (net flagged expenses 805.00; base 7,195.00); the category of C04 is unchanged and only the flag marks it manual (D-074).
 
 **TC-RUL-033** Rule edits do not rewrite existing rows by themselves  
-Pri: P0 | Level: I | Req: FR-APR-03#1, FR-RUL-03 | Data: DS-CORE  
-Steps: edit a rule's target, reorder rules, delete a rule; do not run re-apply.  
-Expect: no existing transaction changes (compare every row before/after); only a new import or an explicit re-apply uses the edited rules. [PROPOSED: QR-20]
+Pri: P0 | Level: I | Req: FR-APR-03#1, FR-RUL-03#2 | Data: DS-CORE  
+Steps: edit a rule's target, reorder rules, delete a rule, add a rule, switch a rule's whole-word mode; do not run re-apply.  
+Expect: no existing transaction changes (compare every row before/after, approved and unapproved, manual and automatic); only a new import or an explicit re-apply (FR-RUL-09) uses the edited rules (D-074).
 
 **TC-RUL-034** Flags are rule-level, never propagated across a category  
 Pri: P0 | Level: U+E | Req: FR-CHR-07#1, BR-04, D-004 | Data: two rules in category Food/Groceries: "market" flag 0 and "organic" flag 1 (invented)  
@@ -182,3 +184,10 @@ Expect: "shop" returns rules 7 and 8 (both contain "shop") and nothing else; cat
 **TC-RUL-036** Classification result is deterministic  
 Pri: P1 | Level: U | Req: FR-RUL-02, BR-05 | Data: DS-LV1 N=5,000, ds-rules  
 Expect: classifying the same rows twice, in different order and in different batch sizes, gives identical categories and flags for every row; matches an independent oracle matcher.
+
+## F. Round 4 (D-074, D-081, D-082)
+
+**TC-RUL-039** Switching the whole-word mode applies from the next classification run only  
+Pri: P1 | Level: I | Req: FR-RUL-03#2, FR-RUL-03#3, FR-RUL-02#3, FR-RUL-02#4 | Data: DS-CORE plus user rule "market" (switch off) and rows "Alpha Market", "Supermarket Beta", "Orbit Market" classified by it  
+Steps: record every row; switch the rule "market" on; compare every row; import a file with the same three descriptions as new rows; re-apply the rules to the first three rows (unapproved, not manual).  
+Expect: right after the switch no stored transaction changes; the new rows are classified in whole-word mode ("Alpha Market" and "Orbit Market" match, "Supermarket Beta" does not and is Unclassified or falls to a later rule); the re-apply moves "Supermarket Beta" accordingly and reports it as changed; the switch change is audited with its previous value.

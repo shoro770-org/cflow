@@ -1,0 +1,4 @@
+row,date,provider,account,description,direction,amount,sub,flag,notes
+L25,2026-02-12,Amex,amex-1,Beta Fuel,expense,180.00,Fuel,0,
+L26,2026-02-20,Amex,amex-1,Alpha Market,expense,95.00,Groceries,0,
+L27,2026-03-02,Amex,amex-1,Gamma Pharmacy,expense,-20.00,Pharmacy,0,refund of an earlier purchase (negative expense row)
