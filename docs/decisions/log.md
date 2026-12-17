@@ -878,3 +878,57 @@ Critical question: Q-089 (product): does "Chrome on mobile" mean Android only, o
 Owner's answer: Android only; iPhone expected to work, not tested (answered in the coordinator chat).
 Basis: owner, explicit
 Rationale / consequences: Refines D-095 (does not supersede it). PRD NFR-PLAT-01 and its acceptance criterion reworded. To align by their owners: architecture overview section 10 and ADR 0010 ("on mobile" to "Chrome on Android"), qa/acceptance-plan.md and TC-PLAT-001/002 (platform wording), qa/traceability.md NFR-PLAT-01#2 if it quotes the old wording.
+
+### D-105: Hebrew allowed in the style-direction mockups
+Status: accepted   Date: 2026-12-17
+Area: process, ux
+Decision: Hebrew UI sample text is allowed in the static style mockups under `docs/ux/style-directions/**`; that folder is exempt from the English-only check. Everything else stays English only (D-087), including `docs/ux/style-direction-review.md`.
+Critical question: Q-UX-17 (Hebrew sample text in mockups: English placeholders, or Hebrew?).
+Owner's answer: "Allow Hebrew in the mockups" (chat, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Adds one exempt path to `scripts/english-only.config` (a HARNESS change: a PR carrying it needs a Critical topics section). Mockups use invented data only and glossary terms (`reference/glossary.md`); the Hebrew applies to this folder only and does not exempt other `docs/ux/` files. Interpretation: all four directions, not only the chosen one. Supersedes nothing; amends D-087 by one exempt path, in the same way as D-103 (test cases and fixtures).
+
+### D-106: Visual direction A, Calm Paper
+Status: accepted   Date: 2026-12-17
+Area: ux
+Decision: The product's visual direction is A, Calm Paper: warm off-white canvas, deep teal accent, labeled side navigation, comfortable density, light and dark themes as equal twins. Tokens: `ux/visual-direction.md` section 2 (direction A). B, C and D are not pursued.
+Critical question: Q-UX-01 (which visual style: A, B, C or D).
+Owner's answer: "I definitively choose style A, Calm Paper" (chat, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: UX applies A to the remaining screens and writes requirements per this choice. Q-UX-18 (borrowing traits from another direction), Q-UX-19 (navigation shape), Q-UX-20 (density), Q-UX-21 (fonts) and Q-UX-22 stay open; A's defaults are the recommendations on those rows. The mockups of B-D stay in `ux/style-directions/` as reference.
+
+### D-107: Style round defaults: traits, navigation, density, fonts, first component set
+Status: accepted   Date: 2026-12-17
+Area: ux
+Decision: (1) Direction A is the single base; borrowing traits from other directions is allowed up to two, each named explicitly and recorded when used (none named yet). (2) Navigation is the labeled side bar with the live "To classify" badge. (3) Default table density is comfortable (44 px rows) with a dense option (32 px). (4) One open-licensed Hebrew-capable font family is self-hosted, with no third-party font server; the stack in `ux/visual-direction.md` section 3 is the contract, and architecture confirms the packaging. (5) The first set of eight components and screens in `ux/style-direction-review.md` section 1 is confirmed.
+Critical question: Q-UX-18, Q-UX-19, Q-UX-20, Q-UX-21, Q-UX-22.
+Owner's answer: "All recommended defaults" (chat, 2026-12-17). Interpretation: the recommended default of each of the five rows.
+Basis: owner, explicit
+Rationale / consequences: Follows D-106. UX applies these to the remaining screens; architecture to record the font packaging (self-hosting) in the relevant ADR or the overview.
+
+### D-108: Charity headline includes the carried balance
+Status: accepted   Date: 2026-12-17
+Area: charity, ux
+Decision: The main "remaining to donate" figure on the Charity page includes the balance carried from earlier periods (example: required 1,600 + carried 600 owed - donated 300 = 1,900). The period-only figure ("remaining for the period", example 1,300) is shown separately and smaller.
+Critical question: Does the headline include the carried balance (UX finding on the charity spec example)?
+Owner's answer: Approved ("approves", coordinator chat 2026-12-17; confirmed in the UX chat the same day).
+Basis: owner, explicit
+Rationale / consequences: `ux/screens/charity.md` and the Charity mockup updated. Product to align FR-CHR-04 wording (remaining = required + carried - donated, plus the period-only figure); QA to align the charity test cases.
+
+### D-109: Classification workflow defaults: approve while classifying, flag default, undo toast
+Status: accepted   Date: 2026-12-17
+Area: ux, classification workflow
+Decision: (1) In "To classify", assigning a category also approves the transaction: on by default, with a switch, and the toast says the item was classified and approved (Q-UX-02). (2) The ma'aser flag starts as "same as last time in that category", always visible, one key to flip; if charity figures show mistakes, revisit by forcing a choice (Q-UX-03). (3) A single-transaction edit offers an "undo last change" toast in V1 (Q-UX-04; needs a restore action in the build, see Q-048 outcome).
+Critical question: Q-UX-02, Q-UX-03, Q-UX-04.
+Owner's answer: Recommended defaults, approved ("approves", coordinator chat 2026-12-17; confirmed in the UX chat the same day).
+Basis: owner, explicit
+Rationale / consequences: `ux/screens/work-queue.md`, `ux/screens/global-patterns.md`. Approval is recorded separately from the category (FR-APR); classification rules and matching are unchanged. Architecture to include the restore action in the build plan.
+
+### D-110: Dashboard filter and chart defaults, and one flag in V1
+Status: accepted   Date: 2026-12-17
+Area: ux, dashboard, flags
+Decision: (1) The charity widget and chart (c) use the original date, are not narrowed by dashboard filters, show the month or year containing the selected period with a visible label, and for a custom range spanning years show the year of its end date, labelled; chart (b) shows 6 months of context while the table follows the selected period (Q-043). (2) Category state (classified/unclassified) and classification source (rule/default/manual/migrated) are separate filters; displayed totals show income, net expenses and net separately (Q-053). (3) V1 has only the ma'aser flag; a list of flags is designed when a second flag is needed (Q-063).
+Critical question: Q-043 (incl. Q-UX-09), Q-053, Q-063 (incl. Q-UX-14).
+Owner's answer: Proposed defaults, approved ("approves", coordinator chat 2026-12-17; confirmed in the UX chat the same day).
+Basis: owner, explicit
+Rationale / consequences: `ux/screens/dashboard.md`, `ux/screens/settings.md`. Other roles to align their own files: Product (FR-DASH-09 ACs, FR-DASH-03/04/06 filter wording and totals, FR-MGT-04 flags) and QA (TC-DASH-026, TC-CHR-035/036, TC-DASH-011/012/015). The shared rows lived in the UX file; their text is removed there.

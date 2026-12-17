@@ -14,14 +14,15 @@ Hebrew name: **צדקה**. Wireframe: [charity.html](../wireframes/charity.html)
 
 ```
 Page header: צדקה     ‹ 2026 ›  (שנה | חודש)     תאריך: מקורי (קבוע, מנוטרל · "צדקה תמיד לפי התאריך המקורי")
-Hero:   נותר לתרומה  ₪1,300         [progress: נתרם ₪300 מתוך ₪1,600]
+Hero:   remaining to donate  ₪1,900  (includes the carried balance)     [progress: donated ₪300 of ₪2,200]
+        remaining for the period  ₪1,300  (required for the period minus donated in the period; separate and smaller)
 Cards:  בסיס ₪8,000 ← | מעשר 10% ₪800 | תוספת 10% ₪800 | סה״כ נדרש ₪1,600 | נתרם ₪300 ← | יתרה שהובאה ₪600 חייבים
 Chart:  נדרש מול נתרם לפי חודש + יתרה מצטברת (FR-DASH-09c)
 Table:  תקופה | בסיס | נדרש | נתרם | נותר לתקופה | יתרה מצטברת בסוף התקופה
 Drill-down panel (opens on card/row click): the list of transactions behind the figure
 ```
 - Year/month toggle (FR-CHR-08): default is the current calendar year; month view is a per-month table within the year. Previous/next arrows follow RTL.
-- The **hero number** is remaining-to-donate for the period, labelled "נותר לתרומה", or "שולם ביתר" with the amount when donated exceeds required (FR-CHR-04 AC).
+- The **hero number** is the total remaining-to-donate **including the balance carried from earlier periods**, labelled "remaining to donate" (example: required 1,600 + carried 600 owed - donated 300 = 1,900), or "overpaid" with the amount when donated exceeds required plus carried (FR-CHR-04 AC, FR-CHR-10; D-108). Directly under it, smaller, the **period-only figure** "remaining for the period" (required for the period minus donated in the period, example 1,300) is shown separately so the two numbers are never confused.
 - **Required breakdown** (ma'aser portion + extra portion = total required) is displayed as a small equation. **Donated is never shown per portion** (D-016, FR-CHR-04 AC); there is no allocation control anywhere.
 - **Running balance** (FR-CHR-10): "יתרה שהובאה מתקופות קודמות" at the start of the period, and "יתרה בסוף התקופה". Text states direction ("חייבים"/"שולם ביתר"). The cumulative column in the table shows how overpayments reduce later periods.
 - **Opening charity balance** (D-022): if set, a line "כולל יתרת פתיחה ₪600" with a link to Settings.
@@ -49,5 +50,6 @@ No special case: an installment row is an ordinary transaction and counts in the
 Cards are buttons (`Enter` opens drill-down); toggle year/month with `←/→` visual; table standard.
 
 ## Changelog
+- 2026-12-17: Hero includes the carried balance; period-only remaining shown separately (D-108).
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
