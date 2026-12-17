@@ -76,7 +76,7 @@ Expect: scans of the repository, docs, logs of a full test run, CI configuration
 **TC-SEC-004** Upload validation: type and size  
 Pri: P0 | Level: I+E | Req: NFR-SEC-03#1, FR-IMP-15#1 | Data: DS-GEN item 4  
 Steps: upload a file one byte over the documented size limit; a file at the limit; an .xlsx with an invalid zip structure; a zip with an extreme compression ratio; a CSV with an extremely long line (10 MB, no newline); a file with 10 million tiny rows (if the row limit is documented); a binary file renamed .csv; a macro-enabled workbook renamed .xlsx.  
-Expect: over-limit and malformed files are rejected with a clear message within a bounded time and bounded memory (the server stays responsive to another user meanwhile); the file at the limit is accepted; the ledger, history and storage show no side effect; no residue. The limits are FR-IMP-15#1 (D-073): at least 10 MB and at least 20,000 rows are accepted; the exact boundary values the design documents are tested in TC-IMP-079.
+Expect: over-limit and malformed files are rejected with a clear message within a bounded time and bounded memory (the server stays responsive to another user meanwhile); the file at the limit is accepted; the ledger, history and storage show no side effect; no residue. The limits are FR-IMP-15#1 (D-073): at least 10 MB and at least 20,000 rows are accepted; the exact boundary values the design documents are tested in TC-IMP-003.
 
 **TC-SEC-005** Formula and markup content is inert  
 Pri: P0 | Level: I+E | Req: NFR-SEC-03#1 | Data: file whose description is `=HYPERLINK("x","y")`, `=1+1`, `<script>x</script>`, `<img src=x onerror=x>`, `'); DROP TABLE x;--`  
@@ -131,7 +131,7 @@ Expect: each transaction records its classification provenance (rule, default, m
 
 **TC-AI-003** No AI function and no data sent to an AI provider  
 Pri: P0 | Level: I+M | Req: NFR-AI-01#3, NFR-SEC-02 | Data: full end-to-end run  
-Expect: no screen, endpoint or job calls an AI service; the outbound-connection recording of TC-PRIV-003 shows no AI-provider host; the dependency list contains no AI client library; the work queue shows no suggestion (TC-IMP-026).
+Expect: no screen, endpoint or job calls an AI service; the outbound-connection recording of TC-PRIV-003 shows no AI-provider host; the dependency list contains no AI client library; the work queue shows no suggestion (TC-IMP-025).
 
 ## Performance, backup, platform (TC-PERF, TC-BAK, TC-PLAT)
 
@@ -162,7 +162,7 @@ Expect: over a 3-day observation window an encrypted off-site copy exists for ea
 **TC-BAK-002** Restore recovers ledger, rules, categories, settings  
 Pri: P0 | Level: I+M | Req: NFR-BAK-01#1 | Data: DS-CORE plus rules, a category change, settings (extra 5, language, opening balances), import history including one undone batch, audit entries  
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
-Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-006(3), TC-CHR-033). The drill is timed and the time recorded.
+Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
 
 **TC-BAK-003** The user can retrieve a full copy of their data  
 Pri: P1 | Level: E | Req: NFR-BAK-01 [QR-16] | Data: DS-CORE  
@@ -170,7 +170,7 @@ Expect: a documented way exists to download a complete copy of the data (ledger,
 
 **TC-BAK-004** Backups contain no uploaded files and no more than the application holds  
 Pri: P0 | Level: I | Req: FR-IMP-11#1, NFR-BAK-01 | Data: canary file  
-Expect: see TC-IMP-056; no credential or secret is inside a backup artifact in clear text.
+Expect: see TC-IMP-050; no credential or secret is inside a backup artifact in clear text.
 
 **TC-PLAT-001** Every V1 function works in the supported browsers with nothing installed  
 Pri: P0 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
@@ -202,7 +202,7 @@ Expect: zero differences from the oracle; the static check finds none (a display
 Pri: P0 | Level: U | Req: NFR-MONEY-01#2, FR-IMP-09#2 | Data: imp-precision, imp-discount-a ("1,234.50")  
 Anchor: NFR-MONEY-01#2.  
 New failure: an amount changes between the file text and the stored value.  
-Expect: "1,234.50" -> 1234.50; "12.350" -> 12.35; "420.5" -> 420.50; the stored amount equals the file text value exactly; nothing is rounded on import (12.345 is rejected: TC-IMP-065).
+Expect: "1,234.50" -> 1234.50; "12.350" -> 12.35; "420.5" -> 420.50; the stored amount equals the file text value exactly; nothing is rounded on import (12.345 is rejected: TC-IMP-030).
 
 **TC-MONEY-005** Display convention: as many decimals as needed, 2 to 6, nothing hidden  
 Pri: P1 | Level: E | Req: NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CHR-C3, DS-CORE, DS-CHR-ROUND (golden screenshots)  

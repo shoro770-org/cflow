@@ -30,7 +30,7 @@ Expect: each refused with a message; categories still present; transactions and 
 
 **TC-CAT-006** Internal transfers excluded from totals, charity base and charts  
 Pri: P0 | Level: E+I | Req: FR-CAT-04#1, BR-08 | Data: DS-CORE, DS-CHR-A  
-Expect: no total, chart value, cash-flow figure or charity base includes internal-transfer rows (DS-CORE C08, C21; DS-CHR-A H07..H09); see TC-DASH-004, TC-CHR-004.
+Expect: no total, chart value, cash-flow figure or charity base includes internal-transfer rows (DS-CORE C08, C21; DS-CHR-A H07..H09); see TC-DASH-001, TC-CHR-001.
 
 **TC-CAT-007** Internal transfers remain visible and filterable in the ledger  
 Pri: P1 | Level: E | Req: FR-CAT-04, FR-XC-01#1 | Data: DS-CORE  
@@ -105,4 +105,4 @@ Expect: before: donated 300.00, remaining 1,300.00 (required 1,600.00); after th
 **TC-CAT-022** The charity category carries no ma'aser flag; a debit never goes to an income-side category; a credit follows the credit rules  
 Pri: P0 | Level: I+E | Req: FR-CAT-03#3, FR-IMP-14#3, D-076, D-043 | Data: DS-CHR-A, DS-CHR-B (H11, a 100.00 credit in the charity category)  
 Steps: set the ma'aser flag to 1 on the donation H06 (UI and direct request); create or edit a rule targeting the charity category with flag 1; classify a debit (H05 Alpha Market 800.00) into an income-side category (Salary); classify a credit row into the charity category.  
-Expect: the flag on a charity-category transaction and on a rule targeting it is refused with a clear message and nothing changes; the debit into an income-side category is refused (TC-CAT-013); the credit into the charity category is accepted and becomes a refund (type expense, refund indicator set) that lowers donated: donated 300.00 - 100.00 = 200.00 with DS-CHR-B (TC-CHR-009).
+Expect: the flag on a charity-category transaction and on a rule targeting it is refused with a clear message and nothing changes; the debit into an income-side category is refused (TC-CAT-013); the credit into the charity category is accepted and becomes a refund (type expense, refund indicator set) that lowers donated: donated 300.00 - 100.00 = 200.00 with DS-CHR-B (TC-CHR-007).

@@ -209,7 +209,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-CHR-042 | TC-CHR-018 | row d |
 | TC-CHR-043 | TC-CHR-018 | rows f, g |
 
-Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020; TC-MONEY-003 into TC-CHR-024; TC-MONEY-004 into TC-CHR-010 and TC-CHR-039.
+Also absorbed from other areas: TC-CHR-020 (charity widget) into TC-CHR-020; TC-CHR-024 into TC-CHR-024; TC-CHR-010 into TC-CHR-010 and TC-CHR-039.
 
 ## Changelog
 
