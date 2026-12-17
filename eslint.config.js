@@ -34,6 +34,26 @@ export default tseslint.config(
     },
   },
   {
+    // ADR 0015: no rounding or floating-point on money (chart positioning is the only exception).
+    files: ["**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/charts/**"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...["round", "ceil", "floor", "trunc", "fround"].map((property) => ({
+          object: "Math",
+          property,
+          message: "No rounding on money (ADR 0015).",
+        })),
+        { property: "toFixed", message: "No toFixed on money (ADR 0015)." },
+      ],
+      "no-restricted-globals": [
+        "error",
+        { name: "parseFloat", message: "No floats on money (ADR 0015)." },
+      ],
+    },
+  },
+  {
     // Config files may default-export by tool convention.
     files: ["*.config.{js,ts,mjs}", "**/*.config.{js,ts,mjs}"],
     rules: { "no-restricted-exports": "off" },
