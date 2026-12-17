@@ -9,7 +9,7 @@ Files are in `../fixtures/`; expected parse results are in `../fixtures/README.m
 ## A. Upload, provider, template
 
 **TC-IMP-001** CSV accepted for every provider  
-Pri: P1 | Level: E | Req: FR-IMP-01#1 | Data: imp-discount-a, imp-poalei-a, imp-cal-a, imp-isracard-a, imp-max-a, imp-amex-a  
+Pri: P1 | Level: E | Req: FR-IMP-01#1 | Data: imp-discount-a, imp-poalei-a, imp-cal-a, imp-isracard-a, imp-max-a, imp-cal-b  
 Steps: for each file choose its provider, upload, reach the preview.  
 Expect: preview appears with the row counts of fixtures/README 6 (8, 5, 8, 3, 3, 3 rows; 0 unparseable).
 
@@ -39,15 +39,15 @@ Expect: the 5 rows are stored as Poalei rows with the dates of fixtures/README 6
 
 **TC-IMP-007** Trimmed sample per provider imports into the unified format  
 Pri: P0 | Level: E+I | Req: FR-IMP-03#1 | Data: all six provider files  
-Expect: per file, after import the stored rows equal the expected rows of fixtures/README 6: date, positive amount, type, refund indicator, description. Discount: 8 rows (income 8,000.00; 1,500.00; 3,000.00 and expenses 300.00; 1,200.00; 250.00; 1,234.50; 600.00). Cal: net expense 1,247.50. Amex: net Courses 300.00. Isracard row 2 has amount 146.80.
+Expect: per file, after import the stored rows equal the expected rows of fixtures/README 6: date, positive amount, type, refund indicator, description. Discount: 8 rows (income 8,000.00; 1,500.00; 3,000.00 and expenses 300.00; 1,200.00; 250.00; 1,234.50; 600.00). Cal: net expense 1,247.50. second Cal card (imp-cal-b): net Courses 300.00. Isracard row 2 has amount 146.80.
 
 **TC-IMP-008** Discount dates are MM/DD/YYYY  
 Pri: P0 | Level: U+E | Req: FR-IMP-03#1, BR-11 | Data: imp-discount-a  
 Expect: 03/04/2026 -> 2026-03-04; 03/05/2026 -> 2026-03-05; 03/14/2026 -> 2026-03-14; 04/02/2026 -> 2026-04-02. No Discount row is read as DD/MM (no 3 April, no 4 February) and none is rejected for "month 14".
 
-**TC-IMP-009** All other providers are DD/MM/YYYY  
-Pri: P0 | Level: U+E | Req: FR-IMP-03#1, BR-11 | Data: imp-poalei-a, imp-cal-a, imp-isracard-a, imp-max-a, imp-amex-a  
-Expect: 04/03/2026 in the Poalei file -> 2026-03-04 (the same text is 2026-04-03 in a Discount file); 14/03/2026 -> 2026-03-14; 31/12/2025 -> 2025-12-31. A date such as 13/05/2026 is valid for these providers and is rejected for Discount (month 13) as unparseable with a reason.
+**TC-IMP-009** Date patterns of the other providers  
+Pri: P0 | Level: U+E | Req: FR-IMP-03#1, BR-11 | Data: imp-poalei-a, imp-cal-a, imp-isracard-real, imp-max-real (the PRD's "DD/MM/YYYY for all others" is a simplification: real separators and year lengths differ, import-formats.md)  
+Expect: Poalei and Cal (layouts unverified, invented DD/MM/YYYY): 04/03/2026 -> 2026-03-04 (the same text is 2026-04-03 in a Discount file); Isracard `dd.mm.yy`: 12.03.26 -> 2026-03-12; Max `dd-mm-yyyy`: 12-03-2026 -> 2026-03-12; each provider's pattern is part of its template and no provider's dates are tried against another's pattern. See TC-IMP-068 for rejected forms.
 
 **TC-IMP-010** Amount sign and type per provider  
 Pri: P0 | Level: U+E | Req: FR-IMP-03#1, FR-IMP-08#1 | Data: imp-cal-a, imp-discount-a  
@@ -63,7 +63,7 @@ Expect: stored amount 146.80 (currency is local in V1); the original currency am
 
 **TC-IMP-013** Provider category column is ignored  
 Pri: P2 | Level: E | Req: FR-IMP-03#1, FR-IMP-07#3 | Data: imp-max-a  
-Expect: categories come only from the rules: "Alpha Market" -> Groceries, "Parking Iota" -> Parking, "Beta Fuel" -> Fuel; the "...-provider" values appear nowhere in the stored rows.
+Expect: categories come only from the rules: "Alpha Market" -> Groceries, "Parking Iota" -> Parking, "Beta Fuel" -> Fuel; the "...-provider" values appear nowhere in the stored rows (also for imp-max-real, TC-IMP-067).
 
 **TC-IMP-014** Number formats  
 Pri: P1 | Level: U | Req: FR-IMP-03#1 | Data: imp-discount-a line 10 ("1,234.50"), imp-variants-cal ("420.5")  
@@ -174,10 +174,10 @@ Pri: P0 | Level: I | Req: FR-IMP-08#4, FR-APR-01#1 | Data: any import
 Expect: every newly imported row is unapproved; its effective date is empty, except an installment row with a billing date (automatic effective date, TC-DATE-022).
 
 **TC-IMP-038** Refund indicator never combined with income  
-Pri: P0 | Level: I | Req: FR-IMP-08#2 | Data: imp-cal-a, imp-amex-a, imp-credits-bank  
-Expect: no stored row has type income AND refund indicator set; every row with the refund indicator has type expense and contributes negatively to totals (Amex: Courses net 300.00; Cal Pharmacy net 50.00).
+Pri: P0 | Level: I | Req: FR-IMP-08#2 | Data: imp-cal-a, imp-cal-b, imp-credits-bank  
+Expect: no stored row has type income AND refund indicator set; every row with the refund indicator has type expense and contributes negatively to totals (second Cal card: Courses net 300.00; Cal Pharmacy net 50.00).
 
-**TC-IMP-039** Stale preview and concurrent commits  
+**TC-IMP-039** Stale preview and concurrent commits [NON-V1: D-066, exploratory only]  
 Pri: P0 | Level: I | Req: FR-IMP-06#1, FR-IMP-12#1 | Data: imp-ovl-1, imp-ovl-2  
 Steps: user A previews ovl-2 (5 new). Before A confirms, user B imports ovl-2 completely. A confirms.  
 Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told the preview is stale and must be refreshed); never 5 duplicate rows; the ledger has 15 rows. Repeat with both users confirming at the same instant: exactly 15 rows. [QR-09]
@@ -185,8 +185,8 @@ Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told the previ
 ## D. Credits and refunds
 
 **TC-IMP-040** Card credits: a rule decides; an unmatched card credit is unclassified and provisionally a refund  
-Pri: P0 | Level: E+I | Req: FR-IMP-14#2, FR-IMP-14#5, FR-IMP-08#2, BR-19, BR-24 | Data: imp-cal-a (-35.00 Pharmacy), imp-amex-a (-100.00 Courses), plus a generated card credit "Mystery Kiosk Kappa" -20.00  
-Expect (D-043, decision table rows 2 and 5): the Pharmacy credit matches expense rule "pharm" -> refund in Health/Pharmacy (type expense, refund indicator set, Pharmacy net 85.00 - 35.00 = 50.00); the Amex credit matches "course" -> refund in Courses (net 300.00); the unmatched credit is stored as Unclassified with the "unclassified" badge and counted provisionally as a refund (-20.00 on expenses, not income). Card credits are no longer refunds by text or by source alone: classified into an income-side category a card credit becomes income (TC-IMP-044).
+Pri: P0 | Level: E+I | Req: FR-IMP-14#2, FR-IMP-14#5, FR-IMP-08#2, BR-19, BR-24 | Data: imp-cal-a (-35.00 Pharmacy), imp-cal-b (-100.00 Courses), plus a generated card credit "Mystery Kiosk Kappa" -20.00  
+Expect (D-043, decision table rows 2 and 5): the Pharmacy credit matches expense rule "pharm" -> refund in Health/Pharmacy (type expense, refund indicator set, Pharmacy net 85.00 - 35.00 = 50.00); the second-card credit matches "course" -> refund in Courses (net 300.00); the unmatched credit is stored as Unclassified with the "unclassified" badge and counted provisionally as a refund (-20.00 on expenses, not income). Card credits are no longer refunds by text or by source alone: classified into an income-side category a card credit becomes income (TC-IMP-044).
 
 **TC-IMP-041** Bank credit with the refund wording and no rule: unclassified, provisionally a refund  
 Pri: P0 | Level: E+I | Req: FR-IMP-14#3 | Data: imp-credits-bank (C-2 "זיכוי עמלת ניהול" 15.00)  
@@ -218,8 +218,8 @@ Pri: P1 | Level: U | Req: FR-IMP-08#2 | Data: imp-credits-bank (C-1 bank fee 15.
 Expect: type expense, refund indicator not set, even if the description contains refund wording; a debit is matched only against expense rules.
 
 **TC-IMP-048** Refund effect on the flagged base and on donated  
-Pri: P0 | Level: I | Req: FR-IMP-14#2, FR-CHR-02#2, FR-CHR-05#2 | Data: imp-amex-a (Courses flagged 1), a card credit in the charity category  
-Expect: the Amex Courses refund (100.00, flag 1) reduces net flagged expenses by 100.00; a card credit that matches a rule into the charity category reduces donated by its amount. (Numbers in TC-CHR-005/007.)
+Pri: P0 | Level: I | Req: FR-IMP-14#2, FR-CHR-02#2, FR-CHR-05#2 | Data: imp-cal-b (Courses flagged 1), a card credit in the charity category  
+Expect: the second Cal card's Courses refund (100.00, flag 1) reduces net flagged expenses by 100.00; a card credit that matches a rule into the charity category reduces donated by its amount. (Numbers in TC-CHR-005/007.)
 
 ## E. No retention, privacy of uploads (canary procedure: test-data.md section 6)
 
@@ -295,3 +295,54 @@ Expect: m2's preview states "1 row dated in earlier months" (the installment dat
 **TC-IMP-065** Amounts with more than two decimals are rejected, never rounded  
 Pri: P0 | Level: U+E | Req: FR-IMP-09#2, NFR-MONEY-01#6, NFR-MONEY-01#2 | Data: imp-precision  
 Expect: line 2 (12.30), line 4 (12.350 = 12.35 exactly) and line 5 ("1,234.5" = 1234.50) are accepted exactly as written; line 3 (12.345) is reported unparseable with reason `amount_precision` and its line number; the other three rows can still be imported; no stored amount differs from the file text.
+
+## G. Real provider structure (samples of 2026-12-16; invented values; reference/import-formats.md)
+
+**TC-IMP-066** Isracard structure: preamble, header, footer, one card per file  
+Pri: P0 | Level: I+E | Req: FR-IMP-03#1, FR-IMP-09#1, FR-IMP-11#2 | Data: imp-isracard-real (as .xlsx with text date cells and number amount cells, and as .csv)  
+Expect: header found on line 10 (position or marker, per the template); lines 11 to 14 are data rows; the total line (4), blank lines and the legal footer are not transactions and are not reported as unparseable (they are covered by the template's preamble and stop rules; a file whose footer rule does not match is reported with line numbers); the account is the card whose last four digits (0001) appear in the preamble; dates 12.03.26, 15.03.26, 01.04.26, 20.04.26 -> 2026-03-12, 2026-03-15, 2026-04-01, 2026-04-20; amounts 123.50, 60.00, 146.80, 70.00 exactly; line 14 (charge currency USD) is reported as a row that cannot be imported (charge currency must be the shekel) with its line number; line 13 (foreign purchase, charge in shekels) is imported with the shekel charge amount [UNVERIFIED for real foreign-currency rows]; the other three rows are importable after confirmation.
+
+**TC-IMP-067** Max structure: two cards in one file, both dates, own category ignored  
+Pri: P0 | Level: I+E | Req: FR-IMP-03#1, FR-IMP-03#3, FR-IMP-08#1 | Data: imp-max-real  
+Expect: header on line 4; 3 rows; accounts from the per-row last four digits (0001 twice, 0002 once: two accounts, created or mapped as the account rules require, QR-24/Q-0xx); original date = transaction date (2026-03-12, 2026-03-13, 2026-03-20); billing date 2026-04-02 stored as a typed field; no automatic effective date (not installments, FR-DATE-08#2); the provider category values never appear in any stored field, log or API output; the "Total" footer row is not a transaction; no reference.
+
+**TC-IMP-068** Date patterns: accepted and rejected forms  
+Pri: P0 | Level: U | Req: FR-IMP-03#1, FR-IMP-09#1 | Data: generated rows  
+Expect: Isracard: `12.03.26` valid (20yy), `31.02.26` invalid date, `12.13.26` invalid month, `12.03.2026`, `12/03/26` and `2026-03-12` rejected as not matching the template pattern; Max: `12-03-2026` valid, `12-03-26`, `12.03.2026`, `2026-03-12` rejected; leap day `29-02-2028` valid and `29.02.28` valid, `29-02-2026` invalid; each rejection is a row error with line number and reason, never a guessed date; a year pivot rule for two-digit years is documented (20yy for yy up to the documented limit).
+
+**TC-IMP-069** Preamble and footer rules; a changed layout is reported  
+Pri: P1 | Level: I | Req: FR-IMP-04#1, FR-IMP-09#1, R-001 | Data: imp-isracard-real with one more preamble line; with the header text changed; with no footer  
+Expect: with an extra preamble line and a header located by marker the import still works; with a fixed header line number it reports "header not found at the expected line" before importing anything; a missing footer is fine; an unexpected row after the data (text in the first cell) is reported by line number rather than silently read as a transaction.
+
+**TC-IMP-070** The card holder's name is never read, stored or logged  
+Pri: P0 | Level: I | Req: FR-IMP-11#2, FR-IMP-11#3, FR-IMP-10#6, NFR-SEC-03#3 | Data: imp-isracard-real (preamble line `HOLDER-NAME-CANARY`)  
+Steps: import (success), cancel, fail (corrupt copy), and time out; scan database, history snapshots (first and last transaction), audit entries, API responses, UI texts, logs, error output, backups and the transient holding area (canary procedure, test-data.md section 6).  
+Expect: `HOLDER-NAME-CANARY` appears nowhere after the file is processed, nor during processing in any log or response (preview, report, errors); the preamble line that holds the card product and last four digits is read only to extract the four digits for account mapping, and the stored account reference holds only those four digits.
+
+**TC-IMP-071** Account mapping from the last four digits  
+Pri: P1 | Level: I+E | Req: FR-IMP-03#1, FR-SET-06#3 | Data: imp-isracard-real, imp-max-real  
+Expect: a known last-four maps to its account; an unknown last-four is shown in the preview as "unknown card" and confirmation is BLOCKED until the user maps it to an account or creates one (Architect decision; the file is never imported under a default account); two cards of one Max file give two accounts; the same last four under another provider is a different account.
+
+**TC-IMP-072** Voucher number is stored for checking and never changes the ID  
+Pri: P0 | Level: I | Req: FR-IMP-12#8, FR-IMP-06#1 | Data: imp-isracard-real then imp-isracard-real-variant (same rows, different vouchers)  
+Expect: the voucher is stored in the reference field of each transaction; importing the variant adds 0 and reports 2 duplicates (a "possible changed row" note may appear); the same rows exported without the voucher column also give the same IDs; no setting makes it part of the ID in V1.
+
+**TC-IMP-073** Max overlap: reordered rows and one new row  
+Pri: P0 | Level: I | Req: FR-IMP-06#1, FR-IMP-12#3 | Data: imp-max-real then imp-max-real-overlap  
+Expect: 3 duplicates and 1 added (Alpha Market 33.00 on 2026-03-21, card 0001); row order does not matter; the footer total (466.50) is not read as a row.
+
+**TC-IMP-074** Number cells with floating-point noise  
+Pri: P1 | Level: U | Req: NFR-MONEY-01#2, NFR-MONEY-01#6, FR-IMP-09#2 | Data: .xlsx twin with number cells holding 123.5, 19.99 stored as a binary double (a tail of noise digits after the 15th significant digit) and the double sum of 0.1 and 0.2 (0.30 plus noise) [PROPOSED: the value is the shortest decimal that round-trips the stored double, here 19.99 and 0.30; a value that is still more than two decimals is `amount_precision`]  
+Expect: 123.5 -> 123.50; the noisy 19.99 -> 19.99; the noisy 0.30 -> 0.30; 12.345 -> rejected `amount_precision`; the same amounts as text in a CSV give the same stored values and IDs. The rule must be written by the Architect (import-formats.md says only "parsed exactly to agorot, never rounded").
+
+**TC-IMP-075** Max billing date versus installments  
+Pri: P1 | Level: I | Req: FR-DATE-08#2, FR-IMP-03#3 | Data: imp-max-real  
+Expect: every row has a billing date but none is an installment, so none gets an effective date; `transaction type` values other than "regular" (installment, credit) are UNVERIFIED and are reported in the preview as "unknown transaction type" rather than guessed [PROPOSED].
+
+**TC-IMP-076** Isracard installment rows lack a per-row billing date  
+Pri: P2 | Level: I | Req: FR-DATE-08#4, FR-IMP-03#3 | Data: a generated Isracard-structure row with installment text in the additional-details column [UNVERIFIED layout]  
+Expect: the row is imported with the purchase date; no automatic effective date; the import report lists "installment without billing date"; the installment number is taken from the verified layout only (until verified the row is a normal row and the report warns that installment handling is unverified).
+
+**TC-IMP-077** Floating-point noise in a number cell is normalized with a warning; text never is  
+Pri: P1 | Level: U+I | Req: NFR-MONEY-01#2, NFR-MONEY-01#6, FR-IMP-09#2 | Data: .xlsx twin with number cells whose double value is within 0.000001 of a two-decimal value (the double sum of 0.1 and 0.2 gives 0.30 plus noise; 19.99 computed as a product gives 19.99 plus noise), one cell 12.345, one cell 0.0000005 above a two-decimal value; and a CSV with the same visible digits as text  
+Expect (Architect decision): a noisy number cell within 0.000001 of a two-decimal value is stored as that two-decimal value (0.30; 19.99) and the row carries the warning `float_noise_normalized`, listed in the preview and the report with the line number; the same amount gives the same ID as the clean text value; 12.345 is rejected `amount_precision`; a value that differs from every two-decimal value by more than 0.000001 is `amount_precision`; the same noisy digits typed as TEXT in a CSV are never normalized and are rejected `amount_precision`; no stored amount is ever rounded in any other way.

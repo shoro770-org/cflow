@@ -690,7 +690,34 @@ Owner's answer: Option a: migrate them as history.
 Basis: owner, explicit
 Rationale / consequences: FR-MIG-01, D-012, D-071.
 
-### D-084: English-only files and PRs, enforced by a check
+### D-084: Legacy sheet totals include unclassified rows and, for now, internal transfers
+Status: accepted   Date: 2026-12-17
+Area: import
+Decision: The legacy sheet's monthly category totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional: the owner is undecided and may revise it). The reconciliation therefore compares the sheet's totals including both, and keeps internal transfers as a separate line so the comparison can be repeated without them. The sheet's refunds are negative amounts on expense rows and its internal transfers are ordinary rows in the internal-transfer category with a positive amount and the direction in the expense/income column; the mapping to (type, refund indicator) follows these examples.
+Critical question: Do the sheet's monthly category totals include the internal-transfer rows and the unclassified rows (Q-041)?
+Owner's answer: Unclassified rows: yes. Internal transfers: undecided, for now yes.
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-01, FR-MIG-02, R-004; refines D-048. The internal-transfer part can be revisited without changing the report layout.
+
+### D-085: The compatibility check on real rows is run by the owner in the application
+Status: accepted   Date: 2026-12-17
+Area: import
+Decision: The compatibility check of migrated rows against a real provider export (FR-MIG-07, D-048, D-057) is run by the owner in the application, when the migration is prepared. No real legacy or provider rows are sent to any Claude session or stored in the repository; nothing in the design waits for such rows.
+Critical question: Are legacy and provider sample rows needed from the owner for the ID compatibility check (Q-033)?
+Owner's answer: OK (accepted the recommended default: the owner runs the check).
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-07, D-072, R-013.
+
+### D-086: QA measurement, milestone gating and accessibility defaults accepted
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: (1) Performance (NFR-PERF-01) is measured on a reference ledger of 5,000 rows and a reference import file of 2,000 rows, as the 95th percentile of 10 runs in the production-like CI job on the production image (there is no staging); an import is timed from the upload click to the completed commit. (2) Acceptance criteria that depend on a later milestone are tested progressively: tested when their dependencies exist and re-tested when later ones land (qa/acceptance-plan.md section 2); the PRD is not changed for this. (3) Accessibility target: WCAG 2.1 AA on the key screens, with a minimum desktop window of 1024x768.
+Critical question: Q-049, Q-059, Q-060 (QA findings on measurement, milestone mapping and accessibility).
+Owner's answer: Accepts all recommended defaults.
+Basis: owner, explicit
+Rationale / consequences: NFR-PERF-01, NFR-USE-01 and the PRD acceptance wording for performance and accessibility should reference these definitions (PRD session); TC-PERF-001..004, TC-PLAT-003, TC-PLAT-004.
+
+### D-087: English-only files and PRs, enforced by a check
 Status: accepted   Date: 2026-12-17
 Area: process
 Decision: Every official artifact is English only: docs, guidelines, code comments, commit messages, and the PR title, description and owner brief (the PR brief is English; the chat brief stays Hebrew). A check finds Hebrew a change adds and shows it with context; the owner decides per finding: translate, allow the term (allowlist), or approve once (label `hebrew-approved`). It is a required CI check. Exempt: the glossary and Hebrew translation files (translation keys are always English, so texts can be managed and translated). No other exempt paths for now.

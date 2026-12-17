@@ -130,4 +130,4 @@ When a task was handed to a sub session:
 - 2026-12-16: Section 5: answer sheet has a `Details below` column; answered questions move to an archive in the same commit (later removed: no archive in the decentralized model) (tidy-up of the questions file).
 - 2026-12-16: Section 5 rewritten for the decentralized questions model: per-role open-questions files, coordinator holds none and reports "Waiting for you" per file, no archive, no blanket default; handoff checklist and section 7 updated.
 - 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.
-- 2026-12-17: Handoff checklist and sub-session prompt template: English-only check added (D-084).
+- 2026-12-17: Handoff checklist and sub-session prompt template: English-only check added (D-087).

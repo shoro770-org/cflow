@@ -206,4 +206,4 @@ In / out.
 ## Outcome notes
 (Filled after the milestone: what shipped, what diverged, follow-ups.)
 ```
-- 2026-12-17: English-only rule extended to code comments, commit messages and PRs, with an enforced check (D-084).
+- 2026-12-17: English-only rule extended to code comments, commit messages and PRs, with an enforced check (D-087).

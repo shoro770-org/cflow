@@ -3,7 +3,7 @@ Status: accepted
 Date: 2026-12-17
 Owner: coordinator
 
-Every official artifact of the project is written in English: documentation, guidelines, code comments, commit messages, branch names, and the pull request title, description and owner brief. Chat with the owner may use Hebrew; chat is not checked. Decision: D-084.
+Every official artifact of the project is written in English: documentation, guidelines, code comments, commit messages, branch names, and the pull request title, description and owner brief. Chat with the owner may use Hebrew; chat is not checked. Decision: D-087.
 
 Hebrew is sometimes the right word (for example ma'aser). The rule therefore does not forbid Hebrew outright: a check finds Hebrew the change adds, shows it with context, and **the owner decides** whether to keep it. Allowed words are kept in a list.
 
@@ -18,7 +18,7 @@ Hebrew is sometimes the right word (for example ma'aser). The rule therefore doe
 | Chat with the owner | no |
 | Lines that already exist and are not touched | no (the check looks at the change, not the whole repo) |
 
-Exempt paths (`scripts/english-only.config`, owner decision D-084):
+Exempt paths (`scripts/english-only.config`, owner decision D-087):
 
 - `docs/reference/glossary.md`: the term glossary.
 - Hebrew translation files (`**/locales/he.*`, `**/locales/he/**`; provisional until the i18n layout is chosen). **Translation keys are always English**; only the values are Hebrew. Texts are managed as key + translation so they can be translated later.
@@ -79,4 +79,4 @@ Ways to allow Hebrew, from narrowest to widest:
 - "Translation keys are English" is a convention for now; the check does not read translation files.
 
 ## Changelog
-- 2026-12-17: First version (D-084).
+- 2026-12-17: First version (D-087).

@@ -7,10 +7,10 @@ Every session that opens a pull request attaches an **owner brief**: a short not
 
 ## 1. Language and where it appears
 
-- **The brief in the PR description is written in English.** Everything in a PR is English and CI enforces it ([english-only.md](english-only.md)); there is no exception for the brief.
-- **The brief in chat is written in Hebrew**, because the owner reads it there. Chat is not checked.
-- Put it in **both** places: in the PR description under the heading `## Owner brief` (English), and in the chat message that reports the PR (Hebrew). In chat, give the attention level and the items in short form and link to the PR; the content is the same, only the language differs.
-- Hebrew terms in chat follow [../reference/glossary.md](../reference/glossary.md); in the PR use the transliterated or English term. No real data (see [../CONVENTIONS.md](../CONVENTIONS.md)).
+- This guide is in English (repo rule).
+- **In the PR: always English.** The brief goes in the PR description under the heading `## Owner brief`, whatever language the owner writes in. CI enforces it ([english-only.md](english-only.md)); there is no exception for the brief.
+- **In chat: the owner's language.** Give the same brief in the language the owner is currently writing in (Hebrew if they write Hebrew, English if they write English), in short form, with a link to the PR. It carries the same attention level and the same items as the PR; do not add or drop content.
+- Hebrew product terms follow [../reference/glossary.md](../reference/glossary.md). No real data (see [../CONVENTIONS.md](../CONVENTIONS.md)).
 
 ## 2. What must be in the brief (critical areas)
 
@@ -35,17 +35,17 @@ Refactors with no behavior change, formatting, naming, routine tests, routine do
 
 ## 4. Format
 
-1. **First line: the attention level**, one of (in chat use the Hebrew labels in the glossary, section "PR owner brief levels"):
-   - `No need to look` - nothing critical or important in this PR.
-   - `Worth a look` - important items exist, none blocking.
-   - `Must look` - the owner's decision or approval is needed, or the risk is high.
+1. **First line: the attention level**, one of (in a Hebrew chat use the Hebrew labels in the glossary, section "PR owner brief levels"):
+   - `No need to look`: nothing critical or important in this PR.
+   - `Worth a look`: important items exist, none blocking.
+   - `Must look`: the owner's decision or approval is needed, or the risk is high.
 2. **Items**, at most 5, sorted by severity. For each item:
    - **What changed**, one sentence.
    - **Why it matters**, one sentence.
    - **Where to look**, file and lines, or the PR section.
    - **Risk and what the owner is asked**, if anything.
 3. If more than 5 items qualify, keep the 5 most severe and add one line: "N more items, see `<place>`".
-4. **A simple PR** gets the first line plus one sentence of reason, for example: `No need to look - documentation update only, no behavior change.` This is a statement that the check was done, so it is never skipped.
+4. **A simple PR** gets the first line plus one sentence of reason, for example: `No need to look: documentation-only change, no behavior change.` This is a statement that the check was done, so it is never skipped.
 
 ## 5. Rules
 
@@ -54,5 +54,6 @@ Refactors with no behavior change, formatting, naming, routine tests, routine do
 - Opening and merging a PR still follows the owner's request; this guide only defines the brief.
 
 ## Changelog
+- 2026-12-16: Brief in the PR is always English; in chat it follows the owner's language.
 - 2026-12-16: First version (owner brief in Hebrew, in the PR and in chat; charity logic added to the critical areas).
-- 2026-12-17: PR description brief is now English (enforced by CI, D-084); the chat brief stays Hebrew.
+- 2026-12-17: PR description brief is now English (enforced by CI, D-087); the chat brief stays Hebrew.
