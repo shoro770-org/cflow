@@ -105,9 +105,9 @@ Expect: Tab order follows the visual reading order in both directions; arrow-key
 Pri: P2 | Level: E | Req: FR-SET-03#1, FR-DATE-01 | Data: -  
 Expect: the date picker and the typed date accept the locale format, reject impossible dates (31/02/2026) with a message, and send the stored ISO date; week/month names are localized; the same input gives the same stored date in RTL and LTR.
 
-**TC-I18N-007** Browser matrix visual smoke  
+**TC-I18N-007** Visual smoke (Chrome, desktop and mobile viewport)  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#2, FR-SET-02 | Data: DS-CORE  
-Expect: the dashboard, ledger and import preview render without layout breaks in every supported browser (current and previous major of the browsers listed in the architecture overview), in both directions.
+Expect: the dashboard, ledger and import preview render without layout breaks in Chrome at the desktop and the mobile viewport (D-094), in both directions.
 
 **TC-SET-009** Opening charity balance entry: non-negative amount plus an explicit direction  
 Pri: P1 | Level: E | Req: FR-SET-06#5, FR-CHR-10#5 | Data: DS-CHR-CARRY  
@@ -130,3 +130,7 @@ Expect: the new nickname shows on every screen that shows the account (ledger, f
 Pri: P0 | Level: E+I | Req: FR-MGT-07#3, FR-IMP-03#6, NFR-SEC-03#3, D-079 | Data: imp-isracard-real (card ending 0001, holder-name canary), imp-max-real (two cards), canary procedure of test-data.md section 6  
 Steps: import both and open every screen and list that can show an account (accounts list, ledger rows, filters and their value lists, import preview, import history with the first and last transaction, audit and history views, error messages, settings, the opening-balance table, the print or full-copy view); search each screen's text and its accessible names for the last four digits and for any digit run of four or more.  
 Expect: only the nickname is shown, never the number, the last four digits or any part of it, on any screen or in any message; the identifier used for mapping is kept only as the stored account reference (TC-IMP-070) and never returned to the browser for display; the filter value list shows nicknames.
+
+## Changelog
+
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.

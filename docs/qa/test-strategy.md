@@ -19,9 +19,9 @@ The owner's requirement is that we must be SURE the product is correct. cflow ha
 |---|---|---|---|
 | Unit | Pure logic is right in isolation: ID, normalization, amount and date parsing, classification (first match, order, payment-app rule, credit/refund derivation), charity arithmetic and rounding, date basis, approval rules | Domain functions, no I/O | Every commit |
 | Integration | Behavior with the real data layer (no mocks of storage): migrations, constraints, import commit, duplicates, undo, audit written with each change, concurrency, protection of approved rows, authorization of every action, file-residue and log scans | Server plus a real, throwaway database | Every merge |
-| End-to-end | A user can do the thing, in a real browser against the built application, in Hebrew RTL and in LTR: dashboards, filters, import flows, queues, dialogs, charts | Whole application with the synthetic seed | Every merge for P0/P1, nightly for all; each supported browser engine |
+| End-to-end | A user can do the thing, in a real browser against the built application, in Hebrew RTL and in LTR: dashboards, filters, import flows, queues, dialogs, charts | Whole application with the synthetic seed | Every merge for P0/P1, nightly for all; Chrome only, desktop and mobile viewport (D-094) |
 | Acceptance | The PRD's criteria are met and the owner can use the product: acceptance matrix per milestone, the V1 walk-through, the real-data migration reconciliation | Release candidate in the production-like CI job; owner acceptance checklist on production after the owner-pressed deploy | Milestone close, V1 |
-| Non-functional | Performance, security, backup/restore, accessibility, browser support, visual (RTL) regression | The production-like CI job (ADR 0014); production backup records | Nightly and at M9 |
+| Non-functional | Performance, security, backup/restore, accessibility, browser support, visual (RTL) regression | The production-like CI job (ADR 0014); production backup records | Weekly, on release candidates and at M9 (D-097) |
 
 Rule of thumb (D-090): each case has one level, the cheapest that proves it. Logic that decides a number or a rule is tested at unit level with the PRD's worked examples; the displayed numbers are proven by the end-to-end user journeys (about 20, cap 30, D-092) on the golden fixture, compared with the oracle, once per screen rather than once per rule. Which cases may exist at all follows the rubric of D-089 (`lean-testing-research.md` section 3). Aggregates computed by the database are compared with the domain functions and with an independent oracle (a plain script that sums the fixture rows with exact decimals).
 
@@ -75,11 +75,11 @@ Escalation: if reality disagrees with an accepted document, the builder stops an
 |---|---|---|---|
 | G0 | Every commit/push | `scripts/check-docs-sensitive.sh`; secret scan of the diff and history of the change; lint (including no hard-coded user-visible strings and logical CSS properties); unit tests | merge |
 | G1 | Every merge to main | G0 plus integration tests; the generated column-registry and action-registry tests; the fixed-ID golden test | asking the owner to review the pull request |
-| G2 | Nightly and on release candidates | G1 plus the end-to-end journeys (Chromium; cross-browser subset on Firefox and WebKit, D-093), P2/P3 nightly, visual RTL/LTR comparison, accessibility scan, dependency audit, performance run, outbound-connection recording | milestone close |
+| G2 | Nightly when main changed, weekly for non-functional, and on release candidates (D-097) | G1 plus the end-to-end journeys (Chrome, desktop and mobile viewport, D-094), P2/P3 nightly, visual RTL/LTR comparison, accessibility scan, dependency audit, performance run, outbound-connection recording | milestone close |
 | G3 | Milestone close | The gate cases of acceptance-plan.md section 2, the regression set, traceability regenerated, no open D1/D2, outcome notes | start of the next milestone |
 | G4 | Before the FIRST real file or credential is used | Auth and session tests, backup and restore drill, log-redaction test, upload residue tests, secret scan | any use of real data |
 | G5 | Real migration run | Owner run of acceptance-plan.md section 5 | declaring M8 closed |
-| G6 | V1 release | Full suite on release candidate on all browsers, M9 security/performance/backup cases, owner walk-through sign-off | V1 |
+| G6 | V1 release | Full suite on release candidate (Chrome, desktop and mobile viewport, D-094), M9 security/performance/backup cases, owner walk-through sign-off | V1 |
 
 ## 7b Branches, pull requests and which tests run
 
@@ -115,14 +115,14 @@ Canary/log/residue scans: pass/fail
 | Environment | Data | Used for |
 |---|---|---|
 | Local / CI | Synthetic fixtures and generated volumes; throwaway store per test file; controllable clock | G0 to G2 |
-| Production-like CI job | Part of CI on every pull request that touches the app: the exact production image against a throwaway database of the same major version, migrations rehearsed from the PREVIOUS release schema filled with the synthetic seed (about 5,000 transactions with refunds, transfers, unclassified rows), smoke and selected tests (FULL before merge), performance check, log-residue scan, screenshots/videos for the owner | G2 to G3, performance, security, backups (restore drill into a throwaway database), browser matrix, migration rehearsal; there is NO staging copy (D-060) |
+| Production-like CI job | Part of CI on pull requests that touch schema, migrations, the query layer, import, the Dockerfile or dependencies, and always in FULL before merge (D-097): the exact production image against a throwaway database of the same major version, migrations rehearsed from the PREVIOUS release schema filled with the synthetic seed (about 5,000 transactions with refunds, transfers, unclassified rows), smoke and selected tests (FULL before merge), performance check, log-residue scan, screenshots/videos for the owner | G2 to G3, performance, security, backups (restore drill into a throwaway database), migration rehearsal; there is NO staging copy (D-060) |
 | Production | The household's real data; NO automated test writes data here; only the read-only health check, the control-total check before and after each deploy (counts and a hash, never amounts) and the owner's own use. Deploys happen only when the owner presses the deploy button (ADR 0014) | G5, G6 and the per-release owner acceptance checklist (owner-run) |
 
 Data rules (details in `test-data.md` section 1): synthetic only in the repository, CI and the production-like CI job; no real transactions, balances, merchants tied to real spending, account or card numbers (even partial), personal names or real export files, including pasted samples; structure-only synthetic copies of real layouts; real-data checks are owner-run and recorded as pass/fail and counts; canary strings prove "not stored, not logged"; throwaway test credentials only.
 
 ## 10 Regression approach
 
-- Tiers: fast regression (all P0/P1 cases, parallel, every merge), nightly full, milestone full; the "money core" set (acceptance-plan.md section 4) is never excluded.
+- Tiers: fast regression (all P0/P1 cases, parallel, every merge), nightly full when main changed (D-097), milestone full; the "money core" set (acceptance-plan.md section 4) is never excluded.
 - Oracle and property tests (random rows, random rule edits, random approvals) run with a recorded seed; failures print the seed so the exact scenario can be replayed and then pinned as a normal case.
 - Golden data: the fixed-ID file, the fixtures' expected outcomes and the approved RTL screenshots are frozen; changing one requires a recorded reason (ADR for IDs, QA review for the others).
 - Mutation check once per milestone (acceptance-plan.md section 4).
@@ -144,5 +144,7 @@ Testing with synthetic data cannot prove behavior on the real providers' files u
 
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Open-item references now point to the per-role open-questions files (decentralized questions model).
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Lean testing (D-089 to D-093): one level per case, P0 redefined, end-to-end journeys, engines per run; bloat metrics in `lean-testing-research.md` section 4.5 reported at milestone close.
 - 2026-12-16: No staging copy (D-060, ADR 0014): environments are Local, CI (with the production-like job) and Production.
+- 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).

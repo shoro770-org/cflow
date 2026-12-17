@@ -120,7 +120,7 @@ M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 | M9-01 | Restore drill (full) and backup-key custody check | F-08 |
 | M9-02 | Security review: auth, headers, secret scan, dependency audit, log scan, upload fuzzing | all |
 | M9-03 | Performance run (NFR-PERF-01) on 10k-row seed and 2,000-row file | M1..M8 |
-| M9-04 | Cross-browser E2E full run and manual smoke on real Edge/Safari; accessibility pass | all |
+| M9-04 | E2E full run on Chrome, desktop and mobile viewport (D-094); real devices only where a case needs them; accessibility pass | all |
 | M9-05 | Acceptance matrix complete, docs and overview updated, household acceptance with the owner | all |
 
 ## Order and parallelism
@@ -132,7 +132,9 @@ M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 5. Scope re-check at every milestone close (R-009).
 
 ## Changelog
+
 - 2026-12-15: Initial draft (architect).
 - 2026-12-16: Owner feedback round 1: F-09 test impact tooling, F-10 exact money, free-first F-07/F-08, Google sign-in F-04, category cancel/replace tasks, installment task M5-06, adoption task M8-06.
 - 2026-12-16: D-060/D-061: no staging copy, no custom domain; F-07 reworded, F-11 production-like CI job added.
 - 2026-12-17: Added M3-09 (history view and restore of a previous value, D-077).
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.

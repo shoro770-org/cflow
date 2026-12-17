@@ -174,7 +174,7 @@ Expect: see TC-IMP-056; no credential or secret is inside a backup artifact in c
 
 **TC-PLAT-001** Every V1 function works in the supported browsers with nothing installed  
 Pri: P0 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
-Expect: the full end-to-end suite passes on the current and previous major version of each browser in the architecture overview's list (all mainstream desktop engines); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
+Expect: the full end-to-end suite passes on Chrome (current major) at the desktop and the mobile viewport (D-094, D-095; at the mobile viewport only the read-only journeys, D-096); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
 
 **TC-PLAT-002** The supported browser list is documented and used by the acceptance run  
 Pri: P1 | Level: M | Req: NFR-PLAT-01#2 | Data: architecture overview  
@@ -182,8 +182,8 @@ Expect: the overview lists browsers and minimum versions; the V1 acceptance repo
 
 **TC-PLAT-003** Desktop-sized windows  
 Pri: P2 | Level: E | Req: NFR-USE-01#1 | Data: DS-CORE  
-Steps: open every V1 screen at 1024x768, 1280x720, 1440x900 and 1920x1080.  
-Expect: every screen is usable (no clipped controls, no horizontal scrolling of the page body except inside wide tables, dialogs fit, primary actions reachable) at each size; smaller/mobile sizes are out of scope. [minimum size not stated: QR-28]
+Steps: open the key screens of the end-to-end journeys at 1024x768 and 1920x1080 (D-098); at the mobile viewport, sign-in, dashboard and charity widget only (D-096).  
+Expect: every screen is usable (no clipped controls, no horizontal scrolling of the page body except inside wide tables, dialogs fit, primary actions reachable) at each size; editing screens at mobile size are out of scope (D-096).
 
 **TC-PLAT-004** Accessibility basics  
 Pri: P2 | Level: E+M | Req: FR-DASH-09#3, NFR-USE-01 [QR-28] | Data: DS-CORE  
@@ -312,3 +312,8 @@ Expect: at 14 minutes each sensitive action runs without a prompt; at 16 minutes
 Pri: P1 | Level: I | Req: NFR-AUTH-01#6, D-069 | Data: production-like CI job (production image); simulated identity provider  
 Steps: request the plain-HTTP address; read the response headers of a page; start the sign-in 11 times from one address within 10 minutes; make 6 sign-in attempts by an identity not on the allow-list within an hour; sign in as an allow-listed user from another address.  
 Expect: plain HTTP is redirected to HTTPS or refused; HSTS is sent with a one-year lifetime; the 11th sign-in start is answered with a clear message and a retry time (limits of ADR 0022: 10 per 10 minutes per address; 5 per hour for a non-allow-listed identity, then a 15-minute block); the attempts are logged by reason only, without the e-mail address; an allow-listed user from another address is unaffected; the throttle counters are not a way to learn which accounts exist.
+
+## Changelog
+
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
+- 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
