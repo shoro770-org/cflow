@@ -1,6 +1,6 @@
 # 0005 Secrets, and the boundary for the future unattended bank pull
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 ## Context

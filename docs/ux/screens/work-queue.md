@@ -26,17 +26,17 @@ The queue shows all unclassified transactions regardless of period by default (t
 ## 2. Row and the classify strip
 - Row: date (with effective marker if any), description (`dir="auto"`), provider, amount with sign.
 - The category cell is a combobox (typeahead over "אב › תת"): typing filters; arrow keys choose; Enter assigns. Recent categories and the most frequent for similar descriptions appear first as plain chips ("אחרונות"), computed from the user's own history without guessing a category (no AI, FR-IMP-07 AC). Chips are quick-pick shortcuts of recently used categories, not suggestions for this transaction. **Note**: this stays inside "no guessing" because the chips are the same for every row. Label: "בשימוש לאחרונה".
-- Flag: the ma'aser flag matters for the charity base and is deliberately not uniform inside a category (FR-CHR-07), so it must never be set invisibly. The flag control sits next to the category picker and shows its value in text (`מסומן` / `לא מסומן`). After a category is chosen, the control is **preset to the flag most recently used with that category** (rule or manual) and says so under the control ("כמו בפעם הקודמת בקטגוריה הזו"); the person can flip it with `F`. It is a remembered default, not a guess about the transaction, and it is always visible before and after assigning. Open question Q-UX-03 (alternative: force an explicit choice per row).
+- Flag: the ma'aser flag matters for the charity base and is deliberately not uniform inside a category (FR-CHR-07), so it must never be set invisibly. The flag control sits next to the category picker and shows its value in text (`flagged` / `not flagged`). After a category is chosen, the control is **preset to the flag most recently used with that category** (rule or manual) and says so under the control ("same as last time in this category"); the person can flip it with `F`. It is a remembered default, not a guess about the transaction, and it is always visible before and after assigning. Open question Q-UX-03 (alternative: force an explicit choice per row). Decided (D-108): the flag starts as "same as last time in that category", always visible, one key to flip.
 - Assigning applies immediately: no reason is asked (D-039), the row leaves the queue with a short collapse (no animation under reduced motion), the count and the nav badge update, and an undo toast appears ("סווג ל׳מכולת׳. ביטול פעולה").
 
 ## 2b. Credits in the queue (D-043)
 A credit row that no rule matched is in the queue with the label "זיכוי · נספר זמנית כהחזר/הכנסה" (text). The category the person picks decides its type, shown next to the picker as it will be recorded: an income-side category records income ("יירשם כהכנסה"), an expense-side category records a refund ("יירשם כהחזר"). No separate income/refund switch exists.
 
-## 3. Approve while classifying (UXD-02, Proposal)
+## 3. Approve while classifying (UXD-02, D-108)
 - Header toggle "לאשר גם כשמסווגים" (default **on**). When on, assigning a category also approves the transaction (the person has just reviewed it). The toast says "סווג ואושר".
 - Rationale: in the monthly routine the person looks at each row once; asking twice (classify, then approve) doubles the clicks. Approval remains a separate state and is audited separately.
 - When off, rows are only classified and appear later in "ממתינות לאישור".
-- The setting is remembered per user. Open question Q-UX-02.
+- The setting is remembered per user. Decided (D-108): on by default, with the switch; the toast says "classified and approved" so it is never hidden.
 
 ## 4. Create a rule from a row
 - Per row, a "ליצור כלל" link expands: keyword prefilled from the description (the person edits it down to the useful part), live count "מתאים ל-6 תנועות בתור ו-31 בהיסטוריה", position choice, and a note when the keyword would be shadowed by an earlier rule (UXD-06). Saving creates the rule and classifies this row. Then the dialog offers "לסווג גם את 6 התנועות הדומות בתור" (impact preview level 2): a one-click way to clear many rows with one rule.
@@ -84,5 +84,6 @@ Focus after assigning moves to the next row's category cell, so the person can c
 - Bulk and single assignment mark rows as manual (FR-RUL-05).
 
 ## Changelog
+- 2026-12-17: Approve-while-classifying and the flag default decided (D-108).
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

@@ -57,7 +57,7 @@ The PRD defines one flag, the ma'aser flag (דגל מעשר). This section expla
 - Plain definition: "דגל מעשר: בהכנסה אומר שהיא נספרת בבסיס. בהוצאה אומר שהיא מופחתת מהבסיס."
 - Counts: flagged income rules / flagged expense rules / unflagged; links to the rules list filtered by flag.
 - Reminder that flags are per rule (FR-CHR-07).
-- (If more flag types are planned, **Q-063**: the section is the home for managing them.)
+- (Decided, D-109: V1 has only the ma'aser flag; if a second flag is ever needed, this section is the home for managing them.)
 
 ## 6. Display
 - Density default (comfortable/dense), theme (system/light/dark), stored per browser.

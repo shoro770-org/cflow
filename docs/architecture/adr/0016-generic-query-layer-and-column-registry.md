@@ -1,6 +1,6 @@
 # 0016 Generic query layer and column registry (filter, sort, group on every field)
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 ## Context

@@ -1,6 +1,6 @@
 # cflow data model
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 Entities, key fields, relationships and invariants for V1. Types are logical (PostgreSQL in

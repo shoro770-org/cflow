@@ -78,11 +78,13 @@ The table of 4.1 is also kept in machine-readable form in `area-dependencies.yml
 
 **Smoke** (fast, runs on every push to a branch, about 15 cases, no dependence on the change):
 
-TC-DASH-001, TC-DASH-004, TC-IMP-017, TC-IMP-021, TC-ID-004, TC-RUL-001, TC-RUL-011, TC-CHR-001, TC-APR-007, TC-HIST-008, TC-DATE-009, TC-CAT-006, TC-PRIV-001, TC-SEC-010, TC-AUD-001.
+TC-DASH-001, TC-DASH-018, TC-IMP-016, TC-IMP-021, TC-ID-001, TC-RUL-001, TC-RUL-012, TC-CHR-001, TC-APR-007, TC-HIST-008, TC-DATE-001, TC-CAT-006, TC-PRIV-001, TC-SEC-010, TC-AUD-014.
 
-**Golden numbers** (cases whose expected values are exact worked numbers from the fixtures; runs whenever a change touches areas with risk money, data or migration, and always before merge):
+**Golden set** (the single always-run money and data list, D-091: cases whose expected values are exact worked numbers from the fixtures, or whose failure loses or silently changes data; mostly unit and integration vector tests; runs whenever a change touches areas with risk money, data or migration, and always before merge; it absorbed the money core of `acceptance-plan.md` section 4). The generator holds the list; areas not yet consolidated keep their old IDs until their pass:
 
-TC-DASH-001, 003, 004, 006, 015, 016, 022; TC-CHR-001, 005, 007, 008, 018, 019, 024, 025, 033, 034, 039, 040, 041; TC-MONEY-001, 004; TC-IMP-016, 018, 019, 020; TC-ID-001 to 009 and 020; TC-MIG-005, 022, 023, 030; TC-APR-007; TC-HIST-008; TC-RUL-001, 002, 011, 024.
+TC-DASH-001, TC-DASH-005, TC-DASH-007, TC-DASH-015, TC-CHR-001, TC-CHR-007, TC-CHR-010, TC-CHR-015, TC-CHR-018, TC-CHR-024, TC-CHR-039, TC-IMP-007, TC-IMP-008, TC-IMP-016, TC-IMP-021, TC-IMP-030, TC-IMP-040, TC-ID-001, TC-ID-020, TC-ID-021, TC-MONEY-001, TC-MONEY-002, TC-MIG-001, TC-MIG-005, TC-MIG-011, TC-MIG-029, TC-APR-007, TC-APR-010, TC-APR-026, TC-HIST-006, TC-HIST-007, TC-HIST-008, TC-HIST-009, TC-HIST-015, TC-RUL-001, TC-RUL-012, TC-RUL-015, TC-RUL-024, TC-RUL-033, TC-CAT-003, TC-CAT-005, TC-CAT-006, TC-CAT-010, TC-CHR-021, TC-DATE-001, TC-DATE-014, TC-ID-018, TC-MIG-008, TC-MIG-012.
+
+**End-to-end journeys** (D-092): each journey carries the area tags of every area it crosses and is selected when any of them is; every run uses Chrome only, at a desktop and a mobile viewport (D-094); no browser matrix.
 
 **Core**: all P0 and P1 cases. **Full**: everything.
 
@@ -97,8 +99,8 @@ TC-DASH-001, 003, 004, 006, 015, 016, 022; TC-CHR-001, 005, 007, 008, 018, 019, 
 | S5 | A changed fixture or dataset: add every case whose `data:` tag names it, and the golden set. |
 | S6 | A changed or new test case: run that case, plus the cases of its area. |
 | S7 | Unmapped path, shared module, schema/migration, dependency or configuration change, CI/test infrastructure change: FULL. |
-| S8 | Pull request ready for the owner's review: selected set must be green. Before merging to main: FULL run green. Release candidate: FULL on all supported browsers plus the M9 cases. |
-| S9 | Nightly: FULL including P2/P3 and non-functional. |
+| S8 | Pull request ready for the owner's review: selected set must be green. Before merging to main: FULL run green. Release candidate: FULL (Chrome, desktop and mobile viewport, D-094) plus the M9 cases. |
+| S9 | Nightly, only if main changed since the last nightly: FULL including P2/P3. Non-functional (performance, accessibility, visual, dependency audit, outbound recording): weekly and on release candidates (D-097). |
 | S10 | A selected test that fails blocks the pull request; a test is never excluded from selection to get green. |
 
 ## 7 PR checklist (copy into every pull request)
@@ -126,7 +128,18 @@ Deviations from accepted docs: none | list
 
 Module table (4.2); how tags map to the test runner; whether CI can compute the changed-path list for a branch; where the generated tag index is checked for staleness (a PR that adds a case without regenerating it fails).
 
+### 9.1 Proposal: the lean check in CI and in the impact comment (QA; mechanics are the Architect's)
+
+- **Script**: `docs/qa/tools/check-qa-cases.py` (standard library). It prints a Markdown metrics table (case IDs, case IDs per cited AC, P0 share, multi-level cases, journeys, cases per area against the soft caps) and the errors and warnings of the lean rules ([../guidelines/lean-testing.md](../guidelines/lean-testing.md)). `--base <ref>` treats cases missing on the base as new; `--strict` exits 1 on an error; `--report <file>` writes the table.
+- **Proposed CI step** (Architect to place it, ADR 0020): on every pull request that touches `docs/qa/**` or test files, run `python3 -I docs/qa/tools/check-qa-cases.py --base <base sha> --report qa-metrics.md`, read the script from the base branch as the critical-topics check does, and append `qa-metrics.md` to the existing impact comment as the budget line of lean-testing-research.md section 4.3. Warn only at first (exit 0); after one milestone with no false errors, run it with `--strict` as a required check.
+- **Staleness**: the same job regenerates the indexes and fails when `traceability.md` or `tag-index.md` differ from the committed ones (point 4 above).
+- **Thresholds** (QA): soft caps and targets live in the script header and in lean-testing-research.md sections 3.2 and 4.5; changing them is a HARNESS change.
+
 ## Changelog
 
+- 2026-12-17: Section 9.1: proposal for the lean check in CI and the impact comment; golden set extended and smoke set updated with the consolidated IDs.
 - 2026-12-16: Initial draft (QA lead) after the owner's request.
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
+- 2026-12-17: Journeys and engines per run (D-092, D-093); golden set to absorb the money core (D-091).
 - 2026-12-16: New areas MONEY, AUTH, HOST; golden set extended (round 2); machine-readable `area-dependencies.yml` added next to this file.
+- 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).

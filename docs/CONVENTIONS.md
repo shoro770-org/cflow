@@ -57,7 +57,7 @@ docs/
 
 ## Language
 
-All documentation and guidelines are written in English (Hebrew product terms are explained in the glossary). The same applies to code comments, commit messages and everything in a pull request (title, description, owner brief). Chat with the owner may use another language; files in the repo do not. The rule is enforced by `scripts/check-english-only.py` and a required CI check; allowed Hebrew words live in `reference/hebrew-allowlist.txt`. Details: [guidelines/english-only.md](guidelines/english-only.md).
+All documentation and guidelines are written in English (Hebrew product terms are explained in the glossary). The same applies to code comments, commit messages and everything in a pull request (title, description, owner brief). Chat with the owner may use another language; files in the repo do not. The rule is enforced by `scripts/check-english-only.py` and a required CI check; allowed Hebrew words live in `reference/hebrew-allowlist.txt`; invented Hebrew test strings are allowed in test cases and fixtures (D-103). Details: [guidelines/english-only.md](guidelines/english-only.md).
 
 ## Naming
 
@@ -208,3 +208,4 @@ In / out.
 (Filled after the milestone: what shipped, what diverged, follow-ups.)
 ```
 - 2026-12-17: English-only rule extended to code comments, commit messages and PRs, with an enforced check (D-087).
+- 2026-12-17: Hebrew test strings allowed in test cases and fixtures (D-103).

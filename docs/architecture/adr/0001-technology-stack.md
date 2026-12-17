@@ -1,6 +1,6 @@
 # 0001 Technology stack
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 ## Context
@@ -27,7 +27,7 @@ Option A.
 | Database | PostgreSQL, access via Drizzle ORM + plain SQL migrations (ADR 0003) |
 | File parsing | `exceljs` for .xlsx, `csv-parse` for .csv, `iconv-lite` for windows-1255 (ADR 0017) |
 | Auth | Sign in with Google (OpenID Connect, `openid-client`) with a two-account allow-list, own server-side sessions; own password + TOTP kept as the specified alternative (ADR 0004) |
-| Tests | Vitest (unit/integration), Playwright (end-to-end, 3 engines) (ADR 0011) |
+| Tests | Vitest (unit/integration), Playwright (end-to-end, Chromium only, D-094) (ADR 0011) |
 | Delivery | one Docker image: the Node server also serves the built SPA (one deployable); free-first hosting (ADR 0002) |
 
 ## Why

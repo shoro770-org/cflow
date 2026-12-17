@@ -15,8 +15,10 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [owner-communication.md](owner-communication.md) | Owner checklist and the rules sessions follow on receiving the owner's messages | draft | 2026-12-16 |
 | [pr-owner-brief.md](pr-owner-brief.md) | PR owner brief and critical topics (AUTH, RULES, HARNESS): what the owner should look at in a PR (English in the PR, owner's language in chat), critical areas incl. charity logic | accepted | 2026-12-17 |
 | [english-only.md](english-only.md) | English-only rule for files, PRs and commits; the check, the allowlist, the owner's approval flow, making it a required check | accepted | 2026-12-17 |
-| [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, commits) | accepted | 2026-12-16 |
+| [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, own branch per change from `main`, merge on request) | accepted | 2026-12-17 |
 | [journal-keeper.md](journal-keeper.md) | Journal Keeper: a session that records the owner's AI engineering achievements in `docs/journal.md` (always on Haiku; entry format, language, commits) | accepted | 2026-12-16 |
+| [lean-testing.md](lean-testing.md) | Lean testing for every role: rubric for a case, one level per case, vector tables, journeys, absorbed IDs, checks, builder rules, review checklist (skill `lean-testing`, agent `test-case-reviewer`) | draft | 2026-12-17 |
+| [new-role.md](new-role.md) | Creating a new role: guideline plus slash skill, steps, checklist, test in a fresh session | accepted | 2026-12-17 |
 
 ## Rules
 - All documentation and guidelines are written in English.
@@ -38,3 +40,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-17: Added english-only.md (English-only rule with an enforced check, D-087); pr-owner-brief.md: PR brief in English.
 - 2026-12-17: pr-owner-brief.md: critical topics (AUTH, RULES, HARNESS) with a CI check.
 - 2026-12-17: coordinator.md: status file for task/session tracking (4.8).
+- 2026-12-17: ideas-list.md simplified: no fixed ideas branch and no no-merge rule; each change starts from `origin/main` on a new branch; PR and merge only on the owner's request, for `ideas.md` only.
+- 2026-12-17: Added new-role.md (how to create a new role: guideline plus slash skill).
+- 2026-12-17: new-role.md accepted.
+- 2026-12-17: Added lean-testing.md (procedure loaded by the `lean-testing` skill; reviews by the `test-case-reviewer` agent in `.claude/agents/`).

@@ -1,7 +1,7 @@
 # cflow PRD
 
 Status: accepted
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: product owner (household finance)
 
 ## 1. Summary and goal
@@ -22,7 +22,7 @@ V1 success criteria:
 ## 2. Users and usage
 
 - Two users: owner and spouse. Same view, same rights in V1; no per-user permissions yet. Different permissions per user type (for example edit vs view-only) are expected later, so V1 is built permission-ready (NFR-EXT-01, D-013).
-- Web application used in a browser (a website) on desktop-sized screens first; nothing to install and no installable app (NFR-PLAT-01). Typical use: periodic (e.g. monthly) upload of exports, then review of unclassified items, then reading the dashboard and the charity status.
+- Web application used in a browser (a website) on desktop-sized screens first; sign-in, the dashboard and the charity widget are also viewable on phone-sized screens (NFR-USE-01, D-096); nothing to install and no installable app (NFR-PLAT-01). Typical use: periodic (e.g. monthly) upload of exports, then review of unclassified items, then reading the dashboard and the charity status.
 - Hebrew, right-to-left UI in V1; language and direction are a setting so English/LTR can be added later.
 
 ## 3. Scope
@@ -561,7 +561,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: malformed or oversized files are rejected without side effects.
   - AC: no uploaded file persists after processing, including on parse failure.
   - AC: after processing, the only file-derived data kept is the import-history metadata of FR-IMP-10 (which includes the file name; file names may contain personal details and live only in that record).
-- **NFR-PERF-01 Performance.** Dashboard for a year of data (order of several thousand transactions) renders in under 3 seconds in a current desktop browser; an import of one provider file of up to about 2,000 rows completes in under 30 seconds.
+- **NFR-PERF-01 Performance.** Dashboard for a year of data (order of several thousand transactions) renders in under 3 seconds in current Chrome on desktop; an import of one provider file of up to about 2,000 rows completes in under 30 seconds.
   - AC: measured on a representative dataset.
 - **NFR-MONEY-01 Exact amounts, no rounding.** All amounts and charity figures are exact. There is no rounding at any step: no rounding at the agora, the month, the period or the year, for ma'aser, extra, totals, balances or any other figure (D-044). Period totals are exact: a period total is the exact result of the underlying transactions, never a sum of rounded parts.
   - AC: all money values are stored and calculated with exact decimal arithmetic; no binary floating point is used for any amount.
@@ -581,11 +581,13 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: where the user gave a reason (undo of an import, effective date change, override of an automatic category), it is stored with the audit entry.
   - AC: the audit covers changes to transactions (classification, flags, notes, effective dates, approvals), rules, categories, templates, settings (including the extra percentage), opening balances and accounts, import commits and undo, and sign-in and user-management events (D-077).
   - AC: audit entries survive an import undo; they hold identifiers and changed values only, never file content.
-- **NFR-USE-01 Desktop-sized screens first.** Primary layouts target desktop-sized browser screens; a mobile app is not now (Later, section 3.2).
-  - AC: all V1 screens are usable at desktop-sized browser windows.
-- **NFR-PLAT-01 Web application, nothing to install.** The product is a web application (a website) used in a browser. There is nothing to install and no installable app. Consequently it is a hosted service reachable from the household's browsers, with access control (NFR-PRIV-01, NFR-SEC-01), server-held data with backups (NFR-BAK-01), and uploads over the web (NFR-SEC-03). The supported browsers are the current and previous major versions of the mainstream desktop browsers (D-040); the supported list is Chrome, Edge, Firefox and Safari (macOS) on desktop, each in its current and previous major version, as recorded in ADR 0010 and the architecture overview.
+- **NFR-USE-01 Desktop-sized screens first.** Primary layouts target desktop-sized browser screens; a mobile app is not now (Later, section 3.2). On phone-sized screens only viewing is required for now (D-096).
+  - AC: all V1 screens are usable at desktop-sized browser windows, from the minimum window of 1024x768 up (D-086, D-098).
+  - AC: at a phone-sized (mobile) viewport, sign-in, the dashboard and the charity widget are usable: no broken layout and no horizontal page scroll (D-096).
+  - Editing screens on a phone are Later (section 3.2). Making one usable on a phone is optional when it costs no extra effort; it is never a requirement and is not tested (D-096).
+- **NFR-PLAT-01 Web application, nothing to install.** The product is a web application (a website) used in a browser. There is nothing to install and no installable app. Consequently it is a hosted service reachable from the household's browsers, with access control (NFR-PRIV-01, NFR-SEC-01), server-held data with backups (NFR-BAK-01), and uploads over the web (NFR-SEC-03). The supported browser is Chrome, in its current and previous major version, on desktop and on mobile (D-095, which supersedes D-040). Other browsers are "expected to work, not tested": no support claim and no test. This list is also recorded in ADR 0010 and the architecture overview, to be aligned by the Architect.
   - AC: every V1 function works in a browser with no installation step on the user's device.
-  - AC: the supported browsers and minimum versions are listed in the architecture overview and the V1 acceptance run uses them.
+  - AC: the supported browser list above (Chrome, current and previous major version, desktop and mobile) is the list the acceptance criteria refer to; the V1 acceptance run uses Chrome only (D-095).
 - **NFR-HOST-01 Free-first hosting with two gates.** V1 runs on free hosting (a free web service and a free PostgreSQL database in Frankfurt) for real data, at about zero cost per month, with a paid fallback of about 7 to 12 USD per month if the gates fail or the limits hurt (D-050). Two hard gates apply before the first real file is imported.
   - AC: before the first real file, a restore drill has passed (a backup restored into a throwaway database).
   - AC: before the first real file, the providers' current free-tier terms, privacy policy and data-processing terms have been re-read and the date recorded.
@@ -655,7 +657,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 - Q-016: resolved (D-031).
 - Q-017: resolved (D-041).
 - Q-022: resolved (D-037).
-- Q-023: resolved (D-040).
+- Q-023: resolved (D-040; superseded by D-095).
 - Q-024: resolved (D-042).
 - Q-018: resolved (D-032; the re-parent part superseded by D-045).
 - Q-019: resolved (D-033).
@@ -683,6 +685,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 - 2026-12-16 round: Q-038 (search order for credits), Q-039 (display convention for exact amounts, resolved by D-053), Q-040 (installments, resolved by D-059), Q-041 (how the legacy sheet represents refunds) and Q-042..Q-063 (QA and UX review items, each with a proposed default) were listed in the then-central questions file (now in the per-role open-questions files).
 
 ## Changelog
+- 2026-12-17: Browser and phone alignment (branch `product/browser-nfr-alignment`): NFR-PLAT-01 now names Chrome (current and previous major version, desktop and mobile) as the supported browser, other browsers are "expected to work, not tested", and the V1 acceptance run uses Chrome only (D-095, supersedes D-040); NFR-USE-01 gains phone-sized viewing of sign-in, dashboard and charity widget, editing on phone optional and untested (D-096), and the 1024x768 minimum desktop window (D-086, D-098); section 2 and NFR-PERF-01 reworded to match. D-094, D-097 and D-099 are test-process decisions and need no PRD change. SUPERSEDED: the Chrome/Edge/Firefox/Safari list in NFR-PLAT-01 and the D-040 reference.
 
 - 2026-12-17: Closed four QA gaps (QA PR #38): clearing the manual mark of an approved row that would become unclassified is refused (FR-RUL-11, FR-APR-06); zero-amount rows (stored), maximum amount and opening-balance limits written into FR-IMP-08; bulk effective-date set with rows outside the 12-month window (FR-DATE-01); the large-category-change threshold stated in NFR-AUTH-01 (D-088). Proposed defaults, no owner question needed. Owner overruled two defaults the same day (D-088): threshold 50 instead of 500, and zero-amount rows are stored, not dropped; FR-IMP-08 AC #7 rewritten accordingly.
 - 2026-12-17: Structure fix (QA finding): FR-IMP-15 (File handling) had been inserted in the middle of FR-IMP-14, so the credit decision table and the row ACs sat under FR-IMP-15. FR-IMP-15 now follows the whole FR-IMP-14 block. No wording, ID or AC order changed (FR-IMP-14 rows 1..7 and the provisional-treatment AC; FR-IMP-15#1-4 as before). Other requirement blocks checked: none interleaved.

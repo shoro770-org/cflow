@@ -1,6 +1,6 @@
 # 0003 Database and data model approach
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 ## Context

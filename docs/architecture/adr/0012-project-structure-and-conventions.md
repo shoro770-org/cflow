@@ -1,6 +1,6 @@
 # 0012 Project structure and conventions for builder sessions
-Status: draft
-Date: 2026-12-15
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 ## Decision

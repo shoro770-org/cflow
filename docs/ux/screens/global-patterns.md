@@ -84,7 +84,7 @@ Severity: "level 3" variant adds a tick box that states the consequence in one s
 | 2 | multiple rows, or a setting with limited reach | impact preview + one confirm | approve selection or month, re-apply rules, re-parent a sub category (applies to all, D-045), reorder rules (after save, offers re-apply) |
 | 3 | destructive or touches approved/past figures | impact preview + tick box + red button | undo import, delete a rule with usage (category delete is pending, D-046), include approved, extra percentage, migration re-run |
 
-"Undo toast" (level 1) restores the previous values from the audit trail and is itself audited. It is a **Proposal** (needs a restore action in the build). Without it, level 1 falls back to the history tab in the drawer, which shows "previous value" with a "להחזיר" link per change.
+"Undo toast" (level 1) restores the previous values from the audit trail and is itself audited. It is included in V1 (D-108; needs a restore action in the build). Without it, level 1 falls back to the history tab in the drawer, which shows "previous value" with a "restore" link per change.
 
 Dialog rules: the dialog title is the action, never "Are you sure?"; the body states the effect and size; buttons use verbs ("למחוק 3 כללים"); focus lands on the safest control (cancel) for level 3; Esc and the X close it as "cancel".
 

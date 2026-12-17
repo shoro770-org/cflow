@@ -300,7 +300,7 @@ Owner's answer: The reason is optional (רשות); none is needed when the previ
 Rationale / consequences: FR-RUL-11, FR-RUL-06, NFR-AUD-01.
 
 ### D-040: Supported browsers
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15   Superseded by: D-095
 Area: other
 Decision: The supported browsers are the current and previous major versions of the mainstream desktop browsers.
 Owner's answer: Accepted as proposed.
@@ -736,16 +736,150 @@ Owner's answer: Keep zero-amount rows; the threshold is 50 (relayed by the coord
 Basis: owner, explicit
 Rationale / consequences: FR-IMP-08, FR-IMP-09, NFR-AUTH-01. Architect to align ADR 0022 (500 -> 50). QA to align TC-NEG-004 (stored as a zero row, informational note) and any large-change test. The maximum amount 99,999,999.99 and the negative account opening balance stay as proposed.
 
-### D-089: Hebrew allowed in the style-direction mockups
+### D-089: Lean test-case rubric
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: A test case ID is created only if it has an anchor (a requirement or acceptance criterion, a business rule, a D-NNN, a risk R-NNN or a fixed defect) and catches a failure that no existing case catches; otherwise the check extends an existing case (a vector row or an assertion). Per-area caps (qa/lean-testing-research.md section 3.2) are soft ceilings on case IDs; vector rows are not counted; exceeding a cap needs a one-line justification accepted by QA. Builder agents implement one automated test per assigned case ID and do not invent cases (a fixed defect still adds a row or a case).
+Critical question: Q-080 (adopt the lean-testing rules).
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: 502 cases for 341 criteria before any code (qa/lean-testing-research.md section 1). Updates guidelines/qa.md section 3, qa/test-strategy.md, qa/test-cases/README.md.
+
+### D-090: One level per test case; P0 redefined
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Each case has exactly one level, the cheapest that proves it: logic (a number, a rule, an ID) at unit level with the PRD's worked examples and the independent oracle; persistence (constraints, undo, approved protection, audit) at integration level; the displayed numbers through the end-to-end journeys on the golden fixture, compared with the oracle. This replaces the rule "tricky logic is tested twice". P0 is reserved for cases that check a number the household reads, a data-loss or silent-change scenario, or a privacy boundary (target about 30% of case IDs); "P0 is never skipped" is unchanged.
+Critical question: Q-080.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: 175 cases listed two or three levels; 55% were P0. The guarantee that the screen shows the right number is kept, once per screen instead of once per rule.
+
+### D-091: Consolidation of the existing test cases
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Before builders write tests, QA consolidates the 502 case IDs to about 240 (similar cases merged into vector tables, one level per case, priorities re-rated, the golden set and the money core merged into one golden list), in one pull request per group of areas, money and data areas first. A pass is accepted only if every acceptance criterion that had a firm case still has one (checked by the traceability generator). Absorbed IDs are retired, not reused, and listed in an "absorbed into" table.
+Critical question: Q-081.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: qa/lean-testing-research.md sections 3.2 and 3.6. Blocks builder test writing (F-02, M1) until the money and data groups are done.
+
+### D-092: End-to-end budget: user journeys
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: End-to-end (browser) tests are user journeys: about 20 (hard cap 30), each under about 60 seconds on one engine, on the synthetic golden fixture, every displayed number compared with the independent oracle; the initial list is qa/lean-testing-research.md section 7. Arithmetic variants, dedupe scenarios, per-column and per-action checks are not end to end. A journey carries the area tags of every area it crosses.
+Critical question: Q-082.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: Replaces about 280 cases with an end-to-end level. The journeys are written as TC-E2E-NN cases in the next QA step.
+
+### D-093: Browser engines per run
+Status: superseded   Date: 2026-12-17   Superseded by: D-094
+Area: process
+Decision: Branch pushes, the selected set and the FULL run before merge run the end-to-end journeys on Chromium. FULL also runs a cross-browser subset (sign-in, import, dashboard, RTL) on Firefox and WebKit. Release candidates run every journey on all three engines.
+Critical question: Q-083.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: Supersedes the "three browser engines" part of FULL in ADR 0020 section 4 and the engine line of ADR 0011 layer 3; the Architect aligns both ADR texts. Saves most of the GitHub Free CI allowance.
+
+### D-094: Tested browser: Chrome only, desktop and mobile viewport
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Automated browser tests (the end-to-end journeys, visual RTL/LTR comparison, accessibility scan) run on Chrome (Playwright Chromium) only, at a desktop viewport and a mobile viewport. Real iPhone or Android devices, and other browsers, are used only when a specific case needs them (a platform-specific behavior), never by default. There is no multi-browser matrix on any run, including release candidates. "Tested browsers" (what CI runs) is kept separate from "supported browsers" (what the product claims, D-040, ADR 0010); the supported list is not changed by this decision (see Q-084). What the mobile viewport must show is Q-085.
+Critical question: Does browser testing need a three-browser matrix?
+Owner's answer: Chrome only, desktop and mobile viewport; real devices only when a case needs them (relayed by the coordinator and confirmed by the owner in the QA session, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Supersedes D-093. ADR 0010, 0011, 0014 and 0020, the architecture overview and the build plan are aligned or marked; QA docs updated (test-strategy, test-impact-selection, acceptance-plan, TC-PLAT-001, TC-I18N-007). Conflicts with NFR-PLAT-01#2 ("the V1 acceptance run uses" the supported list) until Q-084 is answered.
+
+### D-095: Supported browser is Chrome, desktop and mobile
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: The supported browser is Chrome (current and previous major version) on desktop and on mobile. Other browsers are "expected to work, not tested": no support claim, no test. NFR-PLAT-01 and its acceptance criterion refer to this tested list; the V1 acceptance run uses Chrome only.
+Critical question: Q-084: tests run on Chrome only (D-094) while the product promised Chrome, Edge, Firefox and Safari.
+Owner's answer: Accepts the recommended default.
+Basis: owner, explicit
+Rationale / consequences: Supersedes D-040. PRD NFR-PLAT-01 to be updated by the product session (requested through the coordinator); ADR 0010 and the architecture overview section 10 to be aligned by the Architect. Resolves the conflict with NFR-PLAT-01#2 noted in D-094.
+
+### D-096: Phone-sized screens: viewing only for now
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: At the mobile viewport, sign-in, the dashboard and the charity widget must be usable (no broken layout, no horizontal page scroll). Editing screens on a phone stay "Later". If making an editing screen usable on a phone costs no extra effort it may be done, but it is not required and not tested.
+Critical question: Q-085: what must work on a phone-sized screen.
+Owner's answer: For now viewing only, unless it costs no extra effort.
+Basis: owner, explicit
+Rationale / consequences: Interpretation of "unless it costs no extra effort": optional, never a requirement or a test. NFR-USE-01 stays desktop-first; the mobile-viewport end-to-end runs cover only the read-only journeys.
+
+### D-097: Lighter cadence for heavy CI runs
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: (a) The nightly FULL run on main runs only when main changed since the last nightly; performance, accessibility, visual comparison, dependency audit and outbound-connection recording run weekly and on release candidates. (b) The production-like CI job (production image, migration rehearsal on the synthetic seed, performance check, log-residue scan) runs on pull requests that touch schema, migrations, the query layer, import, the Dockerfile or dependencies, and always in the FULL run before merge.
+Critical question: Q-086: can the heavy automatic runs run less often?
+Owner's answer: Yes.
+Basis: owner, explicit
+Rationale / consequences: Measurement method unchanged (D-086). Amends ADR 0020 section 4 and ADR 0014 (Architect to align); test-impact-selection S9 and test-strategy sections 2, 7, 9 and 10 updated.
+
+### D-098: Two desktop window sizes
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: Desktop layout is checked at two sizes, the minimum 1024x768 (D-086) and 1920x1080, on the key screens of the end-to-end journeys.
+Critical question: Q-087: two desktop sizes instead of four?
+Owner's answer: Two.
+Basis: owner, explicit
+Rationale / consequences: TC-PLAT-003 updated.
+
+### D-099: Exploratory sessions only before money and data milestones
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: The 60-minute exploratory session is held only before closing milestones that move money or data: M2 and M7 (import), M3 (classification), M4 (charity), M8 (migration) and M9 (final). Other milestones rely on the journeys and the gate cases.
+Critical question: Q-088: exploratory session before every milestone?
+Owner's answer: Accepts the recommendation.
+Basis: owner, explicit
+Rationale / consequences: M7 (remaining providers) is counted as import. acceptance-plan.md sections 1 and 3 updated.
+### D-100: Adoption step text comparison thresholds accepted
+Status: accepted   Date: 2026-12-17
+Area: import
+Decision: The adoption step compares text as written in ADR 0021: amount, direction, account and date exactly equal; text equal after removing punctuation, spaces and final letters (class A), or one contained in the other with at least 6 letters or digits and at least 60 percent coverage (class B). Every pair still needs the owner's confirmation.
+Critical question: Q-076: accept the 6 characters and 60 percent thresholds?
+Owner's answer: OK to the recommended default (2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-07, D-057, R-025. ADR 0021 accepted. Changing a threshold needs a new ADR.
+
+### D-101: V1 architecture baseline accepted
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: The architecture overview, data model, build plan, code-area map, ID test vectors, migration specification (structure; its owner blanks remain M8-00 input) and ADRs 0001, 0003, 0005, 0006, 0007, 0009, 0010, 0011, 0012, 0016, 0017 and 0021 are accepted; builders may read them as the source of truth. A later change is a new ADR that supersedes.
+Critical question: Q-089: accept the V1 architecture baseline as written?
+Owner's answer: OK to the recommended default (2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Closes the architect phase (architecture/phase-closure.md E-10). All 22 ADRs are now accepted.
+
+### D-102: The next phase is milestone slice files
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Requirements for building are written as milestone slice files `milestones/Mn-slug.md`: the epic is the milestone goal, each story is a build-plan task with its PRD requirement IDs, QA case IDs, dependencies, owner-input gates and done condition (referenced by ID, never copied). There is no separate backlog of epics and stories.
+Critical question: Q-090: milestone slice files or a classic epics-and-stories backlog?
+Owner's answer: OK to the recommended default (2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Keeps one source per fact (PRD, build plan, traceability). The stories are written by the next phase, not by the architect.
+
+### D-103: Hebrew allowed in test cases and test data
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: The English-only rule (D-087) has one more exempt group: test cases and test data, `docs/qa/test-cases/**`, `docs/qa/fixtures/**`, `docs/qa/test-data.md`, `e2e/fixtures/**`, `packages/**/test/fixtures/**`, `apps/**/test/fixtures/**` (in `scripts/english-only.config`). Hebrew there must be invented or generic strings (app and merchant names, import description text), never real transactions, names or account data. Prose, code comments, commit messages and PR text stay English; the allowlist and the `hebrew-approved` label stay owner-controlled.
+Critical question: Hebrew in test cases and test data?
+Owner's answer: Allowed, because real tests compare Israeli text such as the payment app name in Hebrew letters and bank and card descriptions as they appear in imports.
+Basis: owner, explicit
+Rationale / consequences: Path-based exemption chosen over marker comments (simplest, no per-line bypass; a new path needs an owner decision and a HARNESS PR). Test code files are not exempt, so Hebrew in a code comment still fails. Adds to D-087.
+
+### D-104: Hebrew allowed in the style-direction mockups
 Status: accepted   Date: 2026-12-17
 Area: process, ux
 Decision: Hebrew UI sample text is allowed in the static style mockups under `docs/ux/style-directions/**`; that folder is exempt from the English-only check. Everything else stays English only (D-087), including `docs/ux/style-direction-review.md`.
 Critical question: Q-UX-17 (Hebrew sample text in mockups: English placeholders, or Hebrew?).
 Owner's answer: "Allow Hebrew in the mockups" (chat, 2026-12-17).
 Basis: owner, explicit
-Rationale / consequences: Adds one exempt path to `scripts/english-only.config` (a HARNESS change: a PR carrying it needs a Critical topics section). Mockups use invented data only and glossary terms (`reference/glossary.md`); the Hebrew applies to this folder only and does not exempt other `docs/ux/` files. Interpretation: all four directions, not only the chosen one. Supersedes nothing; amends D-087 by one exempt path.
+Rationale / consequences: Adds one exempt path to `scripts/english-only.config` (a HARNESS change: a PR carrying it needs a Critical topics section). Mockups use invented data only and glossary terms (`reference/glossary.md`); the Hebrew applies to this folder only and does not exempt other `docs/ux/` files. Interpretation: all four directions, not only the chosen one. Supersedes nothing; amends D-087 by one exempt path, in the same way as D-103 (test cases and fixtures).
 
-### D-090: Visual direction A, Calm Paper
+### D-105: Visual direction A, Calm Paper
 Status: accepted   Date: 2026-12-17
 Area: ux
 Decision: The product's visual direction is A, Calm Paper: warm off-white canvas, deep teal accent, labeled side navigation, comfortable density, light and dark themes as equal twins. Tokens: `ux/visual-direction.md` section 2 (direction A). B, C and D are not pursued.
@@ -754,11 +888,38 @@ Owner's answer: "I definitively choose style A, Calm Paper" (chat, 2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: UX applies A to the remaining screens and writes requirements per this choice. Q-UX-18 (borrowing traits from another direction), Q-UX-19 (navigation shape), Q-UX-20 (density), Q-UX-21 (fonts) and Q-UX-22 stay open; A's defaults are the recommendations on those rows. The mockups of B-D stay in `ux/style-directions/` as reference.
 
-### D-091: Style round defaults: traits, navigation, density, fonts, first component set
+### D-106: Style round defaults: traits, navigation, density, fonts, first component set
 Status: accepted   Date: 2026-12-17
 Area: ux
 Decision: (1) Direction A is the single base; borrowing traits from other directions is allowed up to two, each named explicitly and recorded when used (none named yet). (2) Navigation is the labeled side bar with the live "To classify" badge. (3) Default table density is comfortable (44 px rows) with a dense option (32 px). (4) One open-licensed Hebrew-capable font family is self-hosted, with no third-party font server; the stack in `ux/visual-direction.md` section 3 is the contract, and architecture confirms the packaging. (5) The first set of eight components and screens in `ux/style-direction-review.md` section 1 is confirmed.
 Critical question: Q-UX-18, Q-UX-19, Q-UX-20, Q-UX-21, Q-UX-22.
 Owner's answer: "All recommended defaults" (chat, 2026-12-17). Interpretation: the recommended default of each of the five rows.
 Basis: owner, explicit
-Rationale / consequences: Follows D-090. UX applies these to the remaining screens; architecture to record the font packaging (self-hosting) in the relevant ADR or the overview.
+Rationale / consequences: Follows D-105. UX applies these to the remaining screens; architecture to record the font packaging (self-hosting) in the relevant ADR or the overview.
+
+### D-107: Charity headline includes the carried balance
+Status: accepted   Date: 2026-12-17
+Area: charity, ux
+Decision: The main "remaining to donate" figure on the Charity page includes the balance carried from earlier periods (example: required 1,600 + carried 600 owed - donated 300 = 1,900). The period-only figure ("remaining for the period", example 1,300) is shown separately and smaller.
+Critical question: Does the headline include the carried balance (UX finding on the charity spec example)?
+Owner's answer: Approved ("approves", coordinator chat 2026-12-17; confirmed in the UX chat the same day).
+Basis: owner, explicit
+Rationale / consequences: `ux/screens/charity.md` and the Charity mockup updated. Product to align FR-CHR-04 wording (remaining = required + carried - donated, plus the period-only figure); QA to align the charity test cases.
+
+### D-108: Classification workflow defaults: approve while classifying, flag default, undo toast
+Status: accepted   Date: 2026-12-17
+Area: ux, classification workflow
+Decision: (1) In "To classify", assigning a category also approves the transaction: on by default, with a switch, and the toast says the item was classified and approved (Q-UX-02). (2) The ma'aser flag starts as "same as last time in that category", always visible, one key to flip; if charity figures show mistakes, revisit by forcing a choice (Q-UX-03). (3) A single-transaction edit offers an "undo last change" toast in V1 (Q-UX-04; needs a restore action in the build, see Q-048 outcome).
+Critical question: Q-UX-02, Q-UX-03, Q-UX-04.
+Owner's answer: Recommended defaults, approved ("approves", coordinator chat 2026-12-17; confirmed in the UX chat the same day).
+Basis: owner, explicit
+Rationale / consequences: `ux/screens/work-queue.md`, `ux/screens/global-patterns.md`. Approval is recorded separately from the category (FR-APR); classification rules and matching are unchanged. Architecture to include the restore action in the build plan.
+
+### D-109: Dashboard filter and chart defaults, and one flag in V1
+Status: accepted   Date: 2026-12-17
+Area: ux, dashboard, flags
+Decision: (1) The charity widget and chart (c) use the original date, are not narrowed by dashboard filters, show the month or year containing the selected period with a visible label, and for a custom range spanning years show the year of its end date, labelled; chart (b) shows 6 months of context while the table follows the selected period (Q-043). (2) Category state (classified/unclassified) and classification source (rule/default/manual/migrated) are separate filters; displayed totals show income, net expenses and net separately (Q-053). (3) V1 has only the ma'aser flag; a list of flags is designed when a second flag is needed (Q-063).
+Critical question: Q-043 (incl. Q-UX-09), Q-053, Q-063 (incl. Q-UX-14).
+Owner's answer: Proposed defaults, approved ("approves", coordinator chat 2026-12-17; confirmed in the UX chat the same day).
+Basis: owner, explicit
+Rationale / consequences: `ux/screens/dashboard.md`, `ux/screens/settings.md`. Other roles to align their own files: Product (FR-DASH-09 ACs, FR-DASH-03/04/06 filter wording and totals, FR-MGT-04 flags) and QA (TC-DASH-026, TC-CHR-035/036, TC-DASH-011/012/015). The shared rows lived in the UX file; their text is removed there.
