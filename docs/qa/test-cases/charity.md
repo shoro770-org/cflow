@@ -66,7 +66,7 @@ Expect:
 The words "overpaid" and the negative sign on screen are proven by the charity journey (D-092; until then TC-CHR-020).
 
 **TC-CHR-010** Charity invariants (property test)  
-Pri: P0 | Level: U | Req: FR-CHR-04#3, FR-CHR-08, FR-CHR-10, FR-CHR-10#1, D-016 | Data: generated ledgers (fast-check, recorded seed); pinned rows from DS-CHR-ROUND and DS-CORE  
+Pri: P0 | Level: U | Req: FR-CHR-04#3, FR-CHR-08, FR-CHR-10, FR-CHR-10#1, NFR-MONEY-01#4, D-016 | Data: generated ledgers (fast-check, recorded seed); pinned rows from DS-CHR-ROUND and DS-CORE  
 Anchor: FR-CHR-04#3, FR-CHR-10#1, D-016.  
 New failure: a period total drifts from the sum of its months, or the portions do not add up to the total.  
 Expect, for any generated ledger and any extra percentage with at most two decimals:
@@ -209,7 +209,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-CHR-042 | TC-CHR-018 | row d |
 | TC-CHR-043 | TC-CHR-018 | rows f, g |
 
-Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020.
+Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020; TC-MONEY-003 into TC-CHR-024; TC-MONEY-004 into TC-CHR-010 and TC-CHR-039.
 
 ## Changelog
 

@@ -192,29 +192,25 @@ Expect: automated accessibility scan on dashboard, ledger, import, undo and char
 ## Exact money (TC-MONEY), backup details, hosting gates, sign-in (round 2: D-044, D-050 to D-053, D-060)
 
 **TC-MONEY-001** Exact decimal arithmetic everywhere; no binary floating point  
-Pri: P0 | Level: U+I | Req: NFR-MONEY-01#1, BR-29, D-044 | Data: DS-LV1 N=5,000, DS-CHR-ROUND  
+Pri: P0 | Level: U | Req: NFR-MONEY-01#1, BR-29, D-044 | Data: DS-LV1 N=5,000, DS-CHR-ROUND  
+Anchor: NFR-MONEY-01#1, D-044.  
+New failure: any money path uses binary floating point or rounds.  
 Steps: (1) property test: for random sets of 2-decimal amounts the sum of rows equals the exact-decimal oracle digit for digit, in any order of summation; (2) static check of the calculation code, queries and migrations for rounding or floating-point operations on money (round, ceil, floor, float casts, floating-point parse or format calls); (3) API contract: money values travel as decimal strings.  
 Expect: zero differences from the oracle; the static check finds none (a display formatter is allowed only on the display side and never read back); money is never a floating-point number in an API response.
 
 **TC-MONEY-002** Amounts from provider files are taken exactly as written  
 Pri: P0 | Level: U | Req: NFR-MONEY-01#2, FR-IMP-09#2 | Data: imp-precision, imp-discount-a ("1,234.50")  
+Anchor: NFR-MONEY-01#2.  
+New failure: an amount changes between the file text and the stored value.  
 Expect: "1,234.50" -> 1234.50; "12.350" -> 12.35; "420.5" -> 420.50; the stored amount equals the file text value exactly; nothing is rounded on import (12.345 is rejected: TC-IMP-065).
 
-**TC-MONEY-003** The PRD's invented examples hold exactly  
-Pri: P0 | Level: U | Req: NFR-MONEY-01#3, FR-CHR-03#4, FR-CHR-03#5 | Data: DS-CHR-ROUND  
-Expect: see TC-CHR-041 (100.03 -> 10.003 / 10.003 / 20.006; two months 40.012).
-
-**TC-MONEY-004** Parts equal the whole and the balance is the same in monthly and yearly views  
-Pri: P0 | Level: I | Req: NFR-MONEY-01#4, FR-CHR-10#1 | Data: DS-LV1 N=5,000 with flagged rows, DS-CHR-C3, DS-CHR-ROUND  
-Expect: for every month and every period: ma'aser + extra = required exactly (C3: 123.456000 + 152.344704 = 275.800704); a period total equals the exact sum of its months; the running balance after month m in the monthly view equals the yearly view's balance at m with zero difference (TC-CHR-026); chart values equal table totals for fractional data.
-
 **TC-MONEY-005** Display convention: as many decimals as needed, 2 to 6, nothing hidden  
-Pri: P1 | Level: E (golden screenshots) | Req: NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CHR-C3, DS-CORE, DS-CHR-ROUND  
+Pri: P1 | Level: E | Req: NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CHR-C3, DS-CORE, DS-CHR-ROUND (golden screenshots)  
+Anchor: NFR-MONEY-01#5, D-053.  
+New failure: the screen hides or pads a fraction.  
 Expect: 1,600.00 shows as 1,600.00; 275.800704 as 275.800704; 20.006 as 20.006; 12.3 as 12.30; no value shows more than 6 decimals or trailing zeros beyond 2; transaction amounts always show 2 decimals; a non-zero fraction is never hidden or dropped; columns align on the decimal point; chart hover/focus and the text equivalent show the exact value; the display never feeds back into calculations (change locale or format: stored and totals unchanged).
 
-**TC-MONEY-006** More than two decimals in a file is rejected, never rounded  
-Pri: P0 | Level: U | Req: NFR-MONEY-01#6, FR-IMP-09 | Data: imp-precision  
-Expect: see TC-IMP-065 (reason `amount_precision`, line number, no rounding).
+Absorbed (D-091; never reused): TC-MONEY-003 into TC-CHR-024 (rows R2, R3); TC-MONEY-004 into TC-CHR-010 (invariants) and TC-CHR-039 (database drift); TC-MONEY-006 into TC-IMP-030 (row d, formerly TC-IMP-065).
 
 **TC-BAK-005** The daily off-site copy is encrypted before it leaves, the key is only the owner's  
 Pri: P0 | Level: I+M | Req: NFR-BAK-01#2, D-052 | Data: canary data (DS-CORE with canary descriptions); the backup job in the production-like CI job  
