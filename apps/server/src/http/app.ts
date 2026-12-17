@@ -3,12 +3,23 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
+import { registerAuth } from "../auth/index.js";
 import type { Config } from "../config/index.js";
+import type { Sql } from "../db/client.js";
 import { createLogger, type LogSink } from "../logging/index.js";
+
+declare module "fastify" {
+  interface FastifyInstance {
+    routeInventory: readonly string[];
+  }
+}
 
 export interface AppOptions {
   config: Config;
   logSink: LogSink;
+  // With a database, sign-in and the session gate are active; tests inject a clock.
+  db?: Sql;
+  now?: () => Date;
 }
 
 // Error format (ADR 0006): a stable code, a generic message and a correlation id. Never a stack trace,
@@ -21,20 +32,41 @@ const GENERIC_MESSAGES: Record<string, string> = {
   not_found: "Not found.",
   invalid_request: "The request is not valid.",
   internal_error: "Something went wrong.",
+  unauthenticated: "Sign in is required.",
+  csrf: "The request was refused.",
+  too_many_requests: "Too many attempts. Try again later.",
 };
 
 function errorBody(code: keyof typeof GENERIC_MESSAGES, correlationId: string): ErrorBody {
   return { error: { code, message: GENERIC_MESSAGES[code] ?? "", correlationId } };
 }
 
-export async function buildApp({ config, logSink }: AppOptions): Promise<FastifyInstance> {
+function errorBodyFor(code: string, correlationId: string): ErrorBody {
+  return {
+    error: { code, message: GENERIC_MESSAGES[code] ?? "The request was refused.", correlationId },
+  };
+}
+
+export async function buildApp({
+  config,
+  logSink,
+  db,
+  now = () => new Date(),
+}: AppOptions): Promise<FastifyInstance> {
   const logger = createLogger(logSink);
+  const inventory: string[] = [];
   const app = Fastify({
     logger: false,
     genReqId: () => randomUUID(),
     // Never echo request data into errors or logs.
     disableRequestLogging: true,
   });
+
+  // The application's own route registry (used by the access and action checks).
+  app.addHook("onRoute", (route) => {
+    for (const method of [route.method].flat()) inventory.push(`${method} ${route.url}`);
+  });
+  app.decorate("routeInventory", inventory);
 
   app.addHook("onResponse", async (request, reply) => {
     logger.log("request", {
@@ -58,6 +90,17 @@ export async function buildApp({ config, logSink }: AppOptions): Promise<Fastify
   app.setNotFoundHandler(async (request, reply) =>
     reply.status(404).send(errorBody("not_found", request.id)),
   );
+
+  if (db !== undefined) {
+    await registerAuth(app, {
+      config,
+      sql: db,
+      logger,
+      now,
+      fail: (reply, status, code, requestId) =>
+        reply.status(status).send(errorBodyFor(code, requestId)),
+    });
+  }
 
   app.get("/health", async () => ({ status: "ok" }));
 
