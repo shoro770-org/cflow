@@ -48,7 +48,7 @@ Entry: QR-11, QR-21, QR-22 decided or waived (QR-01 resolved 2026-12-16: re-pare
 | Cross-cutting | TC-XC-001 (views existing at M1), TC-XC-005, TC-E2E-010 |
 | Categories | TC-CAT-001, 003 (service part: rename, re-parent preview), 005, 006, 010, 013, 017 (rows a to d), 020, 021 |
 | Data typing | TC-AI-001, TC-AI-002 (schema part), TC-MONEY-001 |
-| Seed | TC-PERF-005 (overlay row added after Q-094) |
+| Seed | TC-PERF-005 (overlay row added after Q-098) |
 | Baseline measurement | TC-PERF-001 (informational, 5,000-row seed) |
 
 Deferred: TC-DASH-017 (M8), TC-E2E-011 widget (M4), TC-DASH-024, 026, the effective-basis steps of TC-E2E-010 and TC-E2E-013, 014 (M5), TC-CAT-003 screen part and TC-CAT-017 rows e, f (at M6; domain rules at M3), TC-XC-001 row f (M5).

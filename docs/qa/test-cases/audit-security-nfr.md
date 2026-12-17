@@ -187,7 +187,7 @@ Expect: the charity view (month and year, with the running balance) renders with
 **TC-PERF-005** The synthetic seed generator is deterministic, matches the reference checksums  
 Pri: P1 | Level: U | Req: NFR-PERF-01#1, NFR-MONEY-01#1 | Data: generator LV1 (fixtures/README.md section 8), N = 2,000, 5,000, 20,000  
 Anchor: NFR-PERF-01#1, M1-02 (seed used by dev, CI and the oracle comparison of TC-DASH-005, TC-PERF-001).  
-New failure: the seed differs between two runs or from the documented checksums, so the oracle comparison and the timing baseline are meaningless or flaky. The refund, transfer and unclassified overlay becomes a row once Q-094 is answered.  
+New failure: the seed differs between two runs or from the documented checksums, so the oracle comparison and the timing baseline are meaningless or flaky. The refund, transfer and unclassified overlay becomes a row once Q-098 is answered.  
 
 | Row | Check | Expect |
 |---|---|---|
@@ -391,7 +391,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 ## Changelog
 
-- 2026-12-17: M1 and F0 gaps (QA): TC-HOST-006 (release migration rehearsal and failed release), TC-PLAT-005 (test selection never runs less), TC-PERF-005 (seed generator checksums and determinism); the real-Google and rollback checks for TC-HOST-005 wait for Q-095.
+- 2026-12-17: M1 and F0 gaps (QA): TC-HOST-006 (release migration rehearsal and failed release), TC-PLAT-005 (test selection never runs less), TC-PERF-005 (seed generator checksums and determinism); the real-Google and rollback checks for TC-HOST-005 wait for Q-099.
 - 2026-12-17: Consolidation pass (D-089 to D-091): AUD 14 to 4 (registry test); one level per case; TC-SEC-004, TC-BAK-004, TC-AUTH-003, TC-EXT-004 absorbed; TC-EXT-001 also carries the server-side validation registry check (former TC-NEG-015, TC-NEG-021).
 
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
