@@ -347,7 +347,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: history is not reclassified; the bank-credit rule of FR-IMP-14 applies to new imports going forward only.
   - AC: migrated classified transactions arrive approved; transactions that are unclassified in the sheet arrive unapproved (FR-APR-07, D-034).
   - AC: refunds and internal transfers that the legacy sheet stored as rows are migrated as they are: a legacy refund becomes a refund row (type expense, refund indicator set) in its category, and a legacy internal transfer becomes a row in "internal transfer"; none is dropped, merged or reclassified (D-048).
-  - AC: how the sheet's signs and columns map to (type, refund indicator) is written down in the migration specification before migration (Q-041).
+  - AC: the sheet's signs and columns map to (type, refund indicator) as observed in the owner's examples (D-084): a negative amount on an expense row becomes a refund (type expense, refund indicator set, amount stored positive); internal-transfer rows keep their category and direction; the mapping is written in the migration specification before migration.
   - AC: the owner loads the legacy history through the in-app upload; the details (what counts as a duplicate rule, re-run policy, whether the migration batch appears in the import history, rows outside 2026) are defined in the migration specification (D-080).
   - AC: legacy rows of a provider that is no longer a provider are migrated like every other row, as history: the provider label stays on the rows, there is no template and no future import for it (D-083).
 - **FR-MIG-02 Totals reconciliation.** After migration, per-category per-month totals equal those in the existing sheet. The legacy sheet stored refunds and internal transfers as rows; the reconciliation report lists them explicitly (D-048).
@@ -356,6 +356,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the report lists refunds explicitly and separately (per month: count and total), in addition to their effect on the net category totals.
   - AC: unclassified rows appear as their own line in the report.
   - AC: the reconciliation always compares on the original-date basis, regardless of the user's date-basis selection (FR-DATE-05).
+  - AC: the sheet's monthly category totals are taken to include the unclassified rows and, for now, the internal-transfer rows (D-084); because the internal-transfer part is provisional, the report keeps internal transfers as a separate line so the comparison can be repeated without them.
 - **FR-MIG-03 Rules and mapping migration.** Existing expense rules (about 300), income rules (few), and the sub-to-parent category mapping (about 19 parents) migrate as editable data in their current order. Duplicates and the empty-keyword rule are removed and the removals are reported.
   - AC: classifying a set of source descriptions with the migrated rules gives the same category as the source for all non-removed rules; the clean-up report lists each removed rule.
   - AC: rules and the sub-to-parent mapping migrate as they are, apart from the agreed clean-up of exact duplicates and the empty-keyword rule, and from the legacy sheet's own payment-app rules (the keywords "bit" and "paybox", which are plain substrings): these are replaced by the seeded whole-word rule of FR-RUL-04, and the replacement is listed in the clean-up report (D-082).
@@ -658,7 +659,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 - Q-072 (recovery targets) and Q-073 (sign-in parameters) were decided (D-068, D-069); Q-042 and Q-047 are postponed or not V1 (D-066, D-067).
 - Q-012: exact ID algorithm details; checked against the Isracard and Max samples (D-065), remaining unknowns are verified on the first real import preview; open in the architecture file.
 - Q-030, Q-036, Q-037, Q-038, Q-044, Q-045, Q-046, Q-048, Q-050, Q-051 (label and protection), Q-052, Q-055, Q-056, Q-057, Q-058, Q-062: resolved by the owner's approval of the recommended defaults (D-072..D-080).
-- Open in the product file: Q-033 (compatibility check rows) and Q-041 (how the sheet counts transfers; the owner's examples were received). Q-074 and Q-079 were answered (D-081, D-082, D-083).
+- Open in the product file: Q-033 (compatibility check rows). Q-041 was answered (D-084); Q-074 and Q-079 were answered (D-081, D-082, D-083).
 - Q-042, Q-047, Q-072, Q-073: decided by D-066, D-067, D-068, D-069 (postponed or not in V1, and the sign-in parameters).
 - Amex was removed as a provider by the owner (D-071); Q-078 was withdrawn.
 - Q-006: resolved (D-019).
@@ -677,6 +678,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-17: Owner answers Q-041: the sheet's monthly totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional, the owner is undecided); refund and transfer mapping taken from the owner's examples: FR-MIG-01, FR-MIG-02; D-084.
 - 2026-12-16: Owner answers Q-074 (a whole-word switch on every rule, off by default; the legacy payment-app rules are replaced by the seeded whole-word rule and listed in the clean-up report) and Q-079 (legacy rows of the dropped provider are migrated as history): FR-RUL-02, FR-RUL-03, FR-MIG-01, FR-MIG-03; D-081, D-082, D-083.
 - 2026-12-16: Owner approved the recommended defaults of 16 product questions (by exception: not Q-033, Q-041, Q-074): D-072..D-080; new FR-IMP-15 (file handling), FR-MGT-07 (accounts), FR-HIS-01/02 (history and restore), NFR-PRIV-02 (data policy), BR-37, BR-38; ACs added to FR-IMP-08, FR-IMP-10, FR-IMP-12, FR-IMP-13, FR-RUL-03/04/05/09/11, FR-APR-01/06, FR-CAT-03, FR-DATE-01/04, FR-CHR-10, FR-MIG-01, NFR-AUD-01; the credit search order is decided (D-074). Q-041 received the owner's examples (structure only, no real data); Q-079 added.
 - 2026-12-16: Sync with main after the per-role questions model and the merged decisions: section 9 pointers fixed (Q-072, Q-073, Q-074, Q-043, Q-051 now in their owners' files; the central file no longer exists); NFR-HOST-01 carries D-064 (production deploys only on the owner's deploy button). No requirement content otherwise changed; PRD, glossary and decision log checked against the open-question files and the archived answers.
