@@ -14,18 +14,18 @@ Last updated by the coordinator: 2026-12-17
 
 | ID | Task (few words) | Role / session | Branch / PR | Status | Next step / note |
 |----|------------------|----------------|-------------|--------|------------------|
-| T-002 | Close the architect phase: gaps, exit criteria, consolidated owner questions, recommendation for the next phase (epics/stories or other) | architect / session_01BopGAGajSXjpfQ6rG4EeVW | `architect/phase-closure` | waiting for owner | closed; D-094..D-096 collide with QA PR 54 (D-094..D-099): merge PR 54 first, then architect renumbers to D-100+; next: milestone slice files in a separate session (D-096) |
-| T-003 | Research: lean test cases (focus/skip rubric, agentic control, E2E plan); model Opus 5.5 | QA / session_01BopGAJKEbRDCR91FBHj7iy | `qa/chrome-only-testing` | waiting for owner | PR 52 merged (lean testing); Chrome-only follow-up pushed, no PR (HARNESS: needs Critical topics section); owner answers Q-084..Q-088, then test cases and E2E |
-| T-004 | UX: key components list and 4 style directions with mockups | UX / session_01BopGAKUn6XikPLvBhUofTN | `ux/style-directions` | in progress | wait for the report; owner picks a direction; then requirements |
+| T-002 | Architect: renumber own decisions to D-100+, align ADR 0010/0020/0014/0011 and overview with D-094..D-097, open PR (HARNESS) | architect / session_01BopGAGajSXjpfQ6rG4EeVW | `architect/phase-closure` | in progress | wait for report; then milestone slice files (D-096 old numbering) in a separate session |
+| T-003 | QA lean testing and Chrome-only | QA / session_01BopGAJKEbRDCR91FBHj7iy | PRs 52, 54 (merged) | done | next: write lean test cases and E2E journeys (new task when owner says) |
+| T-004 | UX: key components and 4 style directions with mockups | UX / session_01BopGAKUn6XikPLvBhUofTN | `ux/style-directions` | in progress | wait for report; owner picks a direction |
+| T-005 | Product: align PRD NFR-PLAT-01 and NFR-USE-01 with D-095, D-096 | product / session_01BopGAJA9Pi2pcCRsRvg9LJ | `product/browser-nfr-alignment` | in progress | wait for report and PR |
 
 ## Waiting for owner
 
-Architect (0), QA (Q-084..Q-088, on branch qa/chrome-only-testing; Q-080..Q-083 status to confirm), Product (0), UX (7); no PR approvals pending.
+Architect (0), QA (0), Product (0), UX (7), Product (0), UX (7); no PR approvals pending.
 
 ## Merge order (dependent PRs)
 
-1. PR 54 (QA, D-094..D-099)
-2. `architect/phase-closure` (rebase, renumber D-094..D-096 to D-100+; open PR)
+- none yet (architect and product PRs are independent; architect first if both open)
 
 ## Done (keep the last ~10; delete older lines)
 
