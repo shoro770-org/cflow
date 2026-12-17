@@ -87,7 +87,7 @@ Internal transfers: a quiet line under the tiles "העברות פנימיות ל
 
 ### E. Chart (b): income vs expenses per month, with net (FR-DASH-09b)
 - Paired bars per month (income, expenses) and a net line with markers. Series differ by position (side by side), fill (solid vs hatched for expenses) and marker shape on the net line, as well as color. Direct labels on the latest month; others on hover/focus. Time axis runs right to left in RTL. Table toggle.
-- The range is the selected period; when the period is one month, the chart shows that month and the 5 before it for context (decided, D-109; label "last 6 months"), since a single bar pair is not a chart. If the owner prefers strict period only, see Q-043.
+- The range is the selected period; when the period is one month, the chart shows that month and the 5 before it for context (decided, D-110; label "last 6 months"), since a single bar pair is not a chart. If the owner prefers strict period only, see Q-043.
 - Click a month: the page period switches to that month (breadcrumb "חזרה לשנה").
 
 ### F. Chart (c): charity per month (FR-DASH-09c)

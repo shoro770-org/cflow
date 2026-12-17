@@ -4,9 +4,9 @@ Status: draft
 Date: 2026-12-17
 Owner: UX designer
 
-The owner picked direction A, Calm Paper (D-105). This file holds the component list, one comparison table and the questions for this round. The round is closed; requirements and the remaining screens are written per the choice. Rules and tokens already agreed stay as they are ([ux-overview.md](ux-overview.md), [visual-direction.md](visual-direction.md)); this round only compares looks.
+The owner picked direction A, Calm Paper (D-106). This file holds the component list, one comparison table and the questions for this round. The round is closed; requirements and the remaining screens are written per the choice. Rules and tokens already agreed stay as they are ([ux-overview.md](ux-overview.md), [visual-direction.md](visual-direction.md)); this round only compares looks.
 
-Waiting for owner: 0. Round closed: direction A (D-105), Hebrew in mockups (D-104), defaults for traits, navigation, density, fonts and component set (D-106). Section 4 below is empty (answered rows are deleted; history is in `decisions/log.md`).
+Waiting for owner: 0. Round closed: direction A (D-106), Hebrew in mockups (D-105), defaults for traits, navigation, density, fonts and component set (D-107). Section 4 below is empty (answered rows are deleted; history is in `decisions/log.md`).
 
 ## 1. Components and screens to design first (8)
 
@@ -52,7 +52,7 @@ A and B and C match the three earlier directions in [visual-direction.md](visual
 
 ## 3. How the mockups handle language
 
-The mockups use Hebrew UI text, right-to-left (owner decision D-104: Hebrew is allowed in `style-directions/**`, which is exempt from the English-only check). Right-hand navigation, charts running right to left and the first table column on the right are all mirrored. Terms follow the glossary; copy is gender-neutral (UXD-09); merchants are invented Latin names so mixed-script text is visible. Only the mockup folder is exempt; this file stays English.
+The mockups use Hebrew UI text, right-to-left (owner decision D-105: Hebrew is allowed in `style-directions/**`, which is exempt from the English-only check). Right-hand navigation, charts running right to left and the first table column on the right are all mirrored. Terms follow the glossary; copy is gender-neutral (UXD-09); merchants are invented Latin names so mixed-script text is visible. Only the mockup folder is exempt; this file stays English.
 
 ## 4. Questions for the owner
 
@@ -61,7 +61,7 @@ The mockups use Hebrew UI text, right-to-left (owner decision D-104: Hebrew is a
 
 ## 5. Direction A applied to the remaining screens
 
-After the choice (D-105, D-106) the remaining screens were drawn in A, Calm Paper, in Hebrew right-to-left, from the screen specs, with invented data. All use the same tokens, side navigation, comfortable density and light/dark switch as the first five pages. Open them in a browser from `style-directions/a-calm-paper/`:
+After the choice (D-106, D-107) the remaining screens were drawn in A, Calm Paper, in Hebrew right-to-left, from the screen specs, with invented data. All use the same tokens, side navigation, comfortable density and light/dark switch as the first five pages. Open them in a browser from `style-directions/a-calm-paper/`:
 
 | Screen | File | Spec |
 |---|---|---|
@@ -80,7 +80,7 @@ Note for the screen-spec owner: the example in [screens/charity.md](screens/char
 
 ## Changelog
 - 2026-12-17: Direction A applied to the remaining screens (section 5).
-- 2026-12-17: Q-UX-18..Q-UX-22 answered (recommended defaults, D-106); round closed.
-- 2026-12-17: Owner chose A Calm Paper (D-105); Q-UX-01 removed.
-- 2026-12-17: Owner allowed Hebrew in the mockups (D-104): mockups switched to Hebrew, section 3 rewritten, Q-UX-17 removed.
+- 2026-12-17: Q-UX-18..Q-UX-22 answered (recommended defaults, D-107); round closed.
+- 2026-12-17: Owner chose A Calm Paper (D-106); Q-UX-01 removed.
+- 2026-12-17: Owner allowed Hebrew in the mockups (D-105): mockups switched to Hebrew, section 3 rewritten, Q-UX-17 removed.
 - 2026-12-17: First version: component list, four style directions with mockups, comparison table, questions (UX designer; owner request to prepare the visual-direction choice).
