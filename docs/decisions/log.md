@@ -950,3 +950,12 @@ Critical question: Q-094 to Q-097 (product open questions): cutover month, day-o
 Owner's answer: Agrees with option B (the recommended MVP cut) and accepts the recommended defaults of all four questions (interpretation, confirmed in chat): Q-094 fresh start from a cutover month with the opening charity balance entered by hand, categories and rules built in the app; Q-095 day-one providers Max, Isracard and Discount (Poalei Agudat Israel and Cal join when their samples arrive); Q-096 one full month in parallel with the spreadsheet, then owner sign-off; Q-097 no charts, effective dates or cash-flow view at first.
 Basis: owner, approval of 2026-12-17
 Rationale / consequences: Smallest cut that serves the goal (ledger plus charity on real data) and keeps the migration risk (R-004, R-009) off the critical path. If accepted, the architect confirms the task-level slicing (M6-02/04/05 and M9-03..05 behind the gate) in the milestone files. Does not change V1 scope (D-036).
+
+### D-113: Blocked sub-sessions send a BLOCKED message; the coordinator checks status
+Status: accepted   Date: 2026-12-17
+Area: harness, coordination
+Decision: (1) Progress updates stay forbidden, but a blocked sub-session must send ONE message to the coordinator at once: `BLOCKED: <blocker> | recommended default: <default> | what I continue with meanwhile`, keep working on what does not depend on it, and never wait silently or save a blocker for the final report. A question only in a sub-session chat is not a report. (2) After starting a sub-session the coordinator sets one status check a few minutes later reading only `status_bucket` and `post_turn_summary.needs_action`, scans blocked children at the start of every turn, and treats a session waiting for input as BLOCKED. Automatic updates cover completion and failure only.
+Critical question: How to avoid a sub-session waiting silently for hours (a builder was blocked 14 seconds after start and the coordinator learned of it many minutes later).
+Owner's answer: Asked for these changes in chat, 2026-12-17.
+Basis: owner, explicit
+Rationale / consequences: A BLOCKED message costs one small notification; silent waiting costs hours, and a blocked session never finishes, so no completion notification comes. Changed: coordinator.md (4.2, 4.5, 6), all-roles.md (4, 5), builder.md (7), qa.md, ux.md, architect.md, new-role.md (4).
