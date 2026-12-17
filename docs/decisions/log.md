@@ -699,3 +699,12 @@ Owner's answer: Unclassified rows: yes. Internal transfers: undecided, for now y
 Basis: owner, explicit
 Rationale / consequences: FR-MIG-01, FR-MIG-02, R-004; refines D-048. The internal-transfer part can be revisited without changing the report layout.
 
+### D-085: The compatibility check on real rows is run by the owner in the application
+Status: accepted   Date: 2026-12-17
+Area: import
+Decision: The compatibility check of migrated rows against a real provider export (FR-MIG-07, D-048, D-057) is run by the owner in the application, when the migration is prepared. No real legacy or provider rows are sent to any Claude session or stored in the repository; nothing in the design waits for such rows.
+Critical question: Are legacy and provider sample rows needed from the owner for the ID compatibility check (Q-033)?
+Owner's answer: OK (accepted the recommended default: the owner runs the check).
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-07, D-072, R-013.
+

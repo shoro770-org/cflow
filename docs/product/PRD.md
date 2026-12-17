@@ -659,7 +659,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 - Q-072 (recovery targets) and Q-073 (sign-in parameters) were decided (D-068, D-069); Q-042 and Q-047 are postponed or not V1 (D-066, D-067).
 - Q-012: exact ID algorithm details; checked against the Isracard and Max samples (D-065), remaining unknowns are verified on the first real import preview; open in the architecture file.
 - Q-030, Q-036, Q-037, Q-038, Q-044, Q-045, Q-046, Q-048, Q-050, Q-051 (label and protection), Q-052, Q-055, Q-056, Q-057, Q-058, Q-062: resolved by the owner's approval of the recommended defaults (D-072..D-080).
-- Open in the product file: Q-033 (compatibility check rows). Q-041 was answered (D-084); Q-074 and Q-079 were answered (D-081, D-082, D-083).
+- No product question is open. Q-033 (compatibility check rows) was closed by the owner (D-085); Q-041 was answered (D-084); Q-074 and Q-079 were answered (D-081, D-082, D-083).
 - Q-042, Q-047, Q-072, Q-073: decided by D-066, D-067, D-068, D-069 (postponed or not in V1, and the sign-in parameters).
 - Amex was removed as a provider by the owner (D-071); Q-078 was withdrawn.
 - Q-006: resolved (D-019).
@@ -678,6 +678,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-17: Owner approves the recommended default for Q-033: the compatibility check is run by the owner in the application and no real rows are sent to any session; FR-MIG-07 unchanged; D-085.
 - 2026-12-17: Owner answers Q-041: the sheet's monthly totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional, the owner is undecided); refund and transfer mapping taken from the owner's examples: FR-MIG-01, FR-MIG-02; D-084.
 - 2026-12-16: Owner answers Q-074 (a whole-word switch on every rule, off by default; the legacy payment-app rules are replaced by the seeded whole-word rule and listed in the clean-up report) and Q-079 (legacy rows of the dropped provider are migrated as history): FR-RUL-02, FR-RUL-03, FR-MIG-01, FR-MIG-03; D-081, D-082, D-083.
 - 2026-12-16: Owner approved the recommended defaults of 16 product questions (by exception: not Q-033, Q-041, Q-074): D-072..D-080; new FR-IMP-15 (file handling), FR-MGT-07 (accounts), FR-HIS-01/02 (history and restore), NFR-PRIV-02 (data policy), BR-37, BR-38; ACs added to FR-IMP-08, FR-IMP-10, FR-IMP-12, FR-IMP-13, FR-RUL-03/04/05/09/11, FR-APR-01/06, FR-CAT-03, FR-DATE-01/04, FR-CHR-10, FR-MIG-01, NFR-AUD-01; the credit search order is decided (D-074). Q-041 received the owner's examples (structure only, no real data); Q-079 added.
