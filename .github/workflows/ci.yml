@@ -45,6 +45,7 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm run build
+      - run: pnpm run check:test-tags
 
   e2e:
     name: End-to-end (Chrome)

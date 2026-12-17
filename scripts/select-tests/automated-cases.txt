@@ -1,0 +1,2 @@
+# Cases that must have an automated test at this point (one id per line, kept by the builder PRs that add tests).
+# The check fails when a listed case has no test, or a test names a case that is not in the tag index.

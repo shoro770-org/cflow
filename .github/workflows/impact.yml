@@ -1,0 +1,73 @@
+# Test impact comment (ADR 0020 sections 3 and 5): computes the selection for the pull request and keeps one
+# comment up to date with the areas, the golden and FULL decisions, the case counts and the QA checklist.
+name: Test impact
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: impact-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  impact:
+    name: Test impact
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compute the selection
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body.txt"
+          pnpm --silent select-tests --base "origin/$BASE_REF" --pr-body "$RUNNER_TEMP/pr-body.txt" --json > "$RUNNER_TEMP/selection.json"
+          cat "$RUNNER_TEMP/selection.json"
+      - name: Tag-index consistency
+        run: pnpm run check:test-tags
+      - name: Post or update the impact comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          sel="$RUNNER_TEMP/selection.json"
+          {
+            echo "<!-- impact-comment -->"
+            echo "### Test impact"
+            echo
+            echo "- FULL required: **$(jq -r 'if .full then "yes" else "no" end' "$sel")**"
+            echo "- Reasons: $(jq -r '(.reasons | if length == 0 then "none" else (.[0:8] | join("; ")) end)' "$sel")"
+            echo "- Packages: $(jq -r '.packages | if length == 0 then "none" else join(", ") end' "$sel")"
+            echo "- Areas (with dependents): $(jq -r '.areas | if length == 0 then "none" else join(", ") end' "$sel")"
+            echo "- Golden set: **$(jq -r 'if .golden then "yes" else "no" end' "$sel")**"
+            echo "- Selected cases: $(jq -r '.cases | length' "$sel")"
+            echo
+            echo "Checklist (docs/qa/test-impact-selection.md section 7):"
+            echo "- [ ] Selected tests run and green"
+            echo "- [ ] New or changed behavior has cases"
+            echo "- [ ] Expected numbers come from the fixtures"
+            echo "- [ ] Docs updated in the same PR"
+            echo "- [ ] No real data, credential, file name or canary leak"
+            echo "- [ ] FULL run requested before merge (the owner merges)"
+          } > "$RUNNER_TEMP/comment.md"
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | contains("<!-- impact-comment -->"))] | last | .id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          fi
