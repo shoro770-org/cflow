@@ -744,3 +744,12 @@ Critical question: Q-UX-17 (Hebrew sample text in mockups: English placeholders,
 Owner's answer: "Allow Hebrew in the mockups" (chat, 2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: Adds one exempt path to `scripts/english-only.config` (a HARNESS change: a PR carrying it needs a Critical topics section). Mockups use invented data only and glossary terms (`reference/glossary.md`); the Hebrew applies to this folder only and does not exempt other `docs/ux/` files. Interpretation: all four directions, not only the chosen one. Supersedes nothing; amends D-087 by one exempt path.
+
+### D-090: Visual direction A, Calm Paper
+Status: accepted   Date: 2026-12-17
+Area: ux
+Decision: The product's visual direction is A, Calm Paper: warm off-white canvas, deep teal accent, labeled side navigation, comfortable density, light and dark themes as equal twins. Tokens: `ux/visual-direction.md` section 2 (direction A). B, C and D are not pursued.
+Critical question: Q-UX-01 (which visual style: A, B, C or D).
+Owner's answer: "I definitively choose style A, Calm Paper" (chat, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: UX applies A to the remaining screens and writes requirements per this choice. Q-UX-18 (borrowing traits from another direction), Q-UX-19 (navigation shape), Q-UX-20 (density), Q-UX-21 (fonts) and Q-UX-22 stay open; A's defaults are the recommendations on those rows. The mockups of B-D stay in `ux/style-directions/` as reference.

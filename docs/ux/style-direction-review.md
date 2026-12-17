@@ -4,9 +4,9 @@ Status: draft
 Date: 2026-12-17
 Owner: UX designer
 
-The owner picks one visual direction. This file holds the component list, one comparison table and the questions for this round. Nothing here is chosen: requirements and the remaining screens are written after the owner answers. Rules and tokens already agreed stay as they are ([ux-overview.md](ux-overview.md), [visual-direction.md](visual-direction.md)); this round only compares looks.
+The owner picked direction A, Calm Paper (D-090). This file holds the component list, one comparison table and the questions for this round. Nothing here is chosen: requirements and the remaining screens are written after the owner answers. Rules and tokens already agreed stay as they are ([ux-overview.md](ux-overview.md), [visual-direction.md](visual-direction.md)); this round only compares looks.
 
-Waiting for owner: Q-UX-01 (reshaped) plus 5 new questions (Q-UX-17 is answered: D-089). Answer in the `Answer` column of section 4 (free language; `OK` accepts the recommendation; an unmarked row is not approved). The same rows are listed in [open-questions.md](open-questions.md), which points here for the answer, so there is one place to answer. The UX session then handles each answer and deletes the row.
+Waiting for owner: 5 questions (Q-UX-18..Q-UX-22). Decided: direction A, Calm Paper (D-090); Hebrew in mockups (D-089). Answer in the `Answer` column of section 4 (free language; `OK` accepts the recommendation; an unmarked row is not approved). The same rows are listed in [open-questions.md](open-questions.md), which points here for the answer, so there is one place to answer. The UX session then handles each answer and deletes the row.
 
 ## 1. Components and screens to design first (8)
 
@@ -58,7 +58,6 @@ The mockups use Hebrew UI text, right-to-left (owner decision D-089: Hebrew is a
 
 | ID | Question | Recommendation | Answer |
 |----|----------|----------------|--------|
-| Q-UX-01 | Which visual direction: A Calm Paper, B Clear Ledger, C Friendly Pop or D Midnight Focus (section 2)? | None in this round: the owner picks by looking at the mockups. A combination is allowed (see Q-UX-18). | |
 | Q-UX-18 | May the chosen direction borrow up to two traits from another (for example A's look with D's dark theme, or B's density with A's colors)? | Yes: one base direction plus at most two named traits. | |
 | Q-UX-19 | Navigation shape: labeled side bar (A, C), top bar (B) or icon rail (D)? Independent of the look if you want to mix. | Labeled side bar: eight destinations with a live "To classify" badge, and labels help non-technical users. | |
 | Q-UX-20 | Default table density: comfortable (44 px rows) with a dense option, or dense (32 px) with a comfortable option? | Comfortable by default with a dense option (the existing token spec). | |
@@ -66,5 +65,6 @@ The mockups use Hebrew UI text, right-to-left (owner decision D-089: Hebrew is a
 | Q-UX-22 | Is the component set in section 1 (8 items) the right first set? | Yes. | |
 
 ## Changelog
+- 2026-12-17: Owner chose A Calm Paper (D-090); Q-UX-01 removed.
 - 2026-12-17: Owner allowed Hebrew in the mockups (D-089): mockups switched to Hebrew, section 3 rewritten, Q-UX-17 removed.
 - 2026-12-17: First version: component list, four style directions with mockups, comparison table, questions (UX designer; owner request to prepare the visual-direction choice).

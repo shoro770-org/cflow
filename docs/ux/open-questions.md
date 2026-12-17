@@ -4,15 +4,14 @@ Status: draft
 Date: 2026-12-16
 Owner: UX designer
 
-Waiting for owner: 12
+Waiting for owner: 11
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
-| Q-UX-01 | Which visual style: A Calm Paper, B Clear Ledger, C Friendly Pop or the new D Midnight Focus? | None in this round: the owner picks from the mockups (answer in [style-direction-review.md](style-direction-review.md)). | UX screen specs | [Q-UX-01](#q-ux-01) | |
-| Q-UX-18 | May the chosen direction borrow up to two traits from another? | Yes: one base plus at most two named traits. | Q-UX-01 | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
-| Q-UX-19 | Navigation shape: labeled side bar, top bar or icon rail? | Labeled side bar. | UX screen specs | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
+| Q-UX-18 | May the chosen direction (A, D-090) borrow up to two traits from another direction? | Yes: A as the base plus at most two named traits. | UX screen specs | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
+| Q-UX-19 | Navigation shape: labeled side bar, top bar or icon rail? | Labeled side bar (as in A). | UX screen specs | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
 | Q-UX-20 | Default table density: comfortable or dense? | Comfortable with a dense option. | UX screen specs | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
 | Q-UX-21 | Fonts: self-hosted open-licensed family or system fonts only? | Self-host one open-licensed family (architecture confirms packaging). | UX tokens, build | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
 | Q-UX-22 | Is the first set of 8 components and screens right? | Yes. | Style mockups | [review §4](style-direction-review.md#4-questions-for-the-owner) | |
@@ -26,14 +25,6 @@ Waiting for owner: 12
 ## Details
 
 Context for the rows above. Answer in the table, not here.
-
-### Q-UX-01
-Four looks are compared, with mockups, in [style-direction-review.md](style-direction-review.md) (answer there; Q-UX-18..Q-UX-22 belong to the same round). The first three are described in [visual-direction.md](visual-direction.md) and the wireframes use the first; D Midnight Focus is new.
-- **A. Calm Paper**: warm off-white, deep teal, calm and trustworthy.
-- **B. Clear Ledger**: cool grays and blue, dense, like a banking tool.
-- **C. Friendly Pop**: colorful and rounded, playful.
-- **D. Midnight Focus**: dark-first graphite with a lime accent, icon rail, large numerals.
-No recommendation in this round; the owner picks (the earlier draft leaned to A).
 
 ### Q-UX-02
 In "To classify", when you give a transaction a category you have just looked at it. Should that also mark it as approved?
@@ -96,6 +87,7 @@ UX finding P-13 "Flags" wording (FR-MGT-04, owner brief)
 UX question Q-UX-14 is the same question and is folded into this row. Brief lists "flags" in settings; the PRD has one flag (ma'aser). Options: only ma'aser in V1 (the Settings section explains it and links to the rules that use it, as designed), or a list of flags you can manage (more design needed). UX recommendation: only ma'aser in V1; design the list when a second flag is needed.
 
 ## Changelog
+- 2026-12-17: Q-UX-01 answered by the owner (direction A Calm Paper, D-090) and removed.
 - 2026-12-17: Q-UX-17 answered by the owner (Hebrew allowed in mockups, D-089) and removed.
 - 2026-12-17: Visual-direction round: Q-UX-01 reshaped to four directions (new D, no recommendation), Q-UX-17..Q-UX-22 added, answered in style-direction-review.md (style-directions/ mockups).
 - 2026-12-15: Initial draft (UX designer).
