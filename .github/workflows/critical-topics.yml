@@ -26,6 +26,13 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
 
+      # Bootstrap only: until the script exists on the base branch, use the PR's own copy.
+      - name: Use the PR copy while the base has no check script
+        if: ${{ hashFiles('scripts/check-critical-topics.py') == '' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
       - name: Check
         env:
           GH_TOKEN: ${{ github.token }}
