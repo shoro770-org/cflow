@@ -1,7 +1,7 @@
 # Product (PRD) open questions
 
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: product/PRD owner
 
 Waiting for owner: 0
@@ -15,6 +15,7 @@ Waiting for owner: 0
 
 Context for the rows above. Answer in the table, not here.
 
+
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
 - 2026-12-16: Q-034 answered (D-058) and removed; free-language answers allowed.
@@ -26,3 +27,4 @@ Context for the rows above. Answer in the table, not here.
 - 2026-12-17: Q-033 answered (D-085) and removed; no product question is open.
 - 2026-12-17: Q-089 added (meaning of Chrome on mobile, after D-095).
 - 2026-12-17: Q-089 (product: Chrome on mobile) answered by the owner (D-104) and removed. The ID Q-089 was also used earlier by an architecture question (D-101); it is not reused.
+- 2026-12-17: Q-094..Q-097 added with the MVP cut proposal, then answered by the owner (recommended defaults, D-112) and removed. The IDs Q-094 and Q-095 were also used by QA, which renumbered theirs (Q-098, Q-099). The decision was renumbered D-112 after a clash with D-105 on main.

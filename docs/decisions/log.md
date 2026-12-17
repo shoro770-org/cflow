@@ -941,3 +941,12 @@ Critical question: Q-098 (seed with refunds, transfers and unclassified rows) an
 Owner's answer: "Questions 98 and 99: I approve the default answer" (owner chat 2026-12-17, relayed verbatim by the coordinator). Q-098 default: overlay on LV1 (refund every 40th expense row, transfer every 60th, unclassified every 80th) with oracle checksums before M1-02; the "first matching rule wins" order (unclassified, transfer, refund) is QA's reading, because 80 is a multiple of 40.
 Basis: owner, explicit
 Rationale / consequences: `qa/fixtures/README.md` section 8, TC-PERF-005, TC-HOST-005, `qa/acceptance-plan.md`. The architect's M1-02 builds the seed to this specification.
+
+### D-112: MVP is F0, M1 to M4, part of M6 and M7, and a light M9
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: The first version the household uses with real data is F0, M1, M2, M3, M4, the categories (M6-01) and settings (M6-03) tasks of M6, M7 for the providers with a sample, and from M9 only the security review and a household walk-through. M5, M8, the rest of M6 and the rest of M9 follow in V1, M8 first. Details and the per-milestone reasons: [product/mvp.md](../product/mvp.md).
+Critical question: Q-094 to Q-097 (product open questions): cutover month, day-one providers, parallel run, no charts at first.
+Owner's answer: Agrees with option B (the recommended MVP cut) and accepts the recommended defaults of all four questions (interpretation, confirmed in chat): Q-094 fresh start from a cutover month with the opening charity balance entered by hand, categories and rules built in the app; Q-095 day-one providers Max, Isracard and Discount (Poalei Agudat Israel and Cal join when their samples arrive); Q-096 one full month in parallel with the spreadsheet, then owner sign-off; Q-097 no charts, effective dates or cash-flow view at first.
+Basis: owner, approval of 2026-12-17
+Rationale / consequences: Smallest cut that serves the goal (ledger plus charity on real data) and keeps the migration risk (R-004, R-009) off the critical path. If accepted, the architect confirms the task-level slicing (M6-02/04/05 and M9-03..05 behind the gate) in the milestone files. Does not change V1 scope (D-036).
