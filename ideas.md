@@ -9,6 +9,8 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 | # | Idea | Added |
 |---|------|-------|
 | 3 | HOOKS: on every PR, surface the critical items (security, infrastructure changes, communication with third parties) so the owner knows where to focus. If nothing critical is found and the PR is a small technical change, say so explicitly. | 2026-12-16 |
+| 5 | In the context of agent management: define which test cases get written and run, and when (at which stage/trigger), according to what was discussed in the podcast. | 2026-12-17 |
+| 6 | Go through the podcast and write down all the important points from it. | 2026-12-17 |
 
 ## Release and documentation
 
