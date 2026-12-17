@@ -46,7 +46,7 @@ The owner's attention is the scarcest resource in the project.
 
 ## 6. Quality bar for any document
 
-- Header block, changelog for living docs, English only, sensitive-data rule, `scripts/check-docs-sensitive.sh` prints `ok` (all from CONVENTIONS).
+- Header block, changelog for living docs, English only, sensitive-data rule, `scripts/check-docs-sensitive.sh` prints `ok`, `scripts/check-english-only.py` finds no Hebrew you have not cleared with the owner (all from CONVENTIONS; see [english-only.md](english-only.md)).
 - Stable IDs; link to requirements (`FR-...`) and decisions (`D-NNN`) instead of copying their text.
 - Say what is unknown. Do not fill a gap with an invented business rule: file it as a question with a proposed default.
 - Use only invented, obviously fake data.
@@ -66,3 +66,4 @@ The owner's attention is the scarcest resource in the project.
 - 2026-12-16: Section 1 and 3 rewritten for the decentralized questions model (per-role files, no archive, handled by the session that gets the answer, no blanket default).
 - 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.
 - 2026-12-16: Section 7 added: Git in cloud sessions, the cause of the recurring "no remote branch" Stop-hook message and the one-line fix.
+- 2026-12-17: Quality bar: English-only check added (D-087).
