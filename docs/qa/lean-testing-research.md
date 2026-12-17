@@ -230,6 +230,13 @@ Requested by the owner with the Chrome-only ruling (D-094, already applied). The
 
 Not reviewed again because a decision already exists: performance method (D-086), accessibility target (D-086), progressive gating (D-086), the number of end-to-end journeys (D-092).
 
+## 9 Implementation status (2026-12-17)
+
+- Consolidation (D-091) done for all areas: 502 case IDs to 186 (166 plus 20 journeys); every case has one level; every acceptance criterion has a case and none lost firm coverage; P0 is 61 of 186 (33%); the money core is merged into the golden set; TC-NEG is folded into the owning areas.
+- Journeys (D-092): TC-E2E-001 to TC-E2E-020 in `test-cases/journeys.md`, Chrome only (D-094 to D-098).
+- Automation: `tools/check-qa-cases.py` (metrics of section 4.5 and the lean rules); the CI placement is proposed in `test-impact-selection.md` section 9.1 for the Architect.
+- Agents and skills: the procedure is `guidelines/lean-testing.md`, loaded by the skill `lean-testing`; reviews by the agent `test-case-reviewer`; the coordinator prompt template and the QA guide point to it.
+
 ## Sources
 
 - Ouedraogo et al., "Test smells in LLM-generated unit tests", arXiv 2410.10628 (v2, 2025): https://arxiv.org/abs/2410.10628
@@ -243,3 +250,4 @@ Not reviewed again because a decision already exists: performance method (D-086)
 - 2026-12-17: Owner accepted Q-080 to Q-083; recorded as D-089 to D-093.
 - 2026-12-17: D-094 (Chrome only) applied; section 9 over-reach review added with Q-084 to Q-088.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
+- 2026-12-17: Section 9: implementation status.

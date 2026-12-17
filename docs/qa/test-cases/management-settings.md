@@ -17,29 +17,41 @@ Expect: every setting has the value just saved, for both users, after the restar
 
 **TC-SET-001** All user-visible text comes from a translatable source  
 Pri: P1 | Level: I | Req: FR-SET-01#1, NFR-I18N-01 | Data: pseudo-locale  
+Anchor: FR-SET-01#1, NFR-I18N-01.  
+New failure: a user-visible string bypasses the translation catalog.  
 Steps: (1) static scan of the front-end source for literal user-visible strings outside the translation catalog; (2) run the application with a pseudo-locale in which every catalog string is replaced by a marked form (for example "[!!text!!]"); walk every screen.  
 Expect: the scan finds none (allow-list for non-text literals); in the pseudo-locale every visible word is marked; any unmarked visible text (error messages, tooltips, chart labels, validation messages, server messages shown to the user, empty states, date and number formatting words) is a defect.
 
 **TC-SET-002** A second language needs no change to feature logic  
 Pri: P1 | Level: I | Req: FR-SET-01#1 | Data: test-only English catalog  
+Anchor: FR-SET-01#1.  
+New failure: a second language needs feature-code changes.  
 Steps: add an English catalog (translations only) and set language = English.  
 Expect: every screen renders English text with no code change outside the catalog and locale data; layout switches to LTR when direction follows language; every feature test of this suite passes unchanged under the English catalog (smoke subset of 20 representative cases).
 
 **TC-SET-003** Direction follows language and can be set explicitly  
 Pri: P1 | Level: I | Req: FR-SET-02#1 | Data: -  
+Anchor: FR-SET-02#1.  
+New failure: the direction does not follow the language or the explicit setting.  
 Steps: language Hebrew, direction auto; then direction LTR explicitly; then RTL; then language English with direction auto.  
 Expect: Hebrew+auto = RTL; explicit LTR/RTL honored regardless of language; English+auto = LTR; the setting persists (TC-MGT-004) and applies to a new session at login.
 
 **TC-SET-004** Number, date and currency formatting  
 Pri: P1 | Level: U | Req: FR-SET-03#1, NFR-MONEY-01#5 | Data: DS-CORE, DS-CHR-C3, DS-CHR-ROUND  
+Anchor: FR-SET-03#1, NFR-MONEY-01#5.  
+New failure: a number is shown with hidden decimals, a swapped date order or a misplaced minus.  
 Expect: transaction amounts always show exactly two decimals (8,000.00; -35.00; 0.00); derived exact figures show as many decimals as needed, at least 2 and at most 6, no trailing zeros beyond 2 (1,600.00; 275.800704; 20.006; 12.30), never hiding a non-zero fraction; one currency; one date format per locale everywhere (day/month order never swapped between views); negative amounts show a visible minus correctly placed in RTL. Hover and focus values of charts and CSV/full-copy output carry the exact decimal string. [exact date pattern not in the PRD: QR-23]
 
 **TC-SET-005** Mixed-direction descriptions render in readable order  
 Pri: P1 | Level: E | Req: FR-SET-04#1, FR-SET-03#1 | Data: bidi-descriptions.txt; DS-CORE  
+Anchor: FR-SET-04#1, FR-SET-03#1.  
+New failure: a mixed-direction description or a signed number renders in the wrong order.  
 Expect: for each of the 5 descriptions, and for a negative amount (-35.00) and a range (100.00-200.00) in RTL text, the stored text is unchanged and the rendered order matches the reviewed golden image: Hebrew words read right to left, Latin words and digits keep their internal order, numbers such as "24" and "#12" are not reversed, parentheses and hyphens attach to the correct side. The golden images are reviewed once by a Hebrew reader and then frozen. Same result in the table, the detail view, the preview and tooltips; the minus stays attached to the number, the currency symbol is in the documented place, and copying a cell yields the plain number text.
 
 **TC-SET-007** Opening balances never alter totals, categories or the charity base  
 Pri: P1 | Level: I | Req: FR-SET-06#4 | Data: DS-CORE  
+Anchor: FR-SET-06#4.  
+New failure: an opening balance changes a total, a category or the charity base.  
 Steps: record income, expenses, category totals, matrix, charity figures; set non-zero opening balances on all accounts; re-read.  
 Expect: all those figures identical (the opening CHARITY balance is the one exception: it changes only the running balance, TC-CHR-018).
 
@@ -47,22 +59,32 @@ Expect: all those figures identical (the opening CHARITY balance is the one exce
 
 **TC-I18N-001** Hebrew RTL baseline screenshots  
 Pri: P2 | Level: E | Req: FR-SET-02#1, NFR-I18N-01 | Data: DS-CORE  
+Anchor: FR-SET-02#1, NFR-I18N-01.  
+New failure: a key screen drifts from its approved RTL baseline.  
 Expect: each key screen (login, dashboard, ledger, work queue, rules, import preview, import history, undo dialog, charity, cash-flow, settings, management) matches its approved RTL baseline within the agreed tolerance at 1280x800 and 1920x1080; reviewed by a person at first approval.
 
 **TC-I18N-003** Charts under RTL and LTR  
 Pri: P2 | Level: E | Req: FR-SET-02#1, FR-DASH-09#3 | Data: DS-CORE  
+Anchor: FR-SET-02#1, FR-DASH-09#3.  
+New failure: chart axes, legends or numbers are mirrored wrongly.  
 Expect: value axis side, time order of months, legend position and tooltip alignment follow the documented convention for each direction (the design states whether the month axis reads right-to-left in RTL); numbers and labels are not reversed; the text equivalent (table) mirrors with the page.
 
 **TC-I18N-005** Keyboard and focus order in RTL  
 Pri: P2 | Level: E | Req: FR-SET-02#1 | Data: -  
+Anchor: FR-SET-02#1.  
+New failure: keyboard order does not follow the reading order.  
 Expect: Tab order follows the visual reading order in both directions; arrow-key navigation inside menus, tabs and date pickers moves in the visually expected direction; focus is always visible.
 
 **TC-I18N-006** Date inputs and pickers  
 Pri: P2 | Level: E | Req: FR-SET-03#1, FR-DATE-01 | Data: -  
+Anchor: FR-SET-03#1, FR-DATE-01.  
+New failure: a date input stores another day in RTL or LTR, or accepts an impossible date.  
 Expect: the date picker and the typed date accept the locale format, reject impossible dates (31/02/2026) with a message, and send the stored ISO date; week/month names are localized; the same input gives the same stored date in RTL and LTR.
 
 **TC-SET-009** Opening charity balance entry: non-negative amount plus an explicit direction  
 Pri: P1 | Level: I | Req: FR-SET-06#5, FR-CHR-10#5 | Data: DS-CHR-CARRY  
+Anchor: FR-SET-06#5, FR-CHR-10#5.  
+New failure: the opening charity balance direction is lost or a negative is accepted.  
 Steps: enter 250.00 with "still owed"; enter 250.00 with "overpaid"; try -250.00.  
 Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-018); "overpaid" lowers every running balance by 250.00 (carried in to 2026 = 350.00, closing 350.00); a negative number is refused; the sign convention of FR-CHR-10 (positive = still owed) is shown on the screen.
 
@@ -70,6 +92,8 @@ Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-018); "ov
 
 **TC-MGT-009** An account is created from the first import that carries a new identifier, after the user confirms the mapping  
 Pri: P1 | Level: I | Req: FR-MGT-07#1, FR-MGT-07#2, FR-SET-06#3, FR-XC-01#1, NFR-AUD-01#4, D-079 | Data: imp-cal-a (card CARD-A, unknown), imp-isracard-real (last four 0001, unknown), then imp-cal-b  
+Anchor: FR-MGT-07#1, FR-MGT-07#2.  
+New failure: an account is created without the user's confirmed mapping, or accounts merge.  
 Steps: upload imp-cal-a; read the preview; cancel in one run; in another confirm the mapping with the nickname "Cal main"; open the accounts list; import imp-cal-a's overlap file with the same identifier; import imp-cal-b with a different identifier.  
 Expect: (a) the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route. (b) Renaming "Cal main" to "Cal family" shows on every screen that shows the account and old transactions keep the same account; setting it inactive and active again works; each change is audited with previous and new value; no merge control or endpoint exists in V1 and a merge request is refused. (c) The accounts table shows provider, nickname and opening balance (default 0.00) for every account seen in imports; its columns are in the registry test (TC-XC-001).
 

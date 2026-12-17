@@ -122,7 +122,7 @@ Data rules (details in `test-data.md` section 1): synthetic only in the reposito
 
 ## 10 Regression approach
 
-- Tiers: fast regression (all P0/P1 cases, parallel, every merge), nightly full when main changed (D-097), milestone full; the "money core" set (acceptance-plan.md section 4) is never excluded.
+- Tiers: fast regression (all P0/P1 cases, parallel, every merge), nightly full when main changed (D-097), milestone full; the golden set (test-impact-selection.md section 5; it absorbed the former money core, D-091) is never excluded.
 - Oracle and property tests (random rows, random rule edits, random approvals) run with a recorded seed; failures print the seed so the exact scenario can be replayed and then pinned as a normal case.
 - Golden data: the fixed-ID file, the fixtures' expected outcomes and the approved RTL screenshots are frozen; changing one requires a recorded reason (ADR for IDs, QA review for the others).
 - Mutation check once per milestone (acceptance-plan.md section 4).
@@ -148,3 +148,4 @@ Testing with synthetic data cannot prove behavior on the real providers' files u
 - 2026-12-17: Lean testing (D-089 to D-093): one level per case, P0 redefined, end-to-end journeys, engines per run; bloat metrics in `lean-testing-research.md` section 4.5 reported at milestone close.
 - 2026-12-16: No staging copy (D-060, ADR 0014): environments are Local, CI (with the production-like job) and Production.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
+- 2026-12-17: Regression: the golden set replaces the money core (D-091).

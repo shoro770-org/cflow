@@ -128,8 +128,16 @@ Deviations from accepted docs: none | list
 
 Module table (4.2); how tags map to the test runner; whether CI can compute the changed-path list for a branch; where the generated tag index is checked for staleness (a PR that adds a case without regenerating it fails).
 
+### 9.1 Proposal: the lean check in CI and in the impact comment (QA; mechanics are the Architect's)
+
+- **Script**: `docs/qa/tools/check-qa-cases.py` (standard library). It prints a Markdown metrics table (case IDs, case IDs per cited AC, P0 share, multi-level cases, journeys, cases per area against the soft caps) and the errors and warnings of the lean rules ([../guidelines/lean-testing.md](../guidelines/lean-testing.md)). `--base <ref>` treats cases missing on the base as new; `--strict` exits 1 on an error; `--report <file>` writes the table.
+- **Proposed CI step** (Architect to place it, ADR 0020): on every pull request that touches `docs/qa/**` or test files, run `python3 -I docs/qa/tools/check-qa-cases.py --base <base sha> --report qa-metrics.md`, read the script from the base branch as the critical-topics check does, and append `qa-metrics.md` to the existing impact comment as the budget line of lean-testing-research.md section 4.3. Warn only at first (exit 0); after one milestone with no false errors, run it with `--strict` as a required check.
+- **Staleness**: the same job regenerates the indexes and fails when `traceability.md` or `tag-index.md` differ from the committed ones (point 4 above).
+- **Thresholds** (QA): soft caps and targets live in the script header and in lean-testing-research.md sections 3.2 and 4.5; changing them is a HARNESS change.
+
 ## Changelog
 
+- 2026-12-17: Section 9.1: proposal for the lean check in CI and the impact comment; golden set extended and smoke set updated with the consolidated IDs.
 - 2026-12-16: Initial draft (QA lead) after the owner's request.
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Journeys and engines per run (D-092, D-093); golden set to absorb the money core (D-091).

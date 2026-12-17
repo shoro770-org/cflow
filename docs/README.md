@@ -29,7 +29,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `reference/hebrew-allowlist.txt` | Hebrew words allowed in English-only files (owner decides additions) | accepted | 2026-12-17 |
 | `ux/` | UX overview, information architecture, screen specs, wireframes, visual direction | draft | 2026-12-16 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability | draft | 2026-12-16 |
-| `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, QA, UX, owner-communication drafts) | accepted | 2026-12-17 |
+| `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, QA, UX, owner-communication, lean-testing drafts) | accepted | 2026-12-17 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
 | `coordination/status.md` | Coordinator's live task/session status (edited only by the coordinator), for resuming in new sessions | accepted | 2026-12-17 |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |

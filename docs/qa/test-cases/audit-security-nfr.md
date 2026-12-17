@@ -47,77 +47,111 @@ Expect:
 
 **TC-PRIV-001** Unauthenticated requests return no data  
 Pri: P0 | Level: I | Req: NFR-PRIV-01#1, NFR-AUTH-01#3, D-051 | Data: DS-CORE, route inventory  
+Anchor: NFR-PRIV-01#1, NFR-AUTH-01#3.  
+New failure: a route returns data without a valid session.  
 Steps: with no session, request every page URL and every data endpoint listed in the route inventory (generated from the application's own registry plus a crawl); with an expired session; with a tampered session token.  
 Expect: no transaction, category, rule, setting, amount or description is returned in any response body, header or error text; pages redirect to login; endpoints answer 401/403 without data; static assets contain no data; the schema and logs hold no password or password-hash field for the V1 sign-in path (the specified fallback is not built, D-051).
 
 **TC-PRIV-002** Only the two household users can see data  
 Pri: P1 | Level: I | Req: NFR-PRIV-01#1 | Data: -  
+Anchor: NFR-PRIV-01#1.  
+New failure: a third person can reach the data.  
 Expect: there is no sign-up, no public sharing, no guest access; a third account can exist only by an owner-controlled process; a deactivated user loses access at once (existing session rejected).
 
 **TC-PRIV-003** No financial data to third parties  
 Pri: P0 | Level: I | Req: NFR-PRIV-01, NFR-AI-01#3 | Data: full end-to-end run  
+Anchor: NFR-PRIV-01, NFR-AI-01#3.  
+New failure: data leaves to a third-party host.  
 Steps: during a complete scenario (login, import, classify, dashboard, charity, undo, backup) record all outbound network connections of the server and the browser (page requests to other origins).  
 Expect: only the application's own origin and the declared infrastructure hosts appear (an allow-list in the architecture overview); the page loads no third-party scripts, fonts, analytics or error-reporting beacons carrying data; no request body to any other host contains transaction data.
 
 **TC-SEC-001** No shared static secret  
 Pri: P1 | Level: I | Req: NFR-SEC-01#1 | Data: repository, built client bundle, container image  
+Anchor: NFR-SEC-01#1.  
+New failure: a shared static secret exists in source, history, bundle or image.  
 Steps: run a secret scanner over the repository history, the built client bundle and the deployable image; review the access-control design.  
 Expect: no hardcoded token, shared password, API key or key material in source, history, bundle or image; access is by per-user credentials; no endpoint accepts a fixed shared token.
 
 **TC-SEC-002** Credentials are rotatable  
 Pri: P1 | Level: I | Req: NFR-SEC-01#1 | Data: two users  
+Anchor: NFR-SEC-01#1.  
+New failure: a credential cannot be rotated without a code change.  
 Steps: change `owner`'s password; reset `spouse`'s credentials; rotate a system secret (documented procedure).  
 Expect: after a change the old password fails and existing sessions of that user end (documented); rotation of a system secret needs no code change or rebuild beyond configuration; the application starts and works after rotation.
 
 **TC-SEC-003** No credential reachable by AI, in repo, logs, prompts, docs  
 Pri: P1 | Level: I | Req: NFR-SEC-02#1 | Data: repository, docs, logs, CI configuration, session tooling  
+Anchor: NFR-SEC-02#1.  
+New failure: a credential is readable by a session, a log or a document.  
 Expect: scans of the repository, docs, logs of a full test run, CI configuration and the files readable by builder sessions find no bank/card credentials and no system credentials; V1 stores no bank credentials at all (search the schema and settings for any credential-like field: none); a review note is recorded (checked item of the M9 security review).
 
 **TC-SEC-005** Formula and markup content is inert  
 Pri: P1 | Level: I | Req: NFR-SEC-03#1, FR-RUL-05#4, FR-RUL-11 | Data: file whose description is `=HYPERLINK("x","y")`, `=1+1`, `<script>x</script>`, `<img src=x onerror=x>`, `'); DROP TABLE x;--`  
+Anchor: NFR-SEC-03#1, FR-RUL-05#4.  
+New failure: a formula or markup in data is executed.  
 Expect: the text is stored and displayed literally in every view (escaped); notes of 10,000 characters and reasons with markup are stored literally within the documented length (or refused with a message) and never executed; no script runs; no formula is evaluated in the application; in any later file output (data copy) a leading `=`, `+`, `-` or `@` is neutralized or documented; filters and search with the same strings behave as plain text and return correct results.
 
 **TC-SEC-006** Login throttling, session expiry, logout [engineering check beyond NFR-AUTH-01#4-6, which TC-AUTH-004 to TC-AUTH-006 test against the D-069 values; D-067]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01, NFR-SEC-01 | Data: -  
+Anchor: NFR-PRIV-01, NFR-SEC-01.  
+New failure: sign-in is not throttled or sign-out does not end the session.  
 Expect: repeated failed logins are throttled or locked per the documented policy without revealing whether the user exists; idle sessions expire after the documented time; logout invalidates the session server-side (the old session token no longer works); session cookies are not readable by scripts and are sent only over secure connections. [policy not in the PRD: QR-14]
 
 **TC-SEC-007** Transport and headers [engineering check beyond NFR-AUTH-01#6, which TC-AUTH-006 tests; D-067]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: production-like CI job (production image, throwaway database); production checked read-only by the owner  
+Anchor: NFR-PRIV-01.  
+New failure: transport security headers are missing.  
 Expect: plain HTTP redirects to HTTPS or is refused; HSTS and the standard security headers present; no mixed content; TLS configuration passes a standard scan at the documented grade. [QR-14]
 
 **TC-SEC-008** Cross-site request protection [NOT AN ACCEPTANCE CRITERION IN V1: D-067; ADR 0022 parameters of D-069 are design guidance, run as engineering checks]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: -  
+Anchor: NFR-PRIV-01.  
+New failure: a state-changing request is accepted from a foreign origin.  
 Expect: a state-changing request without the anti-forgery proof (or from a foreign origin) is rejected; GET requests never change data.
 
 **TC-SEC-009** Errors do not leak data  
 Pri: P1 | Level: I | Req: FR-IMP-11#3, NFR-PRIV-01 | Data: forced failures (parse failure, database unavailable, invalid input)  
+Anchor: FR-IMP-11#3, NFR-PRIV-01.  
+New failure: an error message leaks data or internals.  
 Expect: error pages and bodies contain a generic message and a correlation id, never a stack trace, SQL, file name, description, amount or path.
 
 **TC-SEC-010** No sensitive data in logs  
 Pri: P0 | Level: I | Req: FR-IMP-11#3, FR-IMP-10#7 | Data: full end-to-end run with canaries  
+Anchor: FR-IMP-11#3, FR-IMP-10#7.  
+New failure: a log line carries a description, amount, file name or token.  
 Expect: scanning all log output: no description, note, amount, file name, account/card label with a canary, no credential, no session token; only ids, counts, row numbers and reason codes.
 
 ## Extensibility and AI-readiness (TC-EXT, TC-AI)
 
 **TC-EXT-001** Every user action is a distinct, registered action and its rules are enforced by the server  
 Pri: P0 | Level: I | Req: NFR-EXT-01#1, FR-APR-01#3, FR-APR-03#3, FR-CAT-03#1, FR-DATE-01#2, FR-IMP-08#6, FR-IMP-08#7, FR-IMP-08#9, FR-IMP-08#10, FR-IMP-08#11, FR-IMP-13#2, FR-SET-06#1, D-054, D-080 | Data: application action registry  
+Anchor: NFR-EXT-01#1, FR-APR-01#3.  
+New failure: an action is unregistered, or a rule is enforced only in the screen.  
 Expect: the registry lists each mutating action (import commit, undo import, classify, approve, unapprove, change rules, change categories, change templates, change settings, set effective date, set opening balance, user management, clear manual mark, re-apply, bulk operations) with a stable name; every mutating route/command is registered (a route not in the registry fails the build/test); no two different actions share one name. Every validation and protection lives in the server: for each action, a direct request that breaks its rule is refused with a clear error, no data change and no audit entry: approve an unclassified row; change an approved row's category without the explicit option; delete a reserved category; change an original date, amount, description, direction or ID; confirm an undo without the confirmation; set a negative amount; save a rule with an empty keyword; create a sub category without a parent; an account opening balance of 100,000,000.00 or -100,000,000.00 or with three decimals (99,999,999.99 and a negative -500.00, an overdraft, are accepted); an opening charity balance that is negative or above 99,999,999.99 (its direction is chosen separately, TC-SET-009); an extra percentage of -1 or 10.555 (0, 10, 10.5 and 10.55 accepted).
 
 **TC-EXT-002** A permission check can be attached to each action without changing the feature  
 Pri: P1 | Level: I | Req: NFR-EXT-01#1 | Data: test-only deny hook  
+Anchor: NFR-EXT-01#1.  
+New failure: a permission cannot be attached to an action without changing the feature.  
 Steps: for each action in the registry, enable a test hook that denies that action for a test user; perform the action as that user.  
 Expect: the action is refused with a clear "not permitted" outcome and no data change; other actions keep working; removing the hook restores the action; no feature code changed to support this.
 
 **TC-AI-001** Data is stored in consistent, typed fields  
 Pri: P2 | Level: I | Req: NFR-AI-01#1 | Data: schema  
+Anchor: NFR-AI-01#1.  
+New failure: two facts share one free-text field, so data cannot be read reliably later.  
 Expect: category, flag, original and effective dates, amount and type each live in their own typed field (flag boolean, dates as dates, amount numeric with fixed scale, type from a fixed set); no field encodes two facts as free text (for example "refund" inside the description, a date inside notes); the refund indicator is a field, not text.
 
 **TC-AI-002** History and provenance are retained  
 Pri: P2 | Level: I | Req: NFR-AI-01#2 | Data: DS-CORE  
+Anchor: NFR-AI-01#2.  
+New failure: provenance or history is lost after a later change.  
 Expect: each transaction records its classification provenance (rule, default, manual, migrated), approval state, and its audit history remains after later changes; provenance values come from a fixed set.
 
 **TC-AI-003** No AI function and no data sent to an AI provider  
 Pri: P1 | Level: I | Req: NFR-AI-01#3, NFR-SEC-02 | Data: full end-to-end run  
+Anchor: NFR-AI-01#3, NFR-SEC-02.  
+New failure: a screen, job or dependency sends data to an AI service.  
 Expect: no screen, endpoint or job calls an AI service; the outbound-connection recording of TC-PRIV-003 shows no AI-provider host; the dependency list contains no AI client library; the work queue shows no suggestion (TC-IMP-025).
 
 ## Performance, backup, platform (TC-PERF, TC-BAK, TC-PLAT)
@@ -126,46 +160,66 @@ Reference definition (D-086): reference ledger of 5,000 rows and file of 2,000 r
 
 **TC-PERF-001** Dashboard for a year of data under 3 seconds  
 Pri: P1 | Level: E | Req: NFR-PERF-01#1 | Data: DS-LV1 N=5,000 (and a 10,000-row variant)  
+Anchor: NFR-PERF-01#1.  
+New failure: the dashboard exceeds 3 seconds on a year of data.  
 Steps: open the dashboard for the whole year; change period to a month; change a filter; switch grouping; open the matrix and charts.  
 Expect: the first render of the year view completes in under 3 seconds (p95 of 10 runs) with all totals correct against the oracle; each interaction answers within the same bound; the 10,000-row variant is within the bound or reported as a risk before M9.
 
 **TC-PERF-002** Import of a 2,000-row file under 30 seconds  
 Pri: P1 | Level: E | Req: NFR-PERF-01#1 | Data: DS-LV1 N=2,000 as a Cal-style file  
+Anchor: NFR-PERF-01#1.  
+New failure: a 2,000-row import exceeds 30 seconds.  
 Steps: upload, wait for the preview, confirm, wait for completion.  
 Expect: upload to preview and confirm to completion each finish so that the total is under 30 seconds (p95); counts: 2,000 rows read, all new on an empty store, 0 unparseable; re-import of the same file reports 2,000 duplicates in under 30 seconds as well. Totals equal the oracle (expense 488,872.33; income 97,191.20 for the first 2,000 rows).
 
 **TC-PERF-003** Stress: 20,000 rows  
 Pri: P3 | Level: E | Req: NFR-PERF-01 | Data: DS-LV1 N=20,000  
+Anchor: NFR-PERF-01.  
+New failure: a 20,000-row ledger times out or totals go wrong.  
 Expect: informational: dashboard and filter response times recorded; no timeout, no incorrect totals (expense 4,885,330.72; income 986,412.60); result noted as headroom.
 
 **TC-PERF-004** Charity computation on a large ledger  
 Pri: P2 | Level: I | Req: NFR-PERF-01 | Data: DS-LV1 N=5,000, 5 years of data  
+Anchor: NFR-PERF-01.  
+New failure: the charity view slows past the dashboard bound on a large ledger.  
 Expect: the charity view (month and year, with the running balance) renders within the dashboard bound; values equal the oracle.
 
 **TC-BAK-001** Automatic backup at least daily [no RPO/RTO is tested: D-068]  
 Pri: P1 | Level: I | Req: NFR-BAK-01, NFR-BAK-01#4 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
+Anchor: NFR-BAK-01, NFR-BAK-01#4.  
+New failure: a day passes without an off-site copy and nobody is told.  
 Expect: over a 3-day observation window an encrypted off-site copy exists for each day (free independent storage, D-052), with a verifiable timestamp; a missed backup raises an alert/notification to the owner; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
 
 **TC-BAK-002** Restore recovers ledger, rules, categories, settings  
 Pri: P1 | Level: I | Req: NFR-BAK-01#1 | Data: DS-CORE plus rules, a category change, settings (extra 5, language, opening balances), import history including one undone batch, audit entries  
+Anchor: NFR-BAK-01#1.  
+New failure: a restore loses rules, settings, history or audit.  
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
 Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
 
 **TC-PLAT-001** Every V1 function works in the supported browsers with nothing installed  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
+Anchor: NFR-PLAT-01#1, NFR-PLAT-01#2.  
+New failure: a function needs an installation or fails in Chrome.  
 Expect: the full end-to-end suite passes on Chrome (current major) at the desktop and the mobile viewport (D-094, D-095; at the mobile viewport only the read-only journeys, D-096); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
 
 **TC-PLAT-002** The supported browser list is documented and used by the acceptance run  
 Pri: P1 | Level: M | Req: NFR-PLAT-01#2 | Data: architecture overview  
+Anchor: NFR-PLAT-01#2.  
+New failure: the acceptance run uses browsers other than the documented list.  
 Expect: the overview lists browsers and minimum versions; the V1 acceptance report states the browser versions actually used and they match the list.
 
 **TC-PLAT-003** Desktop-sized windows and the phone viewport  
 Pri: P2 | Level: E | Req: NFR-USE-01#1, NFR-USE-01#2, D-096, D-098 | Data: DS-CORE  
+Anchor: NFR-USE-01#1, NFR-USE-01#2.  
+New failure: a screen breaks at 1024x768, 1920x1080 or (read-only screens) the phone viewport.  
 Steps: open the key screens of the end-to-end journeys at 1024x768 and 1920x1080 (D-098); at the mobile viewport, sign-in, dashboard and charity widget only (D-096).  
 Expect: every screen is usable (no clipped controls, no horizontal scrolling of the page body except inside wide tables, dialogs fit, primary actions reachable) at each size; editing screens at mobile size are out of scope (D-096).
 
 **TC-PLAT-004** Accessibility basics  
 Pri: P2 | Level: E | Req: FR-DASH-09#3, NFR-USE-01 [QR-28] | Data: DS-CORE  
+Anchor: FR-DASH-09#3, NFR-USE-01.  
+New failure: an accessibility violation or a status shown by color alone.  
 Expect: automated accessibility scan on dashboard, ledger, import, undo and charity shows no serious violations; every interactive control is reachable and operable by keyboard; text contrast meets WCAG 2.1 AA (D-086); status is never conveyed by color alone (approval, refund, effective-date markers, over/under-paid).
 
 ## Exact money (TC-MONEY), backup details, hosting gates, sign-in (round 2: D-044, D-050 to D-053, D-060)
@@ -185,64 +239,92 @@ Expect: "1,234.50" -> 1234.50; "12.350" -> 12.35; "420.5" -> 420.50; the stored 
 
 **TC-BAK-005** The daily off-site copy is encrypted before it leaves, the key is only the owner's  
 Pri: P1 | Level: I | Req: NFR-BAK-01#2, D-052 | Data: canary data (DS-CORE with canary descriptions); the backup job in the production-like CI job  
+Anchor: NFR-BAK-01#2, D-052.  
+New failure: the off-site copy is readable without the owner's key.  
 Expect: the produced off-site artifact contains no readable canary (not even file-name or description canaries); it can be decrypted only with the owner's key; no decryption key exists on the host, in the repository, in logs or in the CI configuration (scan); the restore drill in the production-like CI job uses a throwaway key and succeeds.
 
 **TC-BAK-006** The app shows the age of the last full-copy download and a banner when the daily copy fails  
 Pri: P1 | Level: I | Req: NFR-BAK-01#3, D-052 | Data: simulated failure of the backup job; controllable clock  
+Anchor: NFR-BAK-01#3, D-052.  
+New failure: a failed backup or an old full copy goes unnoticed.  
 Expect: the settings or status page shows "last full copy downloaded N days ago" (or "never"); after a simulated failed daily backup a visible banner appears for both users and disappears after the next successful run; the banner contains no data and no file or account names.
 
 **TC-HOST-001** Gate: a restore drill has passed before the first real file  
 Pri: P1 | Level: I | Req: NFR-HOST-01#1, NFR-BAK-01#4, D-050 | Data: gate record  
+Anchor: NFR-HOST-01#1, NFR-BAK-01#4.  
+New failure: a real file is imported before a restore drill passed.  
 Expect: a recorded restore drill (backup restored into a throwaway database, ledger, rules, categories, settings and history verified: TC-BAK-002) exists with date and result before the first real import; the record holds pass/fail and counts only.
 
 **TC-HOST-002** Gate: provider terms re-read and the date recorded  
 Pri: P1 | Level: M | Req: NFR-HOST-01#2 | Data: gate record  
+Anchor: NFR-HOST-01#2.  
+New failure: a real file is imported before the provider terms were re-read.  
 Expect: the record states, for each hosting and backup provider, that the current free-tier terms, privacy policy and data-processing terms were re-read, with the date.
 
 **TC-HOST-003** No real file is imported while a gate is not recorded as passed  
 Pri: P1 | Level: I | Req: NFR-HOST-01#3 | Data: production-like CI job with the gate flags unset/set  
+Anchor: NFR-HOST-01#3.  
+New failure: the real-data import ignores an unrecorded gate.  
 Expect: with either gate unrecorded the production import (real-data mode) is refused with a clear message and writes nothing; with both recorded it is allowed; the synthetic seed import in CI is unaffected. [mechanism for the gate flag: Architect]
 
 **TC-HOST-004** No staging copy and no custom domain in V1  
 Pri: P2 | Level: M | Req: NFR-HOST-01#4, D-060, D-061 | Data: architecture overview and deployment settings  
+Anchor: NFR-HOST-01#4, D-060.  
+New failure: a staging copy or custom domain appears against D-060 and D-061.  
 Expect: the documented environments are Local, CI and Production only; the application is served from the host-provided address; no staging service is configured; the document set says so consistently.
 
 **TC-AUTH-001** A Google account that is not on the allow-list gets no data  
 Pri: P0 | Level: I | Req: NFR-AUTH-01#1, NFR-PRIV-01#1 | Data: simulated identity provider (no real Google credentials in tests)  
+Anchor: NFR-AUTH-01#1, NFR-PRIV-01#1.  
+New failure: an identity outside the allow-list gets a session or data.  
 Expect: a sign-in by an identity not on the allow-list ends on a "not authorized" page; no session is created; no transaction, category, rule or setting is returned to it by any page or endpoint; the attempt is logged without the e-mail or any financial data.
 
 **TC-AUTH-002** Adding or removing an allow-listed account is audited  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#2, NFR-AUD-01#2, NFR-AUD-01#4 | Data: two allow-listed identities  
+Anchor: NFR-AUTH-01#2, NFR-AUD-01#2.  
+New failure: an allow-list change is unaudited, or a removed user keeps access.  
 Expect: adding and removing an identity each create an audit entry (who, when, action; the identity value stored as the account reference without being logged); a removed user loses access at once (existing session rejected); the allow-list change itself needs a signed-in allow-listed user.
 
 ## Round 4: privacy, hosting, sign-in (D-072, D-064, D-069)
 
 **TC-PRIV-004** No real data in the repository, the documents or a builder session's input  
 Pri: P1 | Level: I | Req: NFR-PRIV-02#1, D-072 | Data: the repository at the PR head; a planted invented canary (a Luhn-valid 16-digit number, a 9-digit identifier and a file named like a real export) in a scratch copy  
+Anchor: NFR-PRIV-02#1, D-072.  
+New failure: real data reaches the repository or a session.  
 Steps: run `scripts/check-docs-sensitive.sh` on the repository and on the scratch copy; list files with spreadsheet or archive extensions and compare them with the fixture recipes (fixtures/README section 9); review the PR file list for file types that are never fixtures.  
 Expect: the script prints `ok` on the repository and fails on the scratch copy naming the canary files; no spreadsheet, archive or export file is committed except generated-by-recipe test files created at test time; fixtures and documents hold invented values only; this check runs in CI on every PR.
 
 **TC-PRIV-005** The real history is loaded only by the owner, in the application  
 Pri: P1 | Level: I | Req: NFR-PRIV-02#2, FR-MIG-01#7, NFR-HOST-01#3, D-072, D-080 | Data: route and script inventory; production-like CI job  
+Anchor: NFR-PRIV-02#2, FR-MIG-01#7.  
+New failure: real history is loaded outside the in-app owner upload.  
 Expect: the only way to load the real 2026 history is the in-app migration upload (TC-MIG-033), which needs a signed-in allow-listed user and is refused while a hosting gate is unrecorded (TC-HOST-003); no seed script, command or endpoint reads real files; the CI seed uses invented data only; the acceptance plan assigns the real run to the owner (TC-MIG-017) and records pass/fail and counts only.
 
 **TC-HOST-005** A new version reaches production only when the owner presses the deploy button  
 Pri: P1 | Level: M | Req: NFR-HOST-01#5, NFR-HOST-01#4, D-064 | Data: hosting settings, the production version indicator, the release checklist  
+Anchor: NFR-HOST-01#5, NFR-HOST-01#4.  
+New failure: a merge reaches production without the owner's button press.  
 Steps: merge a trivial change to the main branch; wait; read the version running in production; press the deploy button; read the version again; perform the short acceptance checklist.  
 Expect: automatic deploy is off in the hosting settings; production keeps its old version after the merge; after the button press production shows the new version; the checklist exists, is short, and its outcome (pass or fail) is recorded for each release; there is no staging copy (TC-HOST-004), so the checklist is the release safeguard.
 
 **TC-AUTH-004** A user stays signed in 8 hours without use and at most 30 days in a row  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#4, D-069 | Data: simulated identity provider; controllable clock  
+Anchor: NFR-AUTH-01#4, D-069.  
+New failure: a session outlives the idle or absolute limit, or survives sign-out.  
 Steps: sign in; request a page at 7 h 59 min of inactivity, then again after another 7 h 59 min; in another session stay inactive for 8 h 01 min; in a third keep using the app every hour for 30 days and 1 minute; sign out in a fourth and replay its cookie.  
 Expect: activity within 8 hours keeps the session alive (the idle window restarts); 8 h 01 min of inactivity ends it and the next request goes to sign-in; continuous use ends the session at 30 days from sign-in, however active; logout revokes the session on the server so a replayed cookie gets no data; the session cookie is not readable by scripts and travels only over HTTPS.
 
 **TC-AUTH-005** Sensitive actions ask Google to confirm again when the last sign-in is older than 15 minutes (a large category change is more than 50 affected transactions, D-088)  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#5, D-069 | Data: simulated identity provider with a max-age check; controllable clock; DS-CORE; a ledger with more than 50 transactions in one category  
+Anchor: NFR-AUTH-01#5, D-069.  
+New failure: a sensitive action runs without a recent re-confirmation.  
 Steps: at 14 minutes after sign-in and again at 16 minutes try each of: undo an import, add or remove an allow-listed user, download a full copy, change the extra percentage, cancel or re-parent a category that affects more than 50 transactions, and (as a control) edit a note and cancel a category that affects 50 or fewer transactions.  
 Expect: at 14 minutes each sensitive action runs without a prompt; at 16 minutes each is held and the user is sent to confirm with Google; the action runs only after a successful confirmation and not at all after a failed or abandoned one (ledger and settings unchanged, nothing audited as done); the ordinary edit and the small category change (50 or fewer affected transactions) never ask; direct requests are held the same way.
 
 **TC-AUTH-006** The application is reachable over HTTPS only, with HSTS, and repeated failed sign-ins are slowed down  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#6, D-069 | Data: production-like CI job (production image); simulated identity provider  
+Anchor: NFR-AUTH-01#6, D-069.  
+New failure: plain HTTP is served, or sign-in is not throttled.  
 Steps: request the plain-HTTP address; read the response headers of a page; start the sign-in 11 times from one address within 10 minutes; make 6 sign-in attempts by an identity not on the allow-list within an hour; sign in as an allow-listed user from another address.  
 Expect: plain HTTP is redirected to HTTPS or refused; HSTS is sent with a one-year lifetime; the 11th sign-in start is answered with a clear message and a retry time (limits of ADR 0022: 10 per 10 minutes per address; 5 per hour for a non-allow-listed identity, then a 15-minute block); the attempts are logged by reason only, without the e-mail address; an allow-listed user from another address is unaffected; the throttle counters are not a way to learn which accounts exist.
 
