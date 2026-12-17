@@ -25,7 +25,7 @@ Platform fact (GitHub docs, read 2026-12-16): protected branches, required statu
 There is no staging. Free Neon projects are used only for restore drills (throwaway, deleted afterwards).
 
 ### How risky changes are tested without staging
-1. **Production-like CI job** on every PR that touches the app: builds the exact production Docker image, starts it against a throwaway PostgreSQL of the same major version, applies migrations starting from the PREVIOUS release's schema filled with the synthetic seed (migration rehearsal), runs the smoke and selected end-to-end tests (full set before merge, ADR 0020), the performance check (NFR-PERF-01, reference ledger and file; this replaces "measured in staging" of Q-049) and the log-residue scan.
+1. **Production-like CI job** (D-097: on pull requests that touch schema, migrations, the query layer, import, the Dockerfile or dependencies, and always in the FULL run before merge): builds the exact production Docker image, starts it against a throwaway PostgreSQL of the same major version, applies migrations starting from the PREVIOUS release's schema filled with the synthetic seed (migration rehearsal), runs the smoke and selected end-to-end tests (full set before merge, ADR 0020), the performance check (NFR-PERF-01, reference ledger and file; this replaces "measured in staging" of Q-049) and the log-residue scan.
 2. **Owner preview without a running copy**: the PR carries the bot comment (ADR 0020) and screenshots/videos produced by the end-to-end run on synthetic data, so the owner sees new screens before merging.
 3. **Data-rewriting or money-affecting releases** (migrations that rewrite or drop data, import, migration, charity arithmetic) additionally need: a dry-run mode of the migration that prints counts, a backup taken immediately before release (ADR 0008) and the control-total check below.
 4. **Control-total check**: the release step computes control totals of production (row counts and exact sums per category, from the same domain functions) before the migration and again after the new version starts, and logs only the counts and a hash of the totals (never amounts or text). A mismatch that the release did not declare as expected shows a banner and tells the owner to roll back.
@@ -33,7 +33,7 @@ There is no staging. Free Neon projects are used only for restore drills (throwa
 
 ### Release flow
 1. Builder pushes a branch; CI runs lint, type-check, unit, integration, build, production-like job, smoke and selected tests, secret scan, docs check.
-2. Builder marks the PR ready for the owner: FULL run (three engines). The bot comment states the selected and FULL results. Because required checks cannot be enforced on GitHub Free private repositories, the rule is procedural: the owner merges only when the comment shows green (ADR 0020).
+2. Builder marks the PR ready for the owner: FULL run (Chrome, desktop and mobile viewport, D-094). The bot comment states the selected and FULL results. Because required checks cannot be enforced on GitHub Free private repositories, the rule is procedural: the owner merges only when the comment shows green (ADR 0020).
 3. The owner approves and merges. Merging changes only `main`; it deploys nothing.
 4. **Production deploys only when the owner presses the deploy button** (Render manual deploy of the latest `main` commit, with the service's auto-deploy switched OFF). I could not verify the exact Render setting name in this research (the docs page returned 403 the second time); task F-07 confirms it. If the setting does not exist, the fallback is a `production` branch that Render follows and that only the owner moves in the GitHub web page (a procedural rule, not a technical lock).
 5. The deploy builds the image, takes the pre-release backup, runs migrations as the release step, starts the new version, checks `/health` and the control totals, and keeps the previous image.
@@ -60,3 +60,4 @@ Is it acceptable that production deploys only when the owner presses the deploy 
 
 ## History
 2026-12-15 text and its 2026-12-16 first revision assumed a free staging copy and GitHub environment gates; withdrawn by D-060 and by the GitHub Free limits.
+- 2026-12-17: Body aligned with D-094 (Chrome only) and D-097 (production-like job runs on risky changes and in FULL).
