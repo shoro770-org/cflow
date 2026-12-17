@@ -121,8 +121,8 @@ Expect (period Jan-Apr):
 Pri: P1 | Level: E | Req: FR-DASH-08#1, FR-DATE-04#2 | Data: DS-CORE  
 Anchor: FR-DASH-08#1.  
 New failure: a view applies a basis without saying which.  
-Steps: visit totals, drill-down, ledger list, matrix, each chart, cash-flow view; switch basis to effective.  
-Expect: the active basis is shown as text next to the period selector ("original date" / "effective date") in every view with a date filter, sort or month grouping; under effective C27 shows both dates (31 March original, 1 April effective, text marker); the charity widget states it always uses the original date (D-041) and offers no selector [QR-10].
+Steps: for every view of the view registry with a date filter, date sort or month grouping (generated list; the rules list has none): visit it and switch basis to effective.  
+Expect: each such view offers the basis selector (original, effective) and shows the active basis as text next to the period selector ("original date" / "effective date") in every view with a date filter, sort or month grouping; under effective C27 shows both dates (31 March original, 1 April effective, text marker); the charity widget states it always uses the original date (D-041) and offers no selector [QR-10].
 
 **TC-DASH-028** Charts: exact values on hover and focus, and a text equivalent  
 Pri: P1 | Level: E | Req: FR-DASH-09#3 | Data: DS-CORE  
@@ -131,11 +131,11 @@ New failure: a value is reachable only by mouse, or the text equivalent differs 
 Expect: hover and keyboard focus show the exact value (Food 2,576.15); each chart has a table equivalent with the numbers of TC-DASH-024; series are distinguished without color (labels or patterns); the accessibility scan reports no violation on these views; a negative total (February Health -35.00) shows a visible minus in the chart and the table.
 
 **TC-DASH-029** Cash-flow view defaults to the effective basis, per view  
-Pri: P1 | Level: E | Req: FR-DASH-10#1, FR-DASH-10#2, FR-DATE-04 | Data: DS-CORE  
-Anchor: FR-DASH-10#1.  
+Pri: P1 | Level: E | Req: FR-DASH-10#1, FR-DASH-10#2, FR-DATE-04, D-026 | Data: DS-CORE  
+Anchor: FR-DASH-10#1, D-026.  
 New failure: the cash-flow view opens on the wrong basis, or its choice leaks into the dashboard.  
 Steps: 1. Open the cash-flow view. 2. Switch to original. 3. Leave and return in the same session. 4. Open the main dashboard.  
-Expect: (1) the effective basis with the figures of TC-DASH-001 row g; (2) the original figures; (3) the choice is remembered for this view in the session; (4) the dashboard is still on "original" (defaults are per view); no forecast is shown.
+Expect: (1) the effective basis with the figures of TC-DASH-001 row g; (2) the original figures; (3) the choice is remembered for this view in the session; (4) the dashboard is still on "original" (defaults are per view: original everywhere except the cash-flow view); no forecast is shown; after logging out and in the defaults apply again (or the documented persisted choice, [QR-23] what "session" means).
 
 ## Manual and conditional
 
@@ -179,6 +179,8 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-DASH-032 | TC-DASH-001, TC-DASH-028 | row b; visible minus |
 | TC-DASH-033 | TC-DASH-018 | row e |
 | TC-DASH-034 | TC-DASH-005 | pinned small-amount rows |
+
+Also absorbed from other areas: TC-DATE-011 into TC-DASH-021; TC-DATE-013 into TC-DASH-029.
 
 ## Changelog
 

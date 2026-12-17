@@ -91,7 +91,7 @@ Expect:
 | g | row f plus one unflagged expense 40.00 dated 2026-02-20 | first period February 2026; balance 250.00 at the end of February, March and April; 1,550.00 at the end of May. Removing that row (undo of its batch) returns to row f. An effective date of 2026-03-01 on the earliest row changes nothing (original date). An internal-transfer or unflagged row counts as a transaction for this rule | FR-CHR-10#6 |
 
 **TC-CHR-015** Charity periods follow the original date and the calendar year  
-Pri: P0 | Level: U | Req: FR-CHR-08#2, FR-CHR-08#3, FR-DATE-06#1, D-041 | Data: DS-DATE  
+Pri: P0 | Level: U | Req: FR-CHR-08#2, FR-CHR-08#3, FR-DATE-06#1, FR-DATE-08#5, D-041, D-059 | Data: DS-DATE; imp-install2-m1..m3 classified into a flagged category  
 Anchor: FR-CHR-08, D-041.  
 New failure: a row lands in the wrong charity year, or the effective date moves it.  
 Expect:
@@ -99,7 +99,8 @@ Expect:
 | Row | Input | Expect | AC |
 |---|---|---|---|
 | a | donations 2025-12-30 (500.00) and 2026-01-02 (300.00); rows dated 2025-12-31 and 2026-01-01 | 2025-12-31 is in 2025, 2026-01-01 in 2026; year 2025 donated 500.00, year 2026 donated 300.00 | FR-CHR-08#2 |
-| b | E02: salary 6,000.00 dated 2025-12-31, effective 2026-01-01 | 2025: base 6,000.00, required 1,200.00 (600.00 + 600.00), donated 500.00, closing 700.00. January 2026: base 4,000.00, required 800.00, donated 300.00, carried in 700.00, closing 1,200.00. Same result for either date basis. Failure signature: 2025 required 0.00 and January 2026 required 2,000.00 | FR-CHR-08#3, FR-DATE-06#1 |
+| b | E02: salary 6,000.00 dated 2025-12-31, effective 2026-01-01 | 2025: base 6,000.00, required 1,200.00 (600.00 + 600.00), donated 500.00, closing 700.00. January 2026: base 4,000.00, required 800.00, donated 300.00, carried in 700.00, closing 1,200.00. Same result for either date basis and after changing or clearing E02's effective date. Failure signature: 2025 required 0.00 and January 2026 required 2,000.00 | FR-CHR-08#3, FR-DATE-06#1 |
+| c | the three installments of the 2026-01-10 purchase (effective February to April); a purchase dated 2026-12-20 whose last installment is billed in 2027 | all three count in January (base, or donated in the charity category); the December purchase counts wholly in 2026; no special case | FR-DATE-08#5 |
 
 **TC-CHR-032** Extra percentage input: at most two decimals  
 Pri: P1 | Level: U | Req: FR-CHR-03#6, FR-CHR-03#2 | Data: DS-CHR-A  
@@ -210,7 +211,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-CHR-042 | TC-CHR-018 | row d |
 | TC-CHR-043 | TC-CHR-018 | rows f, g |
 
-Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020; TC-MONEY-003 into TC-CHR-024; TC-MONEY-004 into TC-CHR-010 and TC-CHR-039; TC-RUL-023 into TC-CHR-030 (row e).
+Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020; TC-MONEY-003 into TC-CHR-024; TC-MONEY-004 into TC-CHR-010 and TC-CHR-039; TC-RUL-023 into TC-CHR-030 (row e); TC-DATE-017 and TC-DATE-026 into TC-CHR-015 (rows b, c); TC-APR-020 into TC-CHR-012.
 
 ## Changelog
 
