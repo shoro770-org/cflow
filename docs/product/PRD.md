@@ -148,11 +148,6 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the warning lists individually the rows of the batch that have an effective-date override.
   - AC: any batch can be undone at any time; a batch that is already undone cannot be undone again (D-075).
 - **FR-IMP-14 Classifying credits: income or refund.** A credit line (a bank credit or a card credit) is income or a refund according to the KIND of the category it lands in, not according to text matching (D-043, which supersedes D-023). A credit is matched against the rules first, the income list and then the expense list (D-074), and a matching rule wins. The kind of the matched category decides the type: an income-side category makes it income; an expense-side category makes it a refund (negative expense, net expense, never income). A credit that matches no rule is "unclassified"; the wording "זיכוי" stays only as a provisional hint for how an unclassified credit is counted until it is classified.
-- **FR-IMP-15 File handling.** Provider files are handled by fixed rules (D-073).
-  - AC: a file of at least 10 MB and at least 20,000 rows is accepted; a file above the limits is rejected with a clear message and no side effect.
-  - AC: for CSV files the text encoding is detected as follows: a byte-order mark is respected; otherwise strict UTF-8 is tried, then Windows-1255; a file that fits neither is rejected.
-  - AC: an uploaded file is held only transiently, for at most 15 minutes, for the preview (FR-IMP-05, FR-IMP-11).
-  - AC: per-provider details (columns, delimiter, sign convention, foreign-currency rows, zero-amount rows) are recorded in `reference/import-formats.md`; a row the template cannot interpret is reported (FR-IMP-09).
 
   Decision table:
 
@@ -174,6 +169,11 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC (row 6): when the user assigns a category to an unclassified or already classified credit, the type becomes income or refund by the kind of that category, and the screen shows the resulting type next to the category picker.
   - AC (row 7): a credit that matches an income rule and contains "זיכוי" is stored as income.
   - AC: once a credit is classified, its provisional treatment ends; the type always follows the kind of its category.
+- **FR-IMP-15 File handling.** Provider files are handled by fixed rules (D-073).
+  - AC: a file of at least 10 MB and at least 20,000 rows is accepted; a file above the limits is rejected with a clear message and no side effect.
+  - AC: for CSV files the text encoding is detected as follows: a byte-order mark is respected; otherwise strict UTF-8 is tried, then Windows-1255; a file that fits neither is rejected.
+  - AC: an uploaded file is held only transiently, for at most 15 minutes, for the preview (FR-IMP-05, FR-IMP-11).
+  - AC: per-provider details (columns, delimiter, sign convention, foreign-currency rows, zero-amount rows) are recorded in `reference/import-formats.md`; a row the template cannot interpret is reported (FR-IMP-09).
 - **FR-IMP-07 Classification on import.** Only genuinely new rows are classified by the rules (FR-RUL-02) at import; unmatched rows get "unclassified" automatically. At this stage there is no guessing (no similarity or heuristic suggestion); AI-suggested categories are Later (section 3.2). Rows skipped as duplicates (FR-IMP-06) are never classified.
   - AC: every newly added row ends with a category and a flag value.
   - AC: the classification step runs only on the set of newly added rows; skipped duplicates are not passed to it.
@@ -678,6 +678,7 @@ Open questions live with their owning role, one question in exactly one file: [p
 
 ## Changelog
 
+- 2026-12-17: Structure fix (QA finding): FR-IMP-15 (File handling) had been inserted in the middle of FR-IMP-14, so the credit decision table and the row ACs sat under FR-IMP-15. FR-IMP-15 now follows the whole FR-IMP-14 block. No wording, ID or AC order changed (FR-IMP-14 rows 1..7 and the provisional-treatment AC; FR-IMP-15#1-4 as before). Other requirement blocks checked: none interleaved.
 - 2026-12-17: Owner approves the recommended default for Q-033: the compatibility check is run by the owner in the application and no real rows are sent to any session; FR-MIG-07 unchanged; D-085.
 - 2026-12-17: Owner answers Q-041: the sheet's monthly totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional, the owner is undecided); refund and transfer mapping taken from the owner's examples: FR-MIG-01, FR-MIG-02; D-084.
 - 2026-12-16: Owner answers Q-074 (a whole-word switch on every rule, off by default; the legacy payment-app rules are replaced by the seeded whole-word rule and listed in the clean-up report) and Q-079 (legacy rows of the dropped provider are migrated as history): FR-RUL-02, FR-RUL-03, FR-MIG-01, FR-MIG-03; D-081, D-082, D-083.
