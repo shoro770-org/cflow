@@ -31,7 +31,7 @@ Sections, in order:
 ```
 צדקה
  מעשר (קבוע)            10%   (text, lock; not editable)
- תוספת (חומש)           [ 10 ]%    ← editable number, 0 to 100; the value is exact as typed
+ תוספת (חומש)           [ 10 ]%    ← editable number, 0 to 100, **at most two decimals** (D-054), exact as typed
  סה״כ נדרש מהבסיס       20%   (live: 10% + the field)
  [ לצפות בהשפעה ]  (appears only when the value differs from the saved one; primary)
 ```
@@ -42,7 +42,7 @@ Sections, in order:
   - Tick "הבנתי שהחישוב ישתנה גם לתקופות שאושרו", This is level 3 but not destructive, so the button uses the primary color, not red, together with the tick box. The primary button repeats the change: "לשנות ל-12% ולחשב מחדש".
   - "ביטול" leaves the value unchanged and restores the field to the saved value (FR-APR-09 AC).
 - Note below: "הגדרת אחוז שונה לכל תקופה תתאפשר בעתיד." (Later, D-033.)
-- Validation: number only; empty is rejected "יש להזין אחוז"; negative rejected; over 100 warns "האחוז גבוה מ-100. לוודא שזה נכון." (non-blocking, **Proposal**).
+- Validation: number only; more than two decimals rejected "אפשר עד שתי ספרות אחרי הנקודה"; empty is rejected "יש להזין אחוז"; negative rejected; over 100 warns "האחוז גבוה מ-100. לוודא שזה נכון." (non-blocking, **Proposal**).
 - Success: toast "האחוז עודכן. החישוב מחדש בוצע לכל התקופות." and a link to the Charity page.
 - Charity period default: calendar year (FR-CHR-08) shown as read-only info.
 
@@ -57,7 +57,7 @@ The PRD defines one flag, the ma'aser flag (דגל מעשר). This section expla
 - Plain definition: "דגל מעשר: בהכנסה אומר שהיא נספרת בבסיס. בהוצאה אומר שהיא מופחתת מהבסיס."
 - Counts: flagged income rules / flagged expense rules / unflagged; links to the rules list filtered by flag.
 - Reminder that flags are per rule (FR-CHR-07).
-- (If more flag types are planned, **Q-UX-14**: the section is the home for managing them.)
+- (If more flag types are planned, **Q-063**: the section is the home for managing them.)
 
 ## 6. Display
 - Density default (comfortable/dense), theme (system/light/dark), stored per browser.
@@ -79,3 +79,4 @@ Standard form navigation; `Enter` in the percentage field opens the preview; dia
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).

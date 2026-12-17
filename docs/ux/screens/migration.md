@@ -26,7 +26,7 @@ Plus: "אפשר להריץ שוב בלי לשכפל נתונים." Primary [לה
 - Preview counts: expense rules (about 300), income rules (few), parent categories (about 19), sub categories.
 - **Clean-up report** (FR-MIG-03): table of removed rules (exact duplicates, and the empty-keyword rule), each listed with the position and the reason ("כפילות מדויקת של #14", "מילת מפתח ריקה"). Sortable and filterable. Text "הוסרו 7 כללים. כל השאר מועברים בסדר המקורי."
 - The migrated rules remain editable afterwards (FR-MIG-03 note); link "לכללי הסיווג".
-- Primary [להמשיך] (nothing is written yet) or [להעביר כללים וקטגוריות] if the wizard writes per step. **Q-UX-11** (single commit at the end vs per step); proposed: write at the end of step ③ as one action for clarity, with the preview of both.
+- Primary [להמשיך] (nothing is written yet) or [להעביר כללים וקטגוריות] if the wizard writes per step. UXD-15: one save at the end of the previews.
 
 ### ③ Transactions
 - Preview: count and date range of the source (FR-MIG-01 AC), count classified (arrive approved), count unclassified (arrive unapproved, FR-APR-07), count with notes. Legacy **refunds and internal transfers migrate as rows** like any other transaction (D-048), using the same ID algorithm as imports (D-049: the provider reference is optional and not part of the ID); the preview lists their counts separately ("החזרים 41 · העברות פנימיות 18"). How the sheet represents them is the owner's Q-041 and is recorded in the migration specification before the run; if it is not yet known the step shows "ייצוג החזרים והעברות: ממתין לאישור" and run is disabled. No reclassification statement repeated.
@@ -34,8 +34,8 @@ Plus: "אפשר להריץ שוב בלי לשכפל נתונים." Primary [לה
 - Run button repeats the size: "להעביר 5,230 תנועות". Progress bar with stepwise text during the run (`slot.loading.migration`).
 - On a re-run: "ההעברה כבר בוצעה. נוספו 0 תנועות, 5,230 קיימות." (FR-MIG-05 AC, shown as a success state, not an error).
 
-### ④ ID compatibility check (owner-run, FR-MIG-07, D-048)
-Before the migration is accepted, the owner runs a check on a few real rows: legacy-sheet rows and the matching rows from a real provider export are run through the app to confirm the **same IDs** and that a later import skips them as duplicates. UX: a step "בדיקת תאימות" with a drop area for the two small samples (held transiently, never stored, FR-IMP-11), per provider where an export exists, and a result per provider: `עבר` / `נכשל` with counts only ("12 מתוך 12 קיבלו אותו מזהה"). No row content is shown or stored beyond the session, and only pass/fail and counts are recorded (FR-MIG-07). The migration is marked accepted only after the check passes for the providers available. Placeholder: the exact flow is confirmed with the Architect.
+### ④ In-app compatibility check (owner-run, FR-MIG-07, D-048, D-057)
+Before the migration is accepted, the owner runs a **dry run in the app** (nothing is written): upload a small real export for a period the legacy sheet also covers (held transiently, never stored, FR-IMP-11; real data never enters the repository or builder sessions). The result is a three-line report: "תואמות לפי מזהה N", "תואמות רק בהשוואה רופפת M (השדות השונים מוצגים כאן במסך)", "ללא התאמה K". Rows matched only loosely list the differing fields side by side. Only pass/fail and counts are recorded. The step ends with `עבר` or `נדרשת התאמה`; when legacy and export differ, the person is pointed to the one-time **adoption step** inside the normal import preview ([import](import.md)). Migrated rows not yet matched carry the text marker "מועבר · טרם הותאם" in lists. Acceptance of the migration waits for this check for the providers where an export exists.
 
 ### ⑤ Reconciliation (FR-MIG-02)
 ```
@@ -69,3 +69,4 @@ Stepper is status only; each step is a heading; tables standard; the differences
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
+- 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
