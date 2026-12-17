@@ -8,10 +8,10 @@ Index of "role definition and working style" documents for Claude sessions in th
 | Doc | Role / topic | Status | Last updated |
 |-----|--------------|--------|--------------|
 | [coordinator.md](coordinator.md) | coordinator: sub agent vs sub session, clean context, handoff, status file, prompt template | accepted | 2026-12-17 |
-| [all-roles.md](all-roles.md) | Shared rules for every sub-session: question budget, reporting, no waiting, quality bar | draft | 2026-12-16 |
-| [architect.md](architect.md) | software architect: what it decides vs asks, ADR discipline, testability | draft | 2026-12-16 |
-| [qa.md](qa.md) | QA lead: PRD testability review, test cases, impact selection, data | draft | 2026-12-16 |
-| [ux.md](ux.md) | UX/UI designer: options without flooding the owner, iteration, Hebrew RTL checklist | draft | 2026-12-16 |
+| [all-roles.md](all-roles.md) | Shared rules for every sub-session: question budget, reporting, no waiting, quality bar | draft | 2026-12-17 |
+| [architect.md](architect.md) | software architect: what it decides vs asks, ADR discipline, testability | draft | 2026-12-17 |
+| [qa.md](qa.md) | QA lead: PRD testability review, test cases, impact selection, data | draft | 2026-12-17 |
+| [ux.md](ux.md) | UX/UI designer: options without flooding the owner, iteration, Hebrew RTL checklist | draft | 2026-12-17 |
 | [owner-communication.md](owner-communication.md) | Owner checklist and the rules sessions follow on receiving the owner's messages | draft | 2026-12-16 |
 | [pr-owner-brief.md](pr-owner-brief.md) | PR owner brief and critical topics (AUTH, RULES, HARNESS): what the owner should look at in a PR (English in the PR, owner's language in chat), critical areas incl. charity logic | accepted | 2026-12-17 |
 | [english-only.md](english-only.md) | English-only rule for files, PRs and commits; the check, the allowlist, the owner's approval flow, making it a required check | accepted | 2026-12-17 |
@@ -46,3 +46,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-17: new-role.md accepted.
 - 2026-12-17: Added lean-testing.md (procedure loaded by the `lean-testing` skill; reviews by the `test-case-reviewer` agent in `.claude/agents/`).
 - 2026-12-17: Added builder.md (Builder role) and the `builder` skill.
+- 2026-12-17: BLOCKED-message rule added to coordinator, all-roles, role guides and new-role (D-113).

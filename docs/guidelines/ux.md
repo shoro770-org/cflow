@@ -1,6 +1,6 @@
 # UX / UI guidelines
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: coordinator
 
 Role guide for the **UX/UI designer** sessions. Read [all-roles.md](all-roles.md) first; this file adds only what is specific to UX. UI is Hebrew, right-to-left.
@@ -63,7 +63,9 @@ Fake, obviously invented merchants, amounts and names only. No real transactions
 - [ ] Comparison table and consolidated questions (at most 5), none duplicated from the decision log.
 - [ ] States, RTL checklist and accessibility notes covered.
 - [ ] Index `ux/README.md` and `docs/README.md` updated; sensitive-data script prints `ok`; report is 5 lines plus a path.
+- [ ] A blocker was sent at once as a BLOCKED message to the coordinator ([all-roles.md](all-roles.md) section 4), not left for the report.
 
 ## Changelog
 - 2026-12-16: First draft (UX/UI guide).
 - 2026-12-16: Questions live in ux/open-questions.md (decentralized questions model); no per-round review file.
+- 2026-12-17: Definition of done: BLOCKED message rule (D-113).
