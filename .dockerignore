@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+e2e/test-results
+e2e/playwright-report
+docs
+.env
+.env.*
+!.env.example

@@ -7,11 +7,21 @@ export const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), "mig
 
 const MIGRATION_FILE = /^\d{4}_[a-z0-9_]+\.sql$/;
 
+export interface MigrateOptions {
+  dir?: string;
+  /**
+   * All pending migrations in ONE transaction: a failure anywhere leaves the database exactly as it was.
+   * Used by the release step (ADR 0014); local development may apply each migration on its own.
+   */
+  atomic?: boolean;
+}
+
 /**
- * Applies the plain SQL migrations in file-name order, each in its own transaction, forward only.
- * A migration that already ran (recorded in schema_migrations) is skipped. Returns the ids applied now.
+ * Applies the plain SQL migrations in file-name order, forward only. A migration that already ran (recorded in
+ * schema_migrations) is skipped. Returns the ids applied now.
  */
-export async function migrate(sql: Sql, dir: string = MIGRATIONS_DIR): Promise<string[]> {
+export async function migrate(sql: Sql, options: MigrateOptions = {}): Promise<string[]> {
+  const dir = options.dir ?? MIGRATIONS_DIR;
   const files = (await readdir(dir)).filter((name) => MIGRATION_FILE.test(name)).sort();
   await sql`CREATE TABLE IF NOT EXISTS schema_migrations (
     id text PRIMARY KEY,
@@ -20,10 +30,22 @@ export async function migrate(sql: Sql, dir: string = MIGRATIONS_DIR): Promise<s
   const done = new Set(
     (await sql<{ id: string }[]>`SELECT id FROM schema_migrations`).map((r) => r.id),
   );
+  const pending = files.filter((file) => !done.has(file.replace(/\.sql$/, "")));
+  const apply = async (run: Sql) => {
+    const applied: string[] = [];
+    for (const file of pending) {
+      const id = file.replace(/\.sql$/, "");
+      await run.unsafe(await readFile(join(dir, file), "utf8"));
+      await run`INSERT INTO schema_migrations (id) VALUES (${id})`;
+      applied.push(id);
+    }
+    return applied;
+  };
+  if (options.atomic === true)
+    return (await sql.begin((tx) => apply(tx as unknown as Sql))) as string[];
   const applied: string[] = [];
-  for (const file of files) {
+  for (const file of pending) {
     const id = file.replace(/\.sql$/, "");
-    if (done.has(id)) continue;
     const text = await readFile(join(dir, file), "utf8");
     await sql.begin(async (tx) => {
       await tx.unsafe(text);

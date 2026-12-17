@@ -5,7 +5,8 @@ import { buildApp } from "./http/app.js";
 
 const config = loadConfig(process.env);
 const db = config.DATABASE_URL === undefined ? undefined : connect(config.DATABASE_URL);
-if (db !== undefined) await migrate(db);
+// Migrations run in the release step (`pnpm release`); local development may set RUN_MIGRATIONS=true.
+if (db !== undefined && process.env["RUN_MIGRATIONS"] === "true") await migrate(db);
 const app = await buildApp({
   config,
   logSink: process.stdout,

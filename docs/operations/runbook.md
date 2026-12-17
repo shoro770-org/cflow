@@ -1,0 +1,47 @@
+# Operations runbook (deploy, rollback, sign-in set-up, gates)
+Status: draft
+Date: 2026-12-17
+Owner: builder
+
+How the owner deploys and rolls back, what the release step does, how to set up Google sign-in, and the gate record that must be filled before any real file is imported. Facts are linked: [ADR 0002](../architecture/adr/0002-hosting-and-deployment.md), [ADR 0014](../architecture/adr/0014-environments-and-deployment.md), [ADR 0004](../architecture/adr/0004-authentication-and-access-control.md), [ADR 0005](../architecture/adr/0005-secrets-and-unattended-bank-pull-boundary.md). No secret ever goes into this file or the repository.
+
+## 1. What the owner enters (secrets and settings)
+Only in the host's secret settings (Render), never in chat or the repository:
+
+| Name | Meaning |
+|------|---------|
+| `DATABASE_URL` | connection string of the Neon database |
+| `PUBLIC_BASE_URL` | the exact public address of the app (host-provided address, D-061) |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Google OAuth client (section 4) |
+| `BOOTSTRAP_EMAIL` | the first user's e-mail; also the owner's break-glass way in (ADR 0004) |
+
+`NODE_ENV=production` makes cookies `Secure` (`__Host-` prefix), sends HSTS and redirects plain HTTP to HTTPS.
+
+## 2. Deploy
+1. Merge the pull request (the owner merges; merging deploys nothing).
+2. Press the deploy button of the Render service (manual deploy of the latest `main`; auto-deploy must be OFF). NOT verified: the exact name of the Render setting; confirm it when the service is created. Fallback: a `production` branch that Render follows and only the owner moves.
+3. The container command runs the **release step** and then the server: the pre-release backup (wired with task F-08), all pending migrations in ONE transaction (a failure leaves the database as it was), control totals before and after (counts only; a change the release did not declare is reported and the process exits with an error so the new version does not start).
+4. Check `/health` and the short acceptance checklist of the pull request.
+
+## 3. Roll back
+Redeploy the previous image from the Render dashboard (the free plan keeps the most recent previous deploys). Migrations are written expand-then-contract so the previous version still runs on the new schema. If data was damaged: restore from the pre-release backup (runbook of F-08) or, within 6 hours, Neon instant restore.
+
+## 4. Google sign-in set-up (owner input, about 20 minutes)
+1. Create a free Google Cloud project; create an OAuth client of type "Web application".
+2. Authorized redirect URI: `<PUBLIC_BASE_URL>/api/auth/google/callback`, exactly.
+3. Consent screen in **Testing** status; add the two household Google accounts as test users. Turn on 2-Step Verification or passkeys on both accounts.
+4. Put the client ID and secret in the host's secret settings (section 1). Rotating them is a settings change only.
+5. NOT verified in ADR 0004: whether a billing account is needed to create the client and the test-user cap; confirm at this step and note the answer here.
+
+## 5. Gate record (before the first real file; NFR-HOST-01, D-050)
+Filled by the owner or the coordinator; counts and dates only, no data.
+
+| Gate | Recorded (date, result) |
+|------|-------------------------|
+| Restore drill passed (TC-BAK-002) | not yet |
+| Hosting provider terms re-read (Render) | not yet |
+| Database provider terms re-read (Neon) | not yet |
+| Backup provider terms re-read (R2 or B2) | not yet |
+
+## Changelog
+- 2026-12-17: First draft (builder, F-07).
