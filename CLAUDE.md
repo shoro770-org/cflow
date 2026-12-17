@@ -2,7 +2,7 @@
 
 Planning phase (no code yet): a household income/expense dashboard; the UI is Hebrew (RTL).
 
-- Everything official is English only: docs, guidelines, code comments, commit messages, PR title/description (including the owner brief). Chat may use Hebrew. CI enforces it; see `docs/guidelines/english-only.md`.
+- Everything official is English only: docs, guidelines, code comments, commit messages, PR title/description (including the owner brief); only invented Hebrew test strings in test cases and fixtures are allowed. Chat may use Hebrew. CI enforces it; see `docs/guidelines/english-only.md`.
 - Start from `docs/README.md` (index) and `docs/CONVENTIONS.md` (doc rules, including the sensitive-data rule: no real data).
 - Role and working-style guidelines: `docs/guidelines/README.md`.
 - If you are the **coordinator** (you coordinate sub sessions/agents): read `docs/guidelines/coordinator.md` before acting.
