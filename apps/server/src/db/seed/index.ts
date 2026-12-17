@@ -5,6 +5,7 @@ import type { Sql } from "../client.js";
 // determinism checksums and the classification seed are specified in docs/qa/test-data.md.
 export const SYNTHETIC_SEED_VERSION = 0;
 
-export async function loadSyntheticSeed(_sql: Sql): Promise<void> {
+export async function loadSyntheticSeed(sql: Sql): Promise<void> {
+  void sql;
   // Nothing to load until the ledger tables exist (M1).
 }
