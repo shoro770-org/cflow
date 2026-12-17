@@ -60,7 +60,7 @@ Invariants: keyword is non-empty after normalization (FR-RUL-03); target kind ma
 | `effective_date_source` | `user` or `import` (automatic installment billing date, reason "installment", ADR 0019); NULL when no effective date |
 | `effective_date_reason` text NULL | last reason, shown beside the dates (FR-DATE-02); full history in the audit |
 | `direction` | `debit` or `credit`, from the file, immutable |
-| `amount_minor` bigint NOT NULL | agorot, >= 0 (CHECK); never rounded: a file amount with more than 2 decimals is unparseable |
+| `amount_minor` bigint NOT NULL | agorot, 0 <= amount <= 9,999,999,999 (CHECK; maximum 99,999,999.99); zero is valid and stored (D-088); never rounded: a file amount with more than 2 decimals is unparseable, above the maximum is unparseable (`amount_too_large`) |
 | `type` | `income` or `expense`, derived (section 3) |
 | `is_refund` boolean | derived; true only for type expense |
 | `description` text, `description_norm` text | as parsed (control characters removed); normalized text for matching and search |
@@ -75,7 +75,7 @@ Invariants: keyword is non-empty after normalization (FR-RUL-03); target kind ma
 | `created_at`, `updated_at` | |
 
 Invariants (database CHECK, trigger or constraint):
-1. `amount_minor >= 0`; `direction = debit` implies `type = expense` and `is_refund = false`.
+1. `0 <= amount_minor <= 9,999,999,999` (agorot) (zero rows are stored, D-088; they carry type from the direction and affect no total); `direction = debit` implies `type = expense` and `is_refund = false`.
 2. `is_refund` implies `type = expense`; a card credit is always `type = expense, is_refund = true`.
 3. `approval_state = approved` implies the sub category is not `unclassified` (FR-APR-01). A direct edit that would set an approved row to `unclassified` is refused ("unapprove first").
 4. An approved row's `category_id` and `maaser_flag` change only inside a transaction that set the explicit "allow approved change" variable, which only the explicit-choice commands do (FR-APR-03/04/06); a trigger enforces it.
@@ -125,3 +125,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 ## Changelog
 - 2026-12-15: Initial draft (architect).
 - 2026-12-16: Owner feedback round 1: parent derived at read time and no stored parent (D-045); category cancel with replacement (D-046, ADR 0018); credit type by category kind (D-043); exact amounts, no rounding (D-044); purchase date, billing date and installment fields (D-047, ADR 0019); `identity_status` and the audited `rekey` for migrated rows (D-048, D-049, ADR 0013); reference demoted to diagnostics.
+- 2026-12-17: amount_minor allows zero and has the maximum 99,999,999.99 (D-088, FR-IMP-08).

@@ -35,7 +35,7 @@ Restore drill cadence: before the first real file, at M9, every 6 months; each d
 | A (convenient, ADR 0004 draft) | 14 days | 90 days | within the last 15 minutes | fewest sign-ins |
 | **B (recommended)** | **8 hours** | **30 days** | **within the last 15 minutes** | one-click Google sign-in makes it cheap; suits a monthly-use finance app on shared home computers |
 | C (strict) | 30 minutes | 12 hours | within the last 5 minutes | most secure, most annoying |
-Sensitive actions that ask Google to confirm again (authorization with `max_age`): import undo, user management, backup download, changing the extra percentage, cancelling or re-parenting a category when more than 500 transactions are affected. "Session until logout" (Q-055) is not used because it has no upper limit; logout revokes the session on the server; "sign out everywhere" is available.
+Sensitive actions that ask Google to confirm again (authorization with `max_age`): import undo, user management, backup download, changing the extra percentage, cancelling or re-parenting a category when MORE THAN 50 transactions are affected (owner ruling D-088; the earlier proposal was 500). "Session until logout" (Q-055) is not used because it has no upper limit; logout revokes the session on the server; "sign out everywhere" is available.
 
 **Throttling (in-memory counters on the single instance; reset on restart, which is acceptable at this size).**
 - Sign-in start and callback endpoints: 10 attempts per IP address per 10 minutes.
@@ -56,3 +56,6 @@ Test cases can assert the numbers (session expiry, throttle responses, backup-af
 ## Critical questions (owner)
 1. Q-072: Is "lose at most about a day of manual classification, be back within about 4 hours" acceptable (recommended A), or export every 6 hours (B), or pay for 7-day restore (C)?
 2. Q-073: Session lifetime: A (14 days idle), B (8 hours idle, 30 days absolute; recommended) or C (30 minutes idle)?
+
+## Changelog
+- 2026-12-17: Large category change threshold is more than 50 transactions, not 500 (owner ruling D-088).

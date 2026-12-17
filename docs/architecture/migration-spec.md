@@ -47,6 +47,7 @@ Decision table the owner fills in, one answer per row type **[OWNER]**:
 | Refund/credit of an expense | negative amount in the expense list; or an income row with an expense category; or a credit column | direction credit, category expense-side, type expense with refund indicator (never income) |
 | Internal transfer | a row in category "internal transfer", amount sign **[OWNER]** | its direction as shown; category kind `transfer`; excluded from totals |
 | Card-bill debit in the bank sheet | a row in "internal transfer" | as above |
+| Zero amount | amount 0 in any column | stored like any other row (D-088): direction as shown in the sheet (a zero without a sign takes the direction of a positive amount, ADR 0017 stage 3), counted, no effect on totals; listed in the report as an informational "zero amount" line |
 | Unclassified | category "unclassified" or empty | `unclassified`, unapproved |
 | Installment | description or column with "n of N" **[OWNER]**, date used (purchase or billing) **[OWNER]** | no installment fields (the sheet lacks them); handled later by adoption (ADR 0013, 0019) |
 Checks the owner answers about the sheet (plain language): (1) Are refunds in the sheet negative expenses, or income rows? (2) Are internal transfers rows in the sheet, in both directions? (3) Do the sheet's monthly category totals include internal transfers and unclassified rows? (4) Which date does the sheet use for card purchases and installments? (5) Are descriptions edited by hand or changed by the old script (prefix, trimmed, lower-cased)? (6) Is the card identifier the last four digits? (7) Are there rows outside 2026?
@@ -88,3 +89,4 @@ Owner input still needed from the real sheet: the Q-041 questions of section 5 (
 
 ## Changelog
 - 2026-12-16: Initial skeleton (architect), from QA finding QR-26 and the coordinator's request.
+- 2026-12-17: Zero-amount legacy rows are stored like any row (D-088).
