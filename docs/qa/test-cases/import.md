@@ -6,7 +6,7 @@ Owner: QA lead
 
 Files are in `../fixtures/`; expected parse results are in `../fixtures/README.md` section 6. Rule set `ds-rules.csv` is loaded unless stated. "Import" means upload, preview, confirm. Provider layouts are the invented ones; cases marked [BLOCKED: Q-007] are repeated on structure-only copies of the real layouts when they exist.
 
-**Lean format (D-089 to D-091).** Consolidated from 80 to 25 case IDs. Parsing is proven at unit level; what is stored, skipped or kept at integration level with a real database; the upload screens by the import journeys (D-092). Until those journeys exist, the screen-only behaviors keep their end-to-end cases here (TC-IMP-004, 044). Detailed ID behavior is in `../id-algorithm-test-vectors.md`. Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 80 to 25 case IDs. Parsing is proven at unit level; what is stored, skipped or kept at integration level with a real database; the upload screens by the import journeys (D-092). The screen-only behaviors are proven by the journeys of `journeys.md`. Detailed ID behavior is in `../id-algorithm-test-vectors.md`. Absorbed IDs are listed at the end and are never reused.
 
 ## A. Files, providers, parsing
 
@@ -204,13 +204,6 @@ Expect:
 | - | C-1 bank fee 15.00 debit with refund wording | expense, no refund indicator; matched against expense rules only |
 | - | card credit into the charity category | donated reduced by its amount |
 
-**TC-IMP-044** Manual classification of a credit shows the resulting type  
-Pri: P1 | Level: E | Req: FR-IMP-14#6, FR-IMP-08#5 | Data: imp-credits-bank (C-2, C-3), the imp-cal-a credit  
-Anchor: FR-IMP-14#6.  
-New failure: the user cannot see whether the credit becomes income or a refund before saving.  
-Steps: classify C-3 into Food/Groceries, then Work/Salary; C-2 into Work/Salary; the card credit into an income-side category and back.  
-Expect: next to the category picker the resulting type is shown before saving ("refund" for expense-side, "income" for income-side); the saved type follows (C-3 Groceries refund -200.00, Salary income +200.00; C-2 Salary income despite its wording; the card credit income-side = income); there is no separate income/refund switch.
-
 ## F. No retention (canary procedure: test-data.md section 6)
 
 **TC-IMP-050** After every outcome only the allowed data remains  
@@ -231,14 +224,7 @@ Expect:
 | backup after the runs above | canaries only inside transaction data and the history record; no file blob |
 | every run | logs, errors and audit hold row numbers, reason codes, ids and changed values only; the file is used for nothing but the preview and its commit |
 
-## G. Screens (until the journeys of D-092) and conditional cases
-
-**TC-IMP-004** Provider is confirmed by the user; auto-detect only suggests  
-Pri: P1 | Level: E | Req: FR-IMP-02#1, FR-IMP-05#1, FR-IMP-11#4 | Data: imp-cal-a, imp-discount-a, imp-poalei-a  
-Anchor: FR-IMP-02#1.  
-New failure: a file is staged under a provider the user did not choose.  
-Steps: upload without choosing a provider and try Continue; upload imp-cal-a, read the suggestion, choose Discount, reload the preview; upload imp-poalei-a, correct the suggestion to Poalei if needed and import.  
-Expect: Continue is disabled or refused; nothing is staged under a default provider; reloading the preview restores it from the transient store or returns to the upload step with a message; the browser back button after confirming does not re-submit the import; an expired preview link shows "expired" with the ledger unchanged; the suggestion is shown as a suggestion and the user's choice is kept (also after a reload); the Poalei file stores 5 Poalei rows with the dates of fixtures/README 6.
+## G. Conditional cases
 
 **TC-IMP-012** Rules pending QR-12: foreign currency, European numbers, wrong provider  
 Pri: P2 | Level: I | Req: FR-IMP-03#1, FR-IMP-02#1, FR-IMP-09#1, FR-IMP-15#4, FR-SET-03 | Data: imp-isracard-a (row 2: 40.00 USD, ChargeAmount 146.80); "1.234,50"; imp-cal-a uploaded with provider = Discount [PROPOSED: QR-12; BLOCKED: Q-007 for the real column names]  

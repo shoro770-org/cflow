@@ -13,15 +13,6 @@ New failure: a setting is a code constant, lost on restart, or not seeded.
 Steps: change extra percentage (with its confirmation), language, direction, an opening balance; log out; log in as the other user; restart the server.  
 Expect: every setting has the value just saved, for both users, after the restart; settings are read from stored data (changing the stored extra percentage directly in a test database changes the computed figures after a refresh); a fresh install seeds every key (extra 10, language Hebrew, direction auto, every account opening balance and the opening charity balance 0.00); opening balances of 5,000.00 on disc-main and 300.00 on cal-1 persist after reload and restart and can be edited again; with none set, no V1 screen depends on them.
 
-**TC-MGT-005** Retroactive correction tools reachable from the management page  
-Pri: P2 | Level: E | Req: FR-MGT-05, FR-RUL-08, FR-RUL-09, FR-RUL-10 | Data: DS-APR  
-Expect: per-transaction correction, re-apply to a selection, and the preview are all reachable from the management page; the behavior is that of TC-RUL-024.
-
-**TC-MGT-006** Destructive actions confirm and state the effect size  
-Pri: P1 | Level: E | Req: FR-MGT-06#1, FR-APR-03 | Data: DS-CORE, ds-rules  
-Steps: delete a rule; delete a category in use; re-apply rules to 33 rows; undo an import; change the extra percentage; re-parent a category.  
-Expect: each shows a confirmation with the number of affected rows/rules (for example "re-apply to 33 transactions: 31 eligible, 2 skipped"), requires explicit confirmation, and Cancel changes nothing. No destructive action executes on a single click or on a GET request.
-
 ## Settings, language, direction
 
 **TC-SET-001** All user-visible text comes from a translatable source  
@@ -58,11 +49,6 @@ Expect: all those figures identical (the opening CHARITY balance is the one exce
 Pri: P2 | Level: E | Req: FR-SET-02#1, NFR-I18N-01 | Data: DS-CORE  
 Expect: each key screen (login, dashboard, ledger, work queue, rules, import preview, import history, undo dialog, charity, cash-flow, settings, management) matches its approved RTL baseline within the agreed tolerance at 1280x800 and 1920x1080; reviewed by a person at first approval.
 
-**TC-I18N-002** Switching to LTR mirrors the layout  
-Pri: P1 | Level: E | Req: FR-SET-02#1 | Data: DS-CORE  
-Steps: also switch direction while a filter, a selection, a dialog and an unsaved edit are open.  
-Expect: the open state is kept (or a warning shown), no data is lost and no layout sticks; with direction LTR the page's reading order, navigation position, table column order (first column on the left), scrollbars, dropdown alignment, pagination controls, drawers/dialog close buttons and the sort/filter popovers mirror; directional icons (back/forward arrows, expand/collapse chevrons, drill-down arrows) flip, while non-directional icons (search, calendar, trash) do not flip; no clipped text or overlapping elements; totals still align with their columns.
-
 **TC-I18N-003** Charts under RTL and LTR  
 Pri: P2 | Level: E | Req: FR-SET-02#1, FR-DASH-09#3 | Data: DS-CORE  
 Expect: value axis side, time order of months, legend position and tooltip alignment follow the documented convention for each direction (the design states whether the month axis reads right-to-left in RTL); numbers and labels are not reversed; the text equivalent (table) mirrors with the page.
@@ -87,11 +73,6 @@ Pri: P1 | Level: I | Req: FR-MGT-07#1, FR-MGT-07#2, FR-SET-06#3, FR-XC-01#1, NFR
 Steps: upload imp-cal-a; read the preview; cancel in one run; in another confirm the mapping with the nickname "Cal main"; open the accounts list; import imp-cal-a's overlap file with the same identifier; import imp-cal-b with a different identifier.  
 Expect: (a) the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route. (b) Renaming "Cal main" to "Cal family" shows on every screen that shows the account and old transactions keep the same account; setting it inactive and active again works; each change is audited with previous and new value; no merge control or endpoint exists in V1 and a merge request is refused. (c) The accounts table shows provider, nickname and opening balance (default 0.00) for every account seen in imports; its columns are in the registry test (TC-XC-001).
 
-**TC-MGT-011** Account and card numbers are never displayed, in full or in part  
-Pri: P1 | Level: E | Req: FR-MGT-07#3, FR-IMP-03#6, NFR-SEC-03#3, D-079 | Data: imp-isracard-real (card ending 0001, holder-name canary), imp-max-real (two cards), canary procedure of test-data.md section 6  
-Steps: import both and open every screen and list that can show an account (accounts list, ledger rows, filters and their value lists, import preview, import history with the first and last transaction, audit and history views, error messages, settings, the opening-balance table, the print or full-copy view); search each screen's text and its accessible names for the last four digits and for any digit run of four or more.  
-Expect: only the nickname is shown, never the number, the last four digits or any part of it, on any screen or in any message; the identifier used for mapping is kept only as the stored account reference (TC-IMP-070) and never returned to the browser for display; the filter value list shows nicknames.
-
 ## Absorbed IDs (D-091)
 
 Retired IDs are never reused. A reference to an old ID means the case named here.
@@ -108,7 +89,6 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 | TC-SET-008 | TC-MGT-004 |  |
 | TC-I18N-004 | TC-SET-005 | numbers and signs |
 | TC-I18N-007 | TC-PLAT-003 | Chrome viewports |
-| TC-NEG-017 | TC-I18N-002 | switching mid-task |
 
 ## Changelog
 

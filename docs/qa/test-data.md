@@ -50,7 +50,7 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 | Refunds and credits | DS-CORE C15, C20; `imp-cal-a.csv`; `imp-cal-b.csv`; `imp-credits-bank.csv` | TC-DASH-001, TC-IMP-040, TC-CHR-001, TC-CHR-007 |
 | Internal transfers | DS-CORE C08, C21; DS-CHR-A H07..H09 | TC-CAT-006, TC-CHR-001 |
 | Year boundary | `imp-year-boundary.csv`, DS-DATE | TC-DASH-007, TC-CHR-015 |
-| Effective date overrides | DS-CORE C27, DS-DATE E02 | TC-DATE-001, TC-DATE-006, TC-DATE-014, TC-DASH-001, TC-DASH-029 |
+| Effective date overrides | DS-CORE C27, DS-DATE E02 | TC-DATE-001, TC-E2E-013, TC-DATE-014, TC-DASH-001, TC-E2E-013 |
 | Approved versus unapproved rows | DS-APR | TC-APR-* |
 | Large volumes | DS-LV1 | TC-PERF-001..003 |
 | Wrong/unparseable rows | `imp-bad.csv` | TC-IMP-030, TC-IMP-012 |

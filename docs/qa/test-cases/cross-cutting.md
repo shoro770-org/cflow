@@ -42,20 +42,6 @@ Expect (ledger, period Jan-Apr unless stated):
 | g | category = Internal transfer only | totals 0.00 |
 | h | rapid changes faster than the server answers | the last filter wins and the totals match it; group subtotals add up at every step |
 
-**TC-XC-015** Filter state and statements are visible (screen)  
-Pri: P1 | Level: E | Req: FR-XC-01#1, FR-XC-01#2, FR-XC-02#2, FR-SET-02#1 | Data: DS-CORE  
-Anchor: FR-XC-01#2, FR-XC-02#2.  
-New failure: a filter applies without being shown, or a total silently excludes transfers.  
-Steps: set a filter in the ledger, open the work queue and return; show January with C08; switch direction to LTR and back with a filter popover open.  
-Expect: each view's filters are its own, shown with a "filters active" indicator and cleared by the clear control; the view states in words that totals do not include internal transfers (also when only transfers are shown); sort indicators, filter popovers and range inputs stay usable in RTL and LTR, and numeric inputs accept digits and a decimal point in either direction.
-
-**TC-XC-017** Sorting an ordered list is a temporary view; reordering is disabled meanwhile (screen)  
-Pri: P1 | Level: E | Req: FR-XC-01#6, FR-RUL-03 | Data: ds-rules  
-Anchor: FR-XC-01#6.  
-New failure: sorting or filtering the rules list changes the stored rule order.  
-Steps: sort the expense rules by keyword; apply a filter; try to move a rule; clear the sort and the filter.  
-Expect: the stored order (positions 1..14) is unchanged; reorder controls are disabled while a sort other than the stored order or a filter is active; clearing restores the stored order and re-enables reordering; the next classification run uses the stored order.
-
 ## Absorbed IDs (D-091)
 
 Retired IDs are never reused. A reference to an old ID means the row named here.

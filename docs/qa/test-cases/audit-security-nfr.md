@@ -108,10 +108,6 @@ Pri: P1 | Level: I | Req: NFR-EXT-01#1 | Data: test-only deny hook
 Steps: for each action in the registry, enable a test hook that denies that action for a test user; perform the action as that user.  
 Expect: the action is refused with a clear "not permitted" outcome and no data change; other actions keep working; removing the hook restores the action; no feature code changed to support this.
 
-**TC-EXT-003** In V1 both users hold all actions; no screen depends on a missing permission  
-Pri: P1 | Level: E | Req: NFR-EXT-01#3 | Data: two users  
-Expect: both `owner` and `spouse` can perform every action of TC-EXT-001; no V1 screen hides or disables a control because of a permission.
-
 **TC-AI-001** Data is stored in consistent, typed fields  
 Pri: P2 | Level: I | Req: NFR-AI-01#1 | Data: schema  
 Expect: category, flag, original and effective dates, amount and type each live in their own typed field (flag boolean, dates as dates, amount numeric with fixed scale, type from a fixed set); no field encodes two facts as free text (for example "refund" inside the description, a date inside notes); the refund indicator is a field, not text.
@@ -155,10 +151,6 @@ Pri: P1 | Level: I | Req: NFR-BAK-01#1 | Data: DS-CORE plus rules, a category ch
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
 Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
 
-**TC-BAK-003** The user can retrieve a full copy of their data  
-Pri: P1 | Level: E | Req: NFR-BAK-01 [QR-16] | Data: DS-CORE  
-Expect: a documented way exists to download a complete copy of the data (ledger, rules, categories, settings, history) in a readable format; the copy opens and its row count and totals equal the application's. The PRD lists "data export" as Later while NFR-BAK-01 requires a retrievable full copy: the owner confirms the intended scope.
-
 **TC-PLAT-001** Every V1 function works in the supported browsers with nothing installed  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
 Expect: the full end-to-end suite passes on Chrome (current major) at the desktop and the mobile viewport (D-094, D-095; at the mobile viewport only the read-only journeys, D-096); no plug-in, extension, installer or "install app" prompt is required for any function; no service-worker/offline-install prompt appears.
@@ -190,12 +182,6 @@ Pri: P0 | Level: U | Req: NFR-MONEY-01#2, FR-IMP-09#2 | Data: imp-precision, imp
 Anchor: NFR-MONEY-01#2.  
 New failure: an amount changes between the file text and the stored value.  
 Expect: "1,234.50" -> 1234.50; "12.350" -> 12.35; "420.5" -> 420.50; the stored amount equals the file text value exactly; nothing is rounded on import (12.345 is rejected: TC-IMP-030).
-
-**TC-MONEY-005** Display convention: as many decimals as needed, 2 to 6, nothing hidden  
-Pri: P1 | Level: E | Req: NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CHR-C3, DS-CORE, DS-CHR-ROUND (golden screenshots)  
-Anchor: NFR-MONEY-01#5, D-053.  
-New failure: the screen hides or pads a fraction.  
-Expect: 1,600.00 shows as 1,600.00; 275.800704 as 275.800704; 20.006 as 20.006; 12.3 as 12.30; no value shows more than 6 decimals or trailing zeros beyond 2; transaction amounts always show 2 decimals; a non-zero fraction is never hidden or dropped; columns align on the decimal point; chart hover/focus and the text equivalent show the exact value; the display never feeds back into calculations (change locale or format: stored and totals unchanged).
 
 **TC-BAK-005** The daily off-site copy is encrypted before it leaves, the key is only the owner's  
 Pri: P1 | Level: I | Req: NFR-BAK-01#2, D-052 | Data: canary data (DS-CORE with canary descriptions); the backup job in the production-like CI job  

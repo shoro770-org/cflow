@@ -28,7 +28,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-NEG-014 | TC-RUL-002 | row f |
 | TC-NEG-015 | TC-EXT-001 | server-side validation |
 | TC-NEG-016 | TC-SEC-005 | notes and reasons |
-| TC-NEG-017 | TC-I18N-002 | switching mid-task |
+| TC-NEG-017 | TC-E2E-015 | switching mid-task |
 | TC-NEG-018 | TC-IMP-004 | reload, back, expired |
 | TC-NEG-019 | TC-CAT-017 | row b |
 | TC-NEG-020 | TC-DATE-029 | clock and time zone |

@@ -6,7 +6,7 @@ Owner: QA lead
 
 Rule set `ds-rules.csv` (14 expense rules, 4 income rules; positions are list order). Description table `ds-rules-descriptions.csv` (M01..M22). "Classify D" means: import or classify a row whose description is D with the matching list, and read category, flag and winning rule.
 
-**Lean format (D-089 to D-091).** Consolidated from 39 to 14 case IDs. Matching is proven at unit level against the rule fixtures; what is stored, protected and audited at integration level; the rules and work-queue screens by the classification journeys (D-092). Until those journeys exist, the screen-only behaviors keep their end-to-end case here (TC-RUL-028). Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 39 to 14 case IDs. Matching is proven at unit level against the rule fixtures; what is stored, protected and audited at integration level; the rules and work-queue screens by the classification journeys (D-092). The screen-only behaviors are proven by the journeys of `journeys.md`. Absorbed IDs are listed at the end and are never reused.
 
 ## A. Matching (unit)
 
@@ -138,14 +138,7 @@ Anchor: FR-RUL-06.
 New failure: the queue misses or keeps a row, disagrees with the indicator, or demands a reason.  
 Expect: the queue lists C29 (2026-03-19) then C28 (2026-03-18); C33 (manual) is not listed; an unclassified row cannot be approved. Assigning C28 to Food/Groceries flag 0 removes it at once: queue count 1 = indicator (2026-03: 1 / 150.00), C28 manual. Bulk-assigning 3 rows to Groceries flag 0 classifies all three manual, writes one audit entry per row plus one summary entry, and moves totals by exactly the three amounts. Neither path needs a reason; the audit reason is empty. Sorting and filtering every queue column is the column-registry test (TC-XC).
 
-## D. Screens and conditional
-
-**TC-RUL-028** Override reasons on screen  
-Pri: P1 | Level: E | Req: FR-RUL-11#5, FR-RUL-11#6, FR-RUL-11#7, NFR-AUD-01#3, D-039, D-042 | Data: DS-CORE  
-Anchor: FR-RUL-11#5, D-042.  
-New failure: the reason field is missing, mandatory, or shown when the row was unclassified; or the reason is not kept.  
-Steps: (a) override C02 from Groceries to Eating out with reason "this was a restaurant bill"; (b) override C07 with the reason empty; (c) assign a category to C28 from the ledger edit form.  
-Expect: (a) and (b) show a reason field; (b) saves without it; (c) shows no reason field. The classification history of C02 shows user, time, previous Groceries, new Eating out and the reason; the audit entry holds it.
+## D. Conditional
 
 **TC-RUL-014** Payment-app rules and credits  
 Pri: P2 | Level: U | Req: FR-RUL-04, FR-IMP-14#3 | Data: a bank credit "bit transfer from Nu" 50.00 [PROPOSED: QR-19]  

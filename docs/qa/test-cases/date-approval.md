@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-17
 Owner: QA lead
 
-**Lean format (D-089 to D-091).** Consolidated from 30 DATE and 26 APR case IDs to 6 and 7. Protection and date rules are proven at integration level with a real database; the date and approval screens by the journeys (D-092). Until those journeys exist, the screen-only behaviors keep their end-to-end cases here (TC-DATE-006, TC-APR-002). Cases that only pointed to another case were absorbed by it. Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 30 DATE and 26 APR case IDs to 6 and 7. Protection and date rules are proven at integration level with a real database; the date and approval screens by the journeys (D-092). The screen-only behaviors are proven by the journeys of `journeys.md`. Cases that only pointed to another case were absorbed by it. Absorbed IDs are listed at the end and are never reused.
 
 ## Effective date and date basis
 
@@ -112,20 +112,6 @@ Anchor: QR-09.
 New failure: a re-apply changes a row approved during the run.  
 Steps: run re-apply on all rows while approving a period at the same time.  
 Expect: no approved row is changed by the re-apply; each row is changed-then-approved or approved-and-skipped; the summary and the final data agree. Two users saving the same transaction at once: the second save is rejected ("changed by someone else, reload") or last write wins with both changes audited in order; never a lost audit entry or a mixed state.
-
-## Screens (end to end until the journeys of D-092 replace them)
-
-**TC-DATE-006** Both dates and the reason are visible and labelled  
-Pri: P1 | Level: E | Req: FR-DATE-02#1, FR-DATE-02#2, FR-DATE-02#3, FR-DATE-02#4 | Data: DS-CORE (C27 effective 2026-04-01, reason "paid at month end; belongs to April cash flow")  
-Anchor: FR-DATE-02.  
-New failure: the override is shown by color only, without the original date, or a row without override looks overridden.  
-Expect: wherever C27 appears (ledger, drill-down, chart text equivalents, cash-flow view, charity drill-down, history, undo warning) the effective date carries the text "effective date" (readable in grayscale and by a screen reader) next to its original date and the reason; a row with an override but no reason shows an empty reason area, not "undefined"; the 32 other rows show one date and no marker.
-
-**TC-APR-002** The approval state is shown as text in every transaction list  
-Pri: P1 | Level: E | Req: FR-APR-01#2, FR-XC-01#1 | Data: DS-APR  
-Anchor: FR-APR-01#2.  
-New failure: a list hides whether a row is approved.  
-Expect: every transaction list (ledger, queue, drill-downs, batch list, charity drill-downs) shows the state as text; filter approved / unapproved returns P1, P2 / P3 to P6; sorting groups the approved rows (the column itself is in the column-registry test, TC-XC).
 
 ## Absorbed IDs (D-091)
 
