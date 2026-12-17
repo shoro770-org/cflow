@@ -1,0 +1,9 @@
+# Hebrew words that may appear in English-only files (docs, code comments, PR text, commit messages).
+# One word or phrase per line; optional comment after #. Matching is per word, ignoring vowel points,
+# and a leading one-letter prefix (ha-, le-, be-, ve-, ...) is accepted, so "lama'aser" matches "ma'aser".
+# The Hebrew column of docs/reference/glossary.md is allowed automatically; list here only terms
+# that are not in the glossary. Adding a word is the owner's decision: ask first (docs/guidelines/english-only.md).
+# Technical terms that need Hebrew spelling for context are the intended use.
+מעשר     # ma'aser, 10% charity obligation
+חומש     # chomesh, extra charity percentage
+צדקה     # tzedaka, charity

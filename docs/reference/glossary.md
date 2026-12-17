@@ -18,7 +18,7 @@ Owner: product owner (household finance)
 | בנק / כרטיס אשראי | bank / kartis ashrai | Bank account / credit card (provider type) | PRD 4.2 |
 | דיסקונט | Discount | Bank provider | PRD 4.2 |
 | פועלי אגודת ישראל | Poalei Agudat Israel | Bank provider | PRD 4.2 |
-| כאל / ישראכרט / מקס / אמקס | Cal / Isracard / Max / Amex | Card providers | PRD 4.2 |
+| כאל / ישראכרט / מקס | Cal / Isracard / Max | Card providers | PRD 4.2 |
 | ביט / פייבוקס | bit / paybox | Payment apps; their transfers are deliberately left unclassified | PRD 4.4 |
 | טביעת אצבע | tvi'at etzba | Retired term (formerly "fingerprint = date + amount + description"). Duplicates are now recognized by the deterministic transaction ID of FR-IMP-12 (D-049) | PRD FR-IMP-12 |
 | יתרת מעשר מצטברת | yitrat ma'aser mitztaberet | Cumulative charity balance: over/under-donation carried forward across periods and years | PRD FR-CHR-10 |
@@ -40,3 +40,10 @@ Owner: product owner (household finance)
 | תשלומים | tashlumim (installments) | Installment payments of one card deal; each installment is its own transaction with its own number n of N, dated by the purchase date, with the billing date as its automatic effective date | PRD FR-IMP-03, FR-DATE-08, D-059 |
 | מילה שלמה | milah shlema (whole word) | A rule matching mode: the keyword matches only when it is not part of a longer word (used by the payment-app rule: "orbit" does not match "bit") | PRD FR-RUL-02, FR-RUL-04, D-062 |
 
+## PR owner brief levels (used in chat only; the PR itself is English)
+
+| Hebrew term | Transliteration | English meaning | Where used |
+|---|---|---|---|
+| אין צורך להסתכל | ein tzorech lehistakel | Attention level: nothing critical or important in the PR | guidelines/pr-owner-brief.md section 4 |
+| כדאי להסתכל | kedai lehistakel | Attention level: important items, none blocking | guidelines/pr-owner-brief.md section 4 |
+| חובה להסתכל | chova lehistakel | Attention level: the owner's decision or approval is needed, or the risk is high | guidelines/pr-owner-brief.md section 4 |

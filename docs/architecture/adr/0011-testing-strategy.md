@@ -18,5 +18,10 @@ Manual acceptance with the owner at M9 uses the supported-browser list (ADR 0010
 
 Which tests run for a given change is decided mechanically by test impact selection (ADR 0020; tags and golden set by QA, code-area map and CI by the architect): smoke on every push, selected set per change, golden numbers when money, data or migration are touched, FULL before merge and for releases. Test names carry the QA case id and the requirement ids. Money tests use exact fractions (ADR 0015); a lint check bans rounding functions in money code.
 
+## Design hooks for tests (decided here, Q-061)
+- Action registry: every mutating route is registered with an Action name (ADR 0004); a test lists the registry and fails on an unregistered mutation.
+- Deny hook: in test builds only, the environment setting `CFLOW_TEST_DENY_ACTIONS` (comma-separated Action names) makes `authorize` refuse them, so tests can prove that any action can be permission-gated without changing the feature; the setting is rejected at startup in production.
+- Outbound allow-list: all server-side outbound HTTP goes through one client with a host allow-list (V1: Google sign-in endpoints, the backup storage endpoint); a test fails if any other host is contacted and proves that nothing is sent to an AI provider (NFR-AI-01).
+
 ## Consequences
 A shared synthetic seed and Postgres test harness are foundation tasks (F-02). CI time stays under about 10 minutes by running E2E on the three engines in parallel.

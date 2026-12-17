@@ -8,7 +8,7 @@ Structure of the provider export files, as observed in the owner's sample files 
 ## Common observations
 - Both files are .xlsx with a preamble above the header, one header row, the data rows, and a footer (a totals row and/or legal text). A template therefore needs: the header row number or a header-text marker, a stop rule for the footer (first row whose first cell is empty or equals a marker such as the Hebrew "total"), and ignore rules for preamble and footer lines.
 - Dates are TEXT cells, not Excel dates, in a provider-specific pattern; the template holds a date pattern, including two-digit years where the provider uses them (Isracard `dd.mm.yy`, read as 20yy; Max `dd-mm-yyyy`). The PRD wording "DD/MM/YYYY for all other providers" (BR-11, FR-IMP-03) is a simplification: the real separators and year lengths differ.
-- Amounts are number cells (floating point in the file, number format with two decimals): parsed exactly to agorot, never rounded (ADR 0015); an amount with more than two decimals is rejected.
+- Amounts are number cells (floating point in the file, number format with two decimals): parsed exactly to agorot, never rounded (ADR 0015); an amount with more than two decimals is rejected, except floating-point noise (a value within 0.000001 of a two-decimal value is read as that value and reported as `float_noise_normalized`; rule in ADR 0017 stage 3).
 - The preamble of the Isracard file contains the card holder's name: the template must never read, store or log it (privacy rule). Card last four digits are used only to map to the household's account.
 - CSV exports were not provided; both formats must be accepted (FR-IMP-01) and the same ID results from either (ADR 0013). UNVERIFIED: CSV encoding and delimiter.
 
@@ -25,7 +25,7 @@ Columns (labels in Hebrew as in the file): purchase date, business name, transac
 | charge currency | text | must be the shekel; otherwise the row is reported |
 | voucher number | text, 9 digits | `provider_ref` candidate (`reference_mode = check`, see below) |
 | additional details | text (for example a discount note with an amount) | notes/diagnostics; may carry installment text **[UNVERIFIED]** |
-Account identifier: the last four digits in the preamble (not per row); the template extracts it with a pattern from a named preamble cell. One file = one card.
+Account identifier: the last four digits in the preamble (not per row); the template extracts it with a pattern from a named preamble cell. One file = one card. An unknown last four blocks confirmation until mapped (ADR 0017).
 Billing date: no per-row billing date. For installment rows the automatic effective date (ADR 0019) would need the statement's charge date; the preamble title only gives month and year **[UNVERIFIED: whether a charge date appears in the total line]**; until confirmed, installment rows without a billing date get no automatic effective date and are listed in the import report.
 Invented illustration:
 `12.03.26 | SUPER SHOP TLV | 123.50 | ₪ | 123.50 | ₪ | V-0001 | (empty)`
@@ -39,7 +39,7 @@ Columns: transaction date, business name, category (the provider's own category)
 | business name | text | description |
 | category | text | the provider's own category; ignored by rules in V1; kept out of the ledger (a possible AI input later) |
 | card last four digits | text, per row | account mapping; one file may hold several cards ("all cards") |
-| transaction type | text (value "regular" in the sample) | installment or credit types **[UNVERIFIED: other values]** |
+| transaction type | text (value "regular" in the sample) | installment or credit types **[UNVERIFIED: other values]**; a value other than "regular" is imported as a normal row with the warning `unknown_transaction_type` (ADR 0017) |
 | charge amount | number | ledger amount in shekels |
 | charge currency | text | must be the shekel |
 | original amount, original currency, exchange rate | number, text, number | informational for foreign-currency rows |
@@ -55,7 +55,10 @@ Invented illustration:
 |---|---|---|---|
 | Isracard | `check` (voucher number stored in `provider_ref`, not in the ID; promote to `identity` only if two overlapping exports prove it unique and stable and the legacy rows can be matched) | none until installment rows are seen | the voucher number is the only candidate reference found |
 | Max | `none` | none until installment rows are seen | no per-row reference |
-Both profiles take the PURCHASE date as `original_date` (D-047). Amex: no sample is needed (owner, 2026-12-16).
+Both profiles take the PURCHASE date as `original_date` (D-047). Amex is not a provider and is not in V1 (D-071).
+
+## Cal
+No real Cal sample structure exists yet. The Cal template is built only after a sample arrives; nothing here is known about its columns, dates or installments. This is not an owner action now (Cal is covered by the same checks as the other card providers once a sample exists).
 
 ## Still to be verified (checked in the import preview, not by asking the owner now)
 1. Credits and refunds: sign convention and wording (negative amount, a type value, a text) in each provider.

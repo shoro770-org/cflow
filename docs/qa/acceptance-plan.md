@@ -58,7 +58,7 @@ Entry: QR-06 (which date), QR-09 (concurrency), QR-12 (file rules), QR-13 (norma
 
 | Area | Cases |
 |---|---|
-| Card dates, installments, precision (first card provider) | TC-IMP-059 to TC-IMP-065 |
+| Card dates, installments, precision (first card provider) | TC-IMP-059 to TC-IMP-065 (TC-IMP-066 to TC-IMP-076 at M7 for Isracard and Max) |
 | Upload, template, preview | TC-IMP-001, 002, 003, 004, 005, 006, 007 (Cal), 009 (Cal), 010, 011 (if the layout has a preamble), 014, 015, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 057, 058 (template edit, if M6 is not needed) |
 | Dedupe and identity | TC-IMP-016, 017, 018, 019, 020, 021 (the duplicate-untouched parts that exist), 023, 024 (part); TC-ID-001 to TC-ID-010, 013 to 019, 021 to 025, 027 to 035; TC-ID-020 |
 | History and undo | TC-HIST-001 to TC-HIST-005, 007 to 014, 016 to 020, 022; TC-HIST-006 and 021 (the approved list is added at M3) |
@@ -129,7 +129,7 @@ Exit extra: pseudo-locale walk through every screen finds no unmarked text; the 
 
 ### M7 Remaining providers (each gated by its sample, Q-007)
 
-Per provider (Discount, Poalei, Isracard, Max, Amex): TC-IMP-001, 002, 007, 008 (Discount) or 009 (others), 010, 011, 012 (card with foreign currency), 013 (provider category column), 014, 015; for banks TC-IMP-041, 042, 043, 044, 045, 046, 047; for cards TC-ID-012 (installments) and TC-ID-027 (reference) decided before the provider's first real import; repeat TC-ID-001 to TC-ID-009 with the provider's real layout copy; TC-ID-023 (xlsx twin).
+Per provider (Discount, Poalei, Isracard, Max; Amex is not a provider, D-071): TC-IMP-001, 002, 007, 008 (Discount) or 009 (others), 010, 011, 012 (card with foreign currency), 013 (provider category column), 014, 015; for banks TC-IMP-041, 042, 043, 044, 045, 046, 047; for cards TC-ID-012 (installments) and TC-ID-027 (reference) decided before the provider's first real import; repeat TC-ID-001 to TC-ID-009 with the provider's real layout copy; TC-ID-023 (xlsx twin).
 Entry per provider: a structure-only synthetic copy of the real layout (test-data.md section 1 rule 3), QR-06 and the identity profile decided (ADR 0013 D1 to D5).
 Exit per provider: all of the above pass; the provider is listed as "accepted" in the acceptance matrix; a provider without a sample stays "not started" and does not block M8 or M9 (the final acceptance report names it).
 
@@ -156,6 +156,14 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 | Whole product | the complete regression set (section 4) on all browsers; the household walk-through (section 6) |
 
 Exit: section 6 sign-off.
+
+### Scope notes from the owner's decisions of 2026-12-16 (D-066 to D-068, D-071)
+
+- Cases for concurrent imports, stale previews and concurrent edits (TC-IMP-039, TC-NEG-010 to TC-NEG-012, TC-APR-022, TC-ID-025) are not V1 acceptance gates (D-066); they run as exploratory or engineering checks and never block a milestone.
+- Security cases beyond NFR-SEC-01..03 and NFR-AUTH-01 (TC-SEC-006 to TC-SEC-008, and the throttling, transport and session parameters of ADR 0022) are design guidance, not gates (D-067, D-069).
+- No recovery-point or recovery-time numbers are tested (D-068); the restore drill still gates real data.
+- Amex is not a provider (D-071): its fixture became `imp-cal-b.csv`, a second Cal card.
+- Real-structure cases for Isracard and Max (TC-IMP-066 to TC-IMP-076) belong to M7 for those two providers; Cal remains the recommended first provider (M2), and its real sample structure is not yet in `reference/import-formats.md`.
 
 ## 3 Exploratory charters (one per milestone)
 

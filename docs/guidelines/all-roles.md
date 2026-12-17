@@ -46,13 +46,24 @@ The owner's attention is the scarcest resource in the project.
 
 ## 6. Quality bar for any document
 
-- Header block, changelog for living docs, English only, sensitive-data rule, `scripts/check-docs-sensitive.sh` prints `ok` (all from CONVENTIONS).
+- Header block, changelog for living docs, English only, sensitive-data rule, `scripts/check-docs-sensitive.sh` prints `ok`, `scripts/check-english-only.py` finds no Hebrew you have not cleared with the owner (all from CONVENTIONS; see [english-only.md](english-only.md)).
 - Stable IDs; link to requirements (`FR-...`) and decisions (`D-NNN`) instead of copying their text.
 - Say what is unknown. Do not fill a gap with an invented business rule: file it as a question with a proposed default.
 - Use only invented, obviously fake data.
+
+## 7. Git in cloud sessions: "unpushed commits and no remote branch"
+
+- **Symptom.** After a turn the Stop hook says "Branch 'X' has N unpushed commit(s) and no remote branch. Please push", although `git ls-remote origin refs/heads/X` already shows the same commit as `git rev-parse HEAD`.
+- **Root cause.** The clone is made with `git clone --depth 1`, which implies `--single-branch`: `remote.origin.fetch` is only `+refs/heads/main:refs/remotes/origin/main`. A push updates a remote-tracking ref only when the fetch refspec covers the pushed branch, so pushing a new branch never creates `origin/X`. The hook (`~/.claude/stop-hook-git-check.sh`) looks for `origin/X`, does not find it, falls back to `origin/HEAD` (main), and counts every commit of the branch as unpushed.
+- **Fix, once per clone, right after cloning:** `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'`. Pushes then create `origin/<branch>` and the hook stays silent. Tested on a single-branch shallow clone: after the change, a pushed new branch resolves `origin/<branch>`, and `git fetch` and `git pull --ff-only` still work. (A global wildcard refspec is NOT a fix: together with the clone's own `main` refspec it makes `git fetch` fail with "multiple updates for ref".)
+- **If you forgot:** `git fetch origin <branch>:refs/remotes/origin/<branch>` creates the missing ref for that branch.
+- **Do not** edit the hook script, and do not push empty commits to satisfy it. Verify the real state with `git ls-remote origin refs/heads/<branch>` against `git rev-parse HEAD`.
+- **Cost:** a later `git fetch` fetches all branches (shallow); fine for this small repository.
 
 ## Changelog
 - 2026-12-16: First version (shared rules extracted from the coordinator guide and the owner-communication review).
 - 2026-12-16: Section 3: answer-sheet columns include `details below`; archive pointer (questions file tidy-up).
 - 2026-12-16: Section 1 and 3 rewritten for the decentralized questions model (per-role files, no archive, handled by the session that gets the answer, no blanket default).
 - 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.
+- 2026-12-16: Section 7 added: Git in cloud sessions, the cause of the recurring "no remote branch" Stop-hook message and the one-line fix.
+- 2026-12-17: Quality bar: English-only check added (D-087).

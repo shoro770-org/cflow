@@ -98,8 +98,7 @@ Parallel work is possible where dependencies allow (marked P).
 | M7-02 | Poalei Agudat Israel template | M7-01 |
 | M7-03 | Isracard template (per sample) and identity-profile decision (ADR 0013 D1..D5) | sample |
 | M7-04 | Max template, same | sample |
-| M7-05 | Amex template, same | sample |
-M7-01/02 and 03..05 are independent of each other once their samples exist (P).
+M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 
 ## M8 Migration of 2026
 
