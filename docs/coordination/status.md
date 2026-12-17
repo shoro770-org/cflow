@@ -15,7 +15,7 @@ Last updated by the coordinator: 2026-12-17
 | ID | Task (few words) | Role / session | Branch / PR | Status | Next step / note |
 |----|------------------|----------------|-------------|--------|------------------|
 | T-004 | UX: style directions; then record owner decisions (charity headline incl. carried balance, Q-UX-01..04, Q-043/053/063) | UX / session_01BopGAKUn6XikPLvBhUofTN | `ux/style-directions`, then `ux/owner-decisions-charity` | in progress | wait for report and PR (RULES check for Q-UX-02) |
-| T-005 | Product: record Q-089 (Chrome on Android only; iPhone expected to work), update NFR-PLAT-01 | product / session_01BopGAJA9Pi2pcCRsRvg9LJ | new branch, PR | in progress | wait for report and PR |
+| T-008 | Align QA and architecture text with D-104 (overview s.10, ADR 0010, acceptance plan, TC-PLAT-001/002) | QA / session_01BopGAJaTdW74WcbzHx8efh | `qa/align-d104` | in progress | wait for report and PR (HARNESS-adjacent) |
 | T-007 | Architect: milestone slice files M1-M9 | architect / session_01BopGALgy6kPE9J2zu9yfhG | `architect/milestone-slices` | in progress | wait for report and PR |
 
 ## Waiting for owner
@@ -30,6 +30,7 @@ Architect (0), QA (0), Product (Q-089 answered, being recorded), UX (7 answered,
 
 | ID | Task | Role / session | Result (PR or file) | Date |
 |----|------|----------------|---------------------|------|
+| T-005 | Product: Q-089 recorded as D-104, NFR-PLAT-01 | product | PR 61 | 2026-12-17 |
 | T-002 | Architect phase closure | architect | PR 57 | 2026-12-17 |
 | T-006 | Hebrew in test cases | harness | PR 59 | 2026-12-17 |
 | T-003 | QA lean testing, Chrome-only | QA | PRs 52, 54, 55, 58, 60 | 2026-12-17 |
