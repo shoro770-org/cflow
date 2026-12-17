@@ -14,7 +14,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | Doc | Purpose | Status | Last updated |
 |-----|---------|--------|--------------|
 | `product/goal.md` | Why, for whom, non-goals | draft | 2026-12-17 |
-| `product/mvp.md` | First usable cut for the household: milestone in/after decisions, cut options (proposed D-105) | draft | 2026-12-17 |
+| `product/mvp.md` | First usable cut for the household: milestone in/after decisions, cut options (D-105) | accepted | 2026-12-17 |
 | `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-17 |
 | `architecture/` | Architecture overview, data model, build plan, ID test vectors and the ADRs (see the rows below) | accepted | 2026-12-17 |
 | `architecture/overview.md` | Current system shape | accepted | 2026-12-16 |
