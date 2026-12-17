@@ -189,7 +189,7 @@ Expect: see TC-CHR-012 and TC-CHR-013.
 Pri: P0 | Level: E+I | Req: FR-APR-03#4, FR-CAT-05#3 | Data: DS-CORE with C03 (Fuel 250.00) approved  
 Expect: after cancelling Fuel with replacement Parking (TC-CAT-010) C03 is still approved with stored category Fuel (byte-identical row apart from nothing: no field changed), no audit entry per transaction; only reports roll up.
 
-**TC-APR-022** Concurrent approval and re-apply  
+**TC-APR-022** Concurrent approval and re-apply [NON-V1: D-066, exploratory only]  
 Pri: P1 | Level: I | Req: FR-APR-03#3 [QR-09] | Data: DS-LV1 N=5,000  
 Steps: run re-apply on all rows while approving a period at the same time.  
 Expect: no approved row is changed by the re-apply; each row is either changed-then-approved or approved-and-skipped, never approved with a category changed after its approval; the re-apply summary and the final data agree.

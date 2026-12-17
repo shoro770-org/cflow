@@ -1,0 +1,8 @@
+All users
+All cards
+March 2026
+Transaction date,Business name,Category,Card last four,Transaction type,Charge amount,Charge currency,Original amount,Original currency,Billing date,Notes,Tags,Discount club,Bank key,Execution mode,Exchange rate
+12-03-2026,Alpha Market,Groceries-provider,0001,regular,123.50,₪,123.50,₪,02-04-2026,,,,,in person,
+13-03-2026,Beta Fuel,Fuel-provider,0002,regular,250.00,₪,250.00,₪,02-04-2026,,,,,by phone,
+20-03-2026,Gamma Pharmacy,Health-provider,0001,regular,60.00,₪,60.00,₪,02-04-2026,,,,,in person,
+Total,433.50

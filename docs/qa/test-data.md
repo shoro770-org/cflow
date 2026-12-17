@@ -10,7 +10,7 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 
 1. **Synthetic only.** Tests, fixtures, screenshots, logs and reports contain invented data. Never real transactions, balances, merchants tied to real spending, account or card numbers (even partial), personal names, or real export files, including trimmed or "anonymized by hand" copies of a real file. Use "owner" and "spouse" for the two users.
 2. **Placeholders, not numbers.** Account and card identifiers in fixtures are labels (disc-main, CARD-A). Never a digit sequence that looks like an account, card or ID.
-3. **Real-layout samples.** When the owner supplies trimmed samples for Isracard, Amex and Max (Q-007, Q-012), the builder derives a *structure-only* synthetic copy: keep the preamble lines, header words, column order, delimiters, date format and sign conventions; replace every value with invented ones; then delete the original. Only the synthetic copy may enter the repo.
+3. **Real-layout samples.** When the owner supplies trimmed samples for Isracard and Max (Q-007, Q-012; the real layouts are described in `reference/import-formats.md`), the builder derives a *structure-only* synthetic copy: keep the preamble lines, header words, column order, delimiters, date format and sign conventions; replace every value with invented ones; then delete the original. Only the synthetic copy may enter the repo.
 4. **Real-data runs stay outside the repo.** The final migration reconciliation against the legacy sheet and any other check on the owner's real data is executed by the owner (or by a session the owner attached to private storage) in the private environment. Its result is recorded as pass/fail plus the *number* of differences, never as totals, and never committed. A failing run is diagnosed on a synthetic reproduction that reproduces the quirk without the data.
 5. **Secrets.** No credential, token or key in any fixture, test configuration, log or report. Test accounts use throwaway credentials generated per environment and never reused.
 6. **Canaries.** To prove "nothing is kept / nothing is logged", tests plant unique invented strings (canaries) such as `CANARY-FILENAME-7QX`, `CANARY-MERCHANT-4ZK`, and then scan storage, backups, logs and error output. Canaries are random-looking invented words, not personal data.
@@ -47,7 +47,7 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 | First-match rule order | DS-RULES M01..M03, M09, M14 | TC-RUL-001..TC-RUL-006 |
 | Case-insensitive matches | DS-RULES M04..M07, M16, M18 | TC-RUL-003 |
 | Payment-app rule forcing unclassified | DS-RULES M08..M11, `imp-payapp.csv` | TC-RUL-010..TC-RUL-014 |
-| Refunds and credits | DS-CORE C15, C20; `imp-cal-a.csv`; `imp-amex-a.csv`; `imp-credits-bank.csv` | TC-DASH-003, TC-IMP-040..TC-IMP-048, TC-CHR-005..007 |
+| Refunds and credits | DS-CORE C15, C20; `imp-cal-a.csv`; `imp-cal-b.csv`; `imp-credits-bank.csv` | TC-DASH-003, TC-IMP-040..TC-IMP-048, TC-CHR-005..007 |
 | Internal transfers | DS-CORE C08, C21; DS-CHR-A H07..H09 | TC-CAT-006..009, TC-CHR-004 |
 | Year boundary | `imp-year-boundary.csv`, DS-DATE | TC-DASH-009, TC-CHR-015, TC-CHR-016, TC-DATE-017 |
 | Effective date overrides | DS-CORE C27, DS-DATE E02 | TC-DATE-001..021, TC-DASH-022, TC-DASH-029 |

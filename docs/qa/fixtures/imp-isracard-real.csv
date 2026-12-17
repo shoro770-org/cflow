@@ -1,0 +1,16 @@
+Transaction details March 2026
+Card product - 0001
+HOLDER-NAME-CANARY
+Total charge for the month,400.30
+
+
+
+
+
+Purchase date,Business name,Transaction amount,Transaction currency,Charge amount,Charge currency,Voucher number,Additional details
+12.03.26,Alpha Market,123.50,₪,123.50,₪,{VOUCHER9A},
+15.03.26,Gamma Pharmacy,60.00,₪,60.00,₪,{VOUCHER9B},discount note 5.00
+01.04.26,Foreign Books Store,40.00,USD,146.80,₪,{VOUCHER9C},
+20.04.26,Beta Fuel,70.00,₪,70.00,USD,{VOUCHER9D},charge currency not the shekel
+
+Terms apply (invented legal footer text)
