@@ -24,3 +24,13 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 | # | Idea | Added |
 |---|------|-------|
 | 4 | All user-facing texts must be translatable: code contains only keys, and the texts live in managed Hebrew and English text files. Relevant to architecture and product. | 2026-12-16 |
+
+## Code Factory (agent pipeline)
+
+| # | Idea | Added |
+|---|------|-------|
+| 7 | Automatic trigger: when a PRD is marked ready for action (not a draft), a coordinator is triggered automatically and carries out all the tasks. | 2026-12-17 |
+| 8 | Document the code structure (services, components, DB, schemas, etc.) so agents can understand how to fit in correctly. Must come before the agent pipeline (#9): the architect and the developer read it first. Open: who updates this documentation after a change (architect, developer or a dedicated agent), at what stage, and whether it becomes a dependency or part of the Definition of Done. | 2026-12-17 |
+| 9 | Agent pipeline, in order: (1) an agent that checks the produced document against the original requirement and finds gaps; for every gap it shows 3 answer options, the first being the recommended and most sensible one, for fast answers. Then architect, software tester, software developer, UI/UX and so on. Before starting a task, the architect and the developer check the documented code standardization to understand which areas they need to touch. | 2026-12-17 |
+| 10 | Human checkpoint in the Code Factory stage, for technical questions and unclear matters. If there is no answer, the agent waits (no automatic continuation). | 2026-12-17 |
+| 11 | Validation / Definition of Done agent in the loop: defines what proves a task was completed successfully, so it can be marked done and a PR opened. If validation fails, the loop runs again with a limited number of iterations (to avoid burning tokens and getting lost); the coordinator manages the loop and decides where to return (architect, developer or another step) according to the failure. When the iteration limit is reached, the loop stops and moves to a human checkpoint. Open: whether the limit is one per task or separate per return type. | 2026-12-17 |
