@@ -202,7 +202,7 @@ Steps:
 
 | Step | Action | Pass criterion |
 |---|---|---|
-| A1 | Run the full synthetic suite on the release candidate in the production-like CI job (FULL, three engines) | all gate cases and the regression set green |
+| A1 | Run the full synthetic suite on the release candidate in the production-like CI job (FULL; every journey on all three engines for a release candidate, D-093) | all gate cases and the regression set green |
 | A2 | Owner uploads the legacy sheet through the in-app admin upload (production or a private copy) | upload accepted; no file retained afterwards (TC-IMP-050 style check) |
 | A3 | Read the migration summary | count and date range equal the sheet's (FR-MIG-01#1) |
 | A4 | Open the reconciliation report | zero differences, or each listed and explained (FR-MIG-02#1) |

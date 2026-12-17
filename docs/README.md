@@ -34,6 +34,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |
 | `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-16 |
 | `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN) | draft | 2026-12-16 |
+| `qa/lean-testing-research.md` | Lean test suite: rubric, budgets, agent rules, E2E scope (D-089 to D-093) | draft | 2026-12-17 |
 | `qa/open-questions.md` | QA's open questions for the owner (Q-NNN) | draft | 2026-12-16 |
 | `product/open-questions.md` | Product open questions for the owner (Q-NNN) | draft | 2026-12-16 |
 | `ux/open-questions.md` | UX open questions for the owner (Q-NNN, Q-UX-NN) | draft | 2026-12-16 |

@@ -2,6 +2,7 @@
 Status: draft
 Date: 2026-12-16
 Owner: software architect
+Amended by: D-093 (layer 3 (engines); Architect to align the text)
 
 ## Context
 Builders are Claude sessions; the PRD has testable acceptance criteria (AC); the ID algorithm needs fixed-ID tests (FR-IMP-12); correctness of money and approval protection matters more than speed.
