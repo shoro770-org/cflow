@@ -30,6 +30,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability | draft | 2026-12-16 |
 | `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, pr-owner-brief and english-only accepted; all-roles, architect, QA, UX, owner-communication drafts) | accepted | 2026-12-17 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`) | planned | - |
+| `coordination/status.md` | Coordinator's live task/session status (edited only by the coordinator), for resuming in new sessions | accepted | 2026-12-17 |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |
 | `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-16 |
 | `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN) | draft | 2026-12-16 |

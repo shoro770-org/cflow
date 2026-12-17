@@ -26,6 +26,7 @@ docs/
   milestones/
     Mn-slug.md
   risks.md                     risk register (R-NNN)
+  coordination/status.md       coordinator's task/session status (coordinator-only edits)
   architecture/open-questions.md   architect's open questions
   qa/open-questions.md         QA's open questions
   product/open-questions.md    product open questions
@@ -90,7 +91,7 @@ Record only final decisions, plus the answer to a critical question when it genu
 
 ## Roles
 
-- **Coordinator**: keeps the index current; holds no questions (it only reports how many items wait for the owner, per owning file); confirms with the owner that something is final before it becomes accepted.
+- **Coordinator**: keeps the index current; keeps `coordination/status.md` (task and session status; only the coordinator edits it); holds no questions (it only reports how many items wait for the owner, per owning file); confirms with the owner that something is final before it becomes accepted.
 - **Planner sessions**: write drafts and propose log entries.
 - **Builder sessions**: read only accepted docs; stop and report if reality diverges (fix the doc first, then the code); after a milestone, fill outcome notes and update the overview and ADRs.
 - **Owner**: has the final say.
