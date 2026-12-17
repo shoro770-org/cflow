@@ -1,6 +1,6 @@
 # QA guidelines
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: coordinator
 
 Role guide for the **QA lead** session. Read [all-roles.md](all-roles.md) first; this file adds only what is specific to QA.
@@ -58,6 +58,7 @@ When the owner's feedback arrives (usually through the coordinator):
 - [ ] Indexes regenerated; fixtures synthetic; sensitive-data script prints `ok`.
 - [ ] `docs/qa/tools/check-qa-cases.py --base origin/main --strict` shows no errors; no AC lost firm coverage; its metrics table is in the PR brief.
 - [ ] Findings are `Q-NNN` entries with a default; the report is 5 lines plus a path.
+- [ ] A blocker was sent at once as a BLOCKED message to the coordinator ([all-roles.md](all-roles.md) section 4), not left for the report.
 
 ## Changelog
 - 2026-12-17: Hebrew allowed in test cases and fixtures (D-103).
@@ -66,3 +67,4 @@ When the owner's feedback arrives (usually through the coordinator):
 - 2026-12-17: Chrome-only browser testing (D-094).
 - 2026-12-17: Lean-testing rules (D-089, D-090, D-092) replace "tricky logic is tested twice".
 - 2026-12-17: Section 3 points to lean-testing.md (procedure, builder rules, review); definition of done adds the lean check.
+- 2026-12-17: Definition of done: BLOCKED message rule (D-113).

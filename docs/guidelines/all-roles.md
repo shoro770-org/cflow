@@ -1,6 +1,6 @@
 # Shared rules for every sub-session role
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: coordinator
 
 Rules that apply to every role (architect, QA, UX, planner, builder). Role guides ([architect.md](architect.md), [qa.md](qa.md), [ux.md](ux.md)) add only what is specific to the role. The coordinator copies the relevant lines into each sub-session prompt (see the template in [coordinator.md](coordinator.md) section 6).
@@ -34,6 +34,7 @@ The owner's attention is the scarcest resource in the project.
 ## 4. Reporting
 
 - Report only when the deliverable is done. No progress messages.
+- **Blocked is not progress; send it at once.** If you need a decision or input you cannot find in the docs, send ONE message to the coordinator immediately: `BLOCKED: <blocker> | recommended default: <default> | what I continue with meanwhile`, then continue with the work that does not depend on it. A question written only in your own session chat is not a report: the owner does not see a sub-session chat unless they open it. Also record the question as `Q-NNN` with a default in your role's open-questions file (section 3).
 - **Report in 5 lines maximum, plus a file path.** Lines: what was done, what is open or blocking, link to the file on the branch.
 - Details, warnings, notes and question text go in the file, not in the report. Never paste the file into the report.
 - If you produced visual work (mockups, artifacts), report the links, not the content.
@@ -41,7 +42,7 @@ The owner's attention is the scarcest resource in the project.
 ## 5. Do not sit waiting
 
 - If you need an approval (a tool, an environment change, a decision), ask for **all of them in one batch, at the start**, then continue with every part of the work that does not depend on them.
-- If you are blocked at the end, say exactly what you wait for and who must act, in one line. The coordinator derives its "Waiting for you" line from the `Waiting for owner:` line of each open-questions file.
+- If you are blocked, send the BLOCKED message first (section 4); never wait silently. If you are blocked at the end, say exactly what you wait for and who must act, in one line. The coordinator derives its "Waiting for you" line from the `Waiting for owner:` line of each open-questions file.
 - A session blocked for a long time keeps its whole context alive and costs money: if the owner cannot answer soon, finish what you can, write the blocked part down in the file, and end the turn.
 
 ## 6. Quality bar for any document
@@ -70,3 +71,4 @@ The owner's attention is the scarcest resource in the project.
 - 2026-12-16: Section 7 added: Git in cloud sessions, the cause of the recurring "no remote branch" Stop-hook message and the one-line fix.
 - 2026-12-17: Quality bar: English-only check added (D-087).
 - 2026-12-17: Quality bar: critical topics (AUTH, RULES, HARNESS) section in the PR, enforced by CI.
+- 2026-12-17: Section 4/5: BLOCKED message to the coordinator is mandatory; a question only in the session chat is not a report (D-113).

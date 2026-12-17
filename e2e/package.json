@@ -1,0 +1,10 @@
+{
+  "name": "@cflow/e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test --trace off",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
