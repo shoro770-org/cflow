@@ -689,3 +689,22 @@ Critical question: Migrate the legacy rows of the dropped provider, or leave the
 Owner's answer: Option a: migrate them as history.
 Basis: owner, explicit
 Rationale / consequences: FR-MIG-01, D-012, D-071.
+
+### D-084: Legacy sheet totals include unclassified rows and, for now, internal transfers
+Status: accepted   Date: 2026-12-17
+Area: import
+Decision: The legacy sheet's monthly category totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional: the owner is undecided and may revise it). The reconciliation therefore compares the sheet's totals including both, and keeps internal transfers as a separate line so the comparison can be repeated without them. The sheet's refunds are negative amounts on expense rows and its internal transfers are ordinary rows in the internal-transfer category with a positive amount and the direction in the expense/income column; the mapping to (type, refund indicator) follows these examples.
+Critical question: Do the sheet's monthly category totals include the internal-transfer rows and the unclassified rows (Q-041)?
+Owner's answer: Unclassified rows: yes. Internal transfers: undecided, for now yes.
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-01, FR-MIG-02, R-004; refines D-048. The internal-transfer part can be revisited without changing the report layout.
+
+### D-085: The compatibility check on real rows is run by the owner in the application
+Status: accepted   Date: 2026-12-17
+Area: import
+Decision: The compatibility check of migrated rows against a real provider export (FR-MIG-07, D-048, D-057) is run by the owner in the application, when the migration is prepared. No real legacy or provider rows are sent to any Claude session or stored in the repository; nothing in the design waits for such rows.
+Critical question: Are legacy and provider sample rows needed from the owner for the ID compatibility check (Q-033)?
+Owner's answer: OK (accepted the recommended default: the owner runs the check).
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-07, D-072, R-013.
+
