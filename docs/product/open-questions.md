@@ -4,12 +4,13 @@ Status: draft
 Date: 2026-12-16
 Owner: product/PRD owner
 
-Waiting for owner: 0
+Waiting for owner: 1
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
+| Q-089 | Does "Chrome on mobile" (D-095) mean Chrome on Android only, or also Chrome on iPhone (which uses Apple's engine)? | Chrome on Android, plus the Chrome mobile viewport used in tests (D-094); iPhone is "expected to work, not tested". | NFR-PLAT-01 wording | Tests use Playwright Chromium at a mobile viewport (D-094), which does not exercise iPhone behavior. | |
 
 ## Details
 
@@ -24,3 +25,4 @@ Context for the rows above. Answer in the table, not here.
 - 2026-12-16: Q-074 (D-081, D-082) and Q-079 (D-083) answered by the owner and removed.
 - 2026-12-17: Q-041 answered (D-084) and removed.
 - 2026-12-17: Q-033 answered (D-085) and removed; no product question is open.
+- 2026-12-17: Q-089 added (meaning of Chrome on mobile, after D-095).

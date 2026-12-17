@@ -13,7 +13,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | Doc | Purpose | Status | Last updated |
 |-----|---------|--------|--------------|
 | `product/goal.md` | Why, for whom, non-goals | planned | - |
-| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-16 |
+| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-17 |
 | `architecture/` | Architecture overview, data model, build plan, ID test vectors and the ADRs (see the rows below) | accepted | 2026-12-17 |
 | `architecture/overview.md` | Current system shape | accepted | 2026-12-16 |
 | `architecture/data-model.md` | Entities, fields, invariants | accepted | 2026-12-16 |
