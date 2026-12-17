@@ -24,3 +24,5 @@ No open details.
 - 2026-12-17: Sync with PRD D-072 to D-085: the open `[PROPOSED]`/`[BLOCKED]` tags that depended on Q-074, Q-041, Q-079 and the file rules of D-073 were removed from the cases; the owner has no open QA item.
 - 2026-12-17: Q-080 to Q-083 added from the lean-testing research.
 - 2026-12-17: Q-080 to Q-083 answered (owner accepted all defaults); recorded as D-089 to D-093 and removed.
+- 2026-12-17: Q-084 to Q-088 added (Chrome-only follow-up and over-reach review).
+- 2026-12-17: Q-084 to Q-088 answered; recorded as D-095 to D-099 and removed.

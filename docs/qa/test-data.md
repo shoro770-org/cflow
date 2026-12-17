@@ -39,24 +39,24 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 
 | Tricky case | Dataset / file | Tested by |
 |---|---|---|
-| Identical rows on one day | `imp-ident-2.csv` | TC-IMP-018, TC-ID-004..TC-ID-009 |
-| Overlapping exports | `imp-ovl-1.csv` + `imp-ovl-2.csv` | TC-IMP-016, TC-ID-002 |
-| Partial export (cut mid-day) | `imp-ident-2.csv` then `imp-ident-1.csv` | TC-IMP-019, TC-ID-006 |
-| Three identical rows after two | `imp-ident-2.csv` then `imp-ident-3.csv` | TC-IMP-020, TC-ID-007 |
-| Order independence | `imp-ovl-1.csv` vs `imp-ovl-1-shuffled.csv` | TC-ID-003 |
+| Identical rows on one day | `imp-ident-2.csv` | TC-IMP-016, TC-ID-001 |
+| Overlapping exports | `imp-ovl-1.csv` + `imp-ovl-2.csv` | TC-IMP-016, TC-ID-001 |
+| Partial export (cut mid-day) | `imp-ident-2.csv` then `imp-ident-1.csv` | TC-IMP-016, TC-ID-001 |
+| Three identical rows after two | `imp-ident-2.csv` then `imp-ident-3.csv` | TC-IMP-016, TC-ID-001 |
+| Order independence | `imp-ovl-1.csv` vs `imp-ovl-1-shuffled.csv` | TC-ID-001 |
 | First-match rule order | DS-RULES M01..M03, M09, M14 | TC-RUL-001..TC-RUL-006 |
 | Case-insensitive matches | DS-RULES M04..M07, M16, M18 | TC-RUL-003 |
 | Payment-app rule forcing unclassified | DS-RULES M08..M11, `imp-payapp.csv` | TC-RUL-010..TC-RUL-014 |
-| Refunds and credits | DS-CORE C15, C20; `imp-cal-a.csv`; `imp-cal-b.csv`; `imp-credits-bank.csv` | TC-DASH-003, TC-IMP-040..TC-IMP-048, TC-CHR-005..007 |
-| Internal transfers | DS-CORE C08, C21; DS-CHR-A H07..H09 | TC-CAT-006..009, TC-CHR-004 |
-| Year boundary | `imp-year-boundary.csv`, DS-DATE | TC-DASH-009, TC-CHR-015, TC-CHR-016, TC-DATE-017 |
-| Effective date overrides | DS-CORE C27, DS-DATE E02 | TC-DATE-001..021, TC-DASH-022, TC-DASH-029 |
+| Refunds and credits | DS-CORE C15, C20; `imp-cal-a.csv`; `imp-cal-b.csv`; `imp-credits-bank.csv` | TC-DASH-001, TC-IMP-040, TC-CHR-001, TC-CHR-007 |
+| Internal transfers | DS-CORE C08, C21; DS-CHR-A H07..H09 | TC-CAT-006..009, TC-CHR-001 |
+| Year boundary | `imp-year-boundary.csv`, DS-DATE | TC-DASH-007, TC-CHR-015, TC-DATE-017 |
+| Effective date overrides | DS-CORE C27, DS-DATE E02 | TC-DATE-001..021, TC-DASH-001, TC-DASH-029 |
 | Approved versus unapproved rows | DS-APR | TC-APR-* |
 | Large volumes | DS-LV1 | TC-PERF-001..003 |
-| Wrong/unparseable rows | `imp-bad.csv` | TC-IMP-030..033 |
-| Date formats per provider | `imp-discount-a.csv` vs `imp-poalei-a.csv` | TC-IMP-008..009 |
-| Foreign currency, installments | `imp-isracard-a.csv`, `imp-install-m1/m2.csv` | TC-IMP-012, TC-ID-012 |
-| Normalization variants | `imp-variants-cal.csv` | TC-ID-010 |
+| Wrong/unparseable rows | `imp-bad.csv` | TC-IMP-030, TC-IMP-012 |
+| Date formats per provider | `imp-discount-a.csv` vs `imp-poalei-a.csv` | TC-IMP-008 |
+| Foreign currency, installments | `imp-isracard-a.csv`, `imp-install-m1/m2.csv` | TC-IMP-012, TC-ID-001 |
+| Normalization variants | `imp-variants-cal.csv` | TC-ID-020 |
 
 ## 4 Loading conventions for builders
 
@@ -70,7 +70,7 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 
 Every number in a test case is taken from the "expected outcomes" next to the fixture, or is derived in the case itself with the working shown. Where the requirement is silent or contradictory and a number depends on a proposed rule, the case is marked `[PROPOSED: QR-nn]` and may not gate a milestone until the owner or the Architect confirms the rule (see acceptance-plan.md section 2).
 
-## 6 Canary scan procedure (used by TC-IMP-050..055, TC-SEC-*)
+## 6 Canary scan procedure (used by TC-IMP-050, TC-IMP-070, TC-HIST-019, TC-SEC-*)
 
 1. Generate a unique canary per run (for example `CANARY-` plus 8 random letters).
 2. Upload a fixture whose file name and one description contain different canaries (`CANARY-FILE-...`, `CANARY-DESC-...`).

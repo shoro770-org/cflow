@@ -3,12 +3,13 @@ Status: accepted
 Date: 2026-12-16
 Accepted: 2026-12-16 (owner, relayed by the coordinator)
 Owner: software architect
-Amended by: D-093 (section 4 ("FULL ... three browser engines"); Architect to align the text)
+Amended by: D-097 (nightly only when main changed; non-functional weekly)
+Amended by: D-094 (section 4: every run, FULL included, uses Chrome only at a desktop and a mobile viewport; no three-engine runs)
 
 Implements the owner's wish: for any change (code, component, business behavior) know which areas are affected and which tests to run, without running everything on every change, while a full run still protects `main` and releases. Division of labor: QA owns the tag scheme, the smoke and golden sets and the PR checklist (`docs/qa/test-impact-selection.md`); the architect owns the code-area map (`docs/architecture/code-area-map.md`) and the CI mechanics (this ADR). Workflow rule: every change is a branch and a pull request; nothing merges without the owner's approval.
 
 ## Context
-The suite will grow to hundreds of unit, integration and end-to-end tests (three browser engines). Running everything on every push is slow; running too little on a money-affecting change is dangerous. The selection must be mechanical so the PR author and CI compute the same list.
+The suite will grow to hundreds of unit, integration and end-to-end tests (Chrome only, D-094). Running everything on every push is slow; running too little on a money-affecting change is dangerous. The selection must be mechanical so the PR author and CI compute the same list.
 
 ## Decision
 
@@ -31,8 +32,8 @@ Unknown input always degrades to FULL, never to less.
 ### 4. Always-run and full sets
 - Every push to a branch: lint, type-check, build, the smoke set (QA, about 15 cases) and the selected set.
 - Golden-number set (exact worked numbers: charity examples, ID vectors, dedupe scenarios, money fractions) runs whenever the selection touches money, data or migration, and always before merge.
-- FULL (everything, three browser engines): expected before merge to `main` (procedural rule, see below) and for every release candidate; nightly on `main` including non-functional cases. FULL is a separate job triggered when the pull request is marked ready for the owner's review (label `ready-for-owner` or the ready-for-review event); the bot comment shows its result. GitHub Free private repositories cannot enforce required checks (branch protection is a paid feature for private repositories, read 2026-12-16), so "merge only when FULL is green" is a procedural rule for the owner and the coordinator, not a technical lock.
-- Free-plan budget: GitHub Free gives a dollar allowance of compute (Linux minutes cost $0.006 each, so about 2,000 minutes; 500 MB artifact storage). Selection exists partly to stay inside it; E2E runs on three engines in parallel only in FULL; the smoke and selected sets use Chromium only on branch pushes; artifacts (traces, screenshots) are kept 3 days. If the allowance runs short, nightly runs drop to weekly first, never the pre-merge FULL.
+- FULL (everything, Chrome only, desktop and mobile viewport, D-094): expected before merge to `main` (procedural rule, see below) and for every release candidate. The nightly FULL on `main` runs only when `main` changed since the last nightly; performance, accessibility, visual comparison, dependency audit and outbound-connection recording run weekly and on release candidates (D-097). FULL is a separate job triggered when the pull request is marked ready for the owner's review (label `ready-for-owner` or the ready-for-review event); the bot comment shows its result. GitHub Free private repositories cannot enforce required checks (branch protection is a paid feature for private repositories, read 2026-12-16), so "merge only when FULL is green" is a procedural rule for the owner and the coordinator, not a technical lock.
+- Free-plan budget: GitHub Free gives a dollar allowance of compute (Linux minutes cost $0.006 each, so about 2,000 minutes; 500 MB artifact storage). Selection exists partly to stay inside it; E2E runs in parallel on Chrome only; the smoke and selected sets use the desktop viewport on branch pushes and FULL adds the mobile viewport; artifacts (traces, screenshots) are kept 3 days. If the allowance runs short, the nightly run drops to weekly first, never the pre-merge FULL.
 
 ### 5. PR checklist and bot comment
 The `impact` job posts (and updates) one comment on the pull request, built from the selection and QA's checklist template: changed files, matched areas, expanded areas, risk tags, whether golden/FULL is required and why, counts of selected tests, the requirement ids it found, and the checklist boxes (selected tests green; new or changed behavior has cases; expected numbers from fixtures; docs updated in the same PR; no real data; FULL requested before merge; deviations). The comment uses the default `GITHUB_TOKEN` with `pull-requests: write`; no other secret is involved. If the author's declared areas differ from the computed ones, the job marks the mismatch for the reviewer (QA principle 4).
@@ -41,7 +42,7 @@ The `impact` job posts (and updates) one comment on the pull request, built from
 1. Builder branches from `main`, works, pushes: smoke + selected tests run on each push; the bot comment shows what applies.
 2. Builder marks the PR ready for the owner: FULL runs; the PR needs a green selected set and a green FULL.
 3. The owner reviews (the PR carries screenshots and videos from the end-to-end run on synthetic data; there is no staging copy, D-060) and merges; merging deploys nothing; the owner presses the production deploy button separately (ADR 0014).
-4. Nightly FULL on `main` catches drift; a failing nightly opens an issue assigned to the coordinator.
+4. Nightly FULL on `main` (only when `main` changed, D-097) catches drift; a failing nightly opens an issue assigned to the coordinator.
 5. A selected test that fails blocks the PR; a test is never excluded to get green (QA S10).
 
 ### 7. Changing the mechanism
@@ -49,3 +50,6 @@ The map and the dependency table are living docs; a change that adds a module wi
 
 ## Consequences
 Builders must put case ids in test names and keep the map current (a CI check lists modules without a map entry). Local runs: `pnpm select-tests --base origin/main` prints the plan.
+
+## History
+- 2026-12-17: Section 4 body aligned with D-094 and D-097.

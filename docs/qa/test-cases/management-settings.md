@@ -17,7 +17,7 @@ Expect: add/remove/reorder/edit as TC-RUL-007; search "shop" returns rules 7 and
 
 **TC-MGT-003** Provider templates: view and edit  
 Pri: P1 | Level: E | Req: FR-MGT-03, FR-IMP-04#1 | Data: six templates  
-Expect: every provider has a viewable template showing: column mapping, credit column (banks), date format (Discount MM/DD/YYYY, others DD/MM/YYYY), rows to skip, bank-or-card flag; edits save and apply to the next import only (TC-IMP-057); invalid edits are refused (TC-IMP-058); template changes are audited.
+Expect: every provider has a viewable template showing: column mapping, credit column (banks), date format (Discount MM/DD/YYYY, others DD/MM/YYYY), rows to skip, bank-or-card flag; edits save and apply to the next import only (TC-IMP-057); invalid edits are refused (TC-IMP-057); template changes are audited.
 
 **TC-MGT-004** Settings persist across sessions  
 Pri: P0 | Level: E+I | Req: FR-MGT-04#1, FR-SET-05 | Data: -  
@@ -73,7 +73,7 @@ Expect: fresh: every account opening balance 0.00 and opening charity balance 0.
 **TC-SET-007** Opening balances never alter totals, categories or the charity base  
 Pri: P0 | Level: I | Req: FR-SET-06#4 | Data: DS-CORE  
 Steps: record income, expenses, category totals, matrix, charity figures; set non-zero opening balances on all accounts; re-read.  
-Expect: all those figures identical (the opening CHARITY balance is the one exception: it changes only the running balance, TC-CHR-022).
+Expect: all those figures identical (the opening CHARITY balance is the one exception: it changes only the running balance, TC-CHR-018).
 
 **TC-SET-008** Settings are data, not constants  
 Pri: P1 | Level: I | Req: FR-SET-05, BR-02 | Data: -  
@@ -105,14 +105,14 @@ Expect: Tab order follows the visual reading order in both directions; arrow-key
 Pri: P2 | Level: E | Req: FR-SET-03#1, FR-DATE-01 | Data: -  
 Expect: the date picker and the typed date accept the locale format, reject impossible dates (31/02/2026) with a message, and send the stored ISO date; week/month names are localized; the same input gives the same stored date in RTL and LTR.
 
-**TC-I18N-007** Browser matrix visual smoke  
+**TC-I18N-007** Visual smoke (Chrome, desktop and mobile viewport)  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#2, FR-SET-02 | Data: DS-CORE  
-Expect: the dashboard, ledger and import preview render without layout breaks in every supported browser (current and previous major of the browsers listed in the architecture overview), in both directions.
+Expect: the dashboard, ledger and import preview render without layout breaks in Chrome at the desktop and the mobile viewport (D-094), in both directions.
 
 **TC-SET-009** Opening charity balance entry: non-negative amount plus an explicit direction  
 Pri: P1 | Level: E | Req: FR-SET-06#5, FR-CHR-10#5 | Data: DS-CHR-CARRY  
 Steps: enter 250.00 with "still owed"; enter 250.00 with "overpaid"; try -250.00.  
-Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-022); "overpaid" lowers every running balance by 250.00 (carried in to 2026 = 350.00, closing 350.00); a negative number is refused; the sign convention of FR-CHR-10 (positive = still owed) is shown on the screen.
+Expect: "still owed" raises every running balance by 250.00 (as TC-CHR-018); "overpaid" lowers every running balance by 250.00 (carried in to 2026 = 350.00, closing 350.00); a negative number is refused; the sign convention of FR-CHR-10 (positive = still owed) is shown on the screen.
 
 ## Round 4 (D-079)
 
@@ -130,3 +130,7 @@ Expect: the new nickname shows on every screen that shows the account (ledger, f
 Pri: P0 | Level: E+I | Req: FR-MGT-07#3, FR-IMP-03#6, NFR-SEC-03#3, D-079 | Data: imp-isracard-real (card ending 0001, holder-name canary), imp-max-real (two cards), canary procedure of test-data.md section 6  
 Steps: import both and open every screen and list that can show an account (accounts list, ledger rows, filters and their value lists, import preview, import history with the first and last transaction, audit and history views, error messages, settings, the opening-balance table, the print or full-copy view); search each screen's text and its accessible names for the last four digits and for any digit run of four or more.  
 Expect: only the nickname is shown, never the number, the last four digits or any part of it, on any screen or in any message; the identifier used for mapping is kept only as the stored account reference (TC-IMP-070) and never returned to the browser for display; the filter value list shows nicknames.
+
+## Changelog
+
+- 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.

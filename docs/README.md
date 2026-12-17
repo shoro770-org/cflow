@@ -23,7 +23,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `architecture/phase-closure.md` | Architect phase exit criteria, what is met, hand-off to the next phase | accepted | 2026-12-17 |
 | `architecture/migration-spec.md` | Migration specification skeleton (2026 history, mapping, reconciliation, compatibility check) | accepted | 2026-12-17 |
 | `architecture/code-area-map.md` | Code paths to test areas, for test impact selection | accepted | 2026-12-16 |
-| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0022 (all accepted, D-095) | accepted | 2026-12-17 |
+| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0022 (all accepted, D-101) | accepted | 2026-12-17 |
 | `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-16 |
 | `reference/glossary.md` | Hebrew terms, transliteration, English meaning (exempt from the English-only check) | accepted | 2026-12-17 |
 | `reference/hebrew-allowlist.txt` | Hebrew words allowed in English-only files (owner decides additions) | accepted | 2026-12-17 |
