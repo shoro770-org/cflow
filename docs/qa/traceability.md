@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **351** (P0: 168, P1: 133, P2: 45, P3: 5). Levels counted per case (a case may have several): unit 38, integration 213, end-to-end 176, manual 24.
-- Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 22, CHR 14, DASH 13, DATE 30, EXT 4, HIST 8, HOST 5, I18N 7, ID 8, IMP 25, MGT 11, MIG 36, MONEY 3, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 39, SEC 10, SET 9, XC 18.
+- Test cases: **244** (P0: 100, P1: 103, P2: 37, P3: 4). Levels counted per case (a case may have several): unit 25, integration 152, end-to-end 85, manual 21.
+- Cases per area: AI 3, APR 7, AUD 14, AUTH 6, BAK 6, CAT 8, CHR 14, DASH 13, DATE 6, EXT 4, HIST 8, HOST 5, I18N 7, ID 7, IMP 25, MGT 11, MIG 12, MONEY 3, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 14, SEC 10, SET 9, XC 18.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **341**; with at least one case: **335** (98%); with at least one firm case: 328 (96%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -29,21 +29,21 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-DASH-03#1 | filters combine with AND; clearing filters restores the full period view. | F | TC-DASH-010 |
 | **FR-DASH-04** | Sort and group | F | TC-DASH-014, TC-DASH-015 |
 | FR-DASH-04#1 | group subtotals sum to the overall total of the filtered set. | F | TC-DASH-015 |
-| **FR-DASH-05** | Month-by-category view | F | TC-DASH-015, TC-DASH-017, TC-MIG-014 |
-| FR-DASH-05#1 | for migrated 2026 data the per-category per-month totals match the legacy sheet as compared by the reconcil... | F | TC-DASH-017, TC-MIG-014 |
-| **FR-DASH-06** | Unclassified indicator | F | TC-DASH-018, TC-RUL-019 |
-| FR-DASH-06#1 | count equals the number of transactions with category "unclassified" in the period. | F | TC-DASH-018, TC-RUL-019 |
+| **FR-DASH-05** | Month-by-category view | F | TC-DASH-015, TC-DASH-017, TC-MIG-005 |
+| FR-DASH-05#1 | for migrated 2026 data the per-category per-month totals match the legacy sheet as compared by the reconcil... | F | TC-DASH-017, TC-MIG-005 |
+| **FR-DASH-06** | Unclassified indicator | F | TC-DASH-018, TC-RUL-018 |
+| FR-DASH-06#1 | count equals the number of transactions with category "unclassified" in the period. | F | TC-DASH-018, TC-RUL-018 |
 | **FR-DASH-07** | Charity widget | F | TC-CHR-020, TC-CHR-035 |
 | FR-DASH-07#1 | with a custom range inside one calendar month, the widget shows that whole month; with a custom range insid... | C | TC-CHR-035 |
 | FR-DASH-07#2 | the widget always displays a visible label naming the period it actually shows, whatever the dashboard peri... | C | TC-CHR-035 |
 | FR-DASH-07#3 | a custom range that spans more than one calendar year is open (Q-043); until it is decided, the widget is s... | C | TC-CHR-035 |
-| **FR-DASH-08** | Date basis in the dashboard | F | TC-DASH-001, TC-DASH-014, TC-DASH-015, TC-DASH-021, TC-DATE-011 |
+| **FR-DASH-08** | Date basis in the dashboard | F | TC-DASH-001, TC-DASH-014, TC-DASH-015, TC-DASH-021 |
 | FR-DASH-08#1 | the active date basis is visible next to the period selector in every dashboard view. | F | TC-DASH-021 |
 | **FR-DASH-09** | Basic charts (V1; split accepted, D-030) | F | TC-DASH-024, TC-DASH-026, TC-DASH-028, TC-I18N-003, TC-PLAT-004 |
 | FR-DASH-09#1 | every chart value equals the corresponding table total for the same filters and date basis. | F | TC-DASH-024 |
 | FR-DASH-09#2 | charts respond to the dashboard filters (FR-DASH-03) and the date basis (FR-DASH-08); internal transfers ar... | F | TC-DASH-024 |
 | FR-DASH-09#3 | each chart shows exact values on hover/focus and has a text/table equivalent, so it is readable without col... | F | TC-DASH-028, TC-I18N-003, TC-PLAT-004 |
-| **FR-DASH-10** | Cash-flow view (V1, minimal; accepted, D-031) | F | TC-DASH-001, TC-DASH-029, TC-DATE-027 |
+| **FR-DASH-10** | Cash-flow view (V1, minimal; accepted, D-031) | F | TC-DASH-001, TC-DASH-029, TC-DATE-022 |
 | FR-DASH-10#1 | with invented data, a salary received on 31 March and given the effective date 1 April appears in April's i... | F | TC-DASH-001, TC-DASH-029 |
 | FR-DASH-10#2 | internal transfers are excluded (FR-CAT-04) and refunds are netted (D-018). | F | TC-DASH-001, TC-DASH-029 |
 | **FR-IMP-01** | File upload | F | TC-ID-001, TC-IMP-001, TC-IMP-003, TC-IMP-015 |
@@ -67,42 +67,42 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-05#2 | the preview shows how many rows that would be added fall on dates that already hold transactions of another... | F | TC-IMP-028, TC-MIG-029 |
 | FR-IMP-05#3 | the preview lists every group of identical rows (two or more) with the number in the file, the number alrea... | F | TC-IMP-028 |
 | FR-IMP-05#4 | the preview counts rows whose original date is earlier than data already imported for the same account, by... | F | TC-IMP-028 |
-| **FR-IMP-06** | Dedupe | F | TC-DATE-010, TC-ID-001, TC-IMP-016, TC-IMP-021, TC-IMP-028, TC-IMP-039, TC-NEG-010 |
+| **FR-IMP-06** | Dedupe | F | TC-DATE-001, TC-ID-001, TC-IMP-016, TC-IMP-021, TC-IMP-028, TC-IMP-039, TC-NEG-010 |
 | FR-IMP-06#1 | importing the same file twice adds zero rows the second time; importing two overlapping files adds only the... | F | TC-ID-001, TC-IMP-016, TC-IMP-039, TC-NEG-010 |
 | FR-IMP-06#2 | two genuinely distinct rows with identical date, amount and description within one file are both kept (see... | F | TC-ID-001, TC-IMP-016 |
 | FR-IMP-06#3 | a row detected as a duplicate is skipped and the existing record is left completely untouched: its category... | F | TC-IMP-021 |
 | FR-IMP-06#4 | a duplicate whose existing record was manually classified, or was left "unclassified" by the early payment-... | F | TC-IMP-021 |
 | FR-IMP-06#5 | the import report lists the number of duplicates skipped (and, per row, the matching existing transaction I... | F | TC-IMP-028 |
-| FR-IMP-06#6 | a skipped duplicate keeps its effective date and approval state unchanged. | F | TC-DATE-010, TC-IMP-021 |
-| **FR-IMP-12** | Deterministic transaction ID | F | TC-DATE-003, TC-HIST-009, TC-ID-001, TC-ID-011, TC-ID-018, TC-ID-020, TC-ID-021, TC-ID-026, TC-ID-028, TC-ID-032, TC-IMP-016, TC-IMP-028, TC-IMP-039, TC-IMP-061, TC-MIG-011, TC-MIG-021, TC-MIG-022, TC-MIG-026, TC-MIG-032, TC-NEG-010, TC-NEG-011 |
-| FR-IMP-12#1 | importing the same transaction again (same file, an overlapping file, or a later export) always produces th... | F | TC-ID-001, TC-ID-011, TC-ID-018, TC-ID-032, TC-IMP-016, TC-IMP-039, TC-MIG-011, TC-MIG-022, TC-NEG-010, TC-NEG-011 |
+| FR-IMP-06#6 | a skipped duplicate keeps its effective date and approval state unchanged. | F | TC-DATE-001, TC-IMP-021 |
+| **FR-IMP-12** | Deterministic transaction ID | F | TC-DATE-001, TC-HIST-009, TC-ID-001, TC-ID-018, TC-ID-020, TC-ID-021, TC-ID-026, TC-ID-028, TC-ID-032, TC-IMP-016, TC-IMP-028, TC-IMP-039, TC-IMP-061, TC-MIG-011, TC-MIG-029, TC-NEG-010, TC-NEG-011 |
+| FR-IMP-12#1 | importing the same transaction again (same file, an overlapping file, or a later export) always produces th... | F | TC-ID-001, TC-ID-018, TC-ID-032, TC-IMP-016, TC-IMP-039, TC-MIG-011, TC-NEG-010, TC-NEG-011 |
 | FR-IMP-12#2 | two genuinely different transactions never share an ID, including two with identical amount, merchant and d... | F | TC-ID-001, TC-ID-020, TC-ID-021, TC-ID-032, TC-IMP-016 |
-| FR-IMP-12#3 | the ID of a transaction is identical whatever the file name, the order of rows in the file, the order of im... | F | TC-DATE-003, TC-ID-001, TC-ID-020, TC-ID-021, TC-IMP-016, TC-MIG-021 |
+| FR-IMP-12#3 | the ID of a transaction is identical whatever the file name, the order of rows in the file, the order of im... | F | TC-DATE-001, TC-ID-001, TC-ID-020, TC-ID-021, TC-IMP-016, TC-MIG-011 |
 | FR-IMP-12#4 | a file containing two identical rows adds two transactions; re-importing that file adds none. | F | TC-HIST-009, TC-ID-001, TC-IMP-016, TC-IMP-028 |
 | FR-IMP-12#5 | a later overlapping file containing only one of the two identical rows adds none. | F | TC-ID-001, TC-IMP-016 |
 | FR-IMP-12#6 | a file containing three identical rows imported after a file with two of them adds exactly one transaction. | F | TC-ID-001, TC-IMP-016 |
 | FR-IMP-12#7 | the algorithm is documented, and automated tests with fixed inputs assert fixed expected IDs, so that any c... | F | TC-ID-020, TC-ID-026 |
-| FR-IMP-12#8 | whether or not a provider file contains a reference number, the same transaction gets the same ID; a refere... | F | TC-ID-018, TC-IMP-016, TC-MIG-026 |
-| FR-IMP-12#9 | a legacy-sheet row without any reference gets an ID from the same algorithm as an imported row (FR-MIG-04). | F | TC-ID-011, TC-MIG-026 |
-| FR-IMP-12#10 | two installments of the same deal (same purchase date, merchant and amount, different installment numbers n... | F | TC-ID-001, TC-IMP-061, TC-MIG-032 |
+| FR-IMP-12#8 | whether or not a provider file contains a reference number, the same transaction gets the same ID; a refere... | F | TC-ID-018, TC-IMP-016, TC-MIG-011 |
+| FR-IMP-12#9 | a legacy-sheet row without any reference gets an ID from the same algorithm as an imported row (FR-MIG-04). | F | TC-MIG-011 |
+| FR-IMP-12#10 | two installments of the same deal (same purchase date, merchant and amount, different installment numbers n... | F | TC-ID-001, TC-IMP-061, TC-MIG-029 |
 | FR-IMP-12#11 | descriptions are normalized by one fixed procedure (the architecture's contract, ADR 0013, frozen with the... | F | TC-ID-001, TC-ID-020, TC-ID-021 |
-| **FR-IMP-13** | Undo an import | F | TC-APR-019, TC-HIST-001, TC-HIST-006, TC-HIST-007, TC-HIST-008, TC-HIST-009, TC-HIST-015, TC-HIST-020, TC-ID-001, TC-NEG-015 |
+| **FR-IMP-13** | Undo an import | F | TC-HIST-001, TC-HIST-006, TC-HIST-007, TC-HIST-008, TC-HIST-009, TC-HIST-015, TC-HIST-020, TC-ID-001, TC-NEG-015 |
 | FR-IMP-13#1 | the warning lists each manually modified row of the batch individually (not only a count), plus the total n... | F | TC-HIST-006 |
 | FR-IMP-13#2 | nothing is removed without explicit confirmation; cancelling leaves the ledger unchanged. | F | TC-HIST-007, TC-NEG-015 |
 | FR-IMP-13#3 | after the undo, none of the batch's transactions remain, and the batch is marked "undone" in the import his... | F | TC-HIST-007, TC-HIST-008, TC-HIST-020 |
 | FR-IMP-13#4 | re-importing the correct file afterwards works normally: its rows are treated as new, and nothing is skippe... | F | TC-HIST-009, TC-ID-001 |
 | FR-IMP-13#5 | undo affects only the chosen batch; transactions of other batches are untouched. | F | TC-HIST-008, TC-HIST-015 |
-| FR-IMP-13#6 | the warning also lists individually which rows of the batch are approved (FR-APR-01); approved rows are rem... | F | TC-APR-019, TC-HIST-006, TC-HIST-007 |
+| FR-IMP-13#6 | the warning also lists individually which rows of the batch are approved (FR-APR-01); approved rows are rem... | F | TC-HIST-006, TC-HIST-007 |
 | FR-IMP-13#7 | the undo screen offers a text field for the reason for the cancellation; the reason is optional and is stor... | F | TC-HIST-001 |
 | FR-IMP-13#8 | after the undo, the batch's history entry remains, marked "undone", and keeps its file name, start/end date... | F | TC-HIST-001 |
 | FR-IMP-13#9 | the undone entry's reason is visible in the import history and the history stays filterable and sortable by... | F | TC-HIST-001 |
 | FR-IMP-13#10 | the warning states how many of the batch's rows were also present in later files (skipped there as duplicat... | F | TC-HIST-008, TC-HIST-015 |
 | FR-IMP-13#11 | the warning lists individually the rows of the batch that have an effective-date override. | F | TC-HIST-006 |
 | FR-IMP-13#12 | any batch can be undone at any time; a batch that is already undone cannot be undone again (D-075). | F | TC-HIST-007, TC-HIST-008 |
-| **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-CAT-022, TC-IMP-040, TC-IMP-044, TC-MIG-015, TC-RUL-014 |
+| **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-IMP-040, TC-IMP-044, TC-MIG-001, TC-RUL-014 |
 | FR-IMP-14#1 | a credit matching a rule into an income-side category is stored as income (type income, no refund indicator). | F | TC-IMP-040 |
 | FR-IMP-14#2 | a credit matching a rule into an expense-side category is stored as a refund (type expense, refund indicato... | F | TC-IMP-040 |
-| FR-IMP-14#3 | a bank credit with "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-CAT-022, TC-IMP-040, TC-RUL-014 |
+| FR-IMP-14#3 | a bank credit with "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-IMP-040, TC-RUL-014 |
 | FR-IMP-14#4 | a bank credit without "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as in... | F | TC-IMP-040 |
 | FR-IMP-14#5 | a card credit with no rule match is stored as "unclassified" and counted provisionally as a refund. | F | TC-IMP-040 |
 | FR-IMP-14#6 | when the user assigns a category to an unclassified or already classified credit, the type becomes income o... | F | TC-IMP-044 |
@@ -113,17 +113,17 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-15#2 | for CSV files the text encoding is detected as follows: a byte-order mark is respected; otherwise strict UT... | F | TC-IMP-015 |
 | FR-IMP-15#3 | an uploaded file is held only transiently, for at most 15 minutes, for the preview (FR-IMP-05, FR-IMP-11). | F | TC-IMP-050 |
 | FR-IMP-15#4 | per-provider details (columns, delimiter, sign convention, foreign-currency rows, zero-amount rows) are rec... | F | TC-IMP-008, TC-IMP-012, TC-IMP-030, TC-IMP-078, TC-IMP-081, TC-NEG-004 |
-| **FR-IMP-07** | Classification on import | F | TC-IMP-007, TC-IMP-021, TC-IMP-025, TC-RUL-006 |
+| **FR-IMP-07** | Classification on import | F | TC-IMP-007, TC-IMP-021, TC-IMP-025, TC-RUL-001 |
 | FR-IMP-07#1 | every newly added row ends with a category and a flag value. | F | TC-IMP-007, TC-IMP-025 |
 | FR-IMP-07#2 | the classification step runs only on the set of newly added rows; skipped duplicates are not passed to it. | F | TC-IMP-021, TC-IMP-025 |
-| FR-IMP-07#3 | a new row that matches no rule is stored with category "unclassified"; no category is guessed or suggested... | F | TC-IMP-007, TC-IMP-025, TC-RUL-006 |
-| **FR-IMP-08** | Unified row | F | TC-APR-001, TC-DASH-001, TC-DATE-003, TC-DATE-022, TC-IMP-007, TC-IMP-008, TC-IMP-040, TC-IMP-044, TC-IMP-061, TC-IMP-066, TC-MIG-018, TC-NEG-003, TC-NEG-004, TC-NEG-008, TC-NEG-015, TC-NEG-021 |
-| FR-IMP-08#1 | no stored row has a negative amount or a missing field in this list (notes may be empty); every row carries... | F | TC-IMP-007, TC-IMP-008, TC-IMP-066, TC-MIG-018, TC-NEG-003, TC-NEG-004 |
+| FR-IMP-07#3 | a new row that matches no rule is stored with category "unclassified"; no category is guessed or suggested... | F | TC-IMP-007, TC-IMP-025, TC-RUL-001 |
+| **FR-IMP-08** | Unified row | F | TC-DASH-001, TC-DATE-001, TC-DATE-022, TC-IMP-007, TC-IMP-008, TC-IMP-040, TC-IMP-044, TC-IMP-061, TC-IMP-066, TC-MIG-001, TC-NEG-003, TC-NEG-004, TC-NEG-008, TC-NEG-015, TC-NEG-021 |
+| FR-IMP-08#1 | no stored row has a negative amount or a missing field in this list (notes may be empty); every row carries... | F | TC-IMP-007, TC-IMP-008, TC-IMP-066, TC-MIG-001, TC-NEG-003, TC-NEG-004 |
 | FR-IMP-08#2 | a credit row that refunds an expense (for example a card credit, or a bank credit classified as an expense-... | F | TC-DASH-001, TC-IMP-007, TC-IMP-040 |
-| FR-IMP-08#3 | every stored row can be traced to the import batch that created it. | F | TC-IMP-007, TC-MIG-018 |
-| FR-IMP-08#4 | a newly imported row is unapproved and has no effective date, except an installment row with a billing date... | F | TC-APR-001, TC-DATE-022, TC-IMP-007 |
+| FR-IMP-08#3 | every stored row can be traced to the import batch that created it. | F | TC-IMP-007, TC-MIG-001 |
+| FR-IMP-08#4 | a newly imported row is unapproved and has no effective date, except an installment row with a billing date... | F | TC-DATE-022, TC-IMP-007 |
 | FR-IMP-08#5 | the type of a credit row follows the kind of its category (FR-IMP-14); while the category is "unclassified"... | F | TC-IMP-040, TC-IMP-044 |
-| FR-IMP-08#6 | the amount, description, direction, original date and ID of a stored transaction cannot be edited by the user. | F | TC-DATE-003, TC-NEG-015, TC-NEG-021 |
+| FR-IMP-08#6 | the amount, description, direction, original date and ID of a stored transaction cannot be edited by the user. | F | TC-DATE-001, TC-NEG-015, TC-NEG-021 |
 | FR-IMP-08#7 | a zero amount is valid: a row with amount 0 is stored, shown and classified like any other row (type from t... | F | TC-NEG-004, TC-NEG-021 |
 | FR-IMP-08#8 | an amount has at most two decimals and is at most 99,999,999.99 in absolute value; a row above the maximum... | - |  |
 | FR-IMP-08#9 | an opening balance of an account (FR-SET-06) may be negative (an overdraft or a card debt), has at most two... | - |  |
@@ -147,76 +147,76 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-11#2 | the only data derived from a file that is kept is the transactions imported and the metadata fields of FR-I... | F | TC-IMP-050, TC-IMP-066, TC-IMP-070 |
 | FR-IMP-11#3 | logs and error messages never contain file contents or the file name, only row numbers and reasons. | F | TC-AUD-005, TC-HIST-019, TC-IMP-050, TC-IMP-070, TC-SEC-009, TC-SEC-010 |
 | FR-IMP-11#4 | a failed or abandoned upload leaves no residue after the transient step times out. | F | TC-IMP-050, TC-NEG-018 |
-| **FR-CAT-01** | Two-level categories | F | TC-CAT-001, TC-CAT-013, TC-CAT-014 |
+| **FR-CAT-01** | Two-level categories | F | TC-CAT-001, TC-CAT-013 |
 | FR-CAT-01#1 | a sub category belongs to exactly one parent; every transaction references an existing sub category. | F | TC-CAT-001 |
-| **FR-CAT-02** | Sub-to-parent mapping | F | TC-CAT-002, TC-CAT-003, TC-CAT-004, TC-CAT-019, TC-CAT-020 |
-| FR-CAT-02#1 | re-parenting a sub category updates the dashboard grouping of all its transactions, approved and unapproved. | F | TC-CAT-003, TC-CAT-004 |
+| **FR-CAT-02** | Sub-to-parent mapping | F | TC-CAT-001, TC-CAT-003, TC-CAT-020 |
+| FR-CAT-02#1 | re-parenting a sub category updates the dashboard grouping of all its transactions, approved and unapproved. | F | TC-CAT-003 |
 | FR-CAT-02#2 | a sub category has exactly one parent at any time; no view shows it under two parents, and the grand total... | F | TC-CAT-003 |
 | FR-CAT-02#3 | past reports change retroactively when a sub category is re-parented; before it is applied, a preview shows... | F | TC-CAT-003 |
-| FR-CAT-02#4 | re-parenting needs no "include approved" option (FR-APR-04) and is audited (who, when, old parent, new pare... | F | TC-CAT-004, TC-CAT-020 |
-| FR-CAT-02#5 | renaming a category changes no total and is refused when a sibling of the same kind already has that name (... | F | TC-CAT-002, TC-CAT-019 |
-| **FR-CAT-03** | Reserved categories | F | TC-CAT-005, TC-CAT-012, TC-CAT-013, TC-CAT-021, TC-CAT-022, TC-NEG-015 |
-| FR-CAT-03#1 | attempts to delete them are refused with a message. | F | TC-CAT-005, TC-CAT-012, TC-NEG-015 |
-| FR-CAT-03#2 | the charity category is identified by a fixed internal marker, not by its name; its label can be renamed bu... | F | TC-CAT-012, TC-CAT-021 |
-| FR-CAT-03#3 | the charity category carries no ma'aser flag and rejects one; a debit cannot be moved into an income-side c... | F | TC-CAT-013, TC-CAT-022 |
-| **FR-CAT-04** | Internal transfers | F | TC-CAT-006, TC-CAT-007, TC-CAT-008, TC-CAT-009, TC-CHR-001, TC-DASH-001, TC-DASH-010, TC-XC-018 |
-| FR-CAT-04#1 | for a test set with a card-bill debit and its itemized card transactions, totals count only the itemized tr... | F | TC-CAT-006, TC-CAT-008, TC-DASH-001, TC-DASH-010 |
-| **FR-CAT-05** | Cancel a category with a replacement; delete only if never used | F | TC-APR-021, TC-AUD-013, TC-CAT-010, TC-CAT-011, TC-CAT-012, TC-CAT-015, TC-CAT-017, TC-CAT-018, TC-CAT-020, TC-NEG-019 |
+| FR-CAT-02#4 | re-parenting needs no "include approved" option (FR-APR-04) and is audited (who, when, old parent, new pare... | F | TC-CAT-003, TC-CAT-020 |
+| FR-CAT-02#5 | renaming a category changes no total and is refused when a sibling of the same kind already has that name (... | F | TC-CAT-001 |
+| **FR-CAT-03** | Reserved categories | F | TC-CAT-005, TC-CAT-013, TC-NEG-015 |
+| FR-CAT-03#1 | attempts to delete them are refused with a message. | F | TC-CAT-005, TC-NEG-015 |
+| FR-CAT-03#2 | the charity category is identified by a fixed internal marker, not by its name; its label can be renamed bu... | F | TC-CAT-005 |
+| FR-CAT-03#3 | the charity category carries no ma'aser flag and rejects one; a debit cannot be moved into an income-side c... | F | TC-CAT-013 |
+| **FR-CAT-04** | Internal transfers | F | TC-CAT-006, TC-CHR-001, TC-DASH-001, TC-DASH-010, TC-XC-018 |
+| FR-CAT-04#1 | for a test set with a card-bill debit and its itemized card transactions, totals count only the itemized tr... | F | TC-CAT-006, TC-DASH-001, TC-DASH-010 |
+| **FR-CAT-05** | Cancel a category with a replacement; delete only if never used | F | TC-APR-007, TC-AUD-013, TC-CAT-005, TC-CAT-010, TC-CAT-017, TC-CAT-020, TC-NEG-019 |
 | FR-CAT-05#1 | cancelling a sub category requires a replacement: an active, non-reserved sub category of the same kind (in... | F | TC-CAT-010, TC-CAT-017 |
-| FR-CAT-05#2 | the reserved categories ("unclassified", "internal transfer", charity) cannot be cancelled and cannot be a... | F | TC-CAT-012 |
-| FR-CAT-05#3 | a cancelled category cannot be chosen for any new assignment (manual classification, work queue, bulk assig... | F | TC-APR-021, TC-CAT-010, TC-CAT-011 |
+| FR-CAT-05#2 | the reserved categories ("unclassified", "internal transfer", charity) cannot be cancelled and cannot be a... | F | TC-CAT-005 |
+| FR-CAT-05#3 | a cancelled category cannot be chosen for any new assignment (manual classification, work queue, bulk assig... | F | TC-APR-007, TC-CAT-010, TC-CAT-017 |
 | FR-CAT-05#4 | dashboards, charts, the month-by-category matrix, group-by-category, cash-flow and the default category fil... | F | TC-CAT-010 |
 | FR-CAT-05#5 | type, refund indicator, flag and charity period of a transaction never change because of a cancellation or... | F | TC-CAT-010 |
-| FR-CAT-05#6 | the confirmation of a cancellation lists the rules whose target is the cancelled category (count and rows);... | F | TC-CAT-010, TC-CAT-018 |
-| FR-CAT-05#7 | past reports change retroactively; before a cancellation or a reactivation is applied, a preview shows the... | F | TC-CAT-010, TC-CAT-018 |
-| FR-CAT-05#8 | a cancelled category can be reactivated (its replacement is cleared); reactivation is refused when an activ... | F | TC-CAT-018 |
-| FR-CAT-05#9 | a category can be deleted outright only if it has never been used (no transactions, no rules, not a replace... | F | TC-CAT-011, TC-NEG-019 |
-| FR-CAT-05#10 | there is no separate "merge" feature: cancelling A with replacement B is the non-destructive merge; physica... | F | TC-CAT-015 |
+| FR-CAT-05#6 | the confirmation of a cancellation lists the rules whose target is the cancelled category (count and rows);... | F | TC-CAT-010, TC-CAT-017 |
+| FR-CAT-05#7 | past reports change retroactively; before a cancellation or a reactivation is applied, a preview shows the... | F | TC-CAT-010, TC-CAT-017 |
+| FR-CAT-05#8 | a cancelled category can be reactivated (its replacement is cleared); reactivation is refused when an activ... | F | TC-CAT-017 |
+| FR-CAT-05#9 | a category can be deleted outright only if it has never been used (no transactions, no rules, not a replace... | F | TC-CAT-017, TC-NEG-019 |
+| FR-CAT-05#10 | there is no separate "merge" feature: cancelling A with replacement B is the non-destructive merge; physica... | F | TC-CAT-010 |
 | FR-CAT-05#11 | every cancellation, replacement change, reactivation, rename, re-parent and deletion is audited. | F | TC-CAT-020 |
-| **FR-RUL-01** | Rule structure | F | TC-IMP-040, TC-RUL-005 |
-| FR-RUL-01#1 | a debit is matched only against expense rules. | F | TC-RUL-005 |
-| FR-RUL-01#2 | a credit is matched against income rules and then expense rules, the first match winning, and its type then... | F | TC-IMP-040, TC-RUL-005 |
-| **FR-RUL-02** | Matching | F | TC-ID-001, TC-IMP-025, TC-NEG-013, TC-RUL-001, TC-RUL-002, TC-RUL-003, TC-RUL-004, TC-RUL-006, TC-RUL-009, TC-RUL-012, TC-RUL-036, TC-RUL-037, TC-RUL-038, TC-RUL-039 |
-| FR-RUL-02#1 | with rules [A: "shop", B: "shop x"] a description "SHOP X ltd" gets A's category; reordering B above A chan... | F | TC-RUL-001, TC-RUL-002 |
-| FR-RUL-02#2 | a transaction that matches no rule is classified "unclassified" automatically; there is no guessing at this... | F | TC-IMP-025, TC-RUL-006 |
-| FR-RUL-02#3 | a rule in whole-word mode matches its keyword only when the keyword is not part of a longer word; a word is... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038, TC-RUL-039 |
-| FR-RUL-02#4 | every rule is plain substring unless it is in whole-word mode; the seeded payment-app rules of FR-RUL-04 ar... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038, TC-RUL-039 |
-| **FR-RUL-03** | Rule editing | F | TC-MGT-002, TC-NEG-014, TC-NEG-019, TC-RUL-002, TC-RUL-007, TC-RUL-008, TC-RUL-013, TC-RUL-033, TC-RUL-037, TC-RUL-039, TC-XC-017 |
-| FR-RUL-03#1 | saved order is exactly what the user set and is used on the next classification run. | F | TC-RUL-002, TC-RUL-007 |
-| FR-RUL-03#2 | adding, editing, reordering or removing a rule never changes existing transactions; a rule affects only new... | F | TC-RUL-013, TC-RUL-033, TC-RUL-039 |
-| FR-RUL-03#3 | each rule has a whole-word switch, off by default for a new rule; switching it changes how the rule matches... | F | TC-RUL-037, TC-RUL-039 |
-| **FR-RUL-04** | Payment-app rule | F | TC-RUL-010, TC-RUL-011, TC-RUL-012, TC-RUL-013, TC-RUL-014, TC-RUL-037, TC-RUL-038 |
+| **FR-RUL-01** | Rule structure | F | TC-IMP-040, TC-RUL-001 |
+| FR-RUL-01#1 | a debit is matched only against expense rules. | F | TC-RUL-001 |
+| FR-RUL-01#2 | a credit is matched against income rules and then expense rules, the first match winning, and its type then... | F | TC-IMP-040, TC-RUL-001 |
+| **FR-RUL-02** | Matching | F | TC-ID-001, TC-IMP-025, TC-NEG-013, TC-RUL-001, TC-RUL-012, TC-RUL-036, TC-RUL-037, TC-RUL-038 |
+| FR-RUL-02#1 | with rules [A: "shop", B: "shop x"] a description "SHOP X ltd" gets A's category; reordering B above A chan... | F | TC-RUL-001 |
+| FR-RUL-02#2 | a transaction that matches no rule is classified "unclassified" automatically; there is no guessing at this... | F | TC-IMP-025, TC-RUL-001 |
+| FR-RUL-02#3 | a rule in whole-word mode matches its keyword only when the keyword is not part of a longer word; a word is... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038 |
+| FR-RUL-02#4 | every rule is plain substring unless it is in whole-word mode; the seeded payment-app rules of FR-RUL-04 ar... | F | TC-RUL-012, TC-RUL-037, TC-RUL-038 |
+| **FR-RUL-03** | Rule editing | F | TC-MGT-002, TC-NEG-014, TC-NEG-019, TC-RUL-001, TC-RUL-002, TC-RUL-010, TC-RUL-033, TC-RUL-037, TC-XC-017 |
+| FR-RUL-03#1 | saved order is exactly what the user set and is used on the next classification run. | F | TC-RUL-001, TC-RUL-002 |
+| FR-RUL-03#2 | adding, editing, reordering or removing a rule never changes existing transactions; a rule affects only new... | F | TC-RUL-010, TC-RUL-033, TC-RUL-037 |
+| FR-RUL-03#3 | each rule has a whole-word switch, off by default for a new rule; switching it changes how the rule matches... | F | TC-RUL-037 |
+| **FR-RUL-04** | Payment-app rule | F | TC-RUL-010, TC-RUL-012, TC-RUL-014, TC-RUL-037, TC-RUL-038 |
 | FR-RUL-04#1 | with invented descriptions, "BIT transfer", "pay via bit", "bit-123" and "PayBox 2026" are classified "uncl... | F | TC-RUL-010, TC-RUL-012 |
 | FR-RUL-04#2 | with invented descriptions, "Orbit Cafe", "habit store" and "card bill debit" are not caught by this rule a... | F | TC-RUL-012 |
-| FR-RUL-04#3 | a description matching both this rule and a later keyword rule is "unclassified". | F | TC-RUL-011 |
-| FR-RUL-04#4 | the seeded rule carries a visible "system rule" label; moving or deleting it needs an explicit confirmation... | F | TC-RUL-010, TC-RUL-013 |
-| **FR-RUL-05** | Manual classification sticks | F | TC-IMP-021, TC-NEG-016, TC-RUL-015, TC-RUL-016, TC-RUL-017, TC-RUL-027, TC-RUL-032 |
+| FR-RUL-04#3 | a description matching both this rule and a later keyword rule is "unclassified". | F | TC-RUL-012 |
+| FR-RUL-04#4 | the seeded rule carries a visible "system rule" label; moving or deleting it needs an explicit confirmation... | F | TC-RUL-010 |
+| **FR-RUL-05** | Manual classification sticks | F | TC-IMP-021, TC-NEG-016, TC-RUL-015 |
 | FR-RUL-05#1 | after a manual change, re-importing an overlapping file and re-applying all rules leave that transaction un... | F | TC-RUL-015 |
-| FR-RUL-05#2 | re-importing a file that contains a manually classified transaction (category, flag or notes set by the use... | F | TC-IMP-021, TC-RUL-016 |
+| FR-RUL-05#2 | re-importing a file that contains a manually classified transaction (category, flag or notes set by the use... | F | TC-IMP-021, TC-RUL-015 |
 | FR-RUL-05#3 | re-importing a file that contains a transaction matched by the early "bit"/"paybox" rule and since classifi... | F | TC-IMP-021 |
-| FR-RUL-05#4 | user-entered notes are never overwritten by an import or a rule run. | F | TC-NEG-016, TC-RUL-017 |
-| FR-RUL-05#5 | explicit user overrides of any automatic classification are covered by FR-RUL-11. | F | TC-RUL-027 |
-| FR-RUL-05#6 | a manual change of only the flag also marks the transaction manual (D-074). | F | TC-RUL-032 |
-| **FR-RUL-06** | Unclassified work queue | F | TC-DASH-018, TC-RUL-018, TC-RUL-019, TC-RUL-020, TC-RUL-021 |
-| FR-RUL-06#1 | assigning a category removes the row from the queue immediately; the queue count matches FR-DASH-06. | F | TC-DASH-018, TC-RUL-019 |
-| FR-RUL-06#2 | assigning a category from the queue (single or bulk) never asks for a reason (D-039). | F | TC-RUL-021 |
-| **FR-RUL-07** | Create rule from a manual fix | F | TC-RUL-022 |
-| FR-RUL-07#1 | a created rule appears in the rules list at the chosen position. | F | TC-RUL-022 |
-| **FR-RUL-08** | Retroactive correction per transaction | F | TC-CHR-030, TC-DASH-018, TC-MGT-005, TC-RUL-023 |
-| FR-RUL-08#1 | change is saved, marked manual, and reflected in the dashboard and charity figures. | F | TC-CHR-030, TC-DASH-018, TC-RUL-023 |
-| **FR-RUL-09** | Re-apply rules to selection | F | TC-MGT-005, TC-RUL-024, TC-RUL-025 |
+| FR-RUL-05#4 | user-entered notes are never overwritten by an import or a rule run. | F | TC-NEG-016, TC-RUL-015 |
+| FR-RUL-05#5 | explicit user overrides of any automatic classification are covered by FR-RUL-11. | F | TC-RUL-015 |
+| FR-RUL-05#6 | a manual change of only the flag also marks the transaction manual (D-074). | F | TC-RUL-015 |
+| **FR-RUL-06** | Unclassified work queue | F | TC-DASH-018, TC-RUL-018 |
+| FR-RUL-06#1 | assigning a category removes the row from the queue immediately; the queue count matches FR-DASH-06. | F | TC-DASH-018, TC-RUL-018 |
+| FR-RUL-06#2 | assigning a category from the queue (single or bulk) never asks for a reason (D-039). | F | TC-RUL-018 |
+| **FR-RUL-07** | Create rule from a manual fix | F | TC-RUL-002 |
+| FR-RUL-07#1 | a created rule appears in the rules list at the chosen position. | F | TC-RUL-002 |
+| **FR-RUL-08** | Retroactive correction per transaction | F | TC-CHR-030, TC-DASH-018, TC-MGT-005 |
+| FR-RUL-08#1 | change is saved, marked manual, and reflected in the dashboard and charity figures. | F | TC-CHR-030, TC-DASH-018 |
+| **FR-RUL-09** | Re-apply rules to selection | F | TC-MGT-005, TC-RUL-024 |
 | FR-RUL-09#1 | result summary shows how many were changed, unchanged and skipped as manual; no manual transaction changes. | F | TC-RUL-024 |
 | FR-RUL-09#2 | the re-apply summary counts a transaction that is both manual and approved once, as manual; the precedence... | F | TC-RUL-024 |
-| **FR-RUL-10** | Rule preview | F | TC-MGT-005, TC-RUL-024, TC-RUL-026 |
-| FR-RUL-10#1 | preview count equals the number actually changed on confirm. | F | TC-RUL-024, TC-RUL-026 |
-| **FR-RUL-11** | Manual override of any automatic category | F | TC-APR-015, TC-HIST-006, TC-NEG-012, TC-NEG-016, TC-RUL-015, TC-RUL-021, TC-RUL-027, TC-RUL-028, TC-RUL-029, TC-RUL-030, TC-RUL-031, TC-RUL-032 |
-| FR-RUL-11#1 | a user can change the category and flag of any single transaction regardless of how it was classified; the... | F | TC-RUL-027, TC-RUL-032 |
+| **FR-RUL-10** | Rule preview | F | TC-MGT-005, TC-RUL-024 |
+| FR-RUL-10#1 | preview count equals the number actually changed on confirm. | F | TC-RUL-024 |
+| **FR-RUL-11** | Manual override of any automatic category | F | TC-APR-015, TC-HIST-006, TC-NEG-012, TC-NEG-016, TC-RUL-015, TC-RUL-018, TC-RUL-028, TC-RUL-031 |
+| FR-RUL-11#1 | a user can change the category and flag of any single transaction regardless of how it was classified; the... | F | TC-RUL-015 |
 | FR-RUL-11#2 | a manual override is never overwritten by a later import, rule edit, re-apply or any other automatic proces... | F | TC-RUL-015 |
 | FR-RUL-11#3 | the user can clear the manual mark of a transaction; its classification then follows the current rules agai... | F | TC-HIST-006, TC-RUL-031 |
-| FR-RUL-11#4 | an override of an approved transaction follows FR-APR-06. | F | TC-APR-015, TC-RUL-027 |
+| FR-RUL-11#4 | an override of an approved transaction follows FR-APR-06. | F | TC-APR-015, TC-RUL-015 |
 | FR-RUL-11#5 | when the user overrides an automatic category, a reason field is offered; it is optional (רשות) and the ove... | F | TC-RUL-028 |
-| FR-RUL-11#6 | the reason field is offered whenever the previous category is anything other than "unclassified" (assigned... | F | TC-RUL-021, TC-RUL-029 |
-| FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-RUL-030 |
+| FR-RUL-11#6 | the reason field is offered whenever the previous category is anything other than "unclassified" (assigned... | F | TC-RUL-018, TC-RUL-028 |
+| FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-RUL-028 |
 | FR-RUL-11#8 | clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is au... | F | TC-RUL-031 |
 | FR-RUL-11#9 | clearing the manual mark of an approved transaction is a direct edit (FR-APR-06): it keeps the transaction... | - |  |
 | **FR-CHR-01** | Flag | F | TC-CHR-001, TC-CHR-030 |
@@ -236,17 +236,17 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CHR-04#1 | with invented figures total required 1,600 and donated 300, remaining = 1,300. | F | TC-CHR-007, TC-CHR-039 |
 | FR-CHR-04#2 | when donated exceeds required, remaining is shown as a negative/"overpaid" amount. | F | TC-CHR-007, TC-CHR-020 |
 | FR-CHR-04#3 | the ma'aser and extra portions, when displayed, sum to the total required; donated is never displayed per p... | F | TC-CHR-010, TC-CHR-024 |
-| **FR-CHR-05** | Donated is computed | F | TC-CAT-021, TC-CHR-007, TC-CHR-021, TC-CHR-030, TC-CHR-031, TC-IMP-040, TC-RUL-023 |
-| FR-CHR-05#1 | reclassifying a transaction into/out of the charity category changes donated accordingly. | F | TC-CHR-030, TC-RUL-023 |
+| **FR-CHR-05** | Donated is computed | F | TC-CAT-005, TC-CHR-007, TC-CHR-021, TC-CHR-030, TC-CHR-031, TC-IMP-040 |
+| FR-CHR-05#1 | reclassifying a transaction into/out of the charity category changes donated accordingly. | F | TC-CHR-030 |
 | FR-CHR-05#2 | with invented donations of 300 and a refund of 100 in the charity category, donated = 200. | F | TC-CHR-007, TC-IMP-040 |
 | **FR-CHR-06** | (withdrawn) Allocation of donations | F | TC-CHR-021 |
 | FR-CHR-06#1 | no screen, calculation or setting allocates donations between ma'aser and extra. | F | TC-CHR-021 |
-| **FR-CHR-07** | Flags are rule-level | F | TC-RUL-034 |
-| FR-CHR-07#1 | two rules in the same category can have different flags and both are honored. | F | TC-RUL-034 |
-| **FR-CHR-08** | Charity period | F | TC-CHR-010, TC-CHR-015, TC-CHR-020, TC-CHR-035, TC-DATE-017, TC-DATE-026, TC-NEG-020 |
+| **FR-CHR-07** | Flags are rule-level | F | TC-RUL-001 |
+| FR-CHR-07#1 | two rules in the same category can have different flags and both are honored. | F | TC-RUL-001 |
+| **FR-CHR-08** | Charity period | F | TC-CHR-010, TC-CHR-015, TC-CHR-020, TC-CHR-035, TC-NEG-020 |
 | FR-CHR-08#1 | required and donated both use the same period. | F | TC-CHR-020 |
 | FR-CHR-08#2 | the year runs 1 January to 31 December. | F | TC-CHR-015 |
-| FR-CHR-08#3 | charity period assignment uses the transaction's original date, never the effective date (FR-DATE-06, D-041). | F | TC-CHR-015, TC-DATE-017, TC-DATE-026 |
+| FR-CHR-08#3 | charity period assignment uses the transaction's original date, never the effective date (FR-DATE-06, D-041). | F | TC-CHR-015 |
 | **FR-CHR-09** | Drill-down | F | TC-CHR-020 |
 | FR-CHR-09#1 | the list totals equal the displayed figures. | F | TC-CHR-020 |
 | **FR-CHR-10** | Cumulative carry-over balance | F | TC-CHR-010, TC-CHR-018, TC-CHR-020, TC-CHR-021, TC-CHR-039, TC-DASH-026, TC-SET-009 |
@@ -256,10 +256,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CHR-10#4 | the carried balance is derived from the ledger (no manual balance edits), except for an optional manual ope... | F | TC-CHR-021 |
 | FR-CHR-10#5 | setting an opening charity balance changes the running balance of every later period by exactly that amount. | F | TC-CHR-018, TC-SET-009 |
 | FR-CHR-10#6 | the first tracked period is the month of the earliest transaction in the ledger (D-073). | F | TC-CHR-018 |
-| **FR-MGT-01** | Categories | F | TC-CAT-002, TC-MGT-001 |
-| FR-MGT-01#1 | changes take effect in the dashboard without a restart or redeploy. | F | TC-CAT-002, TC-MGT-001 |
-| **FR-MGT-02** | Rules | F | TC-MGT-002, TC-RUL-007, TC-RUL-035 |
-| FR-MGT-02#1 | finding a rule by keyword returns all rules containing it. | F | TC-MGT-002, TC-RUL-035 |
+| **FR-MGT-01** | Categories | F | TC-CAT-001, TC-MGT-001 |
+| FR-MGT-01#1 | changes take effect in the dashboard without a restart or redeploy. | F | TC-CAT-001, TC-MGT-001 |
+| **FR-MGT-02** | Rules | F | TC-MGT-002, TC-RUL-002 |
+| FR-MGT-02#1 | finding a rule by keyword returns all rules containing it. | F | TC-MGT-002, TC-RUL-002 |
 | **FR-MGT-03** | Provider templates | F | TC-IMP-057, TC-MGT-003 |
 | **FR-MGT-04** | Settings | F | TC-MGT-004 |
 | FR-MGT-04#1 | each setting persists across sessions. | F | TC-MGT-004 |
@@ -270,42 +270,42 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-MGT-07#1 | an account is created from the first import that carries a new account or card identifier, after the user c... | F | TC-IMP-071, TC-MGT-009 |
 | FR-MGT-07#2 | the nickname can be changed; accounts are not merged in V1. | F | TC-MGT-010 |
 | FR-MGT-07#3 | account and card numbers are never displayed, in full or in part; only the nickname is shown. | F | TC-MGT-011 |
-| **FR-MIG-01** | Import 2026 history | F | TC-MIG-001, TC-MIG-002, TC-MIG-003, TC-MIG-004, TC-MIG-015, TC-MIG-017, TC-MIG-019, TC-MIG-020, TC-MIG-024, TC-MIG-025, TC-MIG-033, TC-MIG-034, TC-PRIV-005 |
-| FR-MIG-01#1 | transaction count and date range match the source. | F | TC-MIG-001, TC-MIG-017, TC-MIG-019, TC-MIG-020 |
-| FR-MIG-01#2 | migration transfers the data as it is: each transaction keeps the classification it has in the sheet, and t... | F | TC-MIG-002, TC-MIG-003, TC-MIG-034 |
-| FR-MIG-01#3 | history is not reclassified; the bank-credit rule of FR-IMP-14 applies to new imports going forward only. | F | TC-MIG-002, TC-MIG-015 |
-| FR-MIG-01#4 | migrated classified transactions arrive approved; transactions that are unclassified in the sheet arrive un... | F | TC-MIG-004 |
-| FR-MIG-01#5 | refunds and internal transfers that the legacy sheet stored as rows are migrated as they are: a legacy refu... | F | TC-MIG-024 |
+| **FR-MIG-01** | Import 2026 history | F | TC-MIG-001, TC-MIG-017, TC-MIG-019, TC-MIG-025, TC-MIG-033, TC-MIG-034, TC-PRIV-005 |
+| FR-MIG-01#1 | transaction count and date range match the source. | F | TC-MIG-001, TC-MIG-017, TC-MIG-019 |
+| FR-MIG-01#2 | migration transfers the data as it is: each transaction keeps the classification it has in the sheet, and t... | F | TC-MIG-001, TC-MIG-034 |
+| FR-MIG-01#3 | history is not reclassified; the bank-credit rule of FR-IMP-14 applies to new imports going forward only. | F | TC-MIG-001 |
+| FR-MIG-01#4 | migrated classified transactions arrive approved; transactions that are unclassified in the sheet arrive un... | F | TC-MIG-001 |
+| FR-MIG-01#5 | refunds and internal transfers that the legacy sheet stored as rows are migrated as they are: a legacy refu... | F | TC-MIG-001 |
 | FR-MIG-01#6 | the sheet's signs and columns map to (type, refund indicator) as observed in the owner's examples (D-084):... | C | TC-MIG-025 |
-| FR-MIG-01#7 | the owner loads the legacy history through the in-app upload; the details (what counts as a duplicate rule,... | F | TC-MIG-017, TC-MIG-020, TC-MIG-033, TC-PRIV-005 |
+| FR-MIG-01#7 | the owner loads the legacy history through the in-app upload; the details (what counts as a duplicate rule,... | F | TC-MIG-017, TC-MIG-019, TC-MIG-033, TC-PRIV-005 |
 | FR-MIG-01#8 | legacy rows of a provider that is no longer a provider are migrated like every other row, as history: the p... | F | TC-MIG-034 |
-| **FR-MIG-02** | Totals reconciliation | F | TC-DATE-016, TC-MIG-005, TC-MIG-006, TC-MIG-007, TC-MIG-014, TC-MIG-017, TC-MIG-023, TC-MIG-034, TC-MIG-035 |
-| FR-MIG-02#1 | the report shows, per sub category and calendar month (by original date), source vs migrated totals with ze... | F | TC-MIG-005, TC-MIG-006, TC-MIG-014, TC-MIG-017, TC-MIG-023, TC-MIG-034 |
-| FR-MIG-02#2 | the report lists internal transfers explicitly and separately (per month: count and total, outside the cate... | F | TC-MIG-023, TC-MIG-035 |
-| FR-MIG-02#3 | the report lists refunds explicitly and separately (per month: count and total), in addition to their effec... | F | TC-MIG-023 |
-| FR-MIG-02#4 | unclassified rows appear as their own line in the report. | F | TC-MIG-023, TC-MIG-035 |
-| FR-MIG-02#5 | the reconciliation always compares on the original-date basis, regardless of the user's date-basis selectio... | F | TC-DATE-016, TC-MIG-007 |
-| FR-MIG-02#6 | the sheet's monthly category totals are taken to include the unclassified rows and, for now, the internal-t... | F | TC-MIG-005, TC-MIG-035 |
-| **FR-MIG-03** | Rules and mapping migration | F | TC-MIG-008, TC-MIG-009, TC-MIG-010, TC-RUL-038 |
-| FR-MIG-03#1 | classifying a set of source descriptions with the migrated rules gives the same category as the source for... | F | TC-MIG-008, TC-MIG-009 |
-| FR-MIG-03#2 | rules and the sub-to-parent mapping migrate as they are, apart from the agreed clean-up of exact duplicates... | F | TC-MIG-008, TC-MIG-009, TC-MIG-010, TC-RUL-038 |
-| **FR-MIG-06** | (withdrawn) Refund rules migrate as refunds | F | TC-MIG-016 |
-| FR-MIG-06#1 | migration produces no per-rule refund/income verdicts, no special report listing of such rules, and no refu... | F | TC-MIG-016 |
-| **FR-MIG-04** | Migration dedupe | F | TC-ID-011, TC-MIG-011, TC-MIG-021, TC-MIG-022, TC-MIG-026 |
-| FR-MIG-04#1 | importing a 2026 provider file after migration adds only rows not already present. | F | TC-ID-011, TC-MIG-011, TC-MIG-021, TC-MIG-022 |
-| FR-MIG-04#2 | a fixed-input test shows that a legacy row and the matching provider-file row with the same attributes get... | F | TC-ID-011, TC-MIG-026 |
-| FR-MIG-04#3 | migrated rows get IDs without any provider reference. | F | TC-MIG-026 |
-| **FR-MIG-05** | Re-runnable safely | F | TC-MIG-012, TC-MIG-013 |
-| FR-MIG-05#1 | second run adds zero rows. | F | TC-MIG-012, TC-MIG-013 |
-| **FR-MIG-07** | ID compatibility check and adoption step | F | TC-MIG-027, TC-MIG-028, TC-MIG-029, TC-MIG-030, TC-MIG-031, TC-MIG-032, TC-MIG-036 |
-| FR-MIG-07#1 | for each provider with a real export, the owner's check shows that the sampled migrated rows and the matchi... | F | TC-MIG-027, TC-MIG-036 |
+| **FR-MIG-02** | Totals reconciliation | F | TC-MIG-005, TC-MIG-017, TC-MIG-034 |
+| FR-MIG-02#1 | the report shows, per sub category and calendar month (by original date), source vs migrated totals with ze... | F | TC-MIG-005, TC-MIG-017, TC-MIG-034 |
+| FR-MIG-02#2 | the report lists internal transfers explicitly and separately (per month: count and total, outside the cate... | F | TC-MIG-005 |
+| FR-MIG-02#3 | the report lists refunds explicitly and separately (per month: count and total), in addition to their effec... | F | TC-MIG-005 |
+| FR-MIG-02#4 | unclassified rows appear as their own line in the report. | F | TC-MIG-005 |
+| FR-MIG-02#5 | the reconciliation always compares on the original-date basis, regardless of the user's date-basis selectio... | F | TC-MIG-005 |
+| FR-MIG-02#6 | the sheet's monthly category totals are taken to include the unclassified rows and, for now, the internal-t... | F | TC-MIG-005 |
+| **FR-MIG-03** | Rules and mapping migration | F | TC-MIG-001, TC-MIG-008, TC-RUL-038 |
+| FR-MIG-03#1 | classifying a set of source descriptions with the migrated rules gives the same category as the source for... | F | TC-MIG-008 |
+| FR-MIG-03#2 | rules and the sub-to-parent mapping migrate as they are, apart from the agreed clean-up of exact duplicates... | F | TC-MIG-001, TC-MIG-008, TC-RUL-038 |
+| **FR-MIG-06** | (withdrawn) Refund rules migrate as refunds | F | TC-MIG-005 |
+| FR-MIG-06#1 | migration produces no per-rule refund/income verdicts, no special report listing of such rules, and no refu... | F | TC-MIG-005 |
+| **FR-MIG-04** | Migration dedupe | F | TC-MIG-011 |
+| FR-MIG-04#1 | importing a 2026 provider file after migration adds only rows not already present. | F | TC-MIG-011 |
+| FR-MIG-04#2 | a fixed-input test shows that a legacy row and the matching provider-file row with the same attributes get... | F | TC-MIG-011 |
+| FR-MIG-04#3 | migrated rows get IDs without any provider reference. | F | TC-MIG-011 |
+| **FR-MIG-05** | Re-runnable safely | F | TC-MIG-012 |
+| FR-MIG-05#1 | second run adds zero rows. | F | TC-MIG-012 |
+| **FR-MIG-07** | ID compatibility check and adoption step | F | TC-MIG-025, TC-MIG-027, TC-MIG-029 |
+| FR-MIG-07#1 | for each provider with a real export, the owner's check shows that the sampled migrated rows and the matchi... | F | TC-MIG-025, TC-MIG-027 |
 | FR-MIG-07#2 | any mismatch is reported as a count of migrated rows that match no export row, and does not silently produc... | F | TC-MIG-027 |
-| FR-MIG-07#3 | the migration is not accepted while the check fails for any provider with an available sample (providers wi... | F | TC-MIG-028 |
-| FR-MIG-07#4 | the record of the check contains only pass/fail and counts. | F | TC-MIG-027, TC-MIG-036 |
+| FR-MIG-07#3 | the migration is not accepted while the check fails for any provider with an available sample (providers wi... | F | TC-MIG-027 |
+| FR-MIG-07#4 | the record of the check contains only pass/fail and counts. | F | TC-MIG-025, TC-MIG-027 |
 | FR-MIG-07#5 | for an incoming row that is not a duplicate by ID, the import preview looks for an unmatched legacy row of... | F | TC-MIG-029 |
-| FR-MIG-07#6 | the owner confirms or rejects each group or all; on confirmation the incoming row is not inserted, the lega... | F | TC-MIG-030 |
-| FR-MIG-07#7 | a rejected candidate is inserted as a new row; nothing is merged silently. | F | TC-MIG-031 |
-| FR-MIG-07#8 | a migrated row is marked as legacy until a provider row has matched or been adopted into it; installment ro... | F | TC-MIG-030, TC-MIG-032 |
+| FR-MIG-07#6 | the owner confirms or rejects each group or all; on confirmation the incoming row is not inserted, the lega... | F | TC-MIG-029 |
+| FR-MIG-07#7 | a rejected candidate is inserted as a new row; nothing is merged silently. | F | TC-MIG-029 |
+| FR-MIG-07#8 | a migrated row is marked as legacy until a provider row has matched or been adopted into it; installment ro... | F | TC-MIG-029 |
 | **FR-SET-01** | Language setting | F | TC-SET-001, TC-SET-002 |
 | FR-SET-01#1 | adding a second language requires no change to feature logic. | F | TC-SET-001, TC-SET-002 |
 | **FR-SET-02** | Direction | F | TC-I18N-001, TC-I18N-002, TC-I18N-003, TC-I18N-005, TC-I18N-007, TC-NEG-017, TC-SET-003, TC-XC-014 |
@@ -321,79 +321,79 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-SET-06#4 | opening balances never alter income/expense totals, category totals or the charity base. | F | TC-SET-007 |
 | FR-SET-06#5 | the opening charity balance is entered as a non-negative amount together with an explicit choice, "still ow... | F | TC-SET-009 |
 | **FR-SET-05** | Settings are data | F | TC-MGT-004, TC-SET-008 |
-| **FR-DATE-01** | Original and effective date | F | TC-DATE-001, TC-DATE-002, TC-DATE-003, TC-DATE-004, TC-DATE-005, TC-DATE-019, TC-DATE-020, TC-DATE-021, TC-DATE-022, TC-DATE-024, TC-DATE-028, TC-DATE-029, TC-DATE-030, TC-I18N-006, TC-NEG-015, TC-NEG-020 |
-| FR-DATE-01#1 | setting an effective date leaves the original date unchanged; clearing it restores the original as the date... | F | TC-DATE-001, TC-DATE-002 |
-| FR-DATE-01#2 | the original date field cannot be edited by the user. | F | TC-DATE-003, TC-NEG-015 |
+| **FR-DATE-01** | Original and effective date | F | TC-APR-015, TC-DATE-001, TC-DATE-022, TC-DATE-029, TC-DATE-030, TC-I18N-006, TC-NEG-015, TC-NEG-020 |
+| FR-DATE-01#1 | setting an effective date leaves the original date unchanged; clearing it restores the original as the date... | F | TC-DATE-001 |
+| FR-DATE-01#2 | the original date field cannot be edited by the user. | F | TC-DATE-001, TC-NEG-015 |
 | FR-DATE-01#3 | with invented data, a salary dated 31 March with effective date 1 April keeps 31 March as its original date. | F | TC-DATE-001 |
-| FR-DATE-01#4 | setting or clearing an effective date changes no amount, category, flag or ID. | F | TC-DATE-004 |
-| FR-DATE-01#5 | when the user sets or changes an effective date, a field to enter the reason for the change is offered; the... | F | TC-DATE-005 |
-| FR-DATE-01#6 | every effective date records its source: "import" when it was set automatically at import (FR-DATE-08) or "... | F | TC-DATE-022, TC-DATE-024, TC-DATE-028 |
-| FR-DATE-01#7 | transaction dates are calendar dates without a time or a time zone. | F | TC-DATE-020, TC-DATE-029, TC-NEG-020 |
+| FR-DATE-01#4 | setting or clearing an effective date changes no amount, category, flag or ID. | F | TC-DATE-001 |
+| FR-DATE-01#5 | when the user sets or changes an effective date, a field to enter the reason for the change is offered; the... | F | TC-DATE-001 |
+| FR-DATE-01#6 | every effective date records its source: "import" when it was set automatically at import (FR-DATE-08) or "... | F | TC-DATE-022 |
+| FR-DATE-01#7 | transaction dates are calendar dates without a time or a time zone. | F | TC-DATE-029, TC-DATE-030, TC-NEG-020 |
 | FR-DATE-01#8 | an effective date must lie within 12 months before or after the original date; a date further away is refus... | F | TC-DATE-030 |
 | FR-DATE-01#9 | when the user sets an effective date for a selection, the dialog shows before confirmation how many rows wi... | - |  |
-| **FR-DATE-02** | Both dates visible and distinguished | F | TC-DATE-006, TC-DATE-007, TC-DATE-008 |
+| **FR-DATE-02** | Both dates visible and distinguished | F | TC-DATE-006 |
 | FR-DATE-02#1 | a row with an override shows both dates with a visible text marker (not color alone) that identifies the ef... | F | TC-DATE-006 |
-| FR-DATE-02#2 | a row without an override shows no override marker. | F | TC-DATE-007 |
+| FR-DATE-02#2 | a row without an override shows no override marker. | F | TC-DATE-006 |
 | FR-DATE-02#3 | wherever an effective date appears, it is labelled as an effective date and the original date of the same t... | F | TC-DATE-006 |
-| FR-DATE-02#4 | the reason entered for the effective date is shown next to the two dates (for example in the row or its det... | F | TC-DATE-008 |
-| **FR-DATE-03** | Identity uses the original date only | F | TC-DATE-004, TC-DATE-009, TC-DATE-010, TC-ID-018, TC-IMP-021 |
-| FR-DATE-03#1 | setting, changing or clearing an effective date never changes the transaction's ID. | F | TC-DATE-004, TC-DATE-009, TC-ID-018 |
-| FR-DATE-03#2 | re-importing a file that contains an overridden transaction skips it as a duplicate and leaves the override... | F | TC-DATE-010, TC-ID-018, TC-IMP-021 |
-| **FR-DATE-04** | Date-basis selector | F | TC-DASH-001, TC-DASH-021, TC-DASH-029, TC-DATE-011, TC-DATE-012, TC-DATE-013, TC-DATE-014, TC-XC-008, TC-XC-016 |
-| FR-DATE-04#1 | with basis = effective, the period filter, sort by date and group by month use the effective date; with bas... | F | TC-DASH-001, TC-DATE-012, TC-XC-008 |
-| FR-DATE-04#2 | the selector is available wherever a date filter, date sort or month grouping exists, and the active basis... | F | TC-DASH-021, TC-DATE-011 |
+| FR-DATE-02#4 | the reason entered for the effective date is shown next to the two dates (for example in the row or its det... | F | TC-DATE-006 |
+| **FR-DATE-03** | Identity uses the original date only | F | TC-DATE-001, TC-ID-018, TC-IMP-021 |
+| FR-DATE-03#1 | setting, changing or clearing an effective date never changes the transaction's ID. | F | TC-DATE-001, TC-ID-018 |
+| FR-DATE-03#2 | re-importing a file that contains an overridden transaction skips it as a duplicate and leaves the override... | F | TC-DATE-001, TC-ID-018, TC-IMP-021 |
+| **FR-DATE-04** | Date-basis selector | F | TC-DASH-001, TC-DASH-021, TC-DASH-029, TC-DATE-014, TC-XC-008, TC-XC-016 |
+| FR-DATE-04#1 | with basis = effective, the period filter, sort by date and group by month use the effective date; with bas... | F | TC-DASH-001, TC-DATE-014, TC-XC-008 |
+| FR-DATE-04#2 | the selector is available wherever a date filter, date sort or month grouping exists, and the active basis... | F | TC-DASH-021 |
 | FR-DATE-04#3 | over a period that contains both dates of every overridden transaction, totals are identical under both bas... | F | TC-DASH-001, TC-DATE-014 |
-| **FR-DATE-05** | Month-by-category matrix and legacy reconciliation under each basis | F | TC-DATE-015, TC-DATE-016, TC-MIG-007 |
-| FR-DATE-05#1 | with basis = effective, a transaction with an override appears in the matrix column of its effective month. | F | TC-DATE-015 |
-| FR-DATE-05#2 | the reconciliation report gives the same result whatever the user's current date-basis selection and ignore... | F | TC-DATE-016, TC-MIG-007 |
-| **FR-DATE-06** | Charity uses the original date | F | TC-CHR-015, TC-DATE-017 |
-| FR-DATE-06#1 | a transaction dated 31 December with an effective date in January counts in the December/year-end charity p... | F | TC-CHR-015, TC-DATE-017 |
-| **FR-DATE-07** | Traceability | F | TC-AUD-002, TC-DATE-005, TC-DATE-018, TC-DATE-024, TC-DATE-028 |
-| FR-DATE-07#1 | the previous effective date is visible after a change. | F | TC-DATE-018 |
-| FR-DATE-07#2 | the reason given when the effective date was set or changed is stored with the audit entry and visible afte... | F | TC-DATE-005, TC-DATE-018, TC-DATE-024 |
-| FR-DATE-07#3 | an effective date set automatically at import is audited like a user change (actor: the importing user, act... | F | TC-DATE-028 |
-| **FR-DATE-08** | Installment rows get an automatic effective date | F | TC-DATE-022, TC-DATE-023, TC-DATE-024, TC-DATE-025, TC-DATE-026, TC-DATE-027, TC-IMP-066, TC-IMP-075 |
+| **FR-DATE-05** | Month-by-category matrix and legacy reconciliation under each basis | F | TC-DATE-014, TC-MIG-005 |
+| FR-DATE-05#1 | with basis = effective, a transaction with an override appears in the matrix column of its effective month. | F | TC-DATE-014 |
+| FR-DATE-05#2 | the reconciliation report gives the same result whatever the user's current date-basis selection and ignore... | F | TC-MIG-005 |
+| **FR-DATE-06** | Charity uses the original date | F | TC-CHR-015 |
+| FR-DATE-06#1 | a transaction dated 31 December with an effective date in January counts in the December/year-end charity p... | F | TC-CHR-015 |
+| **FR-DATE-07** | Traceability | F | TC-AUD-002, TC-DATE-001, TC-DATE-022 |
+| FR-DATE-07#1 | the previous effective date is visible after a change. | F | TC-DATE-001 |
+| FR-DATE-07#2 | the reason given when the effective date was set or changed is stored with the audit entry and visible afte... | F | TC-DATE-001, TC-DATE-022 |
+| FR-DATE-07#3 | an effective date set automatically at import is audited like a user change (actor: the importing user, act... | F | TC-DATE-022 |
+| **FR-DATE-08** | Installment rows get an automatic effective date | F | TC-CHR-015, TC-DATE-022, TC-IMP-066, TC-IMP-075 |
 | FR-DATE-08#1 | an installment row with a billing date is stored with effective date = billing date, source "import" and re... | F | TC-DATE-022 |
-| FR-DATE-08#2 | a card row that is not an installment gets no automatic effective date. | F | TC-DATE-023, TC-IMP-066, TC-IMP-075 |
-| FR-DATE-08#3 | if the user edits or clears an automatic effective date, its source becomes "user" and a cleared date stays... | F | TC-DATE-024 |
-| FR-DATE-08#4 | an installment row without a billing date keeps its effective date empty and is listed in the import report... | F | TC-DATE-025, TC-IMP-075 |
-| FR-DATE-08#5 | the charity period of an installment is assigned by its original date, exactly as for any other transaction... | F | TC-DATE-026 |
-| FR-DATE-08#6 | in the cash-flow view (effective-date basis) each installment appears in its billing month. | F | TC-DATE-027 |
-| **FR-APR-01** | Approved state | F | TC-APR-001, TC-APR-002, TC-APR-003, TC-APR-016, TC-APR-023, TC-APR-026, TC-AUD-012, TC-IMP-007, TC-NEG-015 |
-| FR-APR-01#1 | a newly imported row is unapproved. | F | TC-APR-001, TC-IMP-007 |
+| FR-DATE-08#2 | a card row that is not an installment gets no automatic effective date. | F | TC-DATE-022, TC-IMP-066, TC-IMP-075 |
+| FR-DATE-08#3 | if the user edits or clears an automatic effective date, its source becomes "user" and a cleared date stays... | F | TC-DATE-022 |
+| FR-DATE-08#4 | an installment row without a billing date keeps its effective date empty and is listed in the import report... | F | TC-DATE-022, TC-IMP-075 |
+| FR-DATE-08#5 | the charity period of an installment is assigned by its original date, exactly as for any other transaction... | F | TC-CHR-015 |
+| FR-DATE-08#6 | in the cash-flow view (effective-date basis) each installment appears in its billing month. | F | TC-DATE-022 |
+| **FR-APR-01** | Approved state | F | TC-APR-002, TC-APR-015, TC-APR-026, TC-AUD-012, TC-IMP-007, TC-NEG-015 |
+| FR-APR-01#1 | a newly imported row is unapproved. | F | TC-IMP-007 |
 | FR-APR-01#2 | the approval state is shown on every transaction list and is filterable and sortable (FR-XC-01). | F | TC-APR-002 |
-| FR-APR-01#3 | an attempt to approve an "unclassified" transaction is refused with a message. | F | TC-APR-003, TC-APR-016, TC-APR-026, TC-NEG-015 |
-| FR-APR-01#4 | an approved transaction is never in the category "unclassified". | F | TC-APR-003, TC-APR-016, TC-APR-026, TC-AUD-012 |
-| **FR-APR-02** | How a transaction becomes approved | F | TC-APR-004, TC-APR-005, TC-APR-006, TC-APR-023, TC-APR-024, TC-APR-025 |
-| FR-APR-02#1 | a bulk approval shows how many transactions will be approved and how many are skipped because they are uncl... | F | TC-APR-005 |
-| FR-APR-02#2 | skipped unclassified rows do not block the approval of the rest of the scope. | F | TC-APR-006 |
-| FR-APR-02#3 | approving a period always uses the original date, whatever date basis the screen is showing; the dialog sta... | F | TC-APR-025 |
-| **FR-APR-03** | Default protection | F | TC-APR-007, TC-APR-008, TC-APR-009, TC-APR-021, TC-APR-022, TC-CAT-004, TC-CAT-010, TC-MGT-006, TC-NEG-015, TC-RUL-033 |
+| FR-APR-01#3 | an attempt to approve an "unclassified" transaction is refused with a message. | F | TC-APR-015, TC-APR-026, TC-NEG-015 |
+| FR-APR-01#4 | an approved transaction is never in the category "unclassified". | F | TC-APR-026, TC-AUD-012 |
+| **FR-APR-02** | How a transaction becomes approved | F | TC-APR-004, TC-APR-026 |
+| FR-APR-02#1 | a bulk approval shows how many transactions will be approved and how many are skipped because they are uncl... | F | TC-APR-004 |
+| FR-APR-02#2 | skipped unclassified rows do not block the approval of the rest of the scope. | F | TC-APR-004 |
+| FR-APR-02#3 | approving a period always uses the original date, whatever date basis the screen is showing; the dialog sta... | F | TC-APR-004 |
+| **FR-APR-03** | Default protection | F | TC-APR-007, TC-APR-022, TC-CAT-003, TC-CAT-010, TC-MGT-006, TC-NEG-015, TC-RUL-033 |
 | FR-APR-03#1 | after editing a rule and re-applying rules to a selection containing approved and unapproved rows, only una... | F | TC-APR-007, TC-RUL-033 |
-| FR-APR-03#2 | after a sub category is re-parented, all its transactions, approved and unapproved, are under the new paren... | F | TC-APR-008, TC-CAT-004 |
-| FR-APR-03#3 | no automatic process changes the category or flag of an approved transaction; a re-parent is an explicit us... | F | TC-APR-007, TC-APR-009, TC-APR-022, TC-CAT-004, TC-NEG-015 |
-| FR-APR-03#4 | cancelling a category, or changing its replacement, changes no stored category of any transaction, approved... | F | TC-APR-021, TC-CAT-010 |
-| **FR-APR-04** | Explicit application to approved history | F | TC-APR-010, TC-APR-011, TC-APR-012, TC-CAT-015, TC-CAT-016 |
-| FR-APR-04#1 | without the explicit option no approved transaction changes. | F | TC-APR-010, TC-APR-012 |
-| FR-APR-04#2 | the preview count equals the number of approved transactions actually changed on confirm. | F | TC-APR-010, TC-CAT-016 |
-| FR-APR-04#3 | cancelling leaves every approved transaction unchanged. | F | TC-APR-011 |
-| **FR-APR-05** | Unapprove | F | TC-APR-013, TC-APR-014 |
-| FR-APR-05#1 | after unapproving, a subsequent re-apply of rules can change those transactions. | F | TC-APR-013 |
-| FR-APR-05#2 | approving and unapproving are audited. | F | TC-APR-014 |
-| **FR-APR-06** | Direct edits are explicit choices | F | TC-APR-015, TC-APR-016, TC-APR-026, TC-AUD-012, TC-DATE-021 |
+| FR-APR-03#2 | after a sub category is re-parented, all its transactions, approved and unapproved, are under the new paren... | F | TC-CAT-003 |
+| FR-APR-03#3 | no automatic process changes the category or flag of an approved transaction; a re-parent is an explicit us... | F | TC-APR-007, TC-APR-022, TC-CAT-003, TC-NEG-015 |
+| FR-APR-03#4 | cancelling a category, or changing its replacement, changes no stored category of any transaction, approved... | F | TC-APR-007, TC-CAT-010 |
+| **FR-APR-04** | Explicit application to approved history | F | TC-APR-007, TC-APR-010, TC-CAT-010 |
+| FR-APR-04#1 | without the explicit option no approved transaction changes. | F | TC-APR-007, TC-APR-010 |
+| FR-APR-04#2 | the preview count equals the number of approved transactions actually changed on confirm. | F | TC-APR-010 |
+| FR-APR-04#3 | cancelling leaves every approved transaction unchanged. | F | TC-APR-010 |
+| **FR-APR-05** | Unapprove | F | TC-APR-004 |
+| FR-APR-05#1 | after unapproving, a subsequent re-apply of rules can change those transactions. | F | TC-APR-004 |
+| FR-APR-05#2 | approving and unapproving are audited. | F | TC-APR-004 |
+| **FR-APR-06** | Direct edits are explicit choices | F | TC-APR-015, TC-APR-026, TC-AUD-012 |
 | FR-APR-06#1 | the editing screen shows that the transaction is approved. | F | TC-APR-015, TC-AUD-012 |
 | FR-APR-06#2 | the previous values are recorded and visible after the edit. | F | TC-APR-015 |
-| FR-APR-06#3 | a direct edit that would put an approved transaction into "unclassified" is refused with the message to una... | F | TC-APR-016, TC-APR-026, TC-AUD-012 |
-| **FR-APR-07** | Migration | F | TC-APR-017, TC-MIG-004, TC-MIG-013, TC-MIG-030 |
-| FR-APR-07#1 | after migration, no rule edit or re-apply changes a migrated classified transaction unless the user chooses... | F | TC-APR-017, TC-MIG-004, TC-MIG-013, TC-MIG-030 |
-| **FR-APR-08** | Import and undo | F | TC-APR-018, TC-APR-019, TC-HIST-006, TC-HIST-007, TC-HIST-008, TC-IMP-021 |
-| FR-APR-08#1 | a re-import never changes the approval state of an existing transaction. | F | TC-APR-018, TC-IMP-021 |
-| FR-APR-08#2 | undo removes approved rows only after explicit confirmation. | F | TC-APR-019, TC-HIST-006, TC-HIST-007, TC-HIST-008 |
-| **FR-APR-09** | Settings that change past figures | F | TC-APR-020, TC-CHR-012 |
-| FR-APR-09#1 | the preview shows, per affected period, the required amount before and after. | F | TC-APR-020, TC-CHR-012 |
-| FR-APR-09#2 | cancelling leaves the percentage unchanged. | F | TC-APR-020, TC-CHR-012 |
-| **FR-XC-01** | Every displayed field is filterable and sortable | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-007, TC-DASH-010, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-004, TC-XC-006, TC-XC-007, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014, TC-XC-015, TC-XC-016, TC-XC-017 |
-| FR-XC-01#1 | for every displayed column, the user can sort ascending and descending and set a filter suitable to its typ... | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-007, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014 |
+| FR-APR-06#3 | a direct edit that would put an approved transaction into "unclassified" is refused with the message to una... | F | TC-APR-015, TC-APR-026, TC-AUD-012 |
+| **FR-APR-07** | Migration | F | TC-MIG-001, TC-MIG-012, TC-MIG-029 |
+| FR-APR-07#1 | after migration, no rule edit or re-apply changes a migrated classified transaction unless the user chooses... | F | TC-MIG-001, TC-MIG-012, TC-MIG-029 |
+| **FR-APR-08** | Import and undo | F | TC-HIST-006, TC-HIST-007, TC-HIST-008, TC-IMP-021 |
+| FR-APR-08#1 | a re-import never changes the approval state of an existing transaction. | F | TC-IMP-021 |
+| FR-APR-08#2 | undo removes approved rows only after explicit confirmation. | F | TC-HIST-006, TC-HIST-007, TC-HIST-008 |
+| **FR-APR-09** | Settings that change past figures | F | TC-CHR-012 |
+| FR-APR-09#1 | the preview shows, per affected period, the required amount before and after. | F | TC-CHR-012 |
+| FR-APR-09#2 | cancelling leaves the percentage unchanged. | F | TC-CHR-012 |
+| **FR-XC-01** | Every displayed field is filterable and sortable | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-006, TC-DASH-010, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-004, TC-XC-006, TC-XC-007, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014, TC-XC-015, TC-XC-016, TC-XC-017 |
+| FR-XC-01#1 | for every displayed column, the user can sort ascending and descending and set a filter suitable to its typ... | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-006, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014 |
 | FR-XC-01#2 | filters on several fields combine with AND, and clearing them restores the full list. | F | TC-AUD-010, TC-DASH-010, TC-XC-004, TC-XC-015 |
 | FR-XC-01#3 | a field added to a view later is filterable and sortable too; the only exceptions are non-data controls (su... | F | TC-XC-001, TC-XC-006 |
 | FR-XC-01#4 | computed fields (for example amount sign effect, running balance) are filterable and sortable. | F | TC-XC-007 |
@@ -411,9 +411,9 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-HIS-02#3 | restoring a category that has since been cancelled is refused with a message (FR-CAT-05). | F | TC-AUD-013 |
 | **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-AUTH-003, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
 | NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-AUTH-003, TC-PRIV-001, TC-PRIV-002 |
-| **NFR-PRIV-02** | Data policy for sessions | F | TC-IMP-078, TC-MIG-017, TC-MIG-033, TC-MIG-036, TC-PRIV-004, TC-PRIV-005 |
-| NFR-PRIV-02#1 | no repository file, document or builder-session input contains real transactions, account or card numbers,... | F | TC-IMP-078, TC-MIG-036, TC-PRIV-004 |
-| NFR-PRIV-02#2 | the real history is loaded only by the owner, in the application. | F | TC-MIG-017, TC-MIG-033, TC-MIG-036, TC-PRIV-005 |
+| **NFR-PRIV-02** | Data policy for sessions | F | TC-IMP-078, TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-004, TC-PRIV-005 |
+| NFR-PRIV-02#1 | no repository file, document or builder-session input contains real transactions, account or card numbers,... | F | TC-IMP-078, TC-MIG-025, TC-PRIV-004 |
+| NFR-PRIV-02#2 | the real history is loaded only by the owner, in the application. | F | TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-005 |
 | **NFR-SEC-01** | No shared static secret | F | TC-SEC-001, TC-SEC-002, TC-SEC-006 |
 | NFR-SEC-01#1 | security review confirms no secret in source or client bundle; credentials are rotatable. | F | TC-SEC-001, TC-SEC-002 |
 | **NFR-SEC-02** | Secrets unreachable by AI | F | TC-AI-003, TC-SEC-003 |
@@ -436,10 +436,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-BAK-01#2 | the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only... | F | TC-BAK-005 |
 | NFR-BAK-01#3 | the application shows the age of the last full-copy download and a banner when the daily copy fails. | F | TC-BAK-006 |
 | NFR-BAK-01#4 | V1 has no numeric recovery-point or recovery-time requirement (D-068); the daily encrypted copy, the tested... | F | TC-BAK-001, TC-HOST-001 |
-| **NFR-AUD-01** | Change traceability | F | TC-APR-014, TC-AUD-001, TC-AUD-002, TC-AUD-003, TC-AUD-004, TC-AUD-005, TC-AUD-006, TC-AUD-007, TC-AUD-008, TC-AUD-009, TC-AUD-014, TC-AUTH-002, TC-CAT-020, TC-DATE-018, TC-DATE-028, TC-HIST-001, TC-MGT-010, TC-NEG-012, TC-RUL-030 |
+| **NFR-AUD-01** | Change traceability | F | TC-APR-004, TC-AUD-001, TC-AUD-002, TC-AUD-003, TC-AUD-004, TC-AUD-005, TC-AUD-006, TC-AUD-007, TC-AUD-008, TC-AUD-009, TC-AUD-014, TC-AUTH-002, TC-CAT-020, TC-DATE-001, TC-DATE-022, TC-HIST-001, TC-MGT-010, TC-NEG-012, TC-RUL-028 |
 | NFR-AUD-01#1 | the previous category of a transaction can be seen after a change. | F | TC-AUD-001, TC-AUD-007, TC-AUD-009 |
-| NFR-AUD-01#2 | changes to classification, flags, notes, effective dates, approval state and import undo record who, when a... | F | TC-APR-014, TC-AUD-001, TC-AUD-002, TC-AUD-004, TC-AUD-014, TC-AUTH-002, TC-DATE-018, TC-DATE-028, TC-HIST-001 |
-| NFR-AUD-01#3 | where the user gave a reason (undo of an import, effective date change, override of an automatic category),... | F | TC-AUD-003, TC-RUL-030 |
+| NFR-AUD-01#2 | changes to classification, flags, notes, effective dates, approval state and import undo record who, when a... | F | TC-APR-004, TC-AUD-001, TC-AUD-002, TC-AUD-004, TC-AUD-014, TC-AUTH-002, TC-DATE-001, TC-DATE-022, TC-HIST-001 |
+| NFR-AUD-01#3 | where the user gave a reason (undo of an import, effective date change, override of an automatic category),... | F | TC-AUD-003, TC-RUL-028 |
 | NFR-AUD-01#4 | the audit covers changes to transactions (classification, flags, notes, effective dates, approvals), rules,... | F | TC-AUD-006, TC-AUD-014, TC-AUTH-002, TC-MGT-010 |
 | NFR-AUD-01#5 | audit entries survive an import undo; they hold identifiers and changed values only, never file content. | F | TC-AUD-004, TC-AUD-005 |
 | **NFR-USE-01** | Desktop-sized screens first | F | TC-PLAT-003, TC-PLAT-004 |
@@ -513,31 +513,31 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 |---|---|---|---|
 | BR-01 | FR-CHR-01 | TC-CHR-001 | 2 cases; firm |
 | BR-02 | FR-CHR-02, FR-CHR-03 | TC-CHR-001, TC-SET-008 | 9 cases; firm |
-| BR-03 | FR-CHR-05 | TC-CHR-007, TC-CHR-021, TC-CHR-031 | 7 cases; firm |
-| BR-04 | FR-CHR-07 | TC-CHR-001, TC-RUL-034 | 1 cases; firm |
-| BR-05 | FR-RUL-01, FR-RUL-02 | TC-RUL-001, TC-RUL-005, TC-RUL-036 | 16 cases; firm |
-| BR-06 | FR-RUL-04 | TC-RUL-010 | 7 cases; firm |
-| BR-07 | FR-RUL-05 |  | 7 cases; firm |
-| BR-08 | FR-CAT-04 | TC-CAT-006, TC-DASH-001 | 8 cases; firm |
+| BR-03 | FR-CHR-05 | TC-CHR-007, TC-CHR-021, TC-CHR-031 | 6 cases; firm |
+| BR-04 | FR-CHR-07 | TC-CHR-001, TC-RUL-001 | 1 cases; firm |
+| BR-05 | FR-RUL-01, FR-RUL-02 | TC-RUL-001, TC-RUL-036 | 9 cases; firm |
+| BR-06 | FR-RUL-04 | TC-RUL-010 | 5 cases; firm |
+| BR-07 | FR-RUL-05 |  | 3 cases; firm |
+| BR-08 | FR-CAT-04 | TC-CAT-006, TC-DASH-001 | 5 cases; firm |
 | BR-09 | superseded by BR-21 (D-020); stale text, see QR-27 |  | n/a |
 | BR-10 | FR-IMP-02, FR-IMP-03 |  | 19 cases; firm |
 | BR-11 | FR-IMP-03 | TC-IMP-008 | 17 cases; firm |
-| BR-12 | FR-MIG-01, FR-MIG-02 | TC-MIG-017, TC-MIG-020 | 20 cases; firm |
-| BR-13 | FR-MGT-01, FR-MGT-02, FR-MIG-03 |  | 9 cases; firm |
+| BR-12 | FR-MIG-01, FR-MIG-02 | TC-MIG-017, TC-MIG-019 | 8 cases; firm |
+| BR-13 | FR-MGT-01, FR-MGT-02, FR-MIG-03 |  | 7 cases; firm |
 | BR-14 | FR-CHR-03 |  | 4 cases; firm |
 | BR-15 | FR-IMP-06, FR-IMP-07 |  | 10 cases; firm |
 | BR-16 | FR-CHR-04 |  | 5 cases; firm |
-| BR-17 | FR-CHR-08, FR-CHR-10 |  | 12 cases; firm |
-| BR-18 | FR-CAT-04 | TC-CAT-009, TC-CHR-001, TC-DASH-001 | 8 cases; firm |
-| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 35 cases; firm |
+| BR-17 | FR-CHR-08, FR-CHR-10 |  | 10 cases; firm |
+| BR-18 | FR-CAT-04 | TC-CAT-006, TC-CHR-001, TC-DASH-001 | 5 cases; firm |
+| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 31 cases; firm |
 | BR-20 | FR-IMP-11 |  | 9 cases; firm |
-| BR-21 | FR-IMP-12 |  | 21 cases; firm |
-| BR-22 | FR-IMP-13 |  | 10 cases; firm |
+| BR-21 | FR-IMP-12 |  | 17 cases; firm |
+| BR-22 | FR-IMP-13 |  | 9 cases; firm |
 | BR-23 | FR-SET-06 |  | 8 cases; firm |
-| BR-24 | FR-IMP-14 | TC-IMP-040 | 6 cases; firm |
-| BR-25 | FR-DATE-01, FR-DATE-03, FR-DATE-04 |  | 29 cases; firm |
-| BR-26 | FR-APR-03, FR-APR-04 | TC-APR-009 | 15 cases; firm |
-| BR-27 | FR-IMP-07, FR-RUL-02, FR-RUL-11 | TC-IMP-025 | 28 cases; firm |
+| BR-24 | FR-IMP-14 | TC-IMP-040 | 5 cases; firm |
+| BR-25 | FR-DATE-01, FR-DATE-03, FR-DATE-04 |  | 16 cases; firm |
+| BR-26 | FR-APR-03, FR-APR-04 | TC-APR-007 | 8 cases; firm |
+| BR-27 | FR-IMP-07, FR-RUL-02, FR-RUL-11 | TC-IMP-025 | 18 cases; firm |
 | BR-28 | FR-XC-01 |  | 22 cases; firm |
 
 Decisions D-001..D-042 are traced through the requirements they changed (each `Decision` line of the log names its FR ids); cases cite D-ids directly where the decision is the oracle (for example D-018 refunds, D-020 IDs, D-032 re-parenting, D-033 extra percentage, D-041 charity date, D-042 optional reasons).
