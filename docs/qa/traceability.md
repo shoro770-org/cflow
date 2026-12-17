@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **326** (P0: 155, P1: 123, P2: 43, P3: 5). Levels counted per case (a case may have several): unit 29, integration 208, end-to-end 149, manual 24.
-- Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 22, CHR 14, DASH 13, DATE 30, EXT 4, HIST 8, HOST 5, I18N 7, ID 8, IMP 25, MGT 11, MIG 36, MONEY 3, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 14, SEC 10, SET 9, XC 18.
+- Test cases: **312** (P0: 148, P1: 120, P2: 40, P3: 4). Levels counted per case (a case may have several): unit 29, integration 201, end-to-end 132, manual 23.
+- Cases per area: AI 3, APR 26, AUD 14, AUTH 6, BAK 6, CAT 8, CHR 14, DASH 13, DATE 30, EXT 4, HIST 8, HOST 5, I18N 7, ID 8, IMP 25, MGT 11, MIG 36, MONEY 3, NEG 21, PERF 4, PLAT 4, PRIV 5, RUL 14, SEC 10, SET 9, XC 18.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **341**; with at least one case: **335** (98%); with at least one firm case: 328 (96%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -99,10 +99,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-13#10 | the warning states how many of the batch's rows were also present in later files (skipped there as duplicat... | F | TC-HIST-008, TC-HIST-015 |
 | FR-IMP-13#11 | the warning lists individually the rows of the batch that have an effective-date override. | F | TC-HIST-006 |
 | FR-IMP-13#12 | any batch can be undone at any time; a batch that is already undone cannot be undone again (D-075). | F | TC-HIST-007, TC-HIST-008 |
-| **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-CAT-022, TC-IMP-040, TC-IMP-044, TC-MIG-015, TC-RUL-014 |
+| **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-IMP-040, TC-IMP-044, TC-MIG-015, TC-RUL-014 |
 | FR-IMP-14#1 | a credit matching a rule into an income-side category is stored as income (type income, no refund indicator). | F | TC-IMP-040 |
 | FR-IMP-14#2 | a credit matching a rule into an expense-side category is stored as a refund (type expense, refund indicato... | F | TC-IMP-040 |
-| FR-IMP-14#3 | a bank credit with "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-CAT-022, TC-IMP-040, TC-RUL-014 |
+| FR-IMP-14#3 | a bank credit with "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-IMP-040, TC-RUL-014 |
 | FR-IMP-14#4 | a bank credit without "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as in... | F | TC-IMP-040 |
 | FR-IMP-14#5 | a card credit with no rule match is stored as "unclassified" and counted provisionally as a refund. | F | TC-IMP-040 |
 | FR-IMP-14#6 | when the user assigns a category to an unclassified or already classified credit, the type becomes income o... | F | TC-IMP-044 |
@@ -147,31 +147,31 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-11#2 | the only data derived from a file that is kept is the transactions imported and the metadata fields of FR-I... | F | TC-IMP-050, TC-IMP-066, TC-IMP-070 |
 | FR-IMP-11#3 | logs and error messages never contain file contents or the file name, only row numbers and reasons. | F | TC-AUD-005, TC-HIST-019, TC-IMP-050, TC-IMP-070, TC-SEC-009, TC-SEC-010 |
 | FR-IMP-11#4 | a failed or abandoned upload leaves no residue after the transient step times out. | F | TC-IMP-050, TC-NEG-018 |
-| **FR-CAT-01** | Two-level categories | F | TC-CAT-001, TC-CAT-013, TC-CAT-014 |
+| **FR-CAT-01** | Two-level categories | F | TC-CAT-001, TC-CAT-013 |
 | FR-CAT-01#1 | a sub category belongs to exactly one parent; every transaction references an existing sub category. | F | TC-CAT-001 |
-| **FR-CAT-02** | Sub-to-parent mapping | F | TC-CAT-002, TC-CAT-003, TC-CAT-004, TC-CAT-019, TC-CAT-020 |
-| FR-CAT-02#1 | re-parenting a sub category updates the dashboard grouping of all its transactions, approved and unapproved. | F | TC-CAT-003, TC-CAT-004 |
+| **FR-CAT-02** | Sub-to-parent mapping | F | TC-CAT-001, TC-CAT-003, TC-CAT-020 |
+| FR-CAT-02#1 | re-parenting a sub category updates the dashboard grouping of all its transactions, approved and unapproved. | F | TC-CAT-003 |
 | FR-CAT-02#2 | a sub category has exactly one parent at any time; no view shows it under two parents, and the grand total... | F | TC-CAT-003 |
 | FR-CAT-02#3 | past reports change retroactively when a sub category is re-parented; before it is applied, a preview shows... | F | TC-CAT-003 |
-| FR-CAT-02#4 | re-parenting needs no "include approved" option (FR-APR-04) and is audited (who, when, old parent, new pare... | F | TC-CAT-004, TC-CAT-020 |
-| FR-CAT-02#5 | renaming a category changes no total and is refused when a sibling of the same kind already has that name (... | F | TC-CAT-002, TC-CAT-019 |
-| **FR-CAT-03** | Reserved categories | F | TC-CAT-005, TC-CAT-012, TC-CAT-013, TC-CAT-021, TC-CAT-022, TC-NEG-015 |
-| FR-CAT-03#1 | attempts to delete them are refused with a message. | F | TC-CAT-005, TC-CAT-012, TC-NEG-015 |
-| FR-CAT-03#2 | the charity category is identified by a fixed internal marker, not by its name; its label can be renamed bu... | F | TC-CAT-012, TC-CAT-021 |
-| FR-CAT-03#3 | the charity category carries no ma'aser flag and rejects one; a debit cannot be moved into an income-side c... | F | TC-CAT-013, TC-CAT-022 |
-| **FR-CAT-04** | Internal transfers | F | TC-CAT-006, TC-CAT-007, TC-CAT-008, TC-CAT-009, TC-CHR-001, TC-DASH-001, TC-DASH-010, TC-XC-018 |
-| FR-CAT-04#1 | for a test set with a card-bill debit and its itemized card transactions, totals count only the itemized tr... | F | TC-CAT-006, TC-CAT-008, TC-DASH-001, TC-DASH-010 |
-| **FR-CAT-05** | Cancel a category with a replacement; delete only if never used | F | TC-APR-021, TC-AUD-013, TC-CAT-010, TC-CAT-011, TC-CAT-012, TC-CAT-015, TC-CAT-017, TC-CAT-018, TC-CAT-020, TC-NEG-019 |
+| FR-CAT-02#4 | re-parenting needs no "include approved" option (FR-APR-04) and is audited (who, when, old parent, new pare... | F | TC-CAT-003, TC-CAT-020 |
+| FR-CAT-02#5 | renaming a category changes no total and is refused when a sibling of the same kind already has that name (... | F | TC-CAT-001 |
+| **FR-CAT-03** | Reserved categories | F | TC-CAT-005, TC-CAT-013, TC-NEG-015 |
+| FR-CAT-03#1 | attempts to delete them are refused with a message. | F | TC-CAT-005, TC-NEG-015 |
+| FR-CAT-03#2 | the charity category is identified by a fixed internal marker, not by its name; its label can be renamed bu... | F | TC-CAT-005 |
+| FR-CAT-03#3 | the charity category carries no ma'aser flag and rejects one; a debit cannot be moved into an income-side c... | F | TC-CAT-013 |
+| **FR-CAT-04** | Internal transfers | F | TC-CAT-006, TC-CHR-001, TC-DASH-001, TC-DASH-010, TC-XC-018 |
+| FR-CAT-04#1 | for a test set with a card-bill debit and its itemized card transactions, totals count only the itemized tr... | F | TC-CAT-006, TC-DASH-001, TC-DASH-010 |
+| **FR-CAT-05** | Cancel a category with a replacement; delete only if never used | F | TC-APR-021, TC-AUD-013, TC-CAT-005, TC-CAT-010, TC-CAT-017, TC-CAT-020, TC-NEG-019 |
 | FR-CAT-05#1 | cancelling a sub category requires a replacement: an active, non-reserved sub category of the same kind (in... | F | TC-CAT-010, TC-CAT-017 |
-| FR-CAT-05#2 | the reserved categories ("unclassified", "internal transfer", charity) cannot be cancelled and cannot be a... | F | TC-CAT-012 |
-| FR-CAT-05#3 | a cancelled category cannot be chosen for any new assignment (manual classification, work queue, bulk assig... | F | TC-APR-021, TC-CAT-010, TC-CAT-011 |
+| FR-CAT-05#2 | the reserved categories ("unclassified", "internal transfer", charity) cannot be cancelled and cannot be a... | F | TC-CAT-005 |
+| FR-CAT-05#3 | a cancelled category cannot be chosen for any new assignment (manual classification, work queue, bulk assig... | F | TC-APR-021, TC-CAT-010, TC-CAT-017 |
 | FR-CAT-05#4 | dashboards, charts, the month-by-category matrix, group-by-category, cash-flow and the default category fil... | F | TC-CAT-010 |
 | FR-CAT-05#5 | type, refund indicator, flag and charity period of a transaction never change because of a cancellation or... | F | TC-CAT-010 |
-| FR-CAT-05#6 | the confirmation of a cancellation lists the rules whose target is the cancelled category (count and rows);... | F | TC-CAT-010, TC-CAT-018 |
-| FR-CAT-05#7 | past reports change retroactively; before a cancellation or a reactivation is applied, a preview shows the... | F | TC-CAT-010, TC-CAT-018 |
-| FR-CAT-05#8 | a cancelled category can be reactivated (its replacement is cleared); reactivation is refused when an activ... | F | TC-CAT-018 |
-| FR-CAT-05#9 | a category can be deleted outright only if it has never been used (no transactions, no rules, not a replace... | F | TC-CAT-011, TC-NEG-019 |
-| FR-CAT-05#10 | there is no separate "merge" feature: cancelling A with replacement B is the non-destructive merge; physica... | F | TC-CAT-015 |
+| FR-CAT-05#6 | the confirmation of a cancellation lists the rules whose target is the cancelled category (count and rows);... | F | TC-CAT-010, TC-CAT-017 |
+| FR-CAT-05#7 | past reports change retroactively; before a cancellation or a reactivation is applied, a preview shows the... | F | TC-CAT-010, TC-CAT-017 |
+| FR-CAT-05#8 | a cancelled category can be reactivated (its replacement is cleared); reactivation is refused when an activ... | F | TC-CAT-017 |
+| FR-CAT-05#9 | a category can be deleted outright only if it has never been used (no transactions, no rules, not a replace... | F | TC-CAT-017, TC-NEG-019 |
+| FR-CAT-05#10 | there is no separate "merge" feature: cancelling A with replacement B is the non-destructive merge; physica... | F | TC-CAT-010 |
 | FR-CAT-05#11 | every cancellation, replacement change, reactivation, rename, re-parent and deletion is audited. | F | TC-CAT-020 |
 | **FR-RUL-01** | Rule structure | F | TC-IMP-040, TC-RUL-001 |
 | FR-RUL-01#1 | a debit is matched only against expense rules. | F | TC-RUL-001 |
@@ -236,7 +236,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CHR-04#1 | with invented figures total required 1,600 and donated 300, remaining = 1,300. | F | TC-CHR-007, TC-CHR-039 |
 | FR-CHR-04#2 | when donated exceeds required, remaining is shown as a negative/"overpaid" amount. | F | TC-CHR-007, TC-CHR-020 |
 | FR-CHR-04#3 | the ma'aser and extra portions, when displayed, sum to the total required; donated is never displayed per p... | F | TC-CHR-010, TC-CHR-024 |
-| **FR-CHR-05** | Donated is computed | F | TC-CAT-021, TC-CHR-007, TC-CHR-021, TC-CHR-030, TC-CHR-031, TC-IMP-040 |
+| **FR-CHR-05** | Donated is computed | F | TC-CAT-005, TC-CHR-007, TC-CHR-021, TC-CHR-030, TC-CHR-031, TC-IMP-040 |
 | FR-CHR-05#1 | reclassifying a transaction into/out of the charity category changes donated accordingly. | F | TC-CHR-030 |
 | FR-CHR-05#2 | with invented donations of 300 and a refund of 100 in the charity category, donated = 200. | F | TC-CHR-007, TC-IMP-040 |
 | **FR-CHR-06** | (withdrawn) Allocation of donations | F | TC-CHR-021 |
@@ -256,8 +256,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CHR-10#4 | the carried balance is derived from the ledger (no manual balance edits), except for an optional manual ope... | F | TC-CHR-021 |
 | FR-CHR-10#5 | setting an opening charity balance changes the running balance of every later period by exactly that amount. | F | TC-CHR-018, TC-SET-009 |
 | FR-CHR-10#6 | the first tracked period is the month of the earliest transaction in the ledger (D-073). | F | TC-CHR-018 |
-| **FR-MGT-01** | Categories | F | TC-CAT-002, TC-MGT-001 |
-| FR-MGT-01#1 | changes take effect in the dashboard without a restart or redeploy. | F | TC-CAT-002, TC-MGT-001 |
+| **FR-MGT-01** | Categories | F | TC-CAT-001, TC-MGT-001 |
+| FR-MGT-01#1 | changes take effect in the dashboard without a restart or redeploy. | F | TC-CAT-001, TC-MGT-001 |
 | **FR-MGT-02** | Rules | F | TC-MGT-002, TC-RUL-002 |
 | FR-MGT-02#1 | finding a rule by keyword returns all rules containing it. | F | TC-MGT-002, TC-RUL-002 |
 | **FR-MGT-03** | Provider templates | F | TC-IMP-057, TC-MGT-003 |
@@ -368,14 +368,14 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-APR-02#1 | a bulk approval shows how many transactions will be approved and how many are skipped because they are uncl... | F | TC-APR-005 |
 | FR-APR-02#2 | skipped unclassified rows do not block the approval of the rest of the scope. | F | TC-APR-006 |
 | FR-APR-02#3 | approving a period always uses the original date, whatever date basis the screen is showing; the dialog sta... | F | TC-APR-025 |
-| **FR-APR-03** | Default protection | F | TC-APR-007, TC-APR-008, TC-APR-009, TC-APR-021, TC-APR-022, TC-CAT-004, TC-CAT-010, TC-MGT-006, TC-NEG-015, TC-RUL-033 |
+| **FR-APR-03** | Default protection | F | TC-APR-007, TC-APR-008, TC-APR-009, TC-APR-021, TC-APR-022, TC-CAT-003, TC-CAT-010, TC-MGT-006, TC-NEG-015, TC-RUL-033 |
 | FR-APR-03#1 | after editing a rule and re-applying rules to a selection containing approved and unapproved rows, only una... | F | TC-APR-007, TC-RUL-033 |
-| FR-APR-03#2 | after a sub category is re-parented, all its transactions, approved and unapproved, are under the new paren... | F | TC-APR-008, TC-CAT-004 |
-| FR-APR-03#3 | no automatic process changes the category or flag of an approved transaction; a re-parent is an explicit us... | F | TC-APR-007, TC-APR-009, TC-APR-022, TC-CAT-004, TC-NEG-015 |
+| FR-APR-03#2 | after a sub category is re-parented, all its transactions, approved and unapproved, are under the new paren... | F | TC-APR-008, TC-CAT-003 |
+| FR-APR-03#3 | no automatic process changes the category or flag of an approved transaction; a re-parent is an explicit us... | F | TC-APR-007, TC-APR-009, TC-APR-022, TC-CAT-003, TC-NEG-015 |
 | FR-APR-03#4 | cancelling a category, or changing its replacement, changes no stored category of any transaction, approved... | F | TC-APR-021, TC-CAT-010 |
-| **FR-APR-04** | Explicit application to approved history | F | TC-APR-010, TC-APR-011, TC-APR-012, TC-CAT-015, TC-CAT-016 |
+| **FR-APR-04** | Explicit application to approved history | F | TC-APR-010, TC-APR-011, TC-APR-012, TC-CAT-010 |
 | FR-APR-04#1 | without the explicit option no approved transaction changes. | F | TC-APR-010, TC-APR-012 |
-| FR-APR-04#2 | the preview count equals the number of approved transactions actually changed on confirm. | F | TC-APR-010, TC-CAT-016 |
+| FR-APR-04#2 | the preview count equals the number of approved transactions actually changed on confirm. | F | TC-APR-010 |
 | FR-APR-04#3 | cancelling leaves every approved transaction unchanged. | F | TC-APR-011 |
 | **FR-APR-05** | Unapprove | F | TC-APR-013, TC-APR-014 |
 | FR-APR-05#1 | after unapproving, a subsequent re-apply of rules can change those transactions. | F | TC-APR-013 |
@@ -392,8 +392,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-APR-09** | Settings that change past figures | F | TC-APR-020, TC-CHR-012 |
 | FR-APR-09#1 | the preview shows, per affected period, the required amount before and after. | F | TC-APR-020, TC-CHR-012 |
 | FR-APR-09#2 | cancelling leaves the percentage unchanged. | F | TC-APR-020, TC-CHR-012 |
-| **FR-XC-01** | Every displayed field is filterable and sortable | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-007, TC-DASH-010, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-004, TC-XC-006, TC-XC-007, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014, TC-XC-015, TC-XC-016, TC-XC-017 |
-| FR-XC-01#1 | for every displayed column, the user can sort ascending and descending and set a filter suitable to its typ... | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-007, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014 |
+| **FR-XC-01** | Every displayed field is filterable and sortable | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-006, TC-DASH-010, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-004, TC-XC-006, TC-XC-007, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014, TC-XC-015, TC-XC-016, TC-XC-017 |
+| FR-XC-01#1 | for every displayed column, the user can sort ascending and descending and set a filter suitable to its typ... | F | TC-APR-002, TC-AUD-007, TC-AUD-010, TC-CAT-006, TC-MGT-008, TC-XC-001, TC-XC-002, TC-XC-003, TC-XC-008, TC-XC-009, TC-XC-010, TC-XC-011, TC-XC-012, TC-XC-013, TC-XC-014 |
 | FR-XC-01#2 | filters on several fields combine with AND, and clearing them restores the full list. | F | TC-AUD-010, TC-DASH-010, TC-XC-004, TC-XC-015 |
 | FR-XC-01#3 | a field added to a view later is filterable and sortable too; the only exceptions are non-data controls (su... | F | TC-XC-001, TC-XC-006 |
 | FR-XC-01#4 | computed fields (for example amount sign effect, running balance) are filterable and sortable. | F | TC-XC-007 |
@@ -518,7 +518,7 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-05 | FR-RUL-01, FR-RUL-02 | TC-RUL-001, TC-RUL-036 | 9 cases; firm |
 | BR-06 | FR-RUL-04 | TC-RUL-010 | 5 cases; firm |
 | BR-07 | FR-RUL-05 |  | 3 cases; firm |
-| BR-08 | FR-CAT-04 | TC-CAT-006, TC-DASH-001 | 8 cases; firm |
+| BR-08 | FR-CAT-04 | TC-CAT-006, TC-DASH-001 | 5 cases; firm |
 | BR-09 | superseded by BR-21 (D-020); stale text, see QR-27 |  | n/a |
 | BR-10 | FR-IMP-02, FR-IMP-03 |  | 19 cases; firm |
 | BR-11 | FR-IMP-03 | TC-IMP-008 | 17 cases; firm |
@@ -528,15 +528,15 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-15 | FR-IMP-06, FR-IMP-07 |  | 10 cases; firm |
 | BR-16 | FR-CHR-04 |  | 5 cases; firm |
 | BR-17 | FR-CHR-08, FR-CHR-10 |  | 12 cases; firm |
-| BR-18 | FR-CAT-04 | TC-CAT-009, TC-CHR-001, TC-DASH-001 | 8 cases; firm |
-| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 34 cases; firm |
+| BR-18 | FR-CAT-04 | TC-CAT-006, TC-CHR-001, TC-DASH-001 | 5 cases; firm |
+| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 33 cases; firm |
 | BR-20 | FR-IMP-11 |  | 9 cases; firm |
 | BR-21 | FR-IMP-12 |  | 21 cases; firm |
 | BR-22 | FR-IMP-13 |  | 10 cases; firm |
 | BR-23 | FR-SET-06 |  | 8 cases; firm |
-| BR-24 | FR-IMP-14 | TC-IMP-040 | 6 cases; firm |
+| BR-24 | FR-IMP-14 | TC-IMP-040 | 5 cases; firm |
 | BR-25 | FR-DATE-01, FR-DATE-03, FR-DATE-04 |  | 29 cases; firm |
-| BR-26 | FR-APR-03, FR-APR-04 | TC-APR-009 | 15 cases; firm |
+| BR-26 | FR-APR-03, FR-APR-04 | TC-APR-009 | 13 cases; firm |
 | BR-27 | FR-IMP-07, FR-RUL-02, FR-RUL-11 | TC-IMP-025 | 18 cases; firm |
 | BR-28 | FR-XC-01 |  | 22 cases; firm |
 
