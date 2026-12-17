@@ -1,6 +1,6 @@
 # Code-area map (for test impact selection)
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 Maps code paths (project structure of ADR 0012) to the test areas of `docs/qa/test-impact-selection.md`. ADR 0020 describes how CI uses it. "FULL" means the whole suite (QA rule S7). Areas are QA's tags: DASH, XC, IMP, ID, HIST, RUL, CAT, CHR, MGT, SET, I18N, MIG, DATE, APR, AUD, SEC, PRIV, EXT, AI, PERF, BAK, PLAT, NEG. Dependent areas come from QA's table 4.1 and are added automatically.

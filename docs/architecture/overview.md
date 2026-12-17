@@ -1,6 +1,6 @@
 # cflow architecture overview
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 This page describes the design as it is intended for V1. Decisions and reasons are in
@@ -9,7 +9,7 @@ This page describes the design as it is intended for V1. Decisions and reasons a
 ## 1. Components
 
 ```
- Household browser (Chrome, Edge, Firefox, Safari: current and previous major)
+ Household browser (Chrome: current and previous major; desktop and mobile)
         |  HTTPS, cookie session
         v
  +--------------------------------------------------------------+
@@ -82,7 +82,7 @@ Free layers (ADR 0008): the app builds an encrypted export daily (age, owner's p
 
 ## 10. Supported browsers (NFR-PLAT-01, D-040)
 
-Desktop Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari: the current and previous major version of each (ADR 0010). Tested browser (D-094): automated runs use Chrome only, desktop and mobile viewport; the supported browser is Chrome, desktop and mobile (D-095); Architect to align this section.
+Supported browser: Google Chrome, current and previous major version, on desktop and on mobile (D-095, ADR 0010); other browsers are expected to work but are not tested and not promised. Tested browser (D-094): automated runs use Chrome only (Playwright Chromium), at a desktop and a mobile viewport; real devices or other browsers only when a case needs them. On a phone only viewing is required (D-096).
 
 ## 11. Environments and deployment
 
@@ -106,3 +106,4 @@ Local, CI (including a production-like job with a migration rehearsal) and produ
 - 2026-12-16: Owner feedback round 1: free-first hosting and backups, Google sign-in recommendation, exact arithmetic, derived parent and category cancel with replacement, installments and purchase date, test impact selection (ADRs 0002, 0004, 0008, 0013, 0015, 0018, 0019, 0020).
 - 2026-12-17: Import preview mentions the informational zero-amount line (D-088).
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
+- 2026-12-17: Section 10 and the diagram aligned with D-094, D-095 (Chrome only) and D-097 (lighter CI cadence).

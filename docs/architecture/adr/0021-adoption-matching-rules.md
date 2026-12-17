@@ -1,6 +1,6 @@
 # 0021 Adoption step: the "looser comparison" and the compatibility check, exactly
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 Refines: ADR 0013 (adoption step), FR-MIG-07, D-057. Answers QA finding QR-05 (the looser comparison was not defined).
 
