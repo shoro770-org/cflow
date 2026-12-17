@@ -34,7 +34,7 @@ New failure: an aggregate differs from the rows it lists, or binary floating poi
 Expect: for every category, parent, month and grand total, the returned total equals an independent exact-decimal sum of the listed rows (refunds negative, internal transfers excluded): zero differences. Pinned rows: drill-down Food -> Groceries for 2026-01 lists C02 (2026-01-05, 420.50) and C07 (2026-01-20, 310.25) = 730.75; 10 expenses of 0.10 on one day = 1.00; 3 x 0.1 + 0.2 = 0.50; one thousand rows of 0.01 = 10.00 (never 0.99999... or 1.00000...01).
 
 **TC-DASH-007** Period edges include each row exactly once  
-Pri: P0 | Level: I | Req: FR-DASH-02#1 | Data: DS-BOUND; `imp-year-boundary.csv` imported as a Cal-style file  
+Pri: P0 | Level: I | Req: FR-DASH-02#1, FR-IMP-08 | Data: DS-BOUND; `imp-year-boundary.csv` imported as a Cal-style file  
 Anchor: FR-DASH-02#1.  
 New failure: a row on a period edge is lost or counted twice.  
 Expect:
@@ -50,6 +50,7 @@ Expect:
 | 2026-04-01..2026-03-31 (end before start) | rejected with a clear message or empty; never an error and never the whole ledger |
 | year 2025 / year 2026 (year-boundary file) | 300.00 (100.00 + 200.00) / 700.00 (300.00 + 400.00) |
 | 2025-12-31..2026-01-01 | 500.00 (200.00 + 300.00), two rows |
+| a row dated 2027-06-01 and one dated 1999-01-01 | stored, in their own year views, not in the current period; charity uses their original date |
 
 **TC-DASH-010** Filters, alone and combined  
 Pri: P1 | Level: I | Req: FR-DASH-03, FR-DASH-03#1, FR-XC-01, FR-XC-01#2, FR-CAT-04#1 | Data: DS-CORE  

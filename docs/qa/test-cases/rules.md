@@ -29,6 +29,7 @@ Expect (rule position in ds-rules in brackets):
 | l3 | credit "Employer Payroll Alpha" | income Salary (income list first) | FR-RUL-01#2 |
 | l4 | credit "Alpha Market refund" (M22) | no income rule, then "market": refund in Groceries | FR-RUL-01#2 |
 | l5 | credit "Unknown Credit Source" (M21); debit "Mystery Kiosk Kappa" (M12) | Unclassified/Unclassified, flag 0, source "default"; no suggested category | FR-RUL-02#2, FR-IMP-07#3 |
+| u1 | keyword "market" vs "MARKET" with a no-break space, a right-to-left mark, doubled spaces, a combining mark; a Hebrew keyword with and without vowel points | the normalization of TC-ID-020 (rows n1 to n7) applies to keywords and descriptions alike; no crash; the same result at import and at re-apply [QR-13, QR-20] | FR-RUL-02 |
 | f1 | rules "market" flag 0 and "organic" flag 1, both to Food/Groceries: "Alpha Market", "Organic Beta" | Groceries flag 0; Groceries flag 1 (flags are per rule, never per category) | FR-CHR-07#1 |
 
 **TC-RUL-012** Payment-app rules: whole words, first in the list  
@@ -58,6 +59,7 @@ Expect:
 | c | keyword "", "   " | refused with a message, no rule created (spaces-only is empty) [QR-20] |
 | d | classify C28 manually with "create a rule", keyword "kiosk kappa", position 9 | the rule is at position 9, later rules shift by one; C28 stays manual; a later import of "MYSTERY KIOSK KAPPA 20.00" uses it; no existing row changes |
 | e | search "shop"; search category Tools | rules 7 and 8 only; rules 8 and 9; positions shown |
+| f | a 500-character keyword; 1,000 rules; about 300 rules (the migrated volume) on 2,000 rows | accepted or refused by a documented limit; classification within the import bound (TC-PERF-002); reordering a 1,000-rule list stays correct and atomic |
 
 **TC-RUL-010** The seeded payment-app rules: label, guarded move and delete  
 Pri: P1 | Level: I | Req: FR-RUL-04#1, FR-RUL-04#4, FR-RUL-03#2, BR-06, D-074 | Data: fresh install; ds-rules, DS-CORE  
@@ -80,7 +82,7 @@ Expect:
 | e | switch "kiosk" with the rule at position 1 | position, category and flag unchanged; editing a seeded rule's category keeps its switch |
 | f | switch user rule "market" on; compare every stored row; import the three market descriptions as new rows; re-apply to the old unapproved non-manual rows | no stored row changes at the switch; new rows: "Alpha Market" and "Orbit Market" match, "Supermarket Beta" does not; the re-apply moves "Supermarket Beta" and reports it changed |
 
-Each switch change is audited with its previous value (TC-AUD-006). The whole-word test uses the same normalized text as the ID and the search (TC-ID-020).
+Each switch change is audited with its previous value (TC-AUD-014). The whole-word test uses the same normalized text as the ID and the search (TC-ID-020).
 
 **TC-RUL-038** Migrated legacy "bit"/"paybox" rules are replaced by the seeded whole-word rules  
 Pri: P1 | Level: I | Req: FR-MIG-03#2, FR-RUL-04, FR-RUL-02#3, FR-RUL-02#4, D-082 | Data: legacy-rules.csv (expense positions 1 and 2: bit, paybox, plain substrings), DS-LEGACY  

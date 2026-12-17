@@ -46,10 +46,10 @@ Expect (each input through the screen's request and as a direct request; a refus
 | both rows, bulk 2027-03-06 | the out-of-range row refused with the message; the in-range row follows the documented bulk behavior |
 
 **TC-DATE-029** Transaction dates are calendar dates without a time or a time zone  
-Pri: P1 | Level: I | Req: FR-DATE-01#7, D-078 | Data: DS-CORE; controllable clock and time zone (UTC-8, UTC+3, UTC+14)  
+Pri: P1 | Level: I | Req: FR-DATE-01#7, FR-CHR-08, FR-DASH-02, D-078 | Data: DS-CORE; controllable clock and time zone (UTC-8, UTC+3, UTC+14)  
 Anchor: D-078.  
 New failure: a time zone moves a transaction to another day or month.  
-Expect: C27's original and effective dates read through the API and a full-copy download are "2026-03-31" and "2026-04-01" (date only, no time or offset) in every time zone; a file dated "31/03/2026" imported at server clock 2026-03-31 23:59 UTC and 2026-04-01 00:01 UTC stores 2026-03-31; March totals and period filters do not move; the schema column is a date, not a timestamp. The screen showing the same day everywhere is part of the date journey (D-092). The export date and time of FR-IMP-10 is not a transaction date (TC-HIST-001).
+Expect: C27's original and effective dates read through the API and a full-copy download are "2026-03-31" and "2026-04-01" (date only, no time or offset) in every time zone; a file dated "31/03/2026" imported at server clock 2026-03-31 23:59 UTC and 2026-04-01 00:01 UTC stores 2026-03-31; March totals and period filters do not move; the schema column is a date, not a timestamp; with the clock at 2026-12-31 23:59 and 2027-01-01 00:01 in several time zones the "current year" default switches by the documented time zone and audit timestamps are in one unambiguous zone. The screen showing the same day everywhere is part of the date journey (D-092). The export date and time of FR-IMP-10 is not a transaction date (TC-HIST-001).
 
 **TC-DATE-022** Installments: the automatic effective date  
 Pri: P1 | Level: I | Req: FR-DATE-08#1, FR-DATE-08#2, FR-DATE-08#3, FR-DATE-08#4, FR-DATE-08#6, FR-DATE-01#6, FR-DATE-07#2, FR-DATE-07#3, FR-IMP-08#4, FR-DASH-10, NFR-AUD-01#2, D-055, D-059 | Data: imp-install2-m1, imp-install2-m2, imp-install2-m3  
@@ -71,7 +71,7 @@ Expect:
 Pri: P0 | Level: I | Req: FR-APR-01, FR-APR-01#3, FR-APR-01#4, FR-APR-02, FR-APR-06#3, D-074 | Data: DS-APR (P5); DS-CORE (C28, C27 with an effective date, C33 manual) with 10 approved rows  
 Anchor: FR-APR-01#4, D-074.  
 New failure: some route approves an unclassified row or unclassifies an approved one.  
-Steps: after each operation check the invariant query over the whole ledger: approve C28 and P5 directly; approve a selection that includes unclassified rows; re-apply with "include approved" after a rule change that would give Unclassified; cancel a category with "unclassified" as replacement; re-parent; bulk category change; undo and re-import; migration (DS-LEGACY); direct requests that set Unclassified on approved rows; restore of a previous value (TC-AUD-012).  
+Steps: after each operation check the invariant query over the whole ledger: approve C28 and P5 directly; approve a selection that includes unclassified rows; re-apply with "include approved" after a rule change that would give Unclassified; cancel a category with "unclassified" as replacement; re-parent; bulk category change; undo and re-import; migration (DS-LEGACY); direct requests that set Unclassified on approved rows; restore of a previous value (TC-AUD-011).  
 Expect: every operation leaves approved rows out, or refuses with the message to unapprove first, or (preview) lists them as skipped; the invariant returns 0 rows after each step. Approving C33 (manual) and C27 (effective date) keeps the manual mark and the effective date.
 
 **TC-APR-004** Approve and unapprove by scope: counts, skipped rows, confirmation, audit  
@@ -107,11 +107,11 @@ New failure: an explicit edit is blocked, unapproves the row, loses the previous
 Expect: changing P1's category to Eating out, its flag and notes is accepted without "include approved"; P1 stays approved and becomes manual; the previous values (Groceries, flag 0, empty notes) are recorded. Changing P1 to Unclassified is refused with a message to unapprove first, no audit entry written; after unapproving the same edit succeeds and is audited. Editing the effective date of the approved C27 is allowed, keeps it approved and records the previous value. The edit screen showing "approved" is part of the approval journey (D-092).
 
 **TC-APR-022** Concurrent approval and re-apply [NON-V1: D-066, exploratory only]  
-Pri: P2 | Level: I | Req: FR-APR-03#3 [QR-09] | Data: DS-LV1 N=5,000  
+Pri: P2 | Level: I | Req: FR-APR-03#3, FR-RUL-11, NFR-AUD-01 [QR-09] | Data: DS-LV1 N=5,000; DS-CORE  
 Anchor: QR-09.  
 New failure: a re-apply changes a row approved during the run.  
 Steps: run re-apply on all rows while approving a period at the same time.  
-Expect: no approved row is changed by the re-apply; each row is changed-then-approved or approved-and-skipped; the summary and the final data agree.
+Expect: no approved row is changed by the re-apply; each row is changed-then-approved or approved-and-skipped; the summary and the final data agree. Two users saving the same transaction at once: the second save is rejected ("changed by someone else, reload") or last write wins with both changes audited in order; never a lost audit entry or a mixed state.
 
 ## Screens (end to end until the journeys of D-092 replace them)
 

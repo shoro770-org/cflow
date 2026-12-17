@@ -28,11 +28,11 @@ Case ranges are inclusive; "(part)" means only the sub-behavior that exists at t
 
 | Gate | Cases |
 |---|---|
-| F-04 auth done | TC-AUTH-001, TC-AUTH-002, TC-AUTH-003, TC-PRIV-001, TC-PRIV-002, TC-SEC-001, TC-SEC-002, TC-SEC-006, TC-SEC-007, TC-SEC-008 |
-| F-05 actions and audit base | TC-EXT-001, TC-EXT-002, TC-EXT-003, TC-AUD-004, TC-AUD-008 |
+| F-04 auth done | TC-AUTH-001, TC-AUTH-002, TC-PRIV-001, TC-PRIV-002, TC-SEC-001, TC-SEC-002, TC-SEC-006, TC-SEC-007, TC-SEC-008 |
+| F-05 actions and audit base | TC-EXT-001, TC-EXT-002, TC-EXT-003, TC-AUD-004, TC-AUD-014 |
 | F-06 web shell | TC-SET-001 (setup of the pseudo-locale), TC-I18N-001 (login screen baseline), TC-I18N-002 |
 | F-03 logging | TC-SEC-009, TC-SEC-010 (skeleton with canaries) |
-| F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-BAK-004, TC-BAK-005, TC-BAK-006, TC-HOST-001, TC-HOST-002, TC-HOST-003 |
+| F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-IMP-050, TC-BAK-005, TC-BAK-006, TC-HOST-001, TC-HOST-002, TC-HOST-003 |
 | M2-01 may start now | TC-ID-020, TC-ID-021 (pure functions) |
 
 Exit of F: auth, audit and backup gates green; the production-like CI job is green on the synthetic seed; CI runs G0-G2 (test-strategy.md section 7).
@@ -44,12 +44,12 @@ Entry: QR-11, QR-21, QR-22 decided or waived (QR-01 resolved 2026-12-16: re-pare
 | Area | Cases |
 |---|---|
 | Dashboard | TC-DASH-001, 005, 007, 010, 014, 015; TC-DASH-018 (indicator rows a to c; reclassification rows at M3) |
-| Cross-cutting | TC-XC-001 (views existing at M1), 002, 003, 004, 005, 006, 007, 009, 010, 011, 012, 013, 015 |
+| Cross-cutting | TC-XC-001 (views existing at M1), TC-XC-005, TC-XC-015 |
 | Categories | TC-CAT-001, 005, 006, 010, 013, 017 (rows a to d) |
 | Data typing | TC-AI-001, TC-AI-002 (schema part) |
 | Baseline measurement | TC-PERF-001 (informational, 5,000-row seed) |
 
-Deferred: TC-DASH-017 (M8), TC-CHR-020 widget (M4), TC-DASH-021, 024, 026, 028, 029 (M5), TC-CAT-003 and TC-CAT-017 rows e, f (at M6; domain rules at M3), TC-XC-008 (M5).
+Deferred: TC-DASH-017 (M8), TC-CHR-020 widget (M4), TC-DASH-021, 024, 026, 028, 029 (M5), TC-CAT-003 and TC-CAT-017 rows e, f (at M6; domain rules at M3), TC-XC-001 row f (M5).
 Exit extra: the generated column-registry test lists every column of every M1 view with a sort and a filter; the oracle comparison of TC-DASH-005 runs on DS-CORE and DS-LV1 (N=5,000) with zero differences.
 
 ### M2 Import one provider (recommended: Cal)
@@ -63,8 +63,8 @@ Entry: QR-06 (which date), QR-09 (concurrency), QR-33 decided or waived (file ru
 | Dedupe and identity | TC-IMP-016, TC-IMP-021 (the duplicate-untouched parts that exist); TC-ID-001, 018, 020, 021, 028, 032 |
 | History and undo | TC-HIST-001, 007, 008, 009, 015, 019, 020; TC-HIST-006 (the approved list is added at M3) |
 | File handling (D-073) | TC-IMP-078 (per provider: M7), TC-IMP-003, 081; TC-IMP-015 and TC-IMP-050 carry the encoding and 15-minute rules |
-| No retention | TC-IMP-050, TC-IMP-070 (M7), TC-AUD-005, TC-SEC-004, TC-SEC-005, TC-SEC-009, TC-SEC-010 (full) |
-| Negative | TC-NEG-001, 002, 003, 005, 006, 007, 009, 010, 011, 018, 020 |
+| No retention | TC-IMP-050, TC-IMP-070 (M7), TC-AUD-004, TC-IMP-003 (upload limits), TC-SEC-005, TC-SEC-009, TC-SEC-010 (full) |
+| Negative | folded into their areas (D-091): TC-IMP-030 (rows e to g), TC-IMP-081, TC-IMP-008 (rows n2, d9), TC-IMP-012, TC-IMP-039, TC-DASH-007, TC-IMP-004, TC-DATE-029 |
 | Performance | TC-PERF-002 |
 
 Classification at M2: until M3 every imported row is stored as unclassified with flag 0 (no rules yet); TC-IMP-021, TC-IMP-025 and TC-IMP-007 (category fields) are gated at M3 for their classification parts.
@@ -79,10 +79,10 @@ Entry: QR-03 residual (OQ-10, which list first) decided or waived; the rule and 
 | Rules | TC-RUL-001, 002, 010, 012, 014, 015, 018, 024, 028, 031, 033, 036, 037 (TC-RUL-038 is exercised at M8 with the migration) |
 | Classification on import | TC-IMP-007, TC-IMP-021, TC-IMP-025 (full), TC-IMP-040 (card-credit rows; bank-credit rows at M7), TC-IMP-044, TC-ID-018 |
 | Approval | TC-APR-002, 004, 007, 010, 015, 022, 026; TC-HIST-006, TC-HIST-007 (approved rows listed); TC-DASH-018 (rows d, e) |
-| Audit and history | TC-AUD-001, 002, 003, 006, 007, 008, 009, 010, 011, 012 (TC-AUD-013 at M6 with category cancel; TC-AUD-014 is completed progressively as each audited kind lands, D-086) |
-| Negative | TC-NEG-012, 013, 015, 016, 019 |
+| Audit and history | TC-AUD-004, TC-AUD-009, TC-AUD-014 (completed progressively as each audited kind lands, D-086), TC-AUD-011 (row d at M6 with category cancel) |
+| Negative | folded into their areas (D-091): TC-APR-022, TC-RUL-001 (row u1), TC-EXT-001, TC-SEC-005, TC-CAT-017 (row b) |
 
-Exit extra: TC-APR-007 (no automatic process changes an approved row; property run on 5,000 rows with 30% approved) passes, including the direct-request bypass of TC-NEG-015.
+Exit extra: TC-APR-007 (no automatic process changes an approved row; property run on 5,000 rows with 30% approved) passes, including the direct-request bypass of TC-EXT-001.
 
 ### M4 Charity (FR-CHR, FR-DASH-07)
 
@@ -104,7 +104,7 @@ Entry: QR-23 (date validity, session), QR-10, QR-28 (chart accessibility) decide
 | Area | Cases |
 |---|---|
 | Effective date and installments | TC-DATE-001, 006, 014, 022, 029, 030; TC-APR-004 (row c) |
-| Date basis in views | TC-DASH-021, TC-DASH-001 (rows e to g), TC-XC-008 |
+| Date basis in views | TC-DASH-021, TC-DASH-001 (rows e to g), TC-XC-001 (row f) |
 | Charts | TC-DASH-024, 026, 028; TC-I18N-003 |
 | Cash flow | TC-DASH-029, TC-DASH-001 (row g) |
 | Interactions | TC-CHR-015, TC-ID-018, TC-MIG-005 row f (later at M8) |
@@ -117,14 +117,14 @@ Entry: QR-24 (accounts), QR-28, QR-31 decided or waived.
 
 | Area | Cases |
 |---|---|
-| Management | TC-MGT-001 to TC-MGT-011; TC-NEG-021 |
+| Management | TC-MGT-004, 005, 006, 009, 011; TC-EXT-001 (value limits) |
 | Categories (UI) | TC-CAT-003, 010, 017, 020; TC-APR-007 (cancelled category) |
-| Settings and language | TC-SET-001 to TC-SET-008, TC-I18N-001 to TC-I18N-006 |
+| Settings and language | TC-SET-001, 002, 003, 004, 005, 007, 009; TC-I18N-001, 002, 003, 005, 006 |
 | Extra percentage | TC-CHR-012, 018 (row c), 021, 032; TC-SET-009 |
 | Templates | TC-IMP-057 |
-| Audit | TC-AUD-006, TC-AUD-007 |
+| Audit | TC-AUD-014, TC-AUD-009 |
 | Full copy | TC-BAK-003 |
-| Negative | TC-NEG-014, TC-NEG-017 |
+| Negative | folded into their areas (D-091): TC-RUL-002 (row f), TC-I18N-002 |
 
 Exit extra: pseudo-locale walk through every screen finds no unmarked text; the English test catalog passes the 20-case smoke subset.
 
@@ -150,17 +150,17 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 
 | Area | Cases |
 |---|---|
-| Security | TC-SEC-001 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-EXT-004; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
+| Security | TC-SEC-001 to TC-SEC-003, TC-SEC-005 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-AUD-014; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
 | Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
-| Backup | TC-BAK-001 to TC-BAK-004 (full restore drill, timed) |
-| Platform | TC-PLAT-001 to TC-PLAT-004, TC-I18N-007 on Chrome, desktop and mobile viewport (D-094, D-095) |
+| Backup | TC-BAK-001, 002, 003, 005, 006; TC-IMP-050 (backup row) (full restore drill, timed) |
+| Platform | TC-PLAT-001 to TC-PLAT-004 on Chrome, desktop and mobile viewport (D-094, D-095) |
 | Whole product | the complete regression set (section 4) on Chrome (D-094); the household walk-through (section 6) |
 
 Exit: section 6 sign-off.
 
 ### Scope notes from the owner's decisions of 2026-12-16 (D-066 to D-068, D-071)
 
-- Cases for concurrent imports, stale previews and concurrent edits (TC-IMP-039, TC-NEG-010 to TC-NEG-012, TC-APR-022, TC-ID-032) are not V1 acceptance gates (D-066); they run as exploratory or engineering checks and never block a milestone.
+- Cases for concurrent imports, stale previews and concurrent edits (TC-IMP-039 to TC-APR-022, TC-ID-032) are not V1 acceptance gates (D-066); they run as exploratory or engineering checks and never block a milestone.
 - Security cases beyond NFR-SEC-01..03 and NFR-AUTH-01 (TC-SEC-006 to TC-SEC-008) are engineering checks, not gates (D-067). The session lifetime, the re-confirmation for sensitive actions, HTTPS with HSTS and the throttling of ADR 0022 became acceptance criteria NFR-AUTH-01#4 to #6 (D-069) and are tested by TC-AUTH-004 to TC-AUTH-006.
 - No recovery-point or recovery-time numbers are tested (D-068); the restore drill still gates real data.
 - Amex is not a provider (D-071): its fixture became `imp-cal-b.csv`, a second Cal card.

@@ -46,7 +46,7 @@ Steps: cancel sub "Fuel" with replacement "Parking" (same kind, active, not rese
 Expect: the confirmation lists the rules targeting Fuel (rule 10 "fuel") and a per-year preview: 2026 Fuel 490.00 -> 0.00, Parking 40.00 -> 530.00 (Transport unchanged 530.00); explicit confirmation required. After confirming: C03 (approved) and C14 keep stored category Fuel, their IDs, type, flag and charity period; every report and the default category filter show them under Parking (Parking 530.00, Fuel 0.00); the ledger shows both stored (Fuel) and roll-up (Parking); rule 10 targets Parking (audited, shared operation id); a new "Beta Fuel" import goes to Parking. There is no separate merge action: moving rows physically is an ordinary bulk classification, and approved rows move only through "include approved" with its preview (FR-APR-04).
 
 **TC-CAT-017** Cancelled categories: no new use, valid replacements, chains, reactivation, delete  
-Pri: P1 | Level: I | Req: FR-CAT-05#1, FR-CAT-05#3, FR-CAT-05#6, FR-CAT-05#7, FR-CAT-05#8, FR-CAT-05#9 | Data: TC-CAT-010 state; a new unused sub "Pets/Vet"  
+Pri: P1 | Level: I | Req: FR-CAT-05#1, FR-CAT-05#3, FR-CAT-05#6, FR-CAT-05#7, FR-CAT-05#8, FR-CAT-05#9, FR-RUL-03 | Data: TC-CAT-010 state; a new unused sub "Pets/Vet"  
 Anchor: FR-CAT-05#8, FR-CAT-05#9.  
 New failure: a cancelled category gets new rows, a replacement forms a cycle, or a used category is deleted.  
 Expect:
@@ -54,7 +54,7 @@ Expect:
 | Row | Action | Expect |
 |---|---|---|
 | a | assign Fuel manually, in bulk, from the queue, by re-apply, in create-rule, by import, as a rule target (direct requests too) | refused or not offered |
-| b | delete Fuel; delete the unused Vet; delete a category that replaces another | refused ("used: cancel instead"); succeeds after confirmation, audited; refused |
+| b | delete Fuel; delete the unused Vet; delete a category that replaces another; delete a rule that classified existing rows | refused ("used: cancel instead"); succeeds after confirmation, audited; refused; the rows keep their category and provenance (a category is data, not a live link) |
 | c | cancel Parking with replacement Fuel (cycle), itself, Salary (other kind), a cancelled category, "internal transfer", "unclassified" | each refused |
 | d | cancel Parking with replacement Groceries | accepted; Fuel and Parking rows report under Groceries (first active in the chain); the ledger shows stored and roll-up |
 | e | reactivate Fuel (preview, confirm) | replacement cleared; Fuel rows report under Fuel again; the retargeted rule is not changed back automatically and "restore these rules" (1 rule) is offered |

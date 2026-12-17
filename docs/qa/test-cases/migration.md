@@ -87,7 +87,7 @@ New failure: the check writes data, hides unmatched history, or acceptance passe
 Expect: the dry run writes nothing; it reports rows matched by ID (5), matched only by a looser comparison (0) with the differing fields, and unmatched (1: Alpha Market 99.00); the changed-descriptions variant reports the count of migrated rows that match no export row and creates no duplicates; the stored record holds pass/fail and counts only. Acceptance is refused while any provider with an available sample fails; providers without a sample (Q-007) do not block and are named in the acceptance record.
 
 **TC-MIG-033** The legacy history is loaded through the in-app upload, and only there  
-Pri: P0 | Level: I | Req: FR-MIG-01#7, NFR-PRIV-02#2, D-080 | Data: DS-LEGACY as a file; signed in as `owner`, and as an identity not on the allow-list  
+Pri: P1 | Level: I | Req: FR-MIG-01#7, NFR-PRIV-02#2, D-080 | Data: DS-LEGACY as a file; signed in as `owner`, and as an identity not on the allow-list  
 Anchor: D-080, privacy boundary.  
 New failure: legacy rows can be loaded outside the signed-in application, bypassing the pipeline or the allow-list.  
 Expect: the upload runs the import pipeline in migration mode (same parsing, ID functions and audit); one batch per run in the import history (kind migration, actor owner), undoable as a whole with the explicit confirmation (TC-HIST-007); re-running adds nothing (TC-MIG-012) and rows outside 2026 are not imported (TC-MIG-019); no endpoint or script loads legacy rows without a signed-in allow-listed user; the non-allow-listed identity gets no screen and no data (TC-AUTH-001).
@@ -99,7 +99,7 @@ New failure: history of a dropped provider is lost, or the provider can still be
 Expect: the 3 rows are stored like other legacy rows: label "Amex" kept and shown, category and flag kept (Fuel 180.00 and Groceries 95.00 in February, a Pharmacy refund 20.00 in March), approved, source "migrated", IDs from the same algorithm; the provider filter lists "Amex"; no Amex template exists, the import offers no Amex provider and an Amex-style file cannot be imported; the reconciliation includes them (Fuel Feb 180.00; Groceries Feb 1,202.80; Pharmacy Mar 40.00) with zero differences; none of the 24 other rows changes.
 
 **TC-MIG-017** Real-data reconciliation (owner, private environment)  
-Pri: P0 | Level: M | Req: FR-MIG-02#1, FR-MIG-01#1, FR-MIG-01#7, NFR-PRIV-02#2, BR-12, D-011 | Data: the owner's real sheet  
+Pri: P1 | Level: M | Req: FR-MIG-02#1, FR-MIG-01#1, FR-MIG-01#7, NFR-PRIV-02#2, BR-12, D-011 | Data: the owner's real sheet  
 Anchor: FR-MIG-02#1, acceptance-plan.md section 5.  
 New failure: a difference that only the real sheet shows.  
 Steps: follow acceptance-plan.md section "M8 and final acceptance: real migration run".  
