@@ -300,7 +300,7 @@ Owner's answer: The reason is optional (רשות); none is needed when the previ
 Rationale / consequences: FR-RUL-11, FR-RUL-06, NFR-AUD-01.
 
 ### D-040: Supported browsers
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15   Superseded by: D-095
 Area: other
 Decision: The supported browsers are the current and previous major versions of the mainstream desktop browsers.
 Owner's answer: Accepted as proposed.
@@ -735,3 +735,102 @@ Critical question: Proposed defaults were: drop zero-amount rows as unparseable;
 Owner's answer: Keep zero-amount rows; the threshold is 50 (relayed by the coordinator, 2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: FR-IMP-08, FR-IMP-09, NFR-AUTH-01. Architect to align ADR 0022 (500 -> 50). QA to align TC-NEG-004 (stored as a zero row, informational note) and any large-change test. The maximum amount 99,999,999.99 and the negative account opening balance stay as proposed.
+
+### D-089: Lean test-case rubric
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: A test case ID is created only if it has an anchor (a requirement or acceptance criterion, a business rule, a D-NNN, a risk R-NNN or a fixed defect) and catches a failure that no existing case catches; otherwise the check extends an existing case (a vector row or an assertion). Per-area caps (qa/lean-testing-research.md section 3.2) are soft ceilings on case IDs; vector rows are not counted; exceeding a cap needs a one-line justification accepted by QA. Builder agents implement one automated test per assigned case ID and do not invent cases (a fixed defect still adds a row or a case).
+Critical question: Q-080 (adopt the lean-testing rules).
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: 502 cases for 341 criteria before any code (qa/lean-testing-research.md section 1). Updates guidelines/qa.md section 3, qa/test-strategy.md, qa/test-cases/README.md.
+
+### D-090: One level per test case; P0 redefined
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Each case has exactly one level, the cheapest that proves it: logic (a number, a rule, an ID) at unit level with the PRD's worked examples and the independent oracle; persistence (constraints, undo, approved protection, audit) at integration level; the displayed numbers through the end-to-end journeys on the golden fixture, compared with the oracle. This replaces the rule "tricky logic is tested twice". P0 is reserved for cases that check a number the household reads, a data-loss or silent-change scenario, or a privacy boundary (target about 30% of case IDs); "P0 is never skipped" is unchanged.
+Critical question: Q-080.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: 175 cases listed two or three levels; 55% were P0. The guarantee that the screen shows the right number is kept, once per screen instead of once per rule.
+
+### D-091: Consolidation of the existing test cases
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Before builders write tests, QA consolidates the 502 case IDs to about 240 (similar cases merged into vector tables, one level per case, priorities re-rated, the golden set and the money core merged into one golden list), in one pull request per group of areas, money and data areas first. A pass is accepted only if every acceptance criterion that had a firm case still has one (checked by the traceability generator). Absorbed IDs are retired, not reused, and listed in an "absorbed into" table.
+Critical question: Q-081.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: qa/lean-testing-research.md sections 3.2 and 3.6. Blocks builder test writing (F-02, M1) until the money and data groups are done.
+
+### D-092: End-to-end budget: user journeys
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: End-to-end (browser) tests are user journeys: about 20 (hard cap 30), each under about 60 seconds on one engine, on the synthetic golden fixture, every displayed number compared with the independent oracle; the initial list is qa/lean-testing-research.md section 7. Arithmetic variants, dedupe scenarios, per-column and per-action checks are not end to end. A journey carries the area tags of every area it crosses.
+Critical question: Q-082.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: Replaces about 280 cases with an end-to-end level. The journeys are written as TC-E2E-NN cases in the next QA step.
+
+### D-093: Browser engines per run
+Status: superseded   Date: 2026-12-17   Superseded by: D-094
+Area: process
+Decision: Branch pushes, the selected set and the FULL run before merge run the end-to-end journeys on Chromium. FULL also runs a cross-browser subset (sign-in, import, dashboard, RTL) on Firefox and WebKit. Release candidates run every journey on all three engines.
+Critical question: Q-083.
+Owner's answer: Accepts all recommended defaults of Q-080 to Q-083.
+Basis: owner, explicit
+Rationale / consequences: Supersedes the "three browser engines" part of FULL in ADR 0020 section 4 and the engine line of ADR 0011 layer 3; the Architect aligns both ADR texts. Saves most of the GitHub Free CI allowance.
+
+### D-094: Tested browser: Chrome only, desktop and mobile viewport
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Automated browser tests (the end-to-end journeys, visual RTL/LTR comparison, accessibility scan) run on Chrome (Playwright Chromium) only, at a desktop viewport and a mobile viewport. Real iPhone or Android devices, and other browsers, are used only when a specific case needs them (a platform-specific behavior), never by default. There is no multi-browser matrix on any run, including release candidates. "Tested browsers" (what CI runs) is kept separate from "supported browsers" (what the product claims, D-040, ADR 0010); the supported list is not changed by this decision (see Q-084). What the mobile viewport must show is Q-085.
+Critical question: Does browser testing need a three-browser matrix?
+Owner's answer: Chrome only, desktop and mobile viewport; real devices only when a case needs them (relayed by the coordinator and confirmed by the owner in the QA session, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Supersedes D-093. ADR 0010, 0011, 0014 and 0020, the architecture overview and the build plan are aligned or marked; QA docs updated (test-strategy, test-impact-selection, acceptance-plan, TC-PLAT-001, TC-I18N-007). Conflicts with NFR-PLAT-01#2 ("the V1 acceptance run uses" the supported list) until Q-084 is answered.
+
+### D-095: Supported browser is Chrome, desktop and mobile
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: The supported browser is Chrome (current and previous major version) on desktop and on mobile. Other browsers are "expected to work, not tested": no support claim, no test. NFR-PLAT-01 and its acceptance criterion refer to this tested list; the V1 acceptance run uses Chrome only.
+Critical question: Q-084: tests run on Chrome only (D-094) while the product promised Chrome, Edge, Firefox and Safari.
+Owner's answer: Accepts the recommended default.
+Basis: owner, explicit
+Rationale / consequences: Supersedes D-040. PRD NFR-PLAT-01 to be updated by the product session (requested through the coordinator); ADR 0010 and the architecture overview section 10 to be aligned by the Architect. Resolves the conflict with NFR-PLAT-01#2 noted in D-094.
+
+### D-096: Phone-sized screens: viewing only for now
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: At the mobile viewport, sign-in, the dashboard and the charity widget must be usable (no broken layout, no horizontal page scroll). Editing screens on a phone stay "Later". If making an editing screen usable on a phone costs no extra effort it may be done, but it is not required and not tested.
+Critical question: Q-085: what must work on a phone-sized screen.
+Owner's answer: For now viewing only, unless it costs no extra effort.
+Basis: owner, explicit
+Rationale / consequences: Interpretation of "unless it costs no extra effort": optional, never a requirement or a test. NFR-USE-01 stays desktop-first; the mobile-viewport end-to-end runs cover only the read-only journeys.
+
+### D-097: Lighter cadence for heavy CI runs
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: (a) The nightly FULL run on main runs only when main changed since the last nightly; performance, accessibility, visual comparison, dependency audit and outbound-connection recording run weekly and on release candidates. (b) The production-like CI job (production image, migration rehearsal on the synthetic seed, performance check, log-residue scan) runs on pull requests that touch schema, migrations, the query layer, import, the Dockerfile or dependencies, and always in the FULL run before merge.
+Critical question: Q-086: can the heavy automatic runs run less often?
+Owner's answer: Yes.
+Basis: owner, explicit
+Rationale / consequences: Measurement method unchanged (D-086). Amends ADR 0020 section 4 and ADR 0014 (Architect to align); test-impact-selection S9 and test-strategy sections 2, 7, 9 and 10 updated.
+
+### D-098: Two desktop window sizes
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: Desktop layout is checked at two sizes, the minimum 1024x768 (D-086) and 1920x1080, on the key screens of the end-to-end journeys.
+Critical question: Q-087: two desktop sizes instead of four?
+Owner's answer: Two.
+Basis: owner, explicit
+Rationale / consequences: TC-PLAT-003 updated.
+
+### D-099: Exploratory sessions only before money and data milestones
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: The 60-minute exploratory session is held only before closing milestones that move money or data: M2 and M7 (import), M3 (classification), M4 (charity), M8 (migration) and M9 (final). Other milestones rely on the journeys and the gate cases.
+Critical question: Q-088: exploratory session before every milestone?
+Owner's answer: Accepts the recommendation.
+Basis: owner, explicit
+Rationale / consequences: M7 (remaining providers) is counted as import. acceptance-plan.md sections 1 and 3 updated.

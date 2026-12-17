@@ -9,6 +9,8 @@ Owner: QA lead
 ```
 **TC-AREA-NNN** Title  
 Pri: P0 | Level: U/I/E/M | Req: <requirement or AC ids> | Data: <dataset>  
+Anchor: <requirement, AC, rule, D-NNN, R-NNN or defect>  
+New failure: <the failure no other case catches>  
 Pre: preconditions  
 Steps: numbered steps  
 Expect: exact expected result  
@@ -16,10 +18,11 @@ Expect: exact expected result
 
 - **Req** uses PRD requirement ids and acceptance-criterion ids written `FR-IMP-06#3` (the third AC listed under FR-IMP-06 in the PRD, counted in document order; `traceability.md` prints every AC with its number). A requirement with no AC is cited by its id alone.
 - **Pri**: P0 = financial correctness, data loss or privacy (gates every milestone it belongs to); P1 = core behavior; P2 = secondary behavior or presentation; P3 = nice-to-have.
-- **Level**: U unit (pure logic), I integration (server plus real database, no mocks of the data layer), E end-to-end in a real browser against the built app, M manual (owner or QA by hand; used only where automation is not sensible).
+- **Level** (exactly one per case, D-090): U unit (pure logic), I integration (server plus real database, no mocks of the data layer), E end-to-end in a real browser against the built app, M manual (owner or QA by hand; used only where automation is not sensible).
 - **Data** names datasets from `../test-data.md`; numbers come from `../fixtures/README.md` or are derived in the case.
 - Tags: `[PROPOSED: QR-nn]` the expected result depends on a rule the PRD does not state; the case follows the proposal and cannot gate a milestone until it is confirmed. `[BLOCKED: Q-007]` needs the real provider layout. `[BLOCKED: QR-nn]` expected result cannot be written until the owner decides.
 - Every case starts from an empty store plus its preconditions. Default settings (test-data.md section 4): extra 10, opening charity balance 0, Hebrew RTL, basis original, users `owner` and `spouse`.
+- **Vectors**: similar checks are rows of one case's table (inputs and exact expected values), not separate cases; rows do not count toward the per-area caps (D-089, `../lean-testing-research.md` section 3.2). Existing cases are being consolidated to this format (D-091); until a group is done, its old multi-level cases remain valid.
 - Money is written with two decimals; "x -> y" means before -> after.
 
 ## Files
@@ -46,4 +49,6 @@ Expect: exact expected result
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Owner decisions applied (exact arithmetic, credits by category kind, re-parent applies to all, blocked category delete/rename and installments); tag index added.
 - 2026-12-17: Round 4 (PRD D-072 to D-085): every acceptance criterion now has at least one case; new cases TC-IMP-078 to 081, TC-ID-036, TC-HIST-023, TC-RUL-039, TC-CAT-021/022, TC-DATE-029/030, TC-APR-026, TC-NEG-021, TC-MGT-009 to 011, TC-CHR-043, TC-MIG-033 to 036, TC-AUD-009 to 014, TC-PRIV-004/005, TC-HOST-005, TC-AUTH-004 to 006; TC-IMP-015, 053, TC-SEC-004, TC-RUL-013, 037, 038 and TC-MIG-008 rewritten to the decided rules.
+- 2026-12-17: Case format adds Anchor, New failure, one level and vector tables (D-089 to D-091).
+- 2026-12-17: Consolidation pass, money and data group (D-091): CHR 43 to 14, DASH 34 to 13, MONEY 6 to 3, IMP 80 to 25, ID 36 to 8, HIST 23 to 8; each file lists its absorbed IDs; the money core is merged into the golden set (test-impact-selection.md section 5).
 - 2026-12-17: D-088 owner rulings: a large category change is more than 50 affected transactions (TC-AUTH-005); zero-amount import rows are stored with an informational note (TC-NEG-004, TC-NEG-021).

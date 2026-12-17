@@ -57,7 +57,7 @@ Expect: every view with a date filter, a date sort or a month grouping offers th
 
 **TC-DATE-012** Period filter, sort and month grouping follow the basis  
 Pri: P0 | Level: E+I | Req: FR-DATE-04#1 | Data: DS-CORE  
-Expect: see TC-DASH-022: March/April incomes 13,000.00 / 8,000.00 (original) vs 11,000.00 / 10,000.00 (effective); sort by date places C27 at 2026-03-31 (original) or 2026-04-01 (effective); grouping by month puts C27 in March or April accordingly. For rows without an override both bases give the same date.
+Expect: see TC-DASH-001: March/April incomes 13,000.00 / 8,000.00 (original) vs 11,000.00 / 10,000.00 (effective); sort by date places C27 at 2026-03-31 (original) or 2026-04-01 (effective); grouping by month puts C27 in March or April accordingly. For rows without an override both bases give the same date.
 
 **TC-DATE-013** Defaults per view and memory during the session  
 Pri: P1 | Level: E | Req: FR-DATE-04, D-026 | Data: DS-CORE  
@@ -180,11 +180,11 @@ Expect: approved rows stay approved, unapproved stay unapproved after re-import 
 
 **TC-APR-019** Undo removes approved rows only after confirmation  
 Pri: P0 | Level: E+I | Req: FR-APR-08#2, FR-IMP-13#6 | Data: U1 of import-history-undo.md  
-Expect: see TC-HIST-006 and TC-HIST-021.
+Expect: see TC-HIST-006 and TC-HIST-007.
 
 **TC-APR-020** Extra percentage change preview/confirm  
 Pri: P0 | Level: E | Req: FR-APR-09#1, FR-APR-09#2 | Data: DS-CORE  
-Expect: see TC-CHR-012 and TC-CHR-013.
+Expect: see TC-CHR-012.
 
 **TC-APR-021** Cancelling a category changes no stored category, approved or not  
 Pri: P0 | Level: E+I | Req: FR-APR-03#4, FR-CAT-05#3 | Data: DS-CORE with C03 (Fuel 250.00) approved  
@@ -243,7 +243,7 @@ Expect: with the screen showing the effective-date basis, approving period 2026-
 **TC-DATE-029** Transaction dates are calendar dates without a time or a time zone  
 Pri: P1 | Level: U+I+E | Req: FR-DATE-01#7, D-078 | Data: DS-CORE; controllable clock and browser time zone (UTC-8, UTC+3 and UTC+14)  
 Steps: read the original and effective dates of C27 (2026-03-31) in the UI, the API and a full-copy download under each time zone; set an effective date of 2026-04-01; import a file whose date text is "31/03/2026" while the server clock is 2026-03-31 23:59 UTC and 2026-04-01 00:01 UTC; assert the stored type.  
-Expect: the stored and returned date is "2026-03-31" (a date only, no time part, no offset) in every time zone and at both clock readings; the screen shows the same day everywhere; March totals and period filters do not move with the time zone; the effective date round-trips as "2026-04-01"; the schema column type is a date, not a timestamp (inspection). The export date and time of FR-IMP-10 is not a transaction date and is covered by TC-HIST-004.
+Expect: the stored and returned date is "2026-03-31" (a date only, no time part, no offset) in every time zone and at both clock readings; the screen shows the same day everywhere; March totals and period filters do not move with the time zone; the effective date round-trips as "2026-04-01"; the schema column type is a date, not a timestamp (inspection). The export date and time of FR-IMP-10 is not a transaction date and is covered by TC-HIST-001.
 
 **TC-DATE-030** An effective date must lie within 12 months of the original date  
 Pri: P1 | Level: U+E+I | Req: FR-DATE-01#8, D-078 | Data: DS-CORE row with original date 2026-03-05, and a row with original date 2026-01-31  

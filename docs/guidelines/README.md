@@ -17,6 +17,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [english-only.md](english-only.md) | English-only rule for files, PRs and commits; the check, the allowlist, the owner's approval flow, making it a required check | accepted | 2026-12-17 |
 | [ideas-list.md](ideas-list.md) | Idea Keeper: a session that keeps the owner's personal ideas list (grouping, sub-agents on haiku, own branch per change from `main`, merge on request) | accepted | 2026-12-17 |
 | [journal-keeper.md](journal-keeper.md) | Journal Keeper: a session that records the owner's AI engineering achievements in `docs/journal.md` (always on Haiku; entry format, language, commits) | accepted | 2026-12-16 |
+| [new-role.md](new-role.md) | Creating a new role: guideline plus slash skill, steps, checklist, test in a fresh session | accepted | 2026-12-17 |
 
 ## Rules
 - All documentation and guidelines are written in English.
@@ -39,3 +40,5 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-17: pr-owner-brief.md: critical topics (AUTH, RULES, HARNESS) with a CI check.
 - 2026-12-17: coordinator.md: status file for task/session tracking (4.8).
 - 2026-12-17: ideas-list.md simplified: no fixed ideas branch and no no-merge rule; each change starts from `origin/main` on a new branch; PR and merge only on the owner's request, for `ideas.md` only.
+- 2026-12-17: Added new-role.md (how to create a new role: guideline plus slash skill).
+- 2026-12-17: new-role.md accepted.
