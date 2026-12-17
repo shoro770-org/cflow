@@ -13,21 +13,21 @@
     "restore": "tsx src/jobs/backup/restore-cli.ts"
   },
   "dependencies": {
-    "@fastify/cookie": "^11.1.6",
     "@fastify/static": "^8.3.0",
-    "drizzle-orm": "^0.44.7",
     "fastify": "^5.12.10",
-    "openid-client": "^6.9.1",
     "pino": "^9.14.0",
-    "postgres": "^3.4.11",
     "zod": "^3.25.76",
+    "@fastify/cookie": "^11.1.6",
+    "drizzle-orm": "^0.44.7",
+    "openid-client": "^6.9.1",
+    "postgres": "^3.4.11",
     "@cflow/contracts": "workspace:*",
     "age-encryption": "^0.2.4",
     "aws4fetch": "^1.0.20",
     "fflate": "^0.8.4"
   },
   "devDependencies": {
-    "jose": "^6.3.1",
-    "tsx": "^4.23.16"
+    "tsx": "^4.23.16",
+    "jose": "^6.3.1"
   }
 }
