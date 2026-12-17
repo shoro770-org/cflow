@@ -1,0 +1,16 @@
+{
+  "app": { "name": "cflow" },
+  "login": {
+    "title": "Sign in",
+    "description": "Household income and expenses in one place.",
+    "button": "Sign in with Google",
+    "notAllowed": "This account is not allowed. You can sign in with another Google account."
+  },
+  "nav": { "overview": "Overview", "label": "Main navigation" },
+  "overview": {
+    "title": "Overview",
+    "empty": "No data yet. It will appear here after the first import."
+  },
+  "language": { "nativeName": "English", "switchLabel": "Switch language" },
+  "error": { "notFound": "Page not found." }
+}
