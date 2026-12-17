@@ -100,8 +100,8 @@ Expect: scanning all log output: no description, note, amount, file name, accoun
 ## Extensibility and AI-readiness (TC-EXT, TC-AI)
 
 **TC-EXT-001** Every user action is a distinct, registered action and its rules are enforced by the server  
-Pri: P0 | Level: I | Req: NFR-EXT-01#1, FR-APR-01#3, FR-APR-03#3, FR-CAT-03#1, FR-DATE-01#2, FR-IMP-08#6, FR-IMP-08#7, FR-IMP-13#2, FR-SET-06#1, D-054, D-080 | Data: application action registry  
-Expect: the registry lists each mutating action (import commit, undo import, classify, approve, unapprove, change rules, change categories, change templates, change settings, set effective date, set opening balance, user management, clear manual mark, re-apply, bulk operations) with a stable name; every mutating route/command is registered (a route not in the registry fails the build/test); no two different actions share one name. Every validation and protection lives in the server: for each action, a direct request that breaks its rule is refused with a clear error, no data change and no audit entry: approve an unclassified row; change an approved row's category without the explicit option; delete a reserved category; change an original date, amount, description, direction or ID; confirm an undo without the confirmation; set a negative amount; save a rule with an empty keyword; create a sub category without a parent; an opening balance one cent above the documented maximum or negative (the maximum itself accepted; the direction of the opening charity balance is chosen separately, TC-SET-009); an extra percentage of -1 or 10.555 (0, 10, 10.5 and 10.55 accepted).
+Pri: P0 | Level: I | Req: NFR-EXT-01#1, FR-APR-01#3, FR-APR-03#3, FR-CAT-03#1, FR-DATE-01#2, FR-IMP-08#6, FR-IMP-08#7, FR-IMP-08#9, FR-IMP-08#10, FR-IMP-08#11, FR-IMP-13#2, FR-SET-06#1, D-054, D-080 | Data: application action registry  
+Expect: the registry lists each mutating action (import commit, undo import, classify, approve, unapprove, change rules, change categories, change templates, change settings, set effective date, set opening balance, user management, clear manual mark, re-apply, bulk operations) with a stable name; every mutating route/command is registered (a route not in the registry fails the build/test); no two different actions share one name. Every validation and protection lives in the server: for each action, a direct request that breaks its rule is refused with a clear error, no data change and no audit entry: approve an unclassified row; change an approved row's category without the explicit option; delete a reserved category; change an original date, amount, description, direction or ID; confirm an undo without the confirmation; set a negative amount; save a rule with an empty keyword; create a sub category without a parent; an account opening balance of 100,000,000.00 or -100,000,000.00 or with three decimals (99,999,999.99 and a negative -500.00, an overdraft, are accepted); an opening charity balance that is negative or above 99,999,999.99 (its direction is chosen separately, TC-SET-009); an extra percentage of -1 or 10.555 (0, 10, 10.5 and 10.55 accepted).
 
 **TC-EXT-002** A permission check can be attached to each action without changing the feature  
 Pri: P1 | Level: I | Req: NFR-EXT-01#1 | Data: test-only deny hook  
@@ -167,8 +167,8 @@ Expect: the full end-to-end suite passes on Chrome (current major) at the deskto
 Pri: P1 | Level: M | Req: NFR-PLAT-01#2 | Data: architecture overview  
 Expect: the overview lists browsers and minimum versions; the V1 acceptance report states the browser versions actually used and they match the list.
 
-**TC-PLAT-003** Desktop-sized windows  
-Pri: P2 | Level: E | Req: NFR-USE-01#1 | Data: DS-CORE  
+**TC-PLAT-003** Desktop-sized windows and the phone viewport  
+Pri: P2 | Level: E | Req: NFR-USE-01#1, NFR-USE-01#2, D-096, D-098 | Data: DS-CORE  
 Steps: open the key screens of the end-to-end journeys at 1024x768 and 1920x1080 (D-098); at the mobile viewport, sign-in, dashboard and charity widget only (D-096).  
 Expect: every screen is usable (no clipped controls, no horizontal scrolling of the page body except inside wide tables, dialogs fit, primary actions reachable) at each size; editing screens at mobile size are out of scope (D-096).
 

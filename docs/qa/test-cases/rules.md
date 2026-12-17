@@ -115,10 +115,10 @@ Expect:
 | e | change only the flag of C04 (Pharmacy 85.00) from 0 to 1 | the row is manual, its category unchanged; re-apply does not revert the flag; January net flagged expenses 805.00, base 7,195.00 |
 
 **TC-RUL-031** Clearing the manual mark re-classifies at once  
-Pri: P1 | Level: I | Req: FR-RUL-11#3, FR-RUL-11#8, D-074 | Data: DS-CORE (C33 manual Groceries, description "bit payment Mu")  
+Pri: P1 | Level: I | Req: FR-RUL-11#3, FR-RUL-11#8, FR-RUL-11#9, FR-APR-06, D-074 | Data: DS-CORE (C33 manual Groceries, description "bit payment Mu"); C33 approved; C02 manual Eating out, approved (rule "market" matches)  
 Anchor: FR-RUL-11#3, D-074.  
 New failure: a cleared row keeps its old manual category until a re-apply, or the clearing is not audited.  
-Expect: clearing is audited (who, when, previous state manual, previous category); C33 becomes Unclassified (rule "bit") at the moment of clearing; a later re-apply leaves it Unclassified; the clearing and the resulting change are in the audit trail (one entry with both facts or two linked entries).
+Expect: clearing is audited (who, when, previous state manual, previous category); C33 becomes Unclassified (rule "bit") at the moment of clearing; a later re-apply leaves it Unclassified; the clearing and the resulting change are in the audit trail (one entry with both facts or two linked entries). With C33 approved, clearing is refused because the rules would make it Unclassified (message to unapprove first; mark and category unchanged); clearing on the approved C02 is a direct edit: it becomes Groceries by rule "market", stays approved and is audited.
 
 **TC-RUL-024** Re-apply: preview equals result, protected rows skipped  
 Pri: P0 | Level: I | Req: FR-RUL-09, FR-RUL-09#1, FR-RUL-09#2, FR-RUL-10#1, D-074 | Data: DS-APR (rule "market" retargeted to Home/Maintenance); DS-CORE with rule "kiosk" -> Eating out added; DS-LV1 N=5,000 with 12 random rule edits  

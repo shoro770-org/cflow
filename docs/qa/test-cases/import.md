@@ -23,7 +23,7 @@ New failure: a bad or oversized file changes the ledger or history, or its name 
 Expect: each unsupported or over-limit file is refused with a clear message naming the problem class or the limit (never the file name or content), within bounded time and memory; ledger, history, audit, held uploads and logs unchanged (residue scan: TC-IMP-050). The 20,000-row file and the 10 MB file are accepted and previewed (import time: TC-PERF-003); a file just under both limits is accepted afterwards.
 
 **TC-IMP-008** Parsing vectors per provider  
-Pri: P0 | Level: U | Req: FR-IMP-03#1, FR-IMP-03#2, FR-IMP-03#5, FR-IMP-08#1, FR-IMP-09#1, FR-IMP-15#4, BR-11, BR-31 | Data: imp-discount-a, imp-poalei-a, imp-cal-a, imp-isracard-real, imp-max-real, imp-variants-cal, imp-install2-m1; generated rows  
+Pri: P0 | Level: U | Req: FR-IMP-08#8, FR-IMP-03#1, FR-IMP-03#2, FR-IMP-03#5, FR-IMP-08#1, FR-IMP-09#1, FR-IMP-15#4, BR-11, BR-31 | Data: imp-discount-a, imp-poalei-a, imp-cal-a, imp-isracard-real, imp-max-real, imp-variants-cal, imp-install2-m1; generated rows  
 Anchor: FR-IMP-03#1, BR-11, BR-31.  
 New failure: a date read in the wrong order or pattern, a sign or type flipped, a preamble line read as data, or a number misread.  
 Expect (each row is a parse input and its exact output; a rejection is a row error with line number and reason, never a guess):
@@ -43,7 +43,7 @@ Expect (each row is a parse input and its exact output; a rejection is a row err
 | s3 | Discount/Poalei Debit / Credit columns | expense / credit; amounts stored positive |
 | p1 | Discount preamble (title, account label, blank) | header on line 4, first data row on line 5; errors report physical line numbers |
 | n1 | "1,234.50" (Discount line 10); "420.5" (imp-variants-cal); number cell 1234.5; " 12.30 " | 1234.50; 420.50; 1234.50; 12.30 |
-| n2 | 9,999,999.99; 0.01; "1e3" in a text cell | stored and summed exactly; 0.01; "1e3" unparseable (not 1000) unless the template declares a numeric cell |
+| n2 | 9,999,999.99; 99,999,999.99; 100,000,000.00; 0.01; "1e3" in a text cell | stored and summed exactly; accepted; unparseable with reason "amount too large"; 0.01; "1e3" unparseable (not 1000) unless the template declares a numeric cell |
 | d9 | DD/MM template: 29/02/2026, 00/01/2026, 32/01/2026; 29/02/2028; 1/1/2026; 2026-03-11 (ISO); 05/03/26 | invalid x3; 2028-02-29; accepted per the template's padding rule; ISO and two-digit year rejected unless documented; no date corrected silently |
 
 **TC-IMP-007** Each provider sample is stored as complete unified rows  

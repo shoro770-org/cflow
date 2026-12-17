@@ -30,7 +30,7 @@ New failure: a row moves between periods under the wrong basis, or totals differ
 Expect: March / April income 13,000.00 / 8,000.00 (original) vs 11,000.00 / 10,000.00 (effective); sorting places C27 at 2026-03-31 or 2026-04-01; grouping puts it in March or April; matrix Salary 2026-03 / 2026-04 = 10,000.00 / 8,000.00 (original) and 8,000.00 / 10,000.00 (effective), all other cells equal; rows without an override have the same date under both bases. 2026-03-01..2026-04-30: 21,000.00 income and 1,977.00 expenses under both bases. Property: for any period containing both dates of every overridden row, totals are equal under both bases.
 
 **TC-DATE-030** Effective date validity: format and the 12-month range  
-Pri: P1 | Level: I | Req: FR-DATE-01, FR-DATE-01#7, FR-DATE-01#8, D-078 | Data: DS-CORE (C02); a row with original 2026-03-05 and one with original 2026-01-31  
+Pri: P1 | Level: I | Req: FR-DATE-01, FR-DATE-01#7, FR-DATE-01#8, FR-DATE-01#9, D-078 | Data: DS-CORE (C02); a row with original 2026-03-05 and one with original 2026-01-31  
 Anchor: FR-DATE-01#8, D-078.  
 New failure: an invalid or out-of-range date is stored, or a valid one is refused.  
 Expect (each input through the screen's request and as a direct request; a refused value leaves the stored value unchanged and writes no audit entry):
@@ -43,7 +43,7 @@ Expect (each input through the screen's request and as a direct request; a refus
 | 2026-03-05 row: 2025-03-05 and 2027-03-05 | accepted (exactly 12 months) |
 | 2026-03-05 row: 2025-03-04 and 2027-03-06 | refused, the message names the 12-month limit |
 | 2026-01-31 row: 2027-01-31 / 2027-02-01 | accepted / refused |
-| both rows, bulk 2027-03-06 | the out-of-range row refused with the message; the in-range row follows the documented bulk behavior |
+| both rows, bulk 2027-02-15 | before confirming, the dialog states 1 row will change (the 2026-03-05 row) and lists the 2026-01-31 row as refused (more than 12 months); after confirming the in-range row changes, the refused row is unchanged and does not block it, and the summary repeats both counts |
 
 **TC-DATE-029** Transaction dates are calendar dates without a time or a time zone  
 Pri: P1 | Level: I | Req: FR-DATE-01#7, FR-CHR-08, FR-DASH-02, D-078 | Data: DS-CORE; controllable clock and time zone (UTC-8, UTC+3, UTC+14)  
