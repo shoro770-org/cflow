@@ -14,10 +14,10 @@
     "fastify": "^5.12.10",
     "pino": "^9.14.0",
     "zod": "^3.25.76",
-    "@fastify/cookie": "^11.1.6",
     "drizzle-orm": "^0.44.7",
-    "openid-client": "^6.9.1",
     "postgres": "^3.4.11",
+    "@fastify/cookie": "^11.1.6",
+    "openid-client": "^6.9.1",
     "@cflow/contracts": "workspace:*"
   },
   "devDependencies": {
