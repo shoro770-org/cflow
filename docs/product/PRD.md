@@ -185,7 +185,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a newly imported row is unapproved and has no effective date, except an installment row with a billing date, whose effective date is set automatically at import from the billing date, with source "import" (FR-DATE-08).
   - AC: the type of a credit row follows the kind of its category (FR-IMP-14); while the category is "unclassified" the type is provisional.
   - AC: the amount, description, direction, original date and ID of a stored transaction cannot be edited by the user.
-  - AC: a zero amount is valid: a row with amount 0 is stored, shown and classified like any other row (type from the direction in the file), is counted in the row counts, and has no effect on any total; the import summary lists such rows as an informational note "zero amount" (not an error, FR-IMP-09; D-088).
+  - AC: a zero amount is valid: a row with amount 0 is stored, shown and classified like any other row (type from the direction in the file: a zero amount has no sign, so with a single signed amount column it is read as a positive amount, and with separate debit and credit columns the filled column decides, both zero meaning debit), is counted in the row counts, and has no effect on any total; the import summary lists such rows as an informational note "zero amount" (not an error, FR-IMP-09; D-088).
   - AC: an amount has at most two decimals and is at most 99,999,999.99 in absolute value; a row above the maximum is reported as unparseable with the reason "amount too large".
   - AC: an opening balance of an account (FR-SET-06) may be negative (an overdraft or a card debt), has at most two decimals and is at most 99,999,999.99 in absolute value; the opening charity balance is non-negative with the same maximum (FR-SET-06).
   - AC: the extra percentage is non-negative with at most two decimals (D-054, D-080).
@@ -597,7 +597,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: adding or removing an allow-listed account is an audited action.
   - AC: unauthenticated requests return no data (NFR-PRIV-01).
   - AC: a user stays signed in for 8 hours without use and at most 30 days in a row (D-069).
-  - AC: for sensitive actions (undo of an import, user management, backup download, change of the extra percentage, large category changes: cancelling or re-parenting a category when more than 50 transactions are affected, D-088; ADR 0022 still says 500 and must be aligned) the user is asked to confirm with Google again when the last sign-in is older than 15 minutes.
+  - AC: for sensitive actions (undo of an import, user management, backup download, change of the extra percentage, large category changes: cancelling or re-parenting a category when more than 50 transactions are affected, D-088) the user is asked to confirm with Google again when the last sign-in is older than 15 minutes.
   - AC: the application is reachable over HTTPS only, with HSTS; repeated failed sign-in attempts are slowed down within the limits of ADR 0022.
 - **NFR-EXT-01 Permission-ready design.** Today every user may do everything, but different permissions per user type (for example edit vs view-only) are expected later. V1 must not hard-code the assumption that every user may do every action.
   - AC: every user action (for example import, undo import, classify, approve, change rules, change settings, set effective date) is a distinctly identifiable action that a permission check can be attached to without changing the feature itself.
