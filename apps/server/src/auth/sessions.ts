@@ -4,7 +4,8 @@ import type { Sql } from "../db/client.js";
 
 // ADR 0022 option B (D-069): 8 hours idle, 30 days absolute, Google re-confirmation within 15 minutes.
 export const IDLE_MS = 8 * 60 * 60 * 1000;
-export const ABSOLUTE_MS = 30 * 24 * 60 * 60 * 1000;
+export const ABSOLUTE_SECONDS = 30 * 24 * 60 * 60;
+export const ABSOLUTE_MS = ABSOLUTE_SECONDS * 1000;
 export const RECONFIRM_MS = 15 * 60 * 1000;
 
 export interface SessionInfo {
