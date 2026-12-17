@@ -58,7 +58,7 @@ A single session holding product definition, architecture, QA, UX and design tem
 1. Every final decision is in `decisions/log.md` (`D-NNN`) with `Status: accepted` and its basis (`owner, explicit` or `owner, approval of <date>`).
 2. Every open question is in the open-questions file of its owning role (`Q-NNN`) with a recommended default and what it blocks; every risk is in [../risks.md](../risks.md) (`R-NNN`). No question lives only in the conversation.
 3. `docs/README.md` (the index) is current: status and date for every changed document.
-4. `scripts/check-docs-sensitive.sh` prints `ok`; everything is committed and pushed.
+4. `scripts/check-docs-sensitive.sh` prints `ok` and `scripts/check-english-only.py` is clean (or the owner decided on each finding); everything is committed and pushed.
 5. For the owner: a short opening prompt for the new session: "Read `CLAUDE.md`, `docs/guidelines/coordinator.md`, `docs/README.md`, `decisions/log.md`, the four `open-questions.md` files and `risks.md`."
 
 Session state (active sub-sessions, their branches and PRs) is deliberately not recorded for now.
@@ -101,7 +101,7 @@ Files to read: <exact paths; accepted documents only>
 Files to write/update: <paths>
 Branch: <branch name; commit and push to it; do not open a PR unless told>
 Constraints: docs/CONVENTIONS.md (header, changelog, sensitive data); docs in English;
-  docs/guidelines/all-roles.md; run scripts/check-docs-sensitive.sh before committing
+  docs/guidelines/all-roles.md; run scripts/check-docs-sensitive.sh and scripts/check-english-only.py before committing
 Questions: do not ask what already has a D-NNN in decisions/log.md; at most <N> open
   questions, each with a recommended default; for several variants, one comparison table
   and one consolidated question list
@@ -130,3 +130,4 @@ When a task was handed to a sub session:
 - 2026-12-16: Section 5: answer sheet has a `Details below` column; answered questions move to an archive in the same commit (later removed: no archive in the decentralized model) (tidy-up of the questions file).
 - 2026-12-16: Section 5 rewritten for the decentralized questions model: per-role open-questions files, coordinator holds none and reports "Waiting for you" per file, no archive, no blanket default; handoff checklist and section 7 updated.
 - 2026-12-16: Owner rulings: free-language answers are valid (interpretation restated in the decision record); next-free-number rule covers Q-NNN and Q-UX-nn.
+- 2026-12-17: Handoff checklist and sub-session prompt template: English-only check added (D-084).

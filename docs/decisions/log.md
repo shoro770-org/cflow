@@ -689,3 +689,13 @@ Critical question: Migrate the legacy rows of the dropped provider, or leave the
 Owner's answer: Option a: migrate them as history.
 Basis: owner, explicit
 Rationale / consequences: FR-MIG-01, D-012, D-071.
+
+### D-084: English-only files and PRs, enforced by a check
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Every official artifact is English only: docs, guidelines, code comments, commit messages, and the PR title, description and owner brief (the PR brief is English; the chat brief stays Hebrew). A check finds Hebrew a change adds and shows it with context; the owner decides per finding: translate, allow the term (allowlist), or approve once (label `hebrew-approved`). It is a required CI check. Exempt: the glossary and Hebrew translation files (translation keys are always English, so texts can be managed and translated). No other exempt paths for now.
+Critical question: How strict, and what about the Hebrew owner brief, UI text, the glossary and the CI check (owner's rulings of 2026-12-17)?
+Owner's answer: PRs are English only, chat may be Hebrew, and the rule is enforced; texts are managed as English keys with a Hebrew translation file that is exempt; the glossary is exempt; the owner brief in the PR is enforced; no other exempt paths; the CI check is mandatory, with an explanation of how to allow Hebrew.
+Basis: owner, explicit
+Rationale / consequences: Supersedes the Hebrew PR brief in pr-owner-brief.md (D-081..D-083 unaffected). See guidelines/english-only.md. Existing Hebrew (mainly docs/ux/) is flagged only when a change adds lines with it. The translation-file path patterns are provisional until the i18n layout is chosen.
+
