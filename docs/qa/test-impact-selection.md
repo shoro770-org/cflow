@@ -102,7 +102,7 @@ The money core of `acceptance-plan.md` section 4 is merged into the golden set d
 | S6 | A changed or new test case: run that case, plus the cases of its area. |
 | S7 | Unmapped path, shared module, schema/migration, dependency or configuration change, CI/test infrastructure change: FULL. |
 | S8 | Pull request ready for the owner's review: selected set must be green. Before merging to main: FULL run green. Release candidate: FULL (Chrome, desktop and mobile viewport, D-094) plus the M9 cases. |
-| S9 | Nightly: FULL including P2/P3 and non-functional. |
+| S9 | Nightly, only if main changed since the last nightly: FULL including P2/P3. Non-functional (performance, accessibility, visual, dependency audit, outbound recording): weekly and on release candidates (D-097). |
 | S10 | A selected test that fails blocks the pull request; a test is never excluded from selection to get green. |
 
 ## 7 PR checklist (copy into every pull request)
@@ -136,3 +136,4 @@ Module table (4.2); how tags map to the test runner; whether CI can compute the 
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Journeys and engines per run (D-092, D-093); golden set to absorb the money core (D-091).
 - 2026-12-16: New areas MONEY, AUTH, HOST; golden set extended (round 2); machine-readable `area-dependencies.yml` added next to this file.
+- 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).

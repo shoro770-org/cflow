@@ -300,7 +300,7 @@ Owner's answer: The reason is optional (רשות); none is needed when the previ
 Rationale / consequences: FR-RUL-11, FR-RUL-06, NFR-AUD-01.
 
 ### D-040: Supported browsers
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15   Superseded by: D-095
 Area: other
 Decision: The supported browsers are the current and previous major versions of the mainstream desktop browsers.
 Owner's answer: Accepted as proposed.
@@ -789,3 +789,48 @@ Critical question: Does browser testing need a three-browser matrix?
 Owner's answer: Chrome only, desktop and mobile viewport; real devices only when a case needs them (relayed by the coordinator and confirmed by the owner in the QA session, 2026-12-17).
 Basis: owner, explicit
 Rationale / consequences: Supersedes D-093. ADR 0010, 0011, 0014 and 0020, the architecture overview and the build plan are aligned or marked; QA docs updated (test-strategy, test-impact-selection, acceptance-plan, TC-PLAT-001, TC-I18N-007). Conflicts with NFR-PLAT-01#2 ("the V1 acceptance run uses" the supported list) until Q-084 is answered.
+
+### D-095: Supported browser is Chrome, desktop and mobile
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: The supported browser is Chrome (current and previous major version) on desktop and on mobile. Other browsers are "expected to work, not tested": no support claim, no test. NFR-PLAT-01 and its acceptance criterion refer to this tested list; the V1 acceptance run uses Chrome only.
+Critical question: Q-084: tests run on Chrome only (D-094) while the product promised Chrome, Edge, Firefox and Safari.
+Owner's answer: Accepts the recommended default.
+Basis: owner, explicit
+Rationale / consequences: Supersedes D-040. PRD NFR-PLAT-01 to be updated by the product session (requested through the coordinator); ADR 0010 and the architecture overview section 10 to be aligned by the Architect. Resolves the conflict with NFR-PLAT-01#2 noted in D-094.
+
+### D-096: Phone-sized screens: viewing only for now
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: At the mobile viewport, sign-in, the dashboard and the charity widget must be usable (no broken layout, no horizontal page scroll). Editing screens on a phone stay "Later". If making an editing screen usable on a phone costs no extra effort it may be done, but it is not required and not tested.
+Critical question: Q-085: what must work on a phone-sized screen.
+Owner's answer: For now viewing only, unless it costs no extra effort.
+Basis: owner, explicit
+Rationale / consequences: Interpretation of "unless it costs no extra effort": optional, never a requirement or a test. NFR-USE-01 stays desktop-first; the mobile-viewport end-to-end runs cover only the read-only journeys.
+
+### D-097: Lighter cadence for heavy CI runs
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: (a) The nightly FULL run on main runs only when main changed since the last nightly; performance, accessibility, visual comparison, dependency audit and outbound-connection recording run weekly and on release candidates. (b) The production-like CI job (production image, migration rehearsal on the synthetic seed, performance check, log-residue scan) runs on pull requests that touch schema, migrations, the query layer, import, the Dockerfile or dependencies, and always in the FULL run before merge.
+Critical question: Q-086: can the heavy automatic runs run less often?
+Owner's answer: Yes.
+Basis: owner, explicit
+Rationale / consequences: Measurement method unchanged (D-086). Amends ADR 0020 section 4 and ADR 0014 (Architect to align); test-impact-selection S9 and test-strategy sections 2, 7, 9 and 10 updated.
+
+### D-098: Two desktop window sizes
+Status: accepted   Date: 2026-12-17
+Area: other
+Decision: Desktop layout is checked at two sizes, the minimum 1024x768 (D-086) and 1920x1080, on the key screens of the end-to-end journeys.
+Critical question: Q-087: two desktop sizes instead of four?
+Owner's answer: Two.
+Basis: owner, explicit
+Rationale / consequences: TC-PLAT-003 updated.
+
+### D-099: Exploratory sessions only before money and data milestones
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: The 60-minute exploratory session is held only before closing milestones that move money or data: M2 and M7 (import), M3 (classification), M4 (charity), M8 (migration) and M9 (final). Other milestones rely on the journeys and the gate cases.
+Critical question: Q-088: exploratory session before every milestone?
+Owner's answer: Accepts the recommendation.
+Basis: owner, explicit
+Rationale / consequences: M7 (remaining providers) is counted as import. acceptance-plan.md sections 1 and 3 updated.

@@ -215,7 +215,7 @@ Not end to end (kept elsewhere): arithmetic variants (unit vectors), dedupe scen
 
 ## 9 Over-reach review: test requirements beyond what the product needs
 
-Requested by the owner with the Chrome-only ruling (D-094, already applied). Each row below is a proposal only; nothing beyond D-094 is applied until the owner answers the question named in the last column. "Risk of dropping" is what could reach the household undetected.
+Requested by the owner with the Chrome-only ruling (D-094, already applied). The owner answered Q-084 to Q-088 on 2026-12-17 (D-095 to D-099: O1 to O6 accepted; O2 as "viewing only for now, unless it costs no extra effort"). "Risk of dropping" is what could reach the household undetected.
 
 | # | Where | Required now | Proposed lean alternative | Risk of dropping | Question |
 |---|---|---|---|---|---|
@@ -242,3 +242,4 @@ Not reviewed again because a decision already exists: performance method (D-086)
 - 2026-12-17: Initial research and recommendation (QA lead).
 - 2026-12-17: Owner accepted Q-080 to Q-083; recorded as D-089 to D-093.
 - 2026-12-17: D-094 (Chrome only) applied; section 9 over-reach review added with Q-084 to Q-088.
+- 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).

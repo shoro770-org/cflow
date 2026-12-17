@@ -82,7 +82,7 @@ Free layers (ADR 0008): the app builds an encrypted export daily (age, owner's p
 
 ## 10. Supported browsers (NFR-PLAT-01, D-040)
 
-Desktop Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari: the current and previous major version of each (ADR 0010). Tested browser (D-094): automated runs use Chrome only, desktop and mobile viewport; whether the supported list should shrink to match is Q-084.
+Desktop Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari: the current and previous major version of each (ADR 0010). Tested browser (D-094): automated runs use Chrome only, desktop and mobile viewport; the supported browser is Chrome, desktop and mobile (D-095); Architect to align this section.
 
 ## 11. Environments and deployment
 

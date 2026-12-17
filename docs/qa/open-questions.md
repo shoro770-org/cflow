@@ -4,17 +4,12 @@ Status: draft
 Date: 2026-12-17
 Owner: QA lead
 
-Waiting for owner: 5
+Waiting for owner: 0
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
-| Q-084 | Tests now run on Chrome only (D-094), but the product still promises to support Chrome, Edge, Firefox and Safari, and the V1 acceptance must use all four. Should the promise shrink to what we test? | Yes: supported = Chrome on desktop and mobile; other browsers "expected to work, not tested"; the PRD acceptance criterion refers to the tested list. | NFR-PLAT-01#2, ADR 0010 (Architect), V1 acceptance | [lean-testing-research.md](lean-testing-research.md) section 9, O1 | |
-| Q-085 | You asked for tests at a mobile screen size, but the PRD says the product is built for desktop screens and mobile is out of scope. What must work on a phone-sized screen? | Only viewing: sign-in, the dashboard and the charity widget must be usable (no broken layout); editing on a phone stays "later". | NFR-USE-01, TC-PLAT-003, E2E journeys | section 9, O2 | |
-| Q-086 | Can the heavy automatic runs run less often? (a) The nightly full run only when main changed, and the slow checks (performance, accessibility, visual, dependency audit) weekly and before releases. (b) The production-like check (real image, migration rehearsal, performance) only on changes to the database, import, queries or dependencies, and always before merge. | Yes to both. | ADR 0020 section 4 (Architect), test-impact-selection S9 | section 9, O3 and O4 | |
-| Q-087 | Check the screens at two desktop sizes (the minimum 1024x768 and a large 1920x1080) instead of four? | Yes, on the key screens of the journeys. | TC-PLAT-003 | section 9, O5 | |
-| Q-088 | Hold the 60-minute free exploration session only before milestones that move money or data (import, classification, charity, migration, final), instead of before every milestone? | Yes. | acceptance-plan.md sections 1 and 3 | section 9, O6 | |
 
 ## Details
 
@@ -30,3 +25,4 @@ No open details.
 - 2026-12-17: Q-080 to Q-083 added from the lean-testing research.
 - 2026-12-17: Q-080 to Q-083 answered (owner accepted all defaults); recorded as D-089 to D-093 and removed.
 - 2026-12-17: Q-084 to Q-088 added (Chrome-only follow-up and over-reach review).
+- 2026-12-17: Q-084 to Q-088 answered; recorded as D-095 to D-099 and removed.

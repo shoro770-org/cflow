@@ -12,7 +12,7 @@ For each milestone: entry checks, the tests that gate it (case ids from `test-ca
 2. **Exit (all must hold).** (a) Every gate case listed for the milestone passes in CI on the built application; (b) the regression set of section 4 passes; (c) no open defect of severity D1 or D2 (test-strategy.md section 6) unless the owner waives a D2 in writing; (d) `traceability.md` regenerated: every AC the milestone owns has at least one passing firm case, and every remaining gap is listed with a reason; (e) the milestone's outcome notes are written and the architecture overview/ADRs updated; (f) a scope re-check against R-009 is recorded; (g) no real data, credential or file name appears in the repository, logs or test output (G0 scan clean).
 3. **Progressive gating.** An AC that depends on a later milestone (for example FR-DASH-05#1 needs migration, FR-DASH-07 needs charity, FR-DASH-03/04 need the date basis) is tested for the part that exists and re-tested when its dependency lands; the matrix records both runs.
 4. **Conditional cases.** A case tagged `[PROPOSED]` or `[BLOCKED]` gates a milestone only after the decision it depends on is recorded; until then it runs as informational and failures are reported but do not block.
-5. **Exploratory session.** One time-boxed exploratory session (about 60 minutes, charter below) by QA or the owner before each milestone close; findings become cases or defects.
+5. **Exploratory session.** One time-boxed exploratory session (about 60 minutes, charter below) by QA or the owner before closing M2, M3, M4, M7, M8 and M9 only (milestones that move money or data, D-099); findings become cases or defects.
 
 ### Workflow and test selection (owner rules of 2026-12-16)
 
@@ -153,7 +153,7 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 | Security | TC-SEC-001 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-EXT-004; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
 | Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
 | Backup | TC-BAK-001 to TC-BAK-004 (full restore drill, timed) |
-| Platform | TC-PLAT-001 to TC-PLAT-004, TC-I18N-007 on Chrome, desktop and mobile viewport (D-094); other browsers only per Q-084 |
+| Platform | TC-PLAT-001 to TC-PLAT-004, TC-I18N-007 on Chrome, desktop and mobile viewport (D-094, D-095) |
 | Whole product | the complete regression set (section 4) on Chrome (D-094); the household walk-through (section 6) |
 
 Exit: section 6 sign-off.
@@ -166,16 +166,16 @@ Exit: section 6 sign-off.
 - Amex is not a provider (D-071): its fixture became `imp-cal-b.csv`, a second Cal card.
 - Real-structure cases for Isracard and Max (TC-IMP-066 to TC-IMP-076) belong to M7 for those two providers; Cal remains the recommended first provider (M2), and its real sample structure is not yet in `reference/import-formats.md`.
 
-## 3 Exploratory charters (one per milestone)
+## 3 Exploratory charters (money and data milestones only, D-099)
 
 | Milestone | Charter |
 |---|---|
-| M1 | Break totals: odd periods, empty months, huge amounts, refund-only categories, sorting and filtering combinations. |
+| M1 | (no session, D-099) Break totals: odd periods, empty months, huge amounts, refund-only categories, sorting and filtering combinations. |
 | M2 | Break the import: odd files, back/forward/reload during preview, two browsers, interrupted network, double clicks. |
 | M3 | Break classification: rules that shadow each other, edits during a re-apply, approvals mixed with manual rows, credits of every kind. |
 | M4 | Break the charity numbers: months with unusual flags, refunds across months, overpayments, opening balance changes, values with many decimals (nothing may be rounded). |
-| M5 | Break the dates: year ends, overrides across years, bases switched mid-task, charity next to the cash-flow view. |
-| M6 | Break settings and categories: rename, re-parent, delete in use with approved rows, language and direction mid-task. |
+| M5 | (no session, D-099) Break the dates: year ends, overrides across years, bases switched mid-task, charity next to the cash-flow view. |
+| M6 | (no session, D-099) Break settings and categories: rename, re-parent, delete in use with approved rows, language and direction mid-task. |
 | M7 | Per provider: real-layout oddities (blank lines, totals rows, notes columns, installments). |
 | M8 | Break the migration: re-runs, edits between runs, quirky sheets. |
 | M9 | Act as the household for a whole month of use; try to leak data. |
@@ -218,7 +218,7 @@ Steps:
 
 Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner), D1/D2 defects zero, section 5 passed, backup drill passed, security review recorded.
 
-1. **Automated:** the full suite on the release candidate on Chrome, desktop and mobile viewport (D-094; whether the supported list needs more is Q-084); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
+1. **Automated:** the full suite on the release candidate on Chrome, desktop and mobile viewport (D-094; Chrome is the supported browser, D-095); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
 2. **Non-functional:** performance cases within bounds in the production-like CI job; migration rehearsal from the previous release schema passes; control totals equal before and after the real deploy; restore drill timed; outbound-connection recording clean; secret scan clean.
 3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, owner and spouse) is run once for V1:
    - owner uploads one card file and one bank file; reads the preview; confirms; undoes one by mistake and re-imports (with the reason field empty once and filled once);
@@ -239,3 +239,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-16: Staging replaced by the production-like CI job and the owner acceptance checklist (D-060, ADR 0014).
 - 2026-12-17: Synced with PRD D-072 to D-085: cases for the 49 uncovered criteria, legacy payment-app replacement (D-082), dropped-provider rows (D-083), sheet totals (D-084), owner-run compatibility check (D-085), whole-word switch (D-081); milestone tables extended.
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
+- 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).

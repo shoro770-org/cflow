@@ -2,6 +2,7 @@
 Status: draft
 Date: 2026-12-15
 Owner: software architect
+Amended by: D-095 (supported browser is Chrome, desktop and mobile; Architect to align the text)
 
 ## Context
 D-040 and NFR-PLAT-01: current and previous major versions of the mainstream desktop browsers; the list is recorded in the architecture overview and used in the V1 acceptance run.
