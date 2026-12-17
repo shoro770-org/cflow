@@ -1,6 +1,6 @@
 # 0007 AI-readiness and where a future AI feature plugs in
-Status: draft
-Date: 2026-12-15
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 ## Context

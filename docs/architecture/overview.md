@@ -1,6 +1,6 @@
 # cflow architecture overview
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 This page describes the design as it is intended for V1. Decisions and reasons are in

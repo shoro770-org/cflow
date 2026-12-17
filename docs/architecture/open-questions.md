@@ -1,46 +1,31 @@
 # Architecture open questions
 
 Status: draft
-Date: 2026-12-16
+Date: 2026-12-17
 Owner: architect
 
-Waiting for owner: 5
+Waiting for owner: 3
 
 **How to answer.** Write your answer in the `Answer` column of the row. Answer in free language: `OK` accepts the recommended default, or write your own words; any clear intent is an answer, and the owning session restates its interpretation in the decision record if the wording was not exact. Several rows may be answered in one pass, but there is no blanket default: unmarked rows are NOT approved; "all recommended defaults except ..." is also valid for rows that have a default. The owning session (this file's owner) then updates the affected docs, records the decision in [decisions/log.md](../decisions/log.md), and deletes the row. A row is deleted only after the docs are updated and the decision is logged. There is no Q&A archive. One question lives in exactly one file; other roles refer to it by ID.
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
-| Q-031 | Full-copy data download in V1 (NFR-BAK-01) while data export is Later | Technical download (ZIP of CSV plus manifest), not a polished export | - | [Q-031](#q-031) | |
-| Q-054 | Filter and sort semantics (QR-22) | Column registry; case-insensitive; empty last; tie-break date then ID | - | [Q-054](#q-054) | |
-| Q-061 | Design hooks to test NFR-EXT-01 and NFR-AI-01 (QR-30) | Action registry, test hook to deny an action, outbound host allow-list in the design | QA tests TC-EXT-001..004, TC-PRIV-003, TC-AI-003 | [Q-061](#q-061) | |
-| Q-076 | Adoption step text comparison: at least 6 letters/digits and 60 percent coverage, exact amount and date (ADR 0021, FR-MIG-07) | Accept as written | M8-06 | - | |
-| Q-077 | Migration specification owner confirmations: rows outside 2026 are reported and not imported; the migration batch is visible in the import history and can be undone (`architecture/migration-spec.md` section 12; the legacy "bit"/"paybox" question is Q-074) | Yes to both | M8-00 | - | |
+| Q-076 | Adoption step text comparison: at least 6 letters/digits and 60 percent coverage, exact amount and date (ADR 0021, FR-MIG-07) | Accept as written | M8-06; accepting ADR 0021 | [Q-076](#q-076) | |
+| Q-084 | Accept the V1 architecture baseline: overview, data-model, build-plan, code-area-map, id-test-vectors, migration-spec (structure; its owner blanks stay M8-00 input) and the 12 draft ADRs (0001, 0003, 0005, 0006, 0007, 0009, 0010, 0011, 0012, 0016, 0017, 0021) | Accept all as written; ADR 0021 together with Q-076 | The start of building (builders read only accepted docs); the next phase | [Q-084](#q-080) | |
+| Q-085 | Form of the next phase (requirements as work items) | Milestone slice files `milestones/Mn-slug.md`: epic = milestone, story = build-plan task with PRD IDs, QA case IDs and done condition; no separate backlog | Writing the stories | [Q-085](#q-081) | |
 
 ## Details
 
-Context for the rows above. Answer in the table, not here.
+Context for the rows above. Answer in the table, not here. Exit criteria for the whole phase: [phase-closure.md](phase-closure.md).
 
-### Q-031
-QA finding QR-16 (S3) Backup, "full copy", data export
+### Q-076
+ADR 0021 section 2 proposes how the adoption step pairs a legacy row with a provider row whose text differs: amount, direction, account and date must be exactly equal; the text must be the same after removing punctuation, spaces and final letters (class A), or one must contain the other with at least 6 letters or digits and at least 60 percent of the longer text (class B). Every proposed pair still needs the owner's confirmation on screen, so the thresholds only decide how many pairs are proposed, never what is merged. A change later needs a new ADR.
 
-- **Where:** NFR-BAK-01 ("the user can retrieve a full copy of their data") versus 3.2 ("Data export" is Later); no recovery point/time objective; retention window of backups containing undone rows.
-- **Fix:** state that the full-copy download is V1 and what it contains; set RPO (24 h) and an RTO target; state backup retention and that backups are protected. Tests TC-BAK-001..004. OQ-5.
+### Q-084
+The drafts were checked on 2026-12-17 for stale references to answered questions; the stale wording found was fixed (see phase-closure.md). Accepting does not freeze them: a later change is a new ADR that supersedes (CONVENTIONS). The owner can accept all, or name the ones to hold back. Closed without asking because a decision already exists: Q-031 (D-052), Q-054 (ADR 0016), Q-061 (ADR 0011), Q-077 (D-011; FR-IMP-10 and FR-IMP-13).
 
-### Q-054
-(QR-22): Filter and sort semantics and the field inventory. PROPOSED DEFAULT: publish a column registry in the design; locale-aware case-insensitive collation, empty values last, tie-break by date then ID.
-
-QA finding QR-22 (S3) Filter/sort semantics and inventory
-
-- **Where:** FR-XC-01/02.
-- **Problems:** "every displayed field in every view" has no inventory (so "every" is unverifiable unless the design publishes one: UX/Architect's column registry; TC-XC-001 depends on it); collation for Hebrew and Latin, position of empty values, tie-break, stable sort, text-filter semantics, sort of signed versus stored amounts; and ordered lists (rules): sorting a list whose order is meaningful (UX P-06).
-- **Fix:** require a published column registry as part of the design and that tests are generated from it; define default collation (locale-aware, case-insensitive), empty values last, tie-break (date then ID). Tests TC-XC-001..012.
-
-### Q-061
-QA finding QR-30 (S3) Design hooks needed to test NFR-EXT-01 and NFR-AI-01
-
-- **Where:** NFR-EXT-01, NFR-AI-01.
-- **Problem:** "a permission check can be attached to each action without changing the feature" and "nothing sends financial data to an AI provider" are testable only with a published action registry, a test hook to deny an action, and an allow-list of outbound hosts.
-- **Fix:** require these as part of the design (Architect's action catalog and route registration test cover the first); tests TC-EXT-001..004, TC-PRIV-003, TC-AI-003.
+### Q-085
+Short comparison in [phase-closure.md](phase-closure.md) section 5: classic epics and stories duplicate the PRD and the build plan; a story map hides technical order; a spec per requirement is too fine; milestone slice files keep one source per fact. If the owner prefers classic stories anyway, they would live in the same milestone files.
 
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
@@ -49,4 +34,4 @@ QA finding QR-30 (S3) Design hooks needed to test NFR-EXT-01 and NFR-AI-01
 - 2026-12-16: Architect (migration, recovery, sign-in): ADR 0022 proposals attached to Q-072 and Q-073; new Q-076 (adoption thresholds) and Q-077 (migration specification confirmations).
 - 2026-12-16: Architect sync: Q-031 (answered by D-052, NFR-BAK-01), Q-054 (decided in ADR 0016), Q-061 (decided in ADR 0011), Q-076 and Q-077 (architect decisions, ADR 0021 and migration-spec) removed; Q-072 and Q-073 rewritten with the ADR 0022 options; architect input added to Q-042 and Q-047.
 - 2026-12-16: Owner answers handled: Q-007 and Q-012 (samples received, D-065), Q-042 (postponed, D-066), Q-047 (not V1, D-067), Q-072 (not V1, D-068), Q-073 (accepted, D-069) removed.
-
+- 2026-12-17: Architect phase closure: Q-031, Q-054, Q-061 (already decided: D-052, ADR 0016, ADR 0011) and Q-077 (D-011, FR-IMP-10/13) removed; Q-076 kept with details; Q-084 (accept baseline) and Q-085 (form of the next phase) added; exit criteria in `phase-closure.md`.
