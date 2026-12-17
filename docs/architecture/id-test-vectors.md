@@ -1,6 +1,6 @@
 # Transaction ID test vectors (ID v1)
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 Companion of ADR 0013. All data is invented. The expected IDs were computed with an

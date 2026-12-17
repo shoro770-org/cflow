@@ -1,6 +1,6 @@
 # Migration specification (skeleton)
-Status: draft
-Date: 2026-12-16
+Status: accepted
+Date: 2026-12-17
 Owner: software architect
 
 Skeleton of the 2026 migration specification (PRD FR-MIG-01..07, D-011, D-034, D-048, D-049, D-057; Q-041, Q-058). It fixes the structure, the mapping rules and the checks; items marked **[OWNER]** can only be answered from the real legacy sheet by the owner and must be filled in (counts and descriptions of structure only, never real rows) before milestone M8 starts. All examples are invented.
@@ -86,8 +86,9 @@ Re-run: same rows give the same IDs and are skipped; a changed sheet adds only r
 7. A backup was taken before the migration (automatic) and the restore drill had passed (D-050).
 
 ## 12. Questions and decisions
-Owner input still needed from the real sheet: the Q-041 questions of section 5 (in `product/open-questions.md`) and the [OWNER] blanks above. Decided (no owner question needed): rows dated outside 2026 are reported and not imported (D-011); the migration batch appears in the import history and can be undone as a whole (FR-IMP-10, FR-IMP-13). The legacy "bit"/"paybox" rules question is Q-074 (D-062). Q-058 is answered by sections 2, 10 and these decisions.
+Owner input still needed from the real sheet: only the [OWNER] blanks above (counts and structure, never real rows). The Q-041 questions are answered (D-084). Decided (no owner question needed): rows dated outside 2026 are reported and not imported (D-011); the migration batch appears in the import history and can be undone as a whole (FR-IMP-10, FR-IMP-13); the legacy "bit"/"paybox" rules are replaced by the whole-word system rule (D-081, D-082); legacy rows of the dropped provider are migrated as history (D-083). Q-058 is answered by sections 2, 10 and these decisions.
 
 ## Changelog
 - 2026-12-16: Initial skeleton (architect), from QA finding QR-26 and the coordinator's request.
 - 2026-12-17: Zero-amount legacy rows are stored like any row (D-088).
+- 2026-12-17: Section 12 updated: Q-041, Q-074 and Q-077 are answered or decided (D-084, D-081, D-082, D-011); only the owner blanks remain.

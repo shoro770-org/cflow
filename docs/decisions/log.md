@@ -834,3 +834,29 @@ Critical question: Q-088: exploratory session before every milestone?
 Owner's answer: Accepts the recommendation.
 Basis: owner, explicit
 Rationale / consequences: M7 (remaining providers) is counted as import. acceptance-plan.md sections 1 and 3 updated.
+### D-100: Adoption step text comparison thresholds accepted
+Status: accepted   Date: 2026-12-17
+Area: import
+Decision: The adoption step compares text as written in ADR 0021: amount, direction, account and date exactly equal; text equal after removing punctuation, spaces and final letters (class A), or one contained in the other with at least 6 letters or digits and at least 60 percent coverage (class B). Every pair still needs the owner's confirmation.
+Critical question: Q-076: accept the 6 characters and 60 percent thresholds?
+Owner's answer: OK to the recommended default (2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: FR-MIG-07, D-057, R-025. ADR 0021 accepted. Changing a threshold needs a new ADR.
+
+### D-101: V1 architecture baseline accepted
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: The architecture overview, data model, build plan, code-area map, ID test vectors, migration specification (structure; its owner blanks remain M8-00 input) and ADRs 0001, 0003, 0005, 0006, 0007, 0009, 0010, 0011, 0012, 0016, 0017 and 0021 are accepted; builders may read them as the source of truth. A later change is a new ADR that supersedes.
+Critical question: Q-089: accept the V1 architecture baseline as written?
+Owner's answer: OK to the recommended default (2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Closes the architect phase (architecture/phase-closure.md E-10). All 22 ADRs are now accepted.
+
+### D-102: The next phase is milestone slice files
+Status: accepted   Date: 2026-12-17
+Area: process
+Decision: Requirements for building are written as milestone slice files `milestones/Mn-slug.md`: the epic is the milestone goal, each story is a build-plan task with its PRD requirement IDs, QA case IDs, dependencies, owner-input gates and done condition (referenced by ID, never copied). There is no separate backlog of epics and stories.
+Critical question: Q-090: milestone slice files or a classic epics-and-stories backlog?
+Owner's answer: OK to the recommended default (2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: Keeps one source per fact (PRD, build plan, traceability). The stories are written by the next phase, not by the architect.
