@@ -124,7 +124,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-08#4 | a newly imported row is unapproved and has no effective date, except an installment row with a billing date... | F | TC-APR-001, TC-DATE-022, TC-IMP-037 |
 | FR-IMP-08#5 | the type of a credit row follows the kind of its category (FR-IMP-14); while the category is "unclassified"... | F | TC-IMP-044, TC-IMP-046 |
 | FR-IMP-08#6 | the amount, description, direction, original date and ID of a stored transaction cannot be edited by the user. | - |  |
-| FR-IMP-08#7 | a row whose amount is zero is not stored: it is reported in the import summary as unparseable with the reas... | - |  |
+| FR-IMP-08#7 | a zero amount is valid: a row with amount 0 is stored, shown and classified like any other row (type from t... | - |  |
 | FR-IMP-08#8 | an amount has at most two decimals and is at most 99,999,999.99 in absolute value; a row above the maximum... | - |  |
 | FR-IMP-08#9 | an opening balance of an account (FR-SET-06) may be negative (an overdraft or a card debt), has at most two... | - |  |
 | FR-IMP-08#10 | the extra percentage is non-negative with at most two decimals (D-054, D-080). | - |  |

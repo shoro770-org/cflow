@@ -726,3 +726,12 @@ Owner's answer: PRs are English only, chat may be Hebrew, and the rule is enforc
 Basis: owner, explicit
 Rationale / consequences: Supersedes the Hebrew PR brief in pr-owner-brief.md (D-081..D-083 unaffected). See guidelines/english-only.md. Existing Hebrew (mainly docs/ux/) is flagged only when a change adds lines with it. The translation-file path patterns are provisional until the i18n layout is chosen.
 
+
+### D-088: Zero-amount rows are stored; large category change means more than 50 transactions
+Status: accepted   Date: 2026-12-17
+Area: import, security
+Decision: (1) A row with amount 0 is a valid row: it is stored, shown and classified as usual (type from the file's direction), counted in the row counts, has no effect on any total, and is listed in the import summary as an informational note "zero amount", not an error. (2) A category change (cancel or re-parent) counts as large, and asks for Google re-confirmation, when it affects MORE THAN 50 transactions.
+Critical question: Proposed defaults were: drop zero-amount rows as unparseable; threshold 500 (ADR 0022).
+Owner's answer: Keep zero-amount rows; the threshold is 50 (relayed by the coordinator, 2026-12-17).
+Basis: owner, explicit
+Rationale / consequences: FR-IMP-08, FR-IMP-09, NFR-AUTH-01. Architect to align ADR 0022 (500 -> 50). QA to align TC-NEG-004 (stored as a zero row, informational note) and any large-change test. The maximum amount 99,999,999.99 and the negative account opening balance stay as proposed.
