@@ -1,0 +1,30 @@
+# Daily trigger of the encrypted off-site backup (ADR 0008 layer 2). The trigger token can only START a backup;
+# no database URL, storage key or decryption key is ever placed in GitHub (ADR 0005). A failed run emails the owner
+# through GitHub's normal workflow-failure notification.
+name: Backup trigger
+
+on:
+  schedule:
+    - cron: "43 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: none
+
+jobs:
+  trigger:
+    name: Start the daily backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the backup endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          BACKUP_TRIGGER_TOKEN: ${{ secrets.BACKUP_TRIGGER_TOKEN }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$BACKUP_TRIGGER_TOKEN" ]; then
+            echo "APP_URL and BACKUP_TRIGGER_TOKEN must be set as repository secrets"; exit 1
+          fi
+          # The free service may be asleep: allow a long first response and retry once.
+          curl --fail --silent --show-error --max-time 120 --retry 2 --retry-delay 20 --retry-all-errors \
+            -X POST -H "Authorization: Bearer $BACKUP_TRIGGER_TOKEN" "$APP_URL/jobs/backup" > /dev/null

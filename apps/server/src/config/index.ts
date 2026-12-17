@@ -15,6 +15,14 @@ const ConfigSchema = z.object({
   OIDC_CLIENT_SECRET: z.string().min(1).optional(),
   // One-time setting that lets the first user in; also the owner's break-glass path (ADR 0004).
   BOOTSTRAP_EMAIL: z.string().email().optional(),
+  // Backups (ADR 0008): the trigger token only starts a backup; the age PUBLIC key encrypts it; the storage key is
+  // write-only. No decryption key is ever configured here.
+  BACKUP_TRIGGER_TOKEN: z.string().min(32).optional(),
+  BACKUP_AGE_PUBLIC_KEY: z.string().startsWith("age1").optional(),
+  BACKUP_S3_ENDPOINT: z.string().url().optional(),
+  BACKUP_S3_BUCKET: z.string().min(1).optional(),
+  BACKUP_S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+  BACKUP_S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   // Secure cookies, HSTS and the HTTP-to-HTTPS redirect. Defaults to on in production.
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
 });

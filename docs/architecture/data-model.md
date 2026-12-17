@@ -123,6 +123,9 @@ Category and period totals (grouped by the parent of the rolled-up category), mo
 ### Audit trail (F-05)
 `audit_entry(id, occurred_at, actor_user_id, action, entity_type, entity_id, changes, reason, operation_id, details)` as in ADR 0009: written by the command layer in the same transaction as the change, `entity_id` is plain text (no foreign key), `action` is a name of the catalog in `packages/contracts`. Append-only: triggers refuse UPDATE, DELETE and TRUNCATE whatever role the application uses. Migration `0002_audit.sql`.
 
+### Backup runs and gate record (F-08)
+`backup_run(id, kind scheduled|download, started_at, finished_at, ok, size_bytes)`: times, size and result of backups; never data. `gate_record(name restore_drill|provider_terms, recorded_at, passed, detail)`: the gates of NFR-HOST-01 (D-050); `detail` holds counts only. Migration `0003_backup_gates.sql`. The full-copy export registry (`apps/server/src/jobs/backup/export.ts`) lists the tables that are backed up and restored: users and the audit trail at F0; sessions, backup runs and the migration log are not restored data.
+
 ### Migration bookkeeping (F-02)
 `schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
 
@@ -140,3 +143,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-17: Migration bookkeeping table `schema_migrations` (builder, F-02).
 - 2026-12-17: `app_user` and `auth_session` tables (builder, F-04).
 - 2026-12-17: `audit_entry` table with append-only triggers (builder, F-05).
+- 2026-12-17: `backup_run` and `gate_record` tables (builder, F-08).

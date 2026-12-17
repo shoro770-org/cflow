@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 PATTERNS = {
+    "age secret key": re.compile(r"\bAGE-SECRET-KEY-1[A-Z0-9]{20,}\b"),
     "private key block": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "AWS access key id": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),

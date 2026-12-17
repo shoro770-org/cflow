@@ -24,6 +24,16 @@ auth_session.last_signin_at timestamp with time zone not null
 auth_session.revoked_at timestamp with time zone
 auth_session.token_hash text not null
 auth_session.user_id uuid not null
+backup_run.finished_at timestamp with time zone
+backup_run.id bigint not null
+backup_run.kind text not null
+backup_run.ok boolean not null
+backup_run.size_bytes bigint
+backup_run.started_at timestamp with time zone not null
+gate_record.detail jsonb not null
+gate_record.name text not null
+gate_record.passed boolean not null
+gate_record.recorded_at timestamp with time zone not null
 schema_migrations.applied_at timestamp with time zone not null
 schema_migrations.id text not null
 index app_user.app_user_email_key
@@ -35,6 +45,9 @@ index audit_entry.audit_entry_pkey
 index auth_session.auth_session_pkey
 index auth_session.auth_session_token_hash_key
 index auth_session.auth_session_user_idx
+index backup_run.backup_run_kind_idx
+index backup_run.backup_run_pkey
+index gate_record.gate_record_pkey
 index schema_migrations.schema_migrations_pkey
 trigger audit_entry.audit_entry_no_change DELETE
 trigger audit_entry.audit_entry_no_change UPDATE
