@@ -79,7 +79,7 @@ Checklist for the author, tick before opening the PR:
 - [ ] For every yes: one line with what changed, why it matters, what the owner should verify.
 - [ ] The level is not `No need to look`.
 
-**Enforcement.** `scripts/check-critical-topics.py`, run by `.github/workflows/critical-topics.yml` ("Critical-topics check"), fails a PR that touches a path of `scripts/critical-paths.txt` and lacks the section, lacks a line for a touched area, puts the section after the brief, or says `No need to look`. The script and the path list are read from the base branch, so a PR cannot weaken them for itself. The check is only as strong as its path list: a change outside the listed paths that still affects one of the three topics is the author's duty to declare. In chat the same items are given in the owner's language, first.
+**Enforcement.** `scripts/check-critical-topics.py`, run by `.github/workflows/critical-topics.yml` ("Critical-topics check"), fails a PR that touches a path of `scripts/critical-paths.txt` and lacks the section, lacks a line for a touched area, puts the section after the brief, or has `No need to look` as the level (first line of the brief). The script and the path list are read from the base branch, so a PR cannot weaken them for itself. The check is only as strong as its path list: a change outside the listed paths that still affects one of the three topics is the author's duty to declare. In chat the same items are given in the owner's language, first.
 
 ## Changelog
 - 2026-12-16: Brief in the PR is always English; in chat it follows the owner's language.
