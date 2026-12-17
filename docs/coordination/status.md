@@ -14,9 +14,9 @@ Last updated by the coordinator: 2026-12-17
 
 | ID | Task (few words) | Role / session | Branch / PR | Status | Next step / note |
 |----|------------------|----------------|-------------|--------|------------------|
-| T-004 | UX: style directions; then record owner decisions (charity headline incl. carried balance, Q-UX-01..04, Q-043/053/063) | UX / session_01BopGAKUn6XikPLvBhUofTN | `ux/style-directions`, then `ux/owner-decisions-charity` | in progress | wait for report and PR (RULES check for Q-UX-02) |
 | T-008 | Align QA and architecture text with D-104 (overview s.10, ADR 0010, acceptance plan, TC-PLAT-001/002) | QA / session_01BopGAJaTdW74WcbzHx8efh | `qa/align-d104` | in progress | wait for report and PR (HARNESS-adjacent) |
 | T-007 | Architect: milestone slice files M1-M9 | architect / session_01BopGALgy6kPE9J2zu9yfhG | `architect/milestone-slices` | in progress | wait for report and PR |
+| T-009 | Align after UX decisions: Product (FR-CHR-04, FR-DASH-03/04/06/09, FR-MGT-04), QA (TC-DASH-011/012/015/026, TC-CHR-035/036) | product + QA | not started | planned | start with the MVP/goal session (Product) and the next QA session |
 
 ## Waiting for owner
 
@@ -30,6 +30,7 @@ Architect (0), QA (0), Product (Q-089 answered, being recorded), UX (7 answered,
 
 | ID | Task | Role / session | Result (PR or file) | Date |
 |----|------|----------------|---------------------|------|
+| T-004 | UX: style A, owner decisions D-105..D-110 | UX | PR 64 | 2026-12-17 |
 | T-005 | Product: Q-089 recorded as D-104, NFR-PLAT-01 | product | PR 61 | 2026-12-17 |
 | T-002 | Architect phase closure | architect | PR 57 | 2026-12-17 |
 | T-006 | Hebrew in test cases | harness | PR 59 | 2026-12-17 |
