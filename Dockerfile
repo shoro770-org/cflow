@@ -1,9 +1,8 @@
 # Production image (ADR 0001, 0002, 0014): one container; the Node server also serves the built web app.
 # Secrets are never baked in: configuration comes from environment variables at start (ADR 0005).
 FROM node:22-slim AS base
-ENV PNPM_HOME=/pnpm
-ENV PATH=/pnpm:$PATH
-RUN corepack enable
+# pnpm is installed in the image (pinned to the version of package.json) so the container never downloads it at start.
+RUN npm install -g pnpm@10.28.0
 WORKDIR /app
 
 FROM base AS build
