@@ -3,7 +3,9 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
+import { isActionName, type ActionName } from "@cflow/contracts";
 import { registerAuth } from "../auth/index.js";
+import { allowEverything, NotPermittedError, type Policy } from "../command/index.js";
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
 import { createLogger, type LogSink } from "../logging/index.js";
@@ -11,6 +13,14 @@ import { createLogger, type LogSink } from "../logging/index.js";
 declare module "fastify" {
   interface FastifyInstance {
     routeInventory: readonly string[];
+    /** Mutating route -> catalog action (ADR 0004: a mutating route without an action fails registration). */
+    actionRoutes: ReadonlyMap<string, ActionName>;
+  }
+}
+
+declare module "fastify" {
+  interface FastifyContextConfig {
+    action?: ActionName;
   }
 }
 
@@ -20,6 +30,8 @@ export interface AppOptions {
   // With a database, sign-in and the session gate are active; tests inject a clock.
   db?: Sql;
   now?: () => Date;
+  // The permission seam of the command layer (NFR-EXT-01); V1 allows every household member everything.
+  policy?: Policy;
 }
 
 // Error format (ADR 0006): a stable code, a generic message and a correlation id. Never a stack trace,
@@ -34,6 +46,7 @@ const GENERIC_MESSAGES: Record<string, string> = {
   internal_error: "Something went wrong.",
   unauthenticated: "Sign in is required.",
   csrf: "The request was refused.",
+  not_permitted: "You are not permitted to do this.",
   too_many_requests: "Too many attempts. Try again later.",
 };
 
@@ -52,6 +65,7 @@ export async function buildApp({
   logSink,
   db,
   now = () => new Date(),
+  policy = allowEverything,
 }: AppOptions): Promise<FastifyInstance> {
   const logger = createLogger(logSink);
   const inventory: string[] = [];
@@ -61,10 +75,21 @@ export async function buildApp({
   });
 
   // The application's own route registry (used by the access and action checks).
+  const actionRoutes = new Map<string, ActionName>();
   app.addHook("onRoute", (route) => {
-    for (const method of [route.method].flat()) inventory.push(`${method} ${route.url}`);
+    for (const method of [route.method].flat()) {
+      if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && route.url.startsWith("/api/")) {
+        const action: unknown = route.config?.action;
+        if (!isActionName(action)) {
+          throw new Error(`Mutating route ${method} ${route.url} has no registered action`);
+        }
+        actionRoutes.set(`${method} ${route.url}`, action);
+      }
+      inventory.push(`${method} ${route.url}`);
+    }
   });
   app.decorate("routeInventory", inventory);
+  app.decorate("actionRoutes", actionRoutes);
 
   app.addHook("onResponse", async (request, reply) => {
     logger.log("request", {
@@ -78,6 +103,10 @@ export async function buildApp({
   });
 
   app.setErrorHandler(async (error: FastifyError, request, reply) => {
+    if (error instanceof NotPermittedError) {
+      logger.log("request_error", { requestId: request.id, status: 403, code: "not_permitted" });
+      return reply.status(403).send(errorBodyFor("not_permitted", request.id));
+    }
     const status =
       typeof error.statusCode === "number" && error.statusCode < 500 ? error.statusCode : 500;
     const code = status === 500 ? "internal_error" : "invalid_request";
@@ -91,6 +120,7 @@ export async function buildApp({
       sql: db,
       logger,
       now,
+      policy,
       fail: (reply, status, code, requestId) =>
         reply.status(status).send(errorBodyFor(code, requestId)),
     });

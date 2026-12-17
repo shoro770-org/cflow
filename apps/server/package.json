@@ -17,7 +17,8 @@
     "drizzle-orm": "^0.44.7",
     "postgres": "^3.4.11",
     "@fastify/cookie": "^11.1.6",
-    "openid-client": "^6.9.1"
+    "openid-client": "^6.9.1",
+    "@cflow/contracts": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.23.16",

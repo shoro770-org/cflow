@@ -286,7 +286,7 @@ describe("secrets and sessions", () => {
   it("TC-SEC-008 NFR-PRIV-01 cross-site request protection", async () => {
     let mutations = 0;
     const t = await makeApp(db.sql, mock, {}, (app: FastifyInstance) => {
-      app.post("/api/test/mutate", async () => {
+      app.post("/api/test/mutate", { config: { action: "setting.change" } }, async () => {
         mutations += 1;
         return { ok: true };
       });
