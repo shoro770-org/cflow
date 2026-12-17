@@ -55,12 +55,12 @@ Steps: try to assign Fuel manually, from the work queue, in bulk, by re-apply, i
 Expect: every attempt to use Fuel is refused or not offered (also by direct request); deleting Fuel is refused ("used: cancel instead"); deleting the never-used Vet succeeds after confirmation and is audited; a category that is a replacement of another cannot be deleted.
 
 **TC-CAT-012** Reserved categories cannot be cancelled or be a replacement  
-Pri: P1 | Level: E+I | Req: FR-CAT-03#1, FR-CAT-05#2 | Data: fresh store  
+Pri: P1 | Level: E+I | Req: FR-CAT-03#1, FR-CAT-03#2, FR-CAT-05#2 | Data: fresh store  
 Steps: try to cancel "unclassified", "internal transfer" and the charity category; try to choose each as a replacement.  
 Expect: each refused with a message (UI and direct request); the charity category is still recognized by its marker after a rename of its label (DS-CHR-A donated stays 300.00).
 
 **TC-CAT-013** Transaction type versus category kind  
-Pri: P0 | Level: I | Req: FR-CAT-01, FR-IMP-14#3 [QR-11] | Data: DS-CORE  
+Pri: P0 | Level: I | Req: FR-CAT-01, FR-CAT-03#3, FR-IMP-14#3 | Data: DS-CORE  
 Steps: classify an income-type row (C01 salary) into an expense category via the UI and API; classify an expense row (C02) into an income category.  
 Expect: the documented rule: income row into an expense category -> becomes a refund (type expense) only for credit rows (FR-IMP-14); an expense (debit) row into an income category is refused with a message; no row ever has type income and an expense-side category, or type expense (non-refund) and an income-side category.
 
@@ -94,3 +94,15 @@ Expect: renaming "Fuel" to "parking" (existing sibling of the same kind, case-in
 **TC-CAT-020** Category changes are audited  
 Pri: P1 | Level: I | Req: FR-CAT-05#11, FR-CAT-02#4, NFR-AUD-01 | Data: DS-CORE  
 Expect: cancellation (with replacement), replacement change, reactivation, rename, re-parent and deletion each leave an audit entry with who, when, old and new values, optional reason and the number of rows affected where relevant.
+
+## Round 4 (D-076)
+
+**TC-CAT-021** The charity category is identified by a fixed marker, not by its name  
+Pri: P0 | Level: I+E | Req: FR-CAT-03#2, FR-CHR-05, D-076 | Data: DS-CHR-A (donation H06 300.00 in Charity / Donations), extra 10  
+Steps: read the donated amount for May 2026; rename the charity category to "Giving" (UI and direct request); read donated and remaining again; create a new sub category named "Donations" under another parent and classify a 250.00 expense into it; try to delete the renamed charity category; rename it back.  
+Expect: before: donated 300.00, remaining 1,300.00 (required 1,600.00); after the rename: the same figures, the category is still the charity category and still protected (deletion refused, TC-CAT-005); the new "Donations" sub category elsewhere is an ordinary category: donated stays 300.00 and the 250.00 expense is not counted as a donation; renaming back changes nothing; no way exists to point the marker at another category or to remove it.
+
+**TC-CAT-022** The charity category carries no ma'aser flag; a debit never goes to an income-side category; a credit follows the credit rules  
+Pri: P0 | Level: I+E | Req: FR-CAT-03#3, FR-IMP-14#3, D-076, D-043 | Data: DS-CHR-A, DS-CHR-B (H11, a 100.00 credit in the charity category)  
+Steps: set the ma'aser flag to 1 on the donation H06 (UI and direct request); create or edit a rule targeting the charity category with flag 1; classify a debit (H05 Alpha Market 800.00) into an income-side category (Salary); classify a credit row into the charity category.  
+Expect: the flag on a charity-category transaction and on a rule targeting it is refused with a clear message and nothing changes; the debit into an income-side category is refused (TC-CAT-013); the credit into the charity category is accepted and becomes a refund (type expense, refund indicator set) that lowers donated: donated 300.00 - 100.00 = 200.00 with DS-CHR-B (TC-CHR-009).

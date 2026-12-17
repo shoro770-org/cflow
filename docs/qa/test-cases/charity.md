@@ -182,3 +182,10 @@ Expect: base 100.03 (August) with extra 10 -> ma'aser 10.003, extra 10.003, tota
 **TC-CHR-042** Carry-over with a negative month  
 Pri: P1 | Level: U+I | Req: FR-CHR-10#1, FR-CHR-10#2, FR-CHR-02#3 | Data: DS-CHR-C45 with opening charity balance 0  
 Expect: October required -400.00, donated 300.00: balance after October -700.00 (overpaid 700.00, remaining shown negative); November required 100.00: balance -600.00; year 2026: required -300.00, donated 300.00, closing -600.00; the following year starts with carried-in -600.00.
+
+## Round 4 (D-073)
+
+**TC-CHR-043** The first tracked period is the month of the earliest transaction in the ledger  
+Pri: P1 | Level: U+I | Req: FR-CHR-10#6, FR-CHR-10#1, FR-CHR-10#2, D-073 | Data: DS-CHR-A (May 2026) with opening charity balance 250.00 (invented), then one extra unflagged expense of 40.00 on 2026-02-20, then the undo of the batch that holds it  
+Steps: read the monthly balance view; import the extra row as its own batch; read the view; undo that batch; read the view; set an effective date of 2026-03-01 on the earliest row.  
+Expect: with DS-CHR-A alone the first period is May 2026: required 1,600.00, donated 300.00, balance at the end of May 250.00 + 1,600.00 - 300.00 = 1,550.00, and no month before May appears or accumulates anything; with the February row the first period is February 2026: the balance is 250.00 at the end of February, March and April (nothing required, nothing donated) and 1,550.00 at the end of May; after the undo the view starts in May again with 1,550.00; the effective date changes nothing (charity uses the original date, TC-DATE-017); an internal-transfer or unflagged row counts as a transaction for this purpose.

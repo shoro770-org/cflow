@@ -15,21 +15,22 @@ Pri: P1 | Level: E | Req: FR-IMP-10#2 | Data: U1
 Expect: B1 lists exactly its 8 rows; B2 exactly its 10; a row skipped as duplicate by a later import is not listed under that later batch (it belongs to the batch that created it).
 
 **TC-HIST-003** First and last transaction in full  
-Pri: P1 | Level: E+I | Req: FR-IMP-10#5 | Data: U1, imp-discount-a  
-Expect: B1: first = 2026-03-05, Alpha Market, 420.50, CARD-A (as parsed, before classification); last = 2026-03-25, Zeta Tools, 120.00, CARD-A. For the Discount file (descending dates are not guaranteed) first/last follow FILE ORDER: first = 2026-03-04 Employer Payroll Alpha 8,000.00 R1001; last = 2026-04-02 Rent received Flat B 3,000.00 R1008, including the reference. Snapshots do not change when the rows are later reclassified. [QR-25: "first/last" by file order assumed]
+Pri: P1 | Level: E+I | Req: FR-IMP-10#5, FR-IMP-10#8 | Data: U1, imp-discount-a  
+Expect: B1: first = 2026-03-05, Alpha Market, 420.50, CARD-A (as parsed, before classification); last = 2026-03-25, Zeta Tools, 120.00, CARD-A. For the Discount file (descending dates are not guaranteed) first/last follow FILE ORDER: first = 2026-03-04 Employer Payroll Alpha 8,000.00 R1001; last = 2026-04-02 Rent received Flat B 3,000.00 R1008, including the reference. Snapshots do not change when the rows are later reclassified. (D-073: first and last mean the first and last data rows of the file in file order; a file with descending dates or a footer total row is the check.)
 
 **TC-HIST-004** Export date and time shown only when present  
-Pri: P2 | Level: E | Req: FR-IMP-10#4 | Data: a synthetic file with a preamble line carrying an export timestamp, and imp-cal-a (none)  
-Expect: the first shows the timestamp as in the file (no time-zone invention); the second shows an empty field.
+Pri: P2 | Level: E | Req: FR-IMP-10#4, FR-IMP-10#9 | Data: a synthetic file with a preamble line carrying an export timestamp written 2026-03-06 14:30 (invented), and imp-cal-a (none)  
+Steps: import both; open the history with the browser and the server clock set to different time zones (UTC-8, UTC+3, a DST change day).  
+Expect: the first shows 2026-03-06 14:30 exactly as written in every time zone setting (stored as written, no time-zone conversion, D-073); the second shows an empty field.
 
 **TC-HIST-005** History filter and sort on every field  
 Pri: P1 | Level: E | Req: FR-IMP-13#9, FR-XC-01#1 | Data: U1 plus one undone batch  
 Expect: filter by status (committed/undone), by reason text contains, date ranges; sort by every column both ways; combined filters AND.
 
 **TC-HIST-006** Undo warning lists affected rows individually  
-Pri: P0 | Level: E | Req: FR-IMP-13#1, FR-IMP-13#6, FR-APR-08#2 | Data: U1  
+Pri: P0 | Level: E | Req: FR-IMP-13#1, FR-IMP-13#6, FR-IMP-13#11, FR-APR-08#2 | Data: U1  
 Steps: open undo for B1.  
-Expect: warning states 8 rows will be removed; lists individually the 3 manually modified rows (Mystery Kiosk Kappa 77.00, Zeta Tools 120.00 with a note, Gamma Pharmacy 85.00 with a changed flag) and the 2 approved rows (Alpha Market 420.50, Beta Fuel 250.00); a count alone is a failure. Each listed row shows date, description, amount. [rows with an effective date (Eta Restaurant): QR-18, proposed: listed too]
+Expect: warning states 8 rows will be removed; lists individually the 3 manually modified rows (Mystery Kiosk Kappa 77.00, Zeta Tools 120.00 with a note, Gamma Pharmacy 85.00 with a changed flag) and the 2 approved rows (Alpha Market 420.50, Beta Fuel 250.00); a count alone is a failure. Each listed row shows date, description, amount. The row with an effective-date override (Eta Restaurant 180.00, effective 2026-04-01) is listed individually in its own group, with its original and effective dates (D-075).
 
 **TC-HIST-007** Nothing removed without explicit confirmation; cancel leaves the ledger  
 Pri: P0 | Level: E+I | Req: FR-IMP-13#2 | Data: U1  
@@ -63,13 +64,13 @@ Pri: P0 | Level: E | Req: FR-IMP-13#3 | Data: U1 (extra 10)
 Expect: after the undo of B1 the March expense total drops by B1's net 1,247.50 and the flagged base changes by the flagged B1 rows (Zeta Tools 120.00 and the flagged Gamma Pharmacy 85.00: net flagged expenses -205.00 removed, base +205.00 in March); the unclassified count drops by B1's unclassified rows.
 
 **TC-HIST-014** Undo twice is refused  
-Pri: P1 | Level: E+I | Req: FR-IMP-13#3 | Data: U1  
+Pri: P1 | Level: E+I | Req: FR-IMP-13#3, FR-IMP-13#12 | Data: U1  
 Expect: the second undo attempt on B1 (stale tab, double click, direct request) is refused with a clear message and changes nothing; only one audit entry for the undo.
 
 **TC-HIST-015** Undo of an earlier batch whose rows a later import skipped as duplicates  
-Pri: P0 | Level: I | Req: FR-IMP-13#5 [QR-18] | Data: imp-ovl-1 as B-A, imp-ovl-2 as B-B  
+Pri: P0 | Level: I | Req: FR-IMP-13#5, FR-IMP-13#10 | Data: imp-ovl-1 as B-A, imp-ovl-2 as B-B  
 Steps: undo B-A.  
-Expect: B-A's 10 rows are removed, including the 5 rows (06..10 March) that B-B skipped as duplicates; B-B keeps only its 5 own rows. The warning must tell the user that 5 of the removed rows also appeared in a later file (B-B), so the user can re-import B-B if needed. Re-importing imp-ovl-2 afterwards adds the 5 missing rows. [PROPOSED: QR-18; without this warning data silently disappears]
+Expect: B-A's 10 rows are removed, including the 5 rows (06..10 March) that B-B skipped as duplicates; B-B keeps only its 5 own rows. The warning must tell the user that 5 of the removed rows also appeared in a later file (B-B), so the user can re-import B-B if needed. Re-importing imp-ovl-2 afterwards adds the 5 missing rows. The count (5) is stated in the warning (D-075); without it data would silently disappear.
 
 **TC-HIST-016** Undo of a batch of only duplicates (0 rows added)  
 Pri: P2 | Level: E | Req: FR-IMP-10#1, FR-IMP-13#3 | Data: imp-cal-a imported twice  
@@ -101,3 +102,10 @@ Expect: no removal unless the single explicit confirmation of the full warning i
 **TC-HIST-022** History survives restore  
 Pri: P2 | Level: I | Req: FR-IMP-10#3, NFR-BAK-01#1 | Data: U1 with B1 undone  
 Expect: after a backup and restore into a clean store, the history still lists B1 as undone with its reason, and the rows of B1 are still absent.
+
+## Round 4 (D-075)
+
+**TC-HIST-023** Any batch can be undone at any time; an undone batch cannot be undone again  
+Pri: P0 | Level: I+E | Req: FR-IMP-13#12, FR-IMP-13#3, FR-IMP-13#10, D-075 | Data: three batches B-A (imp-ovl-1), B-B (imp-ovl-2), B-C (imp-cal-a) imported in this order; controllable clock  
+Steps: advance the clock by 400 days; undo the oldest batch B-A (confirm); undo B-C; try to undo B-A and B-C again (UI, stale tab, direct request); re-import imp-ovl-1 as a new batch and undo that one.  
+Expect: the undo of the oldest batch is allowed although later batches exist and a year has passed, the warning states how many of its rows later files skipped as duplicates (5 for B-B, TC-HIST-015) and no batch is blocked by its age, by later imports or by earlier undos; the second attempt on an undone batch is refused with a clear message and changes nothing (TC-HIST-014); the new batch is undone like any other; the history keeps one undone entry per undo with who and when.

@@ -30,7 +30,7 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 | DS-DATE | `ds-date-boundary.csv` | Year boundary, effective date versus original date for charity (D-041) |
 | DS-APR | `ds-apr-ledger.csv` | Approval matrix and protected re-apply |
 | IMP-* | `imp-*.csv` | Provider-style files for upload, parse, preview, dedupe, history, undo, credits, payment apps, bad rows |
-| DS-LEGACY | `legacy-sheet-2026.csv`, `legacy-rules.csv`, `legacy-mapping.csv` | Migration and reconciliation |
+| DS-LEGACY | `legacy-sheet-2026.csv`, `legacy-rules.csv`, `legacy-mapping.csv`; `legacy-sheet-dropped-provider.csv` (TC-MIG-034 only) | Migration and reconciliation |
 | DS-BIDI | `bidi-descriptions.txt` | Mixed Hebrew/Latin/digit display |
 | DS-LV1 | generator spec in `fixtures/README.md` section 8 | Volume, performance, stress |
 | DS-GEN | recipes in `fixtures/README.md` section 9 | xlsx twins, encodings, renamed and canary files, malformed files |
