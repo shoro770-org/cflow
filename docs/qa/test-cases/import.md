@@ -6,7 +6,7 @@ Owner: QA lead
 
 Files are in `../fixtures/`; expected parse results are in `../fixtures/README.md` section 6. Rule set `ds-rules.csv` is loaded unless stated. "Import" means upload, preview, confirm. Provider layouts are the invented ones; cases marked [BLOCKED: Q-007] are repeated on structure-only copies of the real layouts when they exist.
 
-**Lean format (D-089 to D-091).** Consolidated from 80 to 25 case IDs. Parsing is proven at unit level; what is stored, skipped or kept at integration level with a real database; the upload screens by the import journeys (D-092). Until those journeys exist, the screen-only behaviors keep their end-to-end cases here (TC-IMP-004, 044). Detailed ID behavior is in `../id-algorithm-test-vectors.md`. Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 80 to 25 case IDs. Parsing is proven at unit level; what is stored, skipped or kept at integration level with a real database; the upload screens by the import journeys (D-092). The screen-only behaviors are proven by the journeys of `journeys.md`. Detailed ID behavior is in `../id-algorithm-test-vectors.md`. Absorbed IDs are listed at the end and are never reused.
 
 ## A. Files, providers, parsing
 
@@ -23,7 +23,7 @@ New failure: a bad or oversized file changes the ledger or history, or its name 
 Expect: each unsupported or over-limit file is refused with a clear message naming the problem class or the limit (never the file name or content), within bounded time and memory; ledger, history, audit, held uploads and logs unchanged (residue scan: TC-IMP-050). The 20,000-row file and the 10 MB file are accepted and previewed (import time: TC-PERF-003); a file just under both limits is accepted afterwards.
 
 **TC-IMP-008** Parsing vectors per provider  
-Pri: P0 | Level: U | Req: FR-IMP-03#1, FR-IMP-03#2, FR-IMP-03#5, FR-IMP-08#1, FR-IMP-09#1, FR-IMP-15#4, BR-11, BR-31 | Data: imp-discount-a, imp-poalei-a, imp-cal-a, imp-isracard-real, imp-max-real, imp-variants-cal, imp-install2-m1; generated rows  
+Pri: P0 | Level: U | Req: FR-IMP-08#8, FR-IMP-03#1, FR-IMP-03#2, FR-IMP-03#5, FR-IMP-08#1, FR-IMP-09#1, FR-IMP-15#4, BR-11, BR-31 | Data: imp-discount-a, imp-poalei-a, imp-cal-a, imp-isracard-real, imp-max-real, imp-variants-cal, imp-install2-m1; generated rows  
 Anchor: FR-IMP-03#1, BR-11, BR-31.  
 New failure: a date read in the wrong order or pattern, a sign or type flipped, a preamble line read as data, or a number misread.  
 Expect (each row is a parse input and its exact output; a rejection is a row error with line number and reason, never a guess):
@@ -43,6 +43,8 @@ Expect (each row is a parse input and its exact output; a rejection is a row err
 | s3 | Discount/Poalei Debit / Credit columns | expense / credit; amounts stored positive |
 | p1 | Discount preamble (title, account label, blank) | header on line 4, first data row on line 5; errors report physical line numbers |
 | n1 | "1,234.50" (Discount line 10); "420.5" (imp-variants-cal); number cell 1234.5; " 12.30 " | 1234.50; 420.50; 1234.50; 12.30 |
+| n2 | 9,999,999.99; 99,999,999.99; 100,000,000.00; 0.01; "1e3" in a text cell | stored and summed exactly; accepted; unparseable with reason "amount too large"; 0.01; "1e3" unparseable (not 1000) unless the template declares a numeric cell |
+| d9 | DD/MM template: 29/02/2026, 00/01/2026, 32/01/2026; 29/02/2028; 1/1/2026; 2026-03-11 (ISO); 05/03/26 | invalid x3; 2028-02-29; accepted per the template's padding rule; ISO and two-digit year rejected unless documented; no date corrected silently |
 
 **TC-IMP-007** Each provider sample is stored as complete unified rows  
 Pri: P0 | Level: I | Req: FR-IMP-03#1, FR-IMP-03#7, FR-IMP-03#8, FR-IMP-07#1, FR-IMP-07#3, FR-IMP-08#1, FR-IMP-08#2, FR-IMP-08#3, FR-IMP-08#4, FR-IMP-10#2, FR-APR-01#1 | Data: all six provider files; imp-max-a; imp-ovl-1, imp-ovl-2; imp-cal-b; imp-credits-bank; a file with "-5.00" in a debit column  
@@ -63,10 +65,10 @@ New failure: a footer, total or legal line is read as a transaction, or a row of
 Expect: Isracard: header on line 10 (position or marker per the template); lines 11-14 are data; the total line (4), blank lines and the legal footer are neither transactions nor unparseable; the account is the card whose last four digits (0001) are in the preamble; dates 2026-03-12, 2026-03-15, 2026-04-01, 2026-04-20; amounts 123.50, 60.00, 146.80, 70.00; line 14 (charge currency USD) is reported as not importable (charge must be in shekels) with its line number; line 13 (foreign purchase charged in shekels) is imported with the shekel amount [UNVERIFIED for real foreign rows]; the other three rows import. Max: header on line 4; 3 rows; accounts from the per-row last four digits (0001 twice, 0002 once: two accounts); original dates 2026-03-12, 2026-03-13, 2026-03-20; billing date 2026-04-02 stored as a typed field; no automatic effective date (not installments); the provider category values appear in no stored field, log or API output; the "Total" footer is not a transaction; no reference.
 
 **TC-IMP-081** A file in another layout than the template is reported, not mis-parsed  
-Pri: P1 | Level: I | Req: FR-IMP-15#4, FR-IMP-09#1, FR-IMP-03#8, FR-IMP-04#1, FR-IMP-03#5, R-001 | Data: imp-cal-a with a semicolon delimiter, with the amount column moved; an imp-credits-bank copy with reversed signs; imp-isracard-real with one more preamble line, with the header text changed, with no footer, with text after the data  
+Pri: P1 | Level: I | Req: FR-IMP-15#4, FR-IMP-09, FR-IMP-09#1, FR-IMP-02, FR-IMP-03#8, FR-IMP-04#1, FR-IMP-03#5, R-001 | Data: imp-cal-a with a semicolon delimiter, with the amount column moved, with a repeated column name, with the amount column missing; a Discount file with a Cal-style block appended; an imp-credits-bank copy with reversed signs; imp-isracard-real with one more preamble line, with the header text changed, with no footer, with text after the data  
 Anchor: FR-IMP-15#4, R-001.  
 New failure: a changed export layout is silently read as wrong data.  
-Expect: a wrong delimiter is reported as not matching the template (no row read as one wide cell); a moved column fails the header check; reversed signs show in the preview as an unusual direction mix and nothing is written before confirmation; an extra preamble line still works when the header is found by marker, and with a fixed header line the import reports "header not found at the expected line" before importing anything; a missing footer is fine; text after the data is reported by line number; each reported row names its line and reason.
+Expect: a wrong delimiter is reported as not matching the template (no row read as one wide cell); a moved column fails the header check; reversed signs show in the preview as an unusual direction mix and nothing is written before confirmation; an extra preamble line still works when the header is found by marker, and with a fixed header line the import reports "header not found at the expected line" before importing anything; a missing footer is fine; text after the data is reported by line number; a repeated or missing mapped column is a file-level error naming the column (never the file name) with no partial parse; an appended block of another provider is reported as unparseable rows and nothing from it is stored while the valid rows import; each reported row names its line and reason.
 
 **TC-IMP-077** Floating-point noise in a number cell is normalized with a warning; text never is  
 Pri: P1 | Level: U | Req: NFR-MONEY-01#2, NFR-MONEY-01#6, FR-IMP-09#2 | Data: .xlsx twin with number cells 123.5, a noisy 19.99 (product), the double sum of 0.1 and 0.2, 12.345, a value 0.0000005 above a two-decimal value; a CSV with the same visible digits as text  
@@ -147,7 +149,7 @@ Pri: P2 | Level: I | Req: FR-IMP-06#1, FR-IMP-12#1 | Data: imp-ovl-1, imp-ovl-2
 Anchor: QR-09.  
 New failure: two commits of one preview add rows twice.  
 Steps: user A previews ovl-2 (5 new); user B imports ovl-2; A confirms. Repeat with both confirming at the same instant.  
-Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told to refresh the stale preview); never 5 duplicate rows; exactly 15 rows. [QR-09]
+Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told to refresh the stale preview); never 5 duplicate rows; exactly 15 rows. A double click on Confirm or a repeated confirm request on imp-cal-a adds 8 rows once (one batch); `owner` and `spouse` confirming imp-ident-2 in the same second, 50 times: exactly 3 rows each run, no half batch, no duplicated ID. [QR-09]
 
 ## D. Preview and errors
 
@@ -165,7 +167,7 @@ Expect:
 | d | m2 after m1 | "1 row dated in earlier months" (January, latest imported date 2026-02-05), by month, "0 of them in months with approved transactions"; after approving January: "1 of them" |
 
 **TC-IMP-030** Bad rows are reported by line and reason; good rows still import  
-Pri: P0 | Level: I | Req: FR-IMP-09#1, FR-IMP-09#2, FR-IMP-15#4, NFR-MONEY-01#2, NFR-MONEY-01#6 | Data: imp-bad; imp-bad reduced to its 5 bad rows; imp-precision  
+Pri: P0 | Level: I | Req: FR-IMP-05, FR-IMP-08#1, FR-IMP-08#7, FR-IMP-09, FR-IMP-09#1, FR-IMP-09#2, FR-IMP-15#4, FR-SET-04#1, NFR-MONEY-01#2, NFR-MONEY-01#6, D-088 | Data: imp-bad; imp-bad reduced to its 5 bad rows; imp-precision; DS-GEN (0-byte .csv, header-only .csv, .xlsx with an empty sheet); generated rows named below  
 Anchor: FR-IMP-09, NFR-MONEY-01#6.  
 New failure: a row is dropped silently, or an amount is rounded to fit.  
 Expect:
@@ -176,6 +178,9 @@ Expect:
 | b | confirm imp-bad | 3 stored (Alpha Market 50.00 on 05/03, Gamma Pharmacy 30.00 on 09/03, Parking Iota 15.00 on 12/03); history 3 added, 0 duplicates, 5 unparseable; reasons hold row numbers and reason codes only |
 | c | only the 5 bad rows | 0 new, 0 duplicate, 5 unparseable; confirm disabled, or an empty batch only if the product defines it; ledger unchanged [QR-31] |
 | d | imp-precision | line 2 12.30, line 4 12.350 = 12.35, line 5 "1,234.5" = 1234.50 accepted exactly; line 3 12.345 unparseable with reason `amount_precision` and its line; the other rows import; no stored amount differs from the file text |
+| e | empty file, header-only file, empty sheet | rejected or previewed as "0 rows" with a clear message; nothing written; no batch (or an empty batch only if the design says so) |
+| f | a row with a 4,000-character description, emoji, a right-to-left override, a zero-width space, a NUL byte, a tab, a newline inside quotes | stored (control characters removed by the documented normalization) or reported unparseable with a reason; the ID is stable across two imports; the full text stays available |
+| g | imp-cal-a plus "Zero Kiosk Nu" 0.00 (invented) | stored as an ordinary expense of 0.00, classified by the rules and counted as added; preview and summary show an informational "zero amount" line with the count, not an error; no total, balance or charity figure changes; a re-import reports it as a duplicate (D-088) |
 
 ## E. Credits and refunds
 
@@ -199,13 +204,6 @@ Expect:
 | - | C-1 bank fee 15.00 debit with refund wording | expense, no refund indicator; matched against expense rules only |
 | - | card credit into the charity category | donated reduced by its amount |
 
-**TC-IMP-044** Manual classification of a credit shows the resulting type  
-Pri: P1 | Level: E | Req: FR-IMP-14#6, FR-IMP-08#5 | Data: imp-credits-bank (C-2, C-3), the imp-cal-a credit  
-Anchor: FR-IMP-14#6.  
-New failure: the user cannot see whether the credit becomes income or a refund before saving.  
-Steps: classify C-3 into Food/Groceries, then Work/Salary; C-2 into Work/Salary; the card credit into an income-side category and back.  
-Expect: next to the category picker the resulting type is shown before saving ("refund" for expense-side, "income" for income-side); the saved type follows (C-3 Groceries refund -200.00, Salary income +200.00; C-2 Salary income despite its wording; the card credit income-side = income); there is no separate income/refund switch.
-
 ## F. No retention (canary procedure: test-data.md section 6)
 
 **TC-IMP-050** After every outcome only the allowed data remains  
@@ -226,20 +224,13 @@ Expect:
 | backup after the runs above | canaries only inside transaction data and the history record; no file blob |
 | every run | logs, errors and audit hold row numbers, reason codes, ids and changed values only; the file is used for nothing but the preview and its commit |
 
-## G. Screens (until the journeys of D-092) and conditional cases
-
-**TC-IMP-004** Provider is confirmed by the user; auto-detect only suggests  
-Pri: P1 | Level: E | Req: FR-IMP-02#1 | Data: imp-cal-a, imp-discount-a, imp-poalei-a  
-Anchor: FR-IMP-02#1.  
-New failure: a file is staged under a provider the user did not choose.  
-Steps: upload without choosing a provider and try Continue; upload imp-cal-a, read the suggestion, choose Discount, reload the preview; upload imp-poalei-a, correct the suggestion to Poalei if needed and import.  
-Expect: Continue is disabled or refused; nothing is staged under a default provider; the suggestion is shown as a suggestion and the user's choice is kept (also after a reload); the Poalei file stores 5 Poalei rows with the dates of fixtures/README 6.
+## G. Conditional cases
 
 **TC-IMP-012** Rules pending QR-12: foreign currency, European numbers, wrong provider  
 Pri: P2 | Level: I | Req: FR-IMP-03#1, FR-IMP-02#1, FR-IMP-09#1, FR-IMP-15#4, FR-SET-03 | Data: imp-isracard-a (row 2: 40.00 USD, ChargeAmount 146.80); "1.234,50"; imp-cal-a uploaded with provider = Discount [PROPOSED: QR-12; BLOCKED: Q-007 for the real column names]  
 Anchor: QR-12.  
 New failure: a foreign amount enters the totals, a European number is misread, or a wrong-provider file is imported without warning.  
-Expect: the card row stores 146.80 (local billed amount) and the currency amount is not added to totals; "1.234,50" is unparseable unless the template declares that format; imp-cal-a under the Discount template shows most rows unparseable or a header-mismatch warning, never 8 silently mis-parsed rows.
+Expect: the card row stores 146.80 (local billed amount) and the currency amount is not added to totals; "1.234,50" is unparseable unless the template declares that format; "-50.00" in a debit column, "(50.00)", "50.00-", "+50.00" and "--5" follow the documented sign convention per provider, ambiguous forms are unparseable, none stores a negative amount; imp-cal-a under the Discount template shows most rows unparseable or a header-mismatch warning, never 8 silently mis-parsed rows.
 
 **TC-IMP-075** Unverified card transaction types and installment details  
 Pri: P2 | Level: I | Req: FR-DATE-08#2, FR-DATE-08#4, FR-IMP-03#3 | Data: imp-max-real; a generated Isracard-structure row with installment text in the additional-details column [PROPOSED; UNVERIFIED layout]  

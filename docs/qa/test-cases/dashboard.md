@@ -6,7 +6,7 @@ Owner: QA lead
 
 Reference numbers: `../fixtures/README.md` section 2 (DS-CORE). Default basis original, extra 10, ledger seeded unapproved.
 
-**Lean format (D-089 to D-091).** Consolidated from 34 to 13 case IDs. Totals are proven at integration level (server plus real database) against the independent exact-decimal oracle; the screen is proven by the end-to-end journeys (D-092). Until the journeys exist, the screen-only behaviors keep their end-to-end cases here (TC-DASH-021, 028, 029). The charity widget is in TC-CHR-020. Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** Consolidated from 34 to 13 case IDs. Totals are proven at integration level (server plus real database) against the independent exact-decimal oracle; the screen is proven by the end-to-end journeys (D-092). The screen-only behaviors are proven by the journeys of `journeys.md`. The charity widget is in TC-CHR-020. Absorbed IDs are listed at the end and are never reused.
 
 ## Totals (integration)
 
@@ -34,7 +34,7 @@ New failure: an aggregate differs from the rows it lists, or binary floating poi
 Expect: for every category, parent, month and grand total, the returned total equals an independent exact-decimal sum of the listed rows (refunds negative, internal transfers excluded): zero differences. Pinned rows: drill-down Food -> Groceries for 2026-01 lists C02 (2026-01-05, 420.50) and C07 (2026-01-20, 310.25) = 730.75; 10 expenses of 0.10 on one day = 1.00; 3 x 0.1 + 0.2 = 0.50; one thousand rows of 0.01 = 10.00 (never 0.99999... or 1.00000...01).
 
 **TC-DASH-007** Period edges include each row exactly once  
-Pri: P0 | Level: I | Req: FR-DASH-02#1 | Data: DS-BOUND; `imp-year-boundary.csv` imported as a Cal-style file  
+Pri: P0 | Level: I | Req: FR-DASH-02#1, FR-IMP-08 | Data: DS-BOUND; `imp-year-boundary.csv` imported as a Cal-style file  
 Anchor: FR-DASH-02#1.  
 New failure: a row on a period edge is lost or counted twice.  
 Expect:
@@ -50,6 +50,7 @@ Expect:
 | 2026-04-01..2026-03-31 (end before start) | rejected with a clear message or empty; never an error and never the whole ledger |
 | year 2025 / year 2026 (year-boundary file) | 300.00 (100.00 + 200.00) / 700.00 (300.00 + 400.00) |
 | 2025-12-31..2026-01-01 | 500.00 (200.00 + 300.00), two rows |
+| a row dated 2027-06-01 and one dated 1999-01-01 | stored, in their own year views, not in the current period; charity uses their original date |
 
 **TC-DASH-010** Filters, alone and combined  
 Pri: P1 | Level: I | Req: FR-DASH-03, FR-DASH-03#1, FR-XC-01, FR-XC-01#2, FR-CAT-04#1 | Data: DS-CORE  
@@ -115,28 +116,6 @@ Expect (period Jan-Apr):
 | e | (b), provider = Cal | income 0.00 each month; expenses Jan 1,185.75, Feb 1,280.40, Mar 827.00, Apr 650.00 |
 | f | (c) charity, any basis or filter | required 1,456.00 / 1,824.00 / 2,000.00 / 1,600.00; donated 300.00 / 300.00 / 500.00 / 0.00; running balance 1,156.00 / 2,680.00 / 4,180.00 / 5,780.00 |
 
-## Screens (end to end until the journeys of D-092 replace them)
-
-**TC-DASH-021** The date basis is visible in every dated view  
-Pri: P1 | Level: E | Req: FR-DASH-08#1, FR-DATE-04#2 | Data: DS-CORE  
-Anchor: FR-DASH-08#1.  
-New failure: a view applies a basis without saying which.  
-Steps: visit totals, drill-down, ledger list, matrix, each chart, cash-flow view; switch basis to effective.  
-Expect: the active basis is shown as text next to the period selector ("original date" / "effective date") in every view with a date filter, sort or month grouping; under effective C27 shows both dates (31 March original, 1 April effective, text marker); the charity widget states it always uses the original date (D-041) and offers no selector [QR-10].
-
-**TC-DASH-028** Charts: exact values on hover and focus, and a text equivalent  
-Pri: P1 | Level: E | Req: FR-DASH-09#3 | Data: DS-CORE  
-Anchor: FR-DASH-09#3.  
-New failure: a value is reachable only by mouse, or the text equivalent differs from the chart.  
-Expect: hover and keyboard focus show the exact value (Food 2,576.15); each chart has a table equivalent with the numbers of TC-DASH-024; series are distinguished without color (labels or patterns); the accessibility scan reports no violation on these views; a negative total (February Health -35.00) shows a visible minus in the chart and the table.
-
-**TC-DASH-029** Cash-flow view defaults to the effective basis, per view  
-Pri: P1 | Level: E | Req: FR-DASH-10#1, FR-DASH-10#2, FR-DATE-04 | Data: DS-CORE  
-Anchor: FR-DASH-10#1.  
-New failure: the cash-flow view opens on the wrong basis, or its choice leaks into the dashboard.  
-Steps: 1. Open the cash-flow view. 2. Switch to original. 3. Leave and return in the same session. 4. Open the main dashboard.  
-Expect: (1) the effective basis with the figures of TC-DASH-001 row g; (2) the original figures; (3) the choice is remembered for this view in the session; (4) the dashboard is still on "original" (defaults are per view); no forecast is shown.
-
 ## Manual and conditional
 
 **TC-DASH-017** Matrix against the legacy sheet  
@@ -144,7 +123,7 @@ Pri: P1 | Level: M | Req: FR-DASH-05#1 | Data: DS-LEGACY, then the owner's real 
 Anchor: FR-DASH-05#1.  
 New failure: the matrix disagrees with the sheet the owner trusts.  
 Pre: migration done (TC-MIG-005).  
-Expect: see TC-MIG-014 and acceptance-plan.md section 5 step A6 (gated at M8). [QR-08]
+Expect: see TC-MIG-005 and acceptance-plan.md section 5 step A6 (gated at M8). [QR-08]
 
 **TC-DASH-026** Chart (c) ignores the date basis and the filters  
 Pri: P1 | Level: I | Req: FR-DASH-09, FR-CHR-10 | Data: DS-CORE [PROPOSED: QR-10; contradicts the literal wording of FR-DASH-09#1/#2, so the PRD must say which wins]  
@@ -179,6 +158,8 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-DASH-032 | TC-DASH-001, TC-DASH-028 | row b; visible minus |
 | TC-DASH-033 | TC-DASH-018 | row e |
 | TC-DASH-034 | TC-DASH-005 | pinned small-amount rows |
+
+Also absorbed from other areas: TC-DATE-011 into TC-DASH-021; TC-DATE-013 into TC-DASH-029.
 
 ## Changelog
 

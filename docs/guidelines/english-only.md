@@ -23,6 +23,8 @@ Exempt paths (`scripts/english-only.config`, owner decision D-087):
 - `docs/reference/glossary.md`: the term glossary.
 - Hebrew translation files (`**/locales/he.*`, `**/locales/he/**`; provisional until the i18n layout is chosen). **Translation keys are always English**; only the values are Hebrew. Texts are managed as key + translation so they can be translated later.
 
+- Test cases and test data (D-103): `docs/qa/test-cases/**`, `docs/qa/fixtures/**`, `docs/qa/test-data.md`, `e2e/fixtures/**`, `packages/**/test/fixtures/**`, `apps/**/test/fixtures/**`. Real tests compare Israeli text as it appears in imports (for example the payment app name in Hebrew letters, bank and card descriptions), so Hebrew *test strings* are allowed there. Rules: strings are invented or generic merchant and app names, never real transactions, names or account data (`docs/qa/test-data.md` section 1; `scripts/check-docs-sensitive.sh` still runs on these files); the prose around them (descriptions, titles, comments) stays English. Test code files are not exempt: Hebrew in a code comment fails the check, and a test reads its Hebrew strings from a fixture path above.
+
 There are no other exempt paths. Adding one is an owner decision and goes in the decision log.
 
 ## 2. The allowlist
@@ -79,4 +81,5 @@ Ways to allow Hebrew, from narrowest to widest:
 - "Translation keys are English" is a convention for now; the check does not read translation files.
 
 ## Changelog
+- 2026-12-17: Test cases and test data paths exempt (D-103).
 - 2026-12-17: First version (D-087).

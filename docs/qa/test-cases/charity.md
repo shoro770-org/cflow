@@ -6,7 +6,7 @@ Owner: QA lead
 
 Defaults: ma'aser 10% fixed, extra 10 (total 20% of the base), opening charity balance 0, original-date basis. Datasets: `ds-chr-a.csv` (DS-CHR-A, May 2026), `ds-chr-b.csv` (DS-CHR-B), `ds-chr-carry.csv` (DS-CHR-CARRY), `ds-chr-carry-over-addon.csv` (DS-CHR-OVER = CARRY + addon), `ds-chr-round.csv` (DS-CHR-ROUND), `ds-chr-neg.csv` (DS-CHR-NEG), `ds-chr-c3.csv` (DS-CHR-C3), `ds-chr-c45.csv` (DS-CHR-C45), `ds-date-boundary.csv` (DS-DATE), DS-CORE. Owner decision 2026-12-16: NO rounding anywhere; every value is an exact decimal (fixtures/README 3.5). Where a value shows more than two decimals, that is the exact value; display follows option A of D-053 (as many decimals as needed, at least 2 and at most 6, no trailing zeros beyond 2).
 
-**Lean format (D-089 to D-091).** This file was consolidated from 43 to 15 case IDs. Each case has one level; vector rows are one parameterised test and each row names the AC it proves. Every expected value is checked against the independent exact-decimal oracle. Numbers on screen are proven by the end-to-end journeys (D-092); until those journeys exist, the screen-only behaviors keep their own end-to-end cases here (TC-CHR-012, 020, 035). Absorbed IDs are listed at the end and are never reused.
+**Lean format (D-089 to D-091).** This file was consolidated from 43 to 15 case IDs. Each case has one level; vector rows are one parameterised test and each row names the AC it proves. Every expected value is checked against the independent exact-decimal oracle. Numbers on screen are proven by the end-to-end journeys (D-092); the screen-only behaviors are in `journeys.md`. Absorbed IDs are listed at the end and are never reused.
 
 ## Calculation (unit)
 
@@ -63,7 +63,7 @@ Expect:
 | b | DS-CHR-B (H06 donation 300.00, H11 refund 100.00 in the charity category) | 1,700.00 | 200.00 (300.00 - 100.00) | 1,500.00 | FR-CHR-05#2 |
 | c | DS-CHR-A + a further donation of 2,000.00 in May | 1,600.00 | 2,300.00 | -700.00 (overpaid 700.00; not clamped) | FR-CHR-04#2 |
 
-The words "overpaid" and the negative sign on screen are proven by the charity journey (D-092; until then TC-CHR-020).
+The words "overpaid" and the negative sign on screen are proven by the charity journey TC-E2E-011.
 
 **TC-CHR-010** Charity invariants (property test)  
 Pri: P0 | Level: U | Req: FR-CHR-04#3, FR-CHR-08, FR-CHR-10, FR-CHR-10#1, NFR-MONEY-01#4, D-016 | Data: generated ledgers (fast-check, recorded seed); pinned rows from DS-CHR-ROUND and DS-CORE  
@@ -91,7 +91,7 @@ Expect:
 | g | row f plus one unflagged expense 40.00 dated 2026-02-20 | first period February 2026; balance 250.00 at the end of February, March and April; 1,550.00 at the end of May. Removing that row (undo of its batch) returns to row f. An effective date of 2026-03-01 on the earliest row changes nothing (original date). An internal-transfer or unflagged row counts as a transaction for this rule | FR-CHR-10#6 |
 
 **TC-CHR-015** Charity periods follow the original date and the calendar year  
-Pri: P0 | Level: U | Req: FR-CHR-08#2, FR-CHR-08#3, FR-DATE-06#1, D-041 | Data: DS-DATE  
+Pri: P0 | Level: U | Req: FR-CHR-08#2, FR-CHR-08#3, FR-DATE-06#1, FR-DATE-08#5, D-041, D-059 | Data: DS-DATE; imp-install2-m1..m3 classified into a flagged category  
 Anchor: FR-CHR-08, D-041.  
 New failure: a row lands in the wrong charity year, or the effective date moves it.  
 Expect:
@@ -99,7 +99,8 @@ Expect:
 | Row | Input | Expect | AC |
 |---|---|---|---|
 | a | donations 2025-12-30 (500.00) and 2026-01-02 (300.00); rows dated 2025-12-31 and 2026-01-01 | 2025-12-31 is in 2025, 2026-01-01 in 2026; year 2025 donated 500.00, year 2026 donated 300.00 | FR-CHR-08#2 |
-| b | E02: salary 6,000.00 dated 2025-12-31, effective 2026-01-01 | 2025: base 6,000.00, required 1,200.00 (600.00 + 600.00), donated 500.00, closing 700.00. January 2026: base 4,000.00, required 800.00, donated 300.00, carried in 700.00, closing 1,200.00. Same result for either date basis. Failure signature: 2025 required 0.00 and January 2026 required 2,000.00 | FR-CHR-08#3, FR-DATE-06#1 |
+| b | E02: salary 6,000.00 dated 2025-12-31, effective 2026-01-01 | 2025: base 6,000.00, required 1,200.00 (600.00 + 600.00), donated 500.00, closing 700.00. January 2026: base 4,000.00, required 800.00, donated 300.00, carried in 700.00, closing 1,200.00. Same result for either date basis and after changing or clearing E02's effective date. Failure signature: 2025 required 0.00 and January 2026 required 2,000.00 | FR-CHR-08#3, FR-DATE-06#1 |
+| c | the three installments of the 2026-01-10 purchase (effective February to April); a purchase dated 2026-12-20 whose last installment is billed in 2027 | all three count in January (base, or donated in the charity category); the December purchase counts wholly in 2026; no special case | FR-DATE-08#5 |
 
 **TC-CHR-032** Extra percentage input: at most two decimals  
 Pri: P1 | Level: U | Req: FR-CHR-03#6, FR-CHR-03#2 | Data: DS-CHR-A  
@@ -136,6 +137,7 @@ Expect:
 | b | then reclassify H06 (300.00) from Donations to Groceries | donated 800.00, remaining 800.00 |
 | c | DS-CORE: set the flag of C05 (Courses 600.00, January) from 1 to 0 | January net flagged expenses 120.00, base 7,880.00, ma'aser 788.00, extra 788.00, required 1,576.00 (was 1,456.00); the row is manual |
 | d | change the flag of the rule that set a stored row's flag | the stored row keeps its flag |
+| e | DS-CORE: C02 (Alpha Market 420.50) -> Charity/Donations, then C06 (donation 300.00, January) -> Food/Groceries | both manual; January Groceries 310.25 (C07) + 300.00 = 610.25; Charity 420.50; January expenses unchanged 2,085.75; donated 420.50 (was 300.00); required unchanged 1,456.00; remaining 1,035.50 |
 
 **TC-CHR-021** No action sets a balance, allocates donations or enters a donation  
 Pri: P0 | Level: I | Req: FR-CHR-10#4, FR-CHR-06#1, FR-CHR-05, BR-03, D-016 | Data: action registry; DS-CHR-CARRY  
@@ -143,20 +145,7 @@ Anchor: FR-CHR-10#4, FR-CHR-06#1, D-016.
 New failure: a balance or donation can be changed outside the ledger, silently breaking the derived figures.  
 Expect: the action registry (ADR 0011) has no action that sets a period or running balance, allocates donations between ma'aser and extra, or creates a donation outside the ledger; the only editable charity value is the opening charity balance. Editing a donation transaction and a flagged income transaction changes the derived balances accordingly. The opening balance defaults to 0.00, persists across sessions, takes effect without a restart and its change is audited (who, when, previous value) [QR-15 for the audit wording].
 
-## Screens (end to end until the journeys of D-092 replace them)
-
-**TC-CHR-012** Changing the extra percentage: preview, confirm, cancel  
-Pri: P1 | Level: E | Req: FR-CHR-03#2, FR-CHR-03#3, FR-APR-09#1, FR-APR-09#2 | Data: DS-CORE (months Jan-Apr), extra 10 -> 5; DS-CHR-ROUND  
-Anchor: FR-APR-09, FR-CHR-03#3.  
-New failure: the preview differs from the result, or a cancel leaves a partial change.  
-Steps: Settings: change extra to 5; read the preview; cancel (also: close the dialog, navigate away); repeat and confirm.  
-Expect: preview per period (required before -> after): Jan 1,456.00 -> 1,092.00; Feb 1,824.00 -> 1,368.00; Mar 2,000.00 -> 1,500.00; Apr 1,600.00 -> 1,200.00; other months 0.00 -> 0.00 or not listed; year 2026 6,880.00 -> 5,160.00; on DS-CHR-ROUND July 20.010 -> 15.0075. Cancel: setting still 10, all figures unchanged, no change audited, no partial recomputation. Confirm: all periods recompute; January ma'aser 728.00, extra 364.00, required 1,092.00; running balance at the end of April 5,160.00 - 1,100.00 = 4,060.00 (was 5,780.00); no per-period setting exists.
-
-**TC-CHR-020** Charity widget and drill-down show the period figures  
-Pri: P1 | Level: E | Req: FR-CHR-08, FR-CHR-08#1, FR-CHR-09#1, FR-CHR-10#3, FR-CHR-04, FR-CHR-04#2, FR-DASH-07 | Data: DS-CORE (clock 2026-12-15), DS-CHR-A, DS-CHR-B, DS-CHR-OVER, DS-CHR-ROUND  
-Anchor: FR-CHR-08#1, FR-CHR-09#1, FR-CHR-10#3.  
-New failure: the screen shows a figure for another period than labelled, or a drill-down list does not add up to the figure.  
-Expect: the charity view opens on the calendar year 2026 (required 6,880.00, donated 1,100.00); the month view of March shows required 2,000.00 (ma'aser 1,000.00 + extra 1,000.00), donated 500.00, remaining for the period 1,500.00, carried in 2,680.00, running balance 4,180.00; June (no rows) shows required 0.00, donated 0.00 and carried balance 5,780.00; switching period changes required and donated together. DS-CHR-OVER April 2026: required 0.00, donated 1,500.00, period remaining -1,500.00, carried in 600.00, running balance -900.00 shown negative as overpaid, each labelled; year view carried in 600.00, closing 100.00. Drill-down: DS-CHR-A base income H01 10,000.00; base expenses H02 1,500.00 + H03 500.00 = 2,000.00; donated H06 300.00. DS-CHR-B base expenses H02, H03 and refund H10 (-500.00) = 1,500.00; donated H06 300.00 and refund H11 -100.00 = 200.00. Internal-transfer rows H07-H09 appear in no list. DS-CHR-ROUND: August shows required 20.006 and August-September 40.012 (no hidden fraction).
+## Screen (conditional)
 
 **TC-CHR-035** Charity widget on a custom dashboard range and under filters  
 Pri: P1 | Level: E | Req: FR-DASH-07#1, FR-DASH-07#2, FR-DASH-07#3, FR-CHR-08, FR-CHR-02, FR-DASH-07 | Data: DS-CORE; ranges 2026-03-05..2026-03-20, 2026-01-15..2026-02-15, 2026-02-01..2026-03-31; filter provider = Cal [PROPOSED: QR-10; a range across several calendar years is open: Q-043; the label rule is firm]  
@@ -209,7 +198,7 @@ Retired IDs are never reused. A reference to an old ID means the row named here.
 | TC-CHR-042 | TC-CHR-018 | row d |
 | TC-CHR-043 | TC-CHR-018 | rows f, g |
 
-Also absorbed from other areas: TC-CHR-020 (charity widget) into TC-CHR-020; TC-CHR-024 into TC-CHR-024; TC-CHR-010 into TC-CHR-010 and TC-CHR-039.
+Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020 (now TC-E2E-011); TC-MONEY-003 into TC-CHR-024; TC-MONEY-004 into TC-CHR-010 and TC-CHR-039; TC-RUL-023 into TC-CHR-030 (row e); TC-DATE-017 and TC-DATE-026 into TC-CHR-015 (rows b, c); TC-APR-020 into TC-CHR-012.
 
 ## Changelog
 

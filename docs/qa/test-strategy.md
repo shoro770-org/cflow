@@ -30,7 +30,7 @@ Rule of thumb (D-090): each case has one level, the cheapest that proves it. Log
 | Rank | Risk | Why it comes first | Where it is tested |
 |---|---|---|---|
 | 1 | Wrong money: totals, refunds, internal transfers, charity base, any rounding (none is allowed), carry-over | The household acts on these numbers; a systematic error repeats every month | TC-DASH-001, 005, 007, 015; TC-CHR-*; TC-MONEY-*; TC-IMP-040; property and oracle tests |
-| 2 | Data loss or silent change: duplicates, dedupe errors, undo, overwritten manual work, altered approved rows, migration duplicates | Irreversible in practice; erodes trust | TC-IMP-007, 016, 021, 030; TC-ID-*; TC-HIST-*; TC-APR-*; TC-RUL-015..017; TC-MIG-* |
+| 2 | Data loss or silent change: duplicates, dedupe errors, undo, overwritten manual work, altered approved rows, migration duplicates | Irreversible in practice; erodes trust | TC-IMP-007, 016, 021, 030; TC-ID-*; TC-HIST-*; TC-APR-*; TC-RUL-015, 033; TC-MIG-* |
 | 3 | Privacy and secrets: uploaded files kept, names in logs, data to third parties/AI, unauthenticated access, credentials | Sensitive by nature; legal and personal impact | TC-IMP-050, 070; TC-HIST-019; TC-SEC-*; TC-PRIV-*; TC-AI-003 |
 | 4 | Wrong classification at scale: rule order, payment-app rule, credits | Silent distortion of categories and the charity base | TC-RUL-*; TC-IMP-021, 025, 040 |
 | 5 | Date handling: original vs effective, boundaries, year turn | Moves money between months and years | TC-DASH-001, 007; TC-DATE-*; TC-CHR-015 |
@@ -122,7 +122,7 @@ Data rules (details in `test-data.md` section 1): synthetic only in the reposito
 
 ## 10 Regression approach
 
-- Tiers: fast regression (all P0/P1 cases, parallel, every merge), nightly full when main changed (D-097), milestone full; the "money core" set (acceptance-plan.md section 4) is never excluded.
+- Tiers: fast regression (all P0/P1 cases, parallel, every merge), nightly full when main changed (D-097), milestone full; the golden set (test-impact-selection.md section 5; it absorbed the former money core, D-091) is never excluded.
 - Oracle and property tests (random rows, random rule edits, random approvals) run with a recorded seed; failures print the seed so the exact scenario can be replayed and then pinned as a normal case.
 - Golden data: the fixed-ID file, the fixtures' expected outcomes and the approved RTL screenshots are frozen; changing one requires a recorded reason (ADR for IDs, QA review for the others).
 - Mutation check once per milestone (acceptance-plan.md section 4).
@@ -148,3 +148,4 @@ Testing with synthetic data cannot prove behavior on the real providers' files u
 - 2026-12-17: Lean testing (D-089 to D-093): one level per case, P0 redefined, end-to-end journeys, engines per run; bloat metrics in `lean-testing-research.md` section 4.5 reported at milestone close.
 - 2026-12-16: No staging copy (D-060, ADR 0014): environments are Local, CI (with the production-like job) and Production.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
+- 2026-12-17: Regression: the golden set replaces the money core (D-091).

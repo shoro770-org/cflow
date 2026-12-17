@@ -49,6 +49,12 @@ Shared rules for every role: [all-roles.md](all-roles.md). The coordinator decid
 - Body: the numbered read list, the "guideline wins" sentence, and `$ARGUMENTS` for the owner's task. If no task is given, the session reports ready and waits.
 - Skills live in the repository on a branch. A session started on a branch or checkout that lacks `.claude/skills/` will not offer the command. This is the first thing to check when `/<role>` is not recognised (open case: the owner reported skills not working in a fresh session; check `ls .claude/skills` and the branch before assuming a harness bug).
 
+## 5b. Procedure skills and agents (not roles)
+
+- A repeatable **procedure** that several roles follow (for example writing and reviewing tests) is a guideline plus a thin skill that any session may load by itself (no `disable-model-invocation`), not a role. Example: [lean-testing.md](lean-testing.md) and `.claude/skills/lean-testing/SKILL.md`.
+- A **check that needs a clean context** (a review of a diff) is a sub agent in `.claude/agents/<name>.md`: frontmatter `name`, `description` (when to use it), `tools` (read-only tools for a reviewer); the body points to the guideline for the rules and says what to report. Example: `.claude/agents/test-case-reviewer.md`.
+- The rules stay in the guideline in both cases; the skill or agent file only says what to read and what to return.
+
 ## 6. Journal and records
 
 - When a new role or a notable working method is introduced, ask the owner whether to record it in the journal ([journal-keeper.md](journal-keeper.md)); the owner starts that entry.
@@ -57,3 +63,4 @@ Shared rules for every role: [all-roles.md](all-roles.md). The coordinator decid
 ## Changelog
 - 2026-12-17: First version (new-role guide: guideline plus skill, steps, checklist, testing in a fresh session).
 - 2026-12-17: Accepted by the owner.
+- 2026-12-17: Section 5b: procedure skills and sub agents for reviews (QA lead).
