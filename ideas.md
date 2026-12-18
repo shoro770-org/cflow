@@ -11,7 +11,6 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 | 3 | HOOKS: on every PR, surface the critical items (security, infrastructure changes, communication with third parties) so the owner knows where to focus. If nothing critical is found and the PR is a small technical change, say so explicitly. | 2026-12-16 |
 | 5 | In the context of agent management: define which test cases get written and run, and when (at which stage/trigger), according to what was discussed in the podcast. | 2026-12-17 |
 | 6 | Go through the podcast and write down all the important points from it. | 2026-12-17 |
-| 16 | Deep research on branch and pull-request management for many parallel agents (merge order, stacked PRs, integration branches, merge queue and the move to a GitHub organization, update-branch and auto-merge, deterministic scripts instead of LLM rebases, conflict hotspots such as indexes, logs and the lockfile). REMINDER: when the branch/PR instruction docs are defined (coordinator.md and builder.md), remind the owner to schedule this research. | 2026-12-18 |
 
 ## Release and documentation
 
