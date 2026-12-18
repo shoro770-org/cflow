@@ -8,6 +8,8 @@ import { registerAuth } from "../auth/index.js";
 import { allowEverything, NotPermittedError, type Policy } from "../command/index.js";
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
+import { registerBackupRoutes } from "../jobs/backup/routes.js";
+import type { ObjectStore } from "../jobs/backup/storage.js";
 import { createLogger, type LogSink } from "../logging/index.js";
 
 declare module "fastify" {
@@ -32,6 +34,8 @@ export interface AppOptions {
   now?: () => Date;
   // The permission seam of the command layer (NFR-EXT-01); V1 allows every household member everything.
   policy?: Policy;
+  // Off-site storage for the backup job; built from the configuration when omitted.
+  backupStore?: ObjectStore;
 }
 
 // Error format (ADR 0006): a stable code, a generic message and a correlation id. Never a stack trace,
@@ -66,6 +70,7 @@ export async function buildApp({
   db,
   now = () => new Date(),
   policy = allowEverything,
+  backupStore,
 }: AppOptions): Promise<FastifyInstance> {
   const logger = createLogger(logSink);
   const inventory: string[] = [];
@@ -78,7 +83,10 @@ export async function buildApp({
   const actionRoutes = new Map<string, ActionName>();
   app.addHook("onRoute", (route) => {
     for (const method of [route.method].flat()) {
-      if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && route.url.startsWith("/api/")) {
+      if (
+        ["POST", "PUT", "PATCH", "DELETE"].includes(method) &&
+        (route.url.startsWith("/api/") || route.url.startsWith("/jobs/"))
+      ) {
         const action: unknown = route.config?.action;
         if (!isActionName(action)) {
           throw new Error(`Mutating route ${method} ${route.url} has no registered action`);
@@ -127,6 +135,10 @@ export async function buildApp({
   }
 
   app.get("/health", async () => ({ status: "ok" }));
+
+  if (db !== undefined) {
+    await registerBackupRoutes(app, { config, sql: db, logger, now, policy, store: backupStore });
+  }
 
   const staticRoot =
     config.WEB_DIST_DIR !== undefined && existsSync(config.WEB_DIST_DIR)

@@ -1,0 +1,64 @@
+import type { Sql } from "../../db/client.js";
+import { encryptBackup } from "./encrypt.js";
+import { exportFullCopy } from "./export.js";
+import type { ObjectStore } from "./storage.js";
+
+export interface BackupDeps {
+  sql: Sql;
+  store: ObjectStore;
+  /** The owner's PUBLIC age key. */
+  publicKey: string;
+  now: () => Date;
+}
+
+/** Key of the off-site object: one per run, named by UTC timestamp only (no data in names). */
+export function objectKey(at: Date): string {
+  return `cflow-${at.toISOString().replaceAll(":", "-").replace(/\..*$/, "")}Z.zip.age`;
+}
+
+/** Builds the full copy, encrypts it, uploads it, and records the run (times, size, result: no data). */
+export async function runBackup(
+  deps: BackupDeps,
+): Promise<{ ok: boolean; sizeBytes: number | null }> {
+  const startedAt = deps.now();
+  const run = await deps.sql<{ id: string }[]>`
+    INSERT INTO backup_run (kind, started_at) VALUES ('scheduled', ${startedAt}) RETURNING id`;
+  const id = run[0]?.id;
+  try {
+    const encrypted = await encryptBackup(
+      await exportFullCopy(deps.sql, startedAt),
+      deps.publicKey,
+    );
+    await deps.store.put(objectKey(startedAt), encrypted);
+    await deps.sql`UPDATE backup_run SET ok = true, finished_at = ${deps.now()}, size_bytes = ${encrypted.length} WHERE id = ${id ?? ""}`;
+    return { ok: true, sizeBytes: encrypted.length };
+  } catch {
+    await deps.sql`UPDATE backup_run SET ok = false, finished_at = ${deps.now()} WHERE id = ${id ?? ""}`;
+    return { ok: false, sizeBytes: null };
+  }
+}
+
+export const BANNER_AFTER_MS = 36 * 60 * 60 * 1000;
+
+export interface BackupStatus {
+  lastBackupAt: string | null;
+  lastDownloadAt: string | null;
+  /** True after 36 hours without a successful backup, or when the latest run failed (ADR 0022). */
+  banner: boolean;
+}
+
+export async function backupStatus(sql: Sql, now: Date): Promise<BackupStatus> {
+  const last = await sql<{ started_at: Date; ok: boolean }[]>`
+    SELECT started_at, ok FROM backup_run WHERE kind = 'scheduled' ORDER BY id DESC LIMIT 1`;
+  const okRun = await sql<{ started_at: Date }[]>`
+    SELECT started_at FROM backup_run WHERE kind = 'scheduled' AND ok ORDER BY id DESC LIMIT 1`;
+  const download = await sql<{ started_at: Date }[]>`
+    SELECT started_at FROM backup_run WHERE kind = 'download' AND ok ORDER BY id DESC LIMIT 1`;
+  const lastOk = okRun[0]?.started_at;
+  const stale = lastOk === undefined || now.getTime() - lastOk.getTime() > BANNER_AFTER_MS;
+  return {
+    lastBackupAt: lastOk?.toISOString() ?? null,
+    lastDownloadAt: download[0]?.started_at.toISOString() ?? null,
+    banner: last[0]?.ok === false || (last[0] !== undefined && stale),
+  };
+}
