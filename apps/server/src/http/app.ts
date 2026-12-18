@@ -76,6 +76,7 @@ export async function buildApp({
   const inventory: string[] = [];
   const app = Fastify({
     logger: false,
+    trustProxy: config.trustProxy,
     genReqId: () => randomUUID(),
   });
 
