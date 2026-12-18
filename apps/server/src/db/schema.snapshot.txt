@@ -1,0 +1,40 @@
+app_user.active boolean not null
+app_user.created_at timestamp with time zone not null
+app_user.display_name text
+app_user.email text not null
+app_user.google_sub text
+app_user.id uuid not null
+app_user.role text not null
+audit_entry.action text not null
+audit_entry.actor_user_id uuid not null
+audit_entry.changes jsonb not null
+audit_entry.details jsonb not null
+audit_entry.entity_id text not null
+audit_entry.entity_type text not null
+audit_entry.id bigint not null
+audit_entry.occurred_at timestamp with time zone not null
+audit_entry.operation_id uuid
+audit_entry.reason text
+auth_session.absolute_expires_at timestamp with time zone not null
+auth_session.created_at timestamp with time zone not null
+auth_session.csrf_token text not null
+auth_session.id uuid not null
+auth_session.last_seen_at timestamp with time zone not null
+auth_session.last_signin_at timestamp with time zone not null
+auth_session.revoked_at timestamp with time zone
+auth_session.token_hash text not null
+auth_session.user_id uuid not null
+schema_migrations.applied_at timestamp with time zone not null
+schema_migrations.id text not null
+index app_user.app_user_email_key
+index app_user.app_user_google_sub_key
+index app_user.app_user_pkey
+index audit_entry.audit_entry_entity_idx
+index audit_entry.audit_entry_operation_idx
+index audit_entry.audit_entry_pkey
+index auth_session.auth_session_pkey
+index auth_session.auth_session_token_hash_key
+index auth_session.auth_session_user_idx
+index schema_migrations.schema_migrations_pkey
+trigger audit_entry.audit_entry_no_change DELETE
+trigger audit_entry.audit_entry_no_change UPDATE

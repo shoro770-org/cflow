@@ -33,6 +33,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `ux/style-direction-review.md` | Visual-direction choice: component set, four directions compared, owner questions (mockups in `ux/style-directions/`) | draft | 2026-12-17 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability (Hebrew test strings allowed in test cases and fixtures, D-103) | draft | 2026-12-17 |
 | `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, builder, QA, UX, owner-communication, lean-testing drafts) | accepted | 2026-12-17 |
+| `operations/runbook.md` | Deploy, rollback, Google sign-in set-up and the gate record (owner inputs) | draft | 2026-12-17 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`), index with dependency order in `milestones/README.md` | draft | 2026-12-17 |
 | `coordination/status.md` | Coordinator's live task/session status (edited only by the coordinator), for resuming in new sessions | accepted | 2026-12-17 |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |

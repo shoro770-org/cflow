@@ -16,6 +16,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  production-like:
+    name: Production-like
+    if: github.event.action == 'ready_for_review' || github.event.label.name == 'ready-for-owner'
+    uses: ./.github/workflows/production-like.yml
+
   full:
     name: FULL
     if: github.event.action == 'ready_for_review' || github.event.label.name == 'ready-for-owner'
