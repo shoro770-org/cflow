@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { createI18n, directionOf, isLanguage, type Language } from "./i18n/index.js";
+import { useSession } from "./session/index.js";
 import { LoginScreen } from "./shell/LoginScreen.js";
 import { Shell } from "./shell/Shell.js";
 
@@ -16,7 +17,12 @@ function initialLanguage(): Language {
   return isLanguage(fromUrl) ? fromUrl : "he";
 }
 
-export function App({ signedIn = false }: { signedIn?: boolean }) {
+// `signedIn` is a fixed answer for tests that render a screen directly; without it the app asks the server.
+export function App({ signedIn }: { signedIn?: boolean }) {
+  const { state, signOut } = useSession(signedIn === undefined);
+  const isSignedIn = signedIn ?? state.status === "signedIn";
+  const loading = signedIn === undefined && state.status === "loading";
+  const displayName = state.status === "signedIn" ? state.user.displayName : null;
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [i18n] = useState(() => createI18n(language));
   const direction = directionOf(language);
@@ -33,12 +39,25 @@ export function App({ signedIn = false }: { signedIn?: boolean }) {
         <MantineProvider defaultColorScheme="light" theme={THEME}>
           <BrowserRouter>
             <Routes>
-              <Route path="/login" element={<LoginScreen onSwitchLanguage={setLanguage} />} />
+              <Route
+                path="/login"
+                element={
+                  isSignedIn ? (
+                    <Navigate to="/" replace />
+                  ) : (
+                    <LoginScreen onSwitchLanguage={setLanguage} />
+                  )
+                }
+              />
               <Route
                 path="/"
                 element={
-                  signedIn ? (
-                    <Shell onSwitchLanguage={setLanguage} />
+                  loading ? null : isSignedIn ? (
+                    <Shell
+                      onSwitchLanguage={setLanguage}
+                      onSignOut={signedIn === undefined ? signOut : undefined}
+                      displayName={displayName}
+                    />
                   ) : (
                     <Navigate to="/login" replace />
                   )

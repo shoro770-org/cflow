@@ -23,7 +23,7 @@ export interface MockOidc {
   close(): Promise<void>;
 }
 
-export async function startMockOidc(clientId = "mock-client"): Promise<MockOidc> {
+export async function startMockOidc(clientId = "mock-client", port = 0): Promise<MockOidc> {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk = { ...(await exportJWK(publicKey)), kid: "mock-key", alg: "RS256", use: "sig" };
   let identity: MockIdentity = { sub: "unset", email: "unset@example.test" };
@@ -51,6 +51,15 @@ export async function startMockOidc(clientId = "mock-client"): Promise<MockOidc>
           token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post"],
           code_challenge_methods_supported: ["S256"],
         });
+      }
+      // Test control: choose the identity of the next sign-in (used by the end-to-end journey).
+      if (url.pathname === "/__identity") {
+        identity = {
+          sub: url.searchParams.get("sub") ?? "unset",
+          email: url.searchParams.get("email") ?? "unset@example.test",
+          ...(url.searchParams.has("name") ? { name: url.searchParams.get("name") ?? "" } : {}),
+        };
+        return json(200, { ok: true });
       }
       if (url.pathname === "/jwks") return json(200, { keys: [jwk] });
       if (url.pathname === "/authorize") {
@@ -104,7 +113,7 @@ export async function startMockOidc(clientId = "mock-client"): Promise<MockOidc>
       return json(404, { error: "not_found" });
     })();
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
   issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return {
     issuer,

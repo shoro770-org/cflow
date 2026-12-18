@@ -64,7 +64,7 @@ describe("release", () => {
     let backups = 0;
     const result = await releaseStep(prod.sql, { backup: async () => void (backups += 1) });
     expect(backups).toBe(1);
-    expect(result.applied).toEqual(["0002_audit"]);
+    expect(result.applied).toEqual(["0002_audit", "0003_backup_gates"]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);
     expect((await controlTotals(prod.sql)).counts["app_user"]).toBe(2);
@@ -75,8 +75,8 @@ describe("release", () => {
     const target = await freshDb(false);
     await releaseStep(target.sql, { backup: async () => undefined, dir: previous });
     await target.sql`INSERT INTO app_user (email) VALUES ('owner@example.test'), ('spouse@example.test')`;
-    const failing = previousRelease(2, {
-      "0003_broken.sql": "CREATE TABLE half_done (id int); SELECT 1 / 0;",
+    const failing = previousRelease(3, {
+      "0004_broken.sql": "CREATE TABLE half_done (id int); SELECT 1 / 0;",
     });
     const snapshotBefore = await schemaSnapshot(target.sql);
     const totalsBefore = await controlTotals(target.sql);
@@ -95,7 +95,7 @@ describe("release", () => {
         backup: async () => {
           throw new Error("backup failed");
         },
-        dir: previousRelease(2),
+        dir: previousRelease(3),
       }),
     ).rejects.toThrow("backup failed");
     expect(await schemaSnapshot(target.sql)).toEqual(snapshotBefore);

@@ -44,6 +44,11 @@ export const ACTIONS = {
   },
   "account.set_opening_balance": { audit: "one entry: previous and new opening balance" },
   "account.rename": { audit: "one entry: previous and new nickname" },
+  "backup.download": { audit: "one entry: actor and time of the full-copy download; no data" },
+  "backup.run": {
+    audit:
+      "no audit entry (system action without an actor): the result is recorded in backup_run with times and size only",
+  },
   "bulk.operation": {
     audit: "one entry per affected row plus one summary entry with an operation id",
   },

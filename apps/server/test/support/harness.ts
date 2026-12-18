@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { loadConfig, type Config } from "../../src/config/index.js";
-import { buildApp } from "../../src/http/app.js";
+import { buildApp, type AppOptions } from "../../src/http/app.js";
 import type { Sql } from "../../src/db/client.js";
 import type { MockIdentity, MockOidc } from "./mock-oidc.js";
 
@@ -33,6 +33,7 @@ export async function makeApp(
   mock: MockOidc,
   overrides: Record<string, string> = {},
   setup?: (app: FastifyInstance) => void,
+  extra: Partial<AppOptions> = {},
 ): Promise<TestApp> {
   const logs: string[] = [];
   const clock = { now: new Date("2026-03-01T08:00:00Z") };
@@ -42,6 +43,7 @@ export async function makeApp(
     logSink: { write: (line) => logs.push(line) },
     db: sql,
     now: () => clock.now,
+    ...extra,
   });
   setup?.(app);
   return { app, logs, clock, config };
