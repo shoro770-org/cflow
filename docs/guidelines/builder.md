@@ -102,8 +102,9 @@ How to ask: first check [../decisions/log.md](../decisions/log.md) and the four 
 
 ## 9. Final report
 
-**5 lines maximum, plus a file path.** The lines: what was built (task and case IDs), what is open or blocking (questions by ID, proposed cases, deviations), the branch and the PR link if one was opened, the CI state, and the link to the file that holds the details (the PR description or the slice file's outcome notes, `https://github.com/shoro770/cflow/blob/<branch>/<path>`). Details, warnings and notes go in the file or the PR, never in the report. No progress messages while working ([all-roles.md](all-roles.md) section 4). In chat with the owner, the owner brief of the PR is repeated in the owner's language ([pr-owner-brief.md](pr-owner-brief.md) section 1).
+**5 lines maximum, plus a file path.** The lines: what was built (task and case IDs), what is open or blocking (questions by ID, proposed cases, deviations), the branch and the PR link if one was opened, the CI state, and the link to the file that holds the details (the PR description or the slice file's outcome notes, `https://github.com/<owner>/cflow/blob/<branch>/<path>`). Details, warnings and notes go in the file or the PR, never in the report. No progress messages while working ([all-roles.md](all-roles.md) section 4). In chat with the owner, the owner brief of the PR is repeated in the owner's language ([pr-owner-brief.md](pr-owner-brief.md) section 1).
 
 ## Changelog
 - 2026-12-17: First draft (builder role: reading order, lean-testing builder rules, branch and PR rules, critical topics, when to stop, final report).
 - 2026-12-17: Section 7: stop-and-ask points to the BLOCKED message (D-113).
+- 2026-12-18: Hardcoded repository owner replaced by `<owner>` (read it with `git remote get-url origin`).
