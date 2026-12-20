@@ -16,6 +16,7 @@ import { registerImportRoutes, StagingStore } from "../import/index.js";
 import { registerTemplateRoutes } from "../import/template-routes.js";
 import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
+import { registerTransactionRoutes } from "../transactions/routes.js";
 import { registerSettingsRoutes } from "../settings/routes.js";
 import { registerCharitySettingsRoutes } from "../settings/charity-routes.js";
 import { registerCharityRoutes, registerQueryRoutes } from "../query/index.js";
@@ -167,6 +168,7 @@ export async function buildApp({
     registerQueryRoutes(app, { sql: db });
     registerCharityRoutes(app, { sql: db });
     registerCategoryRoutes(app, { sql: db, policy, now });
+    registerTransactionRoutes(app, { sql: db, policy, now });
     // The templates editor (M6-02) works in memory over the stored templates; Max is the first one (M2-03).
     const stored = (provider: string): unknown =>
       importTemplates === undefined

@@ -1,0 +1,210 @@
+import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
+import type { ActionName } from "@cflow/contracts";
+import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
+import type { Sql } from "../db/client.js";
+
+// Transaction edit (M3-04): category, ma'aser flag and notes of one row, always through the command layer
+// (authorize, change and audit in one database transaction). A change of category or flag stores the row as
+// manual (FR-RUL-11, D-074); a note never does. Nothing that does not change is written or audited.
+
+export type TransactionErrorCode =
+  | "not_found"
+  | "category_not_found"
+  | "category_cancelled"
+  | "unclassify_approved"
+  | "kind_mismatch"
+  | "empty_edit"
+  | "notes_too_long";
+
+export class TransactionError extends Error {
+  constructor(
+    readonly code: TransactionErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export const NOTES_MAX = 10_000;
+
+export interface ClassifyInput {
+  transactionId: string;
+  categoryId?: string;
+  maaserFlag?: boolean;
+  reason?: string;
+}
+
+interface Row {
+  id: string;
+  direction: string;
+  category_id: string;
+  category_kind: string;
+  maaser_flag: boolean;
+  notes: string | null;
+  classification_source: string;
+  approval_state: string;
+  provider_kind: string;
+  description: string;
+}
+
+async function lockRow(tx: Parameters<Parameters<Sql["begin"]>[1]>[0], id: string): Promise<Row> {
+  const [row] = await tx<Row[]>`
+    SELECT t.id, t.direction, t.category_id, c.kind AS category_kind, t.maaser_flag, t.notes,
+           t.classification_source, t.approval_state, p.kind AS provider_kind, t.description
+    FROM transaction t
+    JOIN category c ON c.id = t.category_id
+    JOIN account a ON a.id = t.account_id
+    JOIN provider p ON p.code = a.provider_code
+    WHERE t.id = ${id} FOR UPDATE OF t`;
+  if (row === undefined) throw new TransactionError("not_found", "Transaction not found");
+  return row;
+}
+
+/** Category and/or flag: the row becomes manual; the reason is kept only when the old category was automatic. */
+export async function classify(
+  deps: CommandDeps,
+  actor: Actor,
+  input: ClassifyInput,
+): Promise<{ changed: boolean }> {
+  if (input.categoryId === undefined && input.maaserFlag === undefined)
+    throw new TransactionError("empty_edit", "Nothing to change");
+  // A flag-only edit is the flag action; anything with a category is the classify action.
+  const action: ActionName =
+    input.categoryId === undefined ? "transaction.flag" : "transaction.classify";
+  return run<{ changed: boolean }>(deps, actor, action, async (tx) => {
+    const row = await lockRow(tx, input.transactionId);
+    const changes: { field: string; old: unknown; new: unknown }[] = [];
+    const set: { category_id?: string; type?: string; is_refund?: boolean; maaser_flag?: boolean } =
+      {};
+    let categoryChanged = false;
+
+    if (input.categoryId !== undefined && input.categoryId !== row.category_id) {
+      const [cat] = await tx<{ id: string; kind: string; status: string }[]>`
+        SELECT id, kind, status FROM category WHERE id = ${input.categoryId}`;
+      if (cat === undefined) throw new TransactionError("category_not_found", "Category not found");
+      if (cat.status !== "active")
+        throw new TransactionError("category_cancelled", "The category is cancelled");
+      // FR-APR-06, D-074: an approved row is never edited into "unclassified".
+      if (cat.kind === "unclassified" && row.approval_state === "approved")
+        throw new TransactionError("unclassify_approved", "Unapprove the transaction first");
+      if (cat.kind === "income" && row.direction !== "credit")
+        throw new TransactionError("kind_mismatch", "An income category takes credits only");
+      const derived = deriveTypeAndRefund({
+        direction: row.direction as "debit" | "credit",
+        providerKind: row.provider_kind as ProviderKind,
+        categoryKind: cat.kind as CategoryKind,
+        description: row.description,
+      });
+      set.category_id = cat.id;
+      set.type = derived.type;
+      set.is_refund = derived.isRefund;
+      changes.push({ field: "category", old: row.category_id, new: cat.id });
+      categoryChanged = true;
+    }
+    if (input.maaserFlag !== undefined && input.maaserFlag !== row.maaser_flag) {
+      set.maaser_flag = input.maaserFlag;
+      changes.push({ field: "maaser_flag", old: row.maaser_flag, new: input.maaserFlag });
+    }
+    if (changes.length === 0) return { result: { changed: false }, audit: [] };
+
+    if (row.classification_source !== "manual")
+      changes.push({
+        field: "classification_source",
+        old: row.classification_source,
+        new: "manual",
+      });
+    await tx`UPDATE transaction SET ${tx(set)}, classification_source = 'manual',
+             classified_rule_id = NULL, updated_at = ${deps.now()} WHERE id = ${row.id}`;
+    // D-039: no reason is asked when the old category was "unclassified".
+    const reason =
+      categoryChanged && row.category_kind !== "unclassified" ? input.reason?.trim() || null : null;
+    const entry: AuditDraft = { entityType: "transaction", entityId: row.id, changes, reason };
+    return { result: { changed: true }, audit: [entry] };
+  });
+}
+
+export async function setNotes(
+  deps: CommandDeps,
+  actor: Actor,
+  input: { transactionId: string; notes: string },
+): Promise<{ changed: boolean }> {
+  if (input.notes.length > NOTES_MAX)
+    throw new TransactionError("notes_too_long", "The note is too long");
+  const next = input.notes.trim() === "" ? null : input.notes;
+  return run<{ changed: boolean }>(deps, actor, "transaction.note", async (tx) => {
+    const row = await lockRow(tx, input.transactionId);
+    if (next === row.notes) return { result: { changed: false }, audit: [] };
+    await tx`UPDATE transaction SET notes = ${next}, updated_at = ${deps.now()} WHERE id = ${row.id}`;
+    return {
+      result: { changed: true },
+      audit: [
+        {
+          entityType: "transaction",
+          entityId: row.id,
+          changes: [{ field: "notes", old: row.notes, new: next }],
+        },
+      ],
+    };
+  });
+}
+
+export interface HistoryEntry {
+  id: string;
+  occurredAt: string;
+  actorId: string;
+  actorName: string;
+  action: string;
+  reason: string | null;
+  changes: { field: string; old: unknown; new: unknown; oldLabel?: string; newLabel?: string }[];
+}
+
+/** The audited changes of one row in time order (FR-HIS-01); category ids are shown by their current names. */
+export async function history(sql: Sql, transactionId: string): Promise<HistoryEntry[]> {
+  const rows = await sql<
+    {
+      id: string;
+      occurred_at: Date;
+      actor_user_id: string;
+      actor_name: string | null;
+      action: string;
+      reason: string | null;
+      changes: { field: string; old: unknown; new: unknown }[];
+    }[]
+  >`
+    SELECT e.id::text, e.occurred_at, e.actor_user_id, coalesce(u.display_name, u.email) AS actor_name,
+           e.action, e.reason, e.changes
+    FROM audit_entry e LEFT JOIN app_user u ON u.id = e.actor_user_id
+    WHERE e.entity_type = 'transaction' AND e.entity_id = ${transactionId}
+    ORDER BY e.occurred_at, e.id`;
+  const ids = new Set<string>();
+  for (const r of rows)
+    for (const c of r.changes)
+      if (c.field === "category")
+        for (const v of [c.old, c.new]) if (typeof v === "string") ids.add(v);
+  const names = new Map<string, string>();
+  if (ids.size > 0) {
+    const cats = await sql<{ id: string; label: string }[]>`
+      SELECT c.id, CASE WHEN p.name IS NULL THEN c.name ELSE p.name || ' > ' || c.name END AS label
+      FROM category c LEFT JOIN category p ON p.id = c.parent_id WHERE c.id IN ${sql([...ids])}`;
+    for (const c of cats) names.set(c.id, c.label);
+  }
+  const label = (v: unknown): string | undefined =>
+    typeof v === "string" ? names.get(v) : undefined;
+  return rows.map((r) => ({
+    id: r.id,
+    occurredAt: r.occurred_at.toISOString(),
+    actorId: r.actor_user_id,
+    actorName: r.actor_name ?? "",
+    action: r.action,
+    reason: r.reason,
+    changes: r.changes.map((c) =>
+      c.field === "category"
+        ? {
+            ...c,
+            ...(label(c.old) === undefined ? {} : { oldLabel: label(c.old) as string }),
+            ...(label(c.new) === undefined ? {} : { newLabel: label(c.new) as string }),
+          }
+        : c,
+    ),
+  }));
+}
