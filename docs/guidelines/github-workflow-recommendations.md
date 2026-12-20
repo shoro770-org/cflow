@@ -63,6 +63,8 @@ Rule of thumb: if the correct action can be written as a fixed rule and checked 
 | Stale branch and merged-PR cleanup | `gh` loop, or the delete-head-branch setting | Never |
 | Docs checks (English only, sensitive data, index current) | Existing check scripts in CI | Never |
 
+Implemented so far: `pnpm pr-status` (`scripts/pr-status/`) covers the rows "Which PRs are behind or dirty" and "Suggested merge order". It is read-only: it prints one table (merge order, state, commits behind, size, dependencies from a stacked base branch or a "Depends on #N" line in the description) and exits 0, 1 (a cycle or a conflicting PR needs a decision) or 2 (error). The other rows are still open.
+
 Design rules for such scripts:
 - Dry run by default, `--apply` to act; print one short table, not logs.
 - Never force-push without `--force-with-lease`, never touch another author's branch or `main`.
@@ -96,3 +98,4 @@ Design rules for such scripts:
 
 ## Changelog
 - 2026-12-18: First draft (settings, conflict hotspots, deterministic script candidates, new-project checklist, cflow lessons).
+- 2026-12-20: Added `pnpm pr-status` (read-only table and merge order); other section 5 rows remain open.
