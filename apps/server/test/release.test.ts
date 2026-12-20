@@ -64,7 +64,7 @@ describe("release", () => {
     let backups = 0;
     const result = await releaseStep(prod.sql, { backup: async () => void (backups += 1) });
     expect(backups).toBe(1);
-    expect(result.applied).toEqual(["0002_audit", "0003_backup_gates"]);
+    expect(result.applied).toEqual(["0002_audit", "0003_backup_gates", "0004_ledger_core"]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);
     expect((await controlTotals(prod.sql)).counts["app_user"]).toBe(2);
