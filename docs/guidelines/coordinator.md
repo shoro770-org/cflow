@@ -176,7 +176,7 @@ No progress updates. BLOCKED rule as in section 6. Final report: 5 lines maximum
 ```
 
 ### 8.3 Who merges and when
-The coordinator merges (squash) a PR without waiting for the owner when ALL hold: it touches none of AUTH, RULES, HARNESS; the brief level is `No need to look`; the required checks and FULL are green; the `impact` comment shows no mismatch; the branch is up to date with `main`; the review agent (when tests changed) reported nothing open. In every other case the PR waits for the owner: the coordinator collects the waiting PRs and gives the owner one list with a one-line reason each, not one message per PR. The coordinator never merges a PR it wrote itself, and never changes required checks, rulesets or the path list to unblock a merge. Merging deploys nothing; the owner still presses the production deploy button (ADR 0014).
+The coordinator merges (squash) a PR without waiting for the owner when ALL hold: it touches none of AUTH, RULES, HARNESS; the brief level is `No need to look`; the required checks and FULL are green; the `impact` comment shows no mismatch; the branch is up to date with `main`; the review agent (when tests changed) reported nothing open. In every other case the PR waits for the owner: the coordinator collects the waiting PRs and gives the owner one list with a one-line reason each, not one message per PR. The owner's short reply in the thread that asked for the merge is the approval ([human-checkpoints.md](human-checkpoints.md) section 5). The coordinator never merges a PR it wrote itself without that approval, and never changes required checks, rulesets or the path list to unblock a merge. Merging deploys nothing; the owner still presses the production deploy button (ADR 0014).
 
 ### 8.4 Order and concurrency
 - Before starting, write in `status.md` the task list in dependency order and the merge order (section 4.7).
@@ -216,3 +216,4 @@ The coordinator's context is reloaded on every turn (section 2), so retries are 
 - 2026-12-18: Hardcoded repository owner replaced by `<owner>` (repository moves to an organization); see github-workflow-recommendations.md.
 - 2026-12-20: Section 8, run-to-completion mode: definition of done, builder prompt for code, merge rule, order and concurrency, stop thresholds and token budget, real-data rule, close-out (D-115, D-116).
 - 2026-12-20: Section 8.7: close-out records token use per task in the usage ledger (idea 15).
+- 2026-12-20: Section 8.3: owner's short reply approves a merge; stop/no-stop line in human-checkpoints.md (D-117).
