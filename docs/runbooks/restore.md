@@ -3,7 +3,7 @@ Status: draft
 Date: 2026-12-17
 Owner: builder
 
-How to restore cflow from an off-site backup into a new, empty database. The same code (`restoreFullCopy`) runs the restore drill gate (D-050, [ADR 0008](../architecture/adr/0008-backups-and-recovery.md)). No private key, secret or real data appears here.
+How to restore cflow from an off-site backup (the off-site backup is deferred, D-114; until it exists, restore from an in-app full copy or Neon instant restore) into a new, empty database. The same code (`restoreFullCopy`) runs the restore drill gate (D-050, [ADR 0008](../architecture/adr/0008-backups-and-recovery.md)). No private key, secret or real data appears here.
 
 ## What you need
 - The encrypted backup object `cflow-<UTC timestamp>Z.zip.age` from the bucket (or a full-copy ZIP downloaded in the app).
@@ -23,4 +23,5 @@ Run the steps above into a throwaway database, time them, record the result and 
 At milestone F0 the copy holds users and the audit trail. Ledger, rules, categories, settings and import history join the export registry (`apps/server/src/jobs/backup/export.ts`) with the milestone that creates them; adding a table without adding it to the registry is a defect the restore case TC-BAK-002 is extended to catch.
 
 ## Changelog
+- 2026-12-20: Off-site backup deferred (D-114); this runbook becomes usable for off-site copies when layer 2 exists, which is required before the first real file.
 - 2026-12-17: First draft (builder, F-08).
