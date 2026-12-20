@@ -6,7 +6,7 @@ import { loadConfig } from "../src/config/index.js";
 import { MIGRATIONS_DIR } from "../src/db/migrate.js";
 import { schemaSnapshot } from "../src/db/schema-snapshot.js";
 import { buildApp } from "../src/http/app.js";
-import { controlTotals, releaseStep } from "../src/release/index.js";
+import { backupPolicy, controlTotals, releaseStep } from "../src/release/index.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
 
 const SNAPSHOT = join(MIGRATIONS_DIR, "..", "schema.snapshot.txt");
@@ -99,6 +99,23 @@ describe("release", () => {
       }),
     ).rejects.toThrow("backup failed");
     expect(await schemaSnapshot(target.sql)).toEqual(snapshotBefore);
+
+    // (3c) the backup policy: a production release without an off-site backup is refused unless the owner allowed it.
+    const none = (env: Record<string, string>) =>
+      backupPolicy(loadConfig({ NODE_ENV: "production", ...env }));
+    expect(none({})).toBe("refuse");
+    expect(none({ ALLOW_RELEASE_WITHOUT_BACKUP: "false" })).toBe("refuse");
+    expect(none({ ALLOW_RELEASE_WITHOUT_BACKUP: "true" })).toBe("skip");
+    expect(backupPolicy(loadConfig({ NODE_ENV: "test" }))).toBe("skip");
+    expect(
+      none({
+        BACKUP_S3_ENDPOINT: "https://storage.example.test",
+        BACKUP_S3_BUCKET: "bucket",
+        BACKUP_S3_ACCESS_KEY_ID: "key",
+        BACKUP_S3_SECRET_ACCESS_KEY: "secret",
+        BACKUP_AGE_PUBLIC_KEY: "age1examplepublickeyexamplepublickeyexamplepublickeyexamplepub",
+      }),
+    ).toBe("configured");
 
     // (4) no log line of the run contains seed data.
     const logs = (await health(prod)).logs.join("\n");

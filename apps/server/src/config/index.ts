@@ -25,11 +25,17 @@ const ConfigSchema = z.object({
   BACKUP_S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   // Trust X-Forwarded-For (behind the host's proxy) so throttling sees the real client address. Defaults to on in production.
   TRUST_PROXY: z.enum(["true", "false"]).optional(),
+  // Owner decision (first production deploys): a release may run without the off-site backup. Off by default.
+  ALLOW_RELEASE_WITHOUT_BACKUP: z.enum(["true", "false"]).optional(),
   // Secure cookies, HSTS and the HTTP-to-HTTPS redirect. Defaults to on in production.
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
 });
 
-export type Config = z.infer<typeof ConfigSchema> & { secure: boolean; trustProxy: boolean };
+export type Config = z.infer<typeof ConfigSchema> & {
+  secure: boolean;
+  trustProxy: boolean;
+  allowReleaseWithoutBackup: boolean;
+};
 
 export class ConfigError extends Error {}
 
@@ -42,6 +48,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   }
   return {
     ...parsed.data,
+    allowReleaseWithoutBackup: parsed.data.ALLOW_RELEASE_WITHOUT_BACKUP === "true",
     trustProxy:
       (parsed.data.TRUST_PROXY ?? String(parsed.data.NODE_ENV === "production")) === "true",
     secure: (parsed.data.COOKIE_SECURE ?? String(parsed.data.NODE_ENV === "production")) === "true",
