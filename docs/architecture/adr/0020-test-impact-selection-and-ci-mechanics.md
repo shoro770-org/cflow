@@ -7,7 +7,7 @@ Amended by: D-097 (nightly only when main changed; non-functional weekly)
 Amended by: 2026-12-18 correction (the repository is public: required checks can be enforced; merge queue needs an organization)
 Amended by: D-094 (section 4: every run, FULL included, uses Chrome only at a desktop and a mobile viewport; no three-engine runs)
 
-Implements the owner's wish: for any change (code, component, business behavior) know which areas are affected and which tests to run, without running everything on every change, while a full run still protects `main` and releases. Division of labor: QA owns the tag scheme, the smoke and golden sets and the PR checklist (`docs/qa/test-impact-selection.md`); the architect owns the code-area map (`docs/architecture/code-area-map.md`) and the CI mechanics (this ADR). Workflow rule: every change is a branch and a pull request; nothing merges without the owner's approval.
+Implements the owner's wish: for any change (code, component, business behavior) know which areas are affected and which tests to run, without running everything on every change, while a full run still protects `main` and releases. Division of labor: QA owns the tag scheme, the smoke and golden sets and the PR checklist (`docs/qa/test-impact-selection.md`); the architect owns the code-area map (`docs/architecture/code-area-map.md`) and the CI mechanics (this ADR). Workflow rule: every change is a branch and a pull request; nothing merges without the owner's approval, except that the coordinator may merge a PR that touches none of AUTH, RULES, HARNESS, with brief level `No need to look` and green required checks and FULL (D-115, 2026-12-20).
 
 ## Context
 The suite will grow to hundreds of unit, integration and end-to-end tests (Chrome only, D-094). Running everything on every push is slow; running too little on a money-affecting change is dangerous. The selection must be mechanical so the PR author and CI compute the same list.
@@ -55,3 +55,4 @@ Builders must put case ids in test names and keep the map current (a CI check li
 ## History
 - 2026-12-18: Section 4 corrected: the repository is public, so branch protection and required checks are available on GitHub Free; the compute allowance applies only to private repositories.
 - 2026-12-17: Section 4 body aligned with D-094 and D-097.
+- 2026-12-20: Workflow line: the coordinator may merge a non-critical PR with green checks (D-115).

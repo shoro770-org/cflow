@@ -239,8 +239,8 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 ## R-029
 - Risk: Until the off-site backup exists (D-114), a loss of the production database is recoverable only through the Neon 6-hour window or a manual full-copy download; the first real data could be entered before that is fixed.
 - Status: open
-- Mitigation: The first real import is the hard exit trigger (D-114): off-site backup and a passed restore from it first; the restore-drill gate (D-050) stays; `ALLOW_RELEASE_WITHOUT_BACKUP` is off by default and removed at the exit.
-- Next action: Builder implements the flag (off by default); architect and coordinator check the exit condition before the first real file.
+- Mitigation: D-116 relaxes the D-114 trigger: the first load (owner's 2026 data, re-creatable from the owner's source files) may happen without the off-site backup; off-site backup and a passed restore drill (D-050) become required before data that exists nowhere else is added; `ALLOW_RELEASE_WITHOUT_BACKUP` is off by default and removed then.
+- Next action: Builder implements the flag (off by default); architect aligns D-114, D-050, ADR 0008 and the F-08 gate wording with D-116; coordinator checks the exit condition before data that cannot be re-created is added.
 - Depends on question: -
 - Owner role: architect
 
@@ -250,3 +250,4 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - 2026-12-17: Architect phase closure: R-004 next action updated after D-084 (no open question); R-025 next action updated after ADR 0021 (depends on Q-076).
 - 2026-12-17: R-025 no longer depends on Q-076 (answered, D-100).
 - 2026-12-20: R-029 added; R-018 applies once off-site copies exist (D-114).
+- 2026-12-20: R-029 mitigation and next action follow D-116 (first load before the off-site backup).

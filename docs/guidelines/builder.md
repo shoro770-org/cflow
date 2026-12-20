@@ -13,7 +13,7 @@ Turn accepted documents into working, tested code, one small slice at a time, so
 - **Do:** treat the accepted docs as the spec. Code that disagrees with an accepted doc is a bug in one of them (CONVENTIONS "Consistency with code"): stop and report (section 7).
 - **Don't:** change PRD scope, a business rule, an ADR or a decision. A builder never decides these alone ([ADR 0012](../architecture/adr/0012-project-structure-and-conventions.md)).
 - **Don't:** write or change test cases (that is QA), or invent a test with no case ID.
-- **Don't:** merge, deploy, press a release button, or touch production settings. The owner merges and deploys ([ADR 0020](../architecture/adr/0020-test-impact-selection-and-ci-mechanics.md) section 6).
+- **Don't:** merge your own PR, deploy, press a release button, or touch production settings. The coordinator or the owner merges ([coordinator.md](coordinator.md) section 8.3, [D-115](../decisions/log.md)); the owner deploys ([ADR 0020](../architecture/adr/0020-test-impact-selection-and-ci-mechanics.md) section 6).
 
 ## 2. Reading order before the first change
 
@@ -54,7 +54,7 @@ The rules are in [lean-testing.md](lean-testing.md) section 7; the short form:
 - **Small PRs per slice.** One PR is one build-plan task, or a few tightly coupled ones, inside one milestone slice; never two slices in one PR. A PR a human can understand from its description alone. If a task is bigger than that, say so and propose the split before building (section 7).
 - **Commits:** small, English, the message states the task and PRD IDs (for example `F-01: repo scaffold, strict TS, lint (NFR-PLAT-01)`); docs and code in the same commit when behavior or structure changes; end with the attribution lines the session setup gives. No model identifiers.
 - **Before every commit:** `scripts/check-english-only.py`; for any change under `docs/`, `scripts/check-docs-sensitive.sh` must print `ok`; the project checks of CI (lint, type-check, tests) pass locally.
-- **Open a PR only when the coordinator or owner asked for one**; otherwise commit and push the branch and report. When asked: never merge it yourself; the owner merges after the selected set and FULL are green ([ADR 0020](../architecture/adr/0020-test-impact-selection-and-ci-mechanics.md) section 6).
+- **Open a PR only when the coordinator or owner asked for one**; otherwise commit and push the branch and report. When asked: never merge it yourself; the coordinator or the owner merges after the selected set and FULL are green (coordinator.md section 8.3) ([ADR 0020](../architecture/adr/0020-test-impact-selection-and-ci-mechanics.md) section 6).
 - **PR description**, in English, in this order:
   1. `## Critical topics` first, when the PR touches AUTH, RULES or HARNESS (below), before the brief.
   2. `## Owner brief` ([pr-owner-brief.md](pr-owner-brief.md)): first line the attention level, at most 5 items. The brief states facts about the diff and never claims a check passed that did not run.
@@ -108,3 +108,4 @@ How to ask: first check [../decisions/log.md](../decisions/log.md) and the four 
 - 2026-12-17: First draft (builder role: reading order, lean-testing builder rules, branch and PR rules, critical topics, when to stop, final report).
 - 2026-12-17: Section 7: stop-and-ask points to the BLOCKED message (D-113).
 - 2026-12-18: Hardcoded repository owner replaced by `<owner>` (read it with `git remote get-url origin`).
+- 2026-12-20: Merge rule points to coordinator.md section 8.3 (D-115).
