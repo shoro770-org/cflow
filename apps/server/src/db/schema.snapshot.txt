@@ -1,3 +1,10 @@
+account.active boolean not null
+account.display_name text not null
+account.id uuid not null
+account.key text not null
+account.opening_balance_minor bigint not null
+account.provider_code text not null
+account.source_identifiers ARRAY not null
 app_user.active boolean not null
 app_user.created_at timestamp with time zone not null
 app_user.display_name text
@@ -30,12 +37,86 @@ backup_run.kind text not null
 backup_run.ok boolean not null
 backup_run.size_bytes bigint
 backup_run.started_at timestamp with time zone not null
+category.cancel_reason text
+category.cancelled_at timestamp with time zone
+category.cancelled_by uuid
+category.id uuid not null
+category.kind text not null
+category.name text not null
+category.parent_id uuid
+category.replacement_id uuid
+category.reserved_key text
+category.sort_order integer not null
+category.status text not null
+category_resolved.active_category_id uuid
+category_resolved.category_id uuid
 gate_record.detail jsonb not null
 gate_record.name text not null
 gate_record.passed boolean not null
 gate_record.recorded_at timestamp with time zone not null
+import_batch.committed_at timestamp with time zone not null
+import_batch.committed_by uuid
+import_batch.export_local_at timestamp without time zone
+import_batch.file_date_max date
+import_batch.file_date_min date
+import_batch.file_name text
+import_batch.first_row jsonb
+import_batch.id uuid not null
+import_batch.kind text not null
+import_batch.last_row jsonb
+import_batch.provider_code text
+import_batch.report jsonb not null
+import_batch.rows_added integer not null
+import_batch.rows_duplicate integer not null
+import_batch.rows_unparseable integer not null
+import_batch.status text not null
+import_batch.template_snapshot jsonb
+import_batch.undo_reason text
+import_batch.undone_at timestamp with time zone
+import_batch.undone_by uuid
+provider.code text not null
+provider.history_only boolean not null
+provider.kind text not null
+provider.name_he text not null
 schema_migrations.applied_at timestamp with time zone not null
 schema_migrations.id text not null
+setting.key text not null
+setting.value jsonb not null
+transaction.account_id uuid not null
+transaction.amount_minor bigint not null
+transaction.approval_state text not null
+transaction.approved_at timestamp with time zone
+transaction.approved_by uuid
+transaction.billing_date date
+transaction.category_id uuid not null
+transaction.classification_source text not null
+transaction.classified_rule_id uuid
+transaction.content_key text not null
+transaction.created_at timestamp with time zone not null
+transaction.description text not null
+transaction.description_norm text not null
+transaction.direction text not null
+transaction.effective_date date
+transaction.effective_date_reason text
+transaction.effective_date_source text
+transaction.id text not null
+transaction.id_extras text
+transaction.id_version smallint not null
+transaction.identity_status text not null
+transaction.import_batch_id uuid not null
+transaction.installment_no smallint
+transaction.installment_total smallint
+transaction.is_refund boolean not null
+transaction.maaser_flag boolean not null
+transaction.notes text
+transaction.occurrence integer not null
+transaction.original_date date not null
+transaction.provider_ref text
+transaction.type text not null
+transaction.updated_at timestamp with time zone not null
+index account.account_key_key
+index account.account_pkey
+index account.account_provider_idx
 index app_user.app_user_email_key
 index app_user.app_user_google_sub_key
 index app_user.app_user_pkey
@@ -47,7 +128,31 @@ index auth_session.auth_session_token_hash_key
 index auth_session.auth_session_user_idx
 index backup_run.backup_run_kind_idx
 index backup_run.backup_run_pkey
+index category.category_active_name_key
+index category.category_parent_idx
+index category.category_pkey
+index category.category_replacement_idx
+index category.category_reserved_key_key
 index gate_record.gate_record_pkey
+index import_batch.import_batch_pkey
+index import_batch.import_batch_provider_idx
+index provider.provider_pkey
 index schema_migrations.schema_migrations_pkey
+index setting.setting_pkey
+index transaction.transaction_account_date_idx
+index transaction.transaction_approval_idx
+index transaction.transaction_batch_idx
+index transaction.transaction_category_idx
+index transaction.transaction_legacy_idx
+index transaction.transaction_original_date_idx
+index transaction.transaction_pkey
+trigger account.account_guard UPDATE
 trigger audit_entry.audit_entry_no_change DELETE
 trigger audit_entry.audit_entry_no_change UPDATE
+trigger category.category_guard DELETE
+trigger category.category_guard INSERT
+trigger category.category_guard UPDATE
+trigger import_batch.import_batch_guard DELETE
+trigger import_batch.import_batch_guard UPDATE
+trigger transaction.transaction_guard INSERT
+trigger transaction.transaction_guard UPDATE
