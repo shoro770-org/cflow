@@ -24,5 +24,63 @@
   },
   "error": {
     "notFound": "הדף לא נמצא."
+  },
+  "view": {
+    "ledger": "תנועות"
+  },
+  "col": {
+    "ledger": {
+      "approved": "אישור",
+      "date": "תאריך",
+      "effective_date": "תאריך אפקטיבי",
+      "description": "תיאור",
+      "provider": "ספק",
+      "account": "חשבון",
+      "category": "קטגוריה",
+      "category_rollup": "קטגוריה בדוחות",
+      "parent_category": "קטגוריית אב",
+      "installment_no": "תשלום",
+      "flag": "דגל מעשר",
+      "amount": "סכום",
+      "signed_effect": "סכום עם סימן",
+      "type": "סוג",
+      "classification_source": "מקור סיווג",
+      "notes": "הערות",
+      "import": "ייבוא",
+      "running_balance": "יתרה מצטברת",
+      "id": "מזהה תנועה"
+    }
+  },
+  "table": {
+    "empty": "(ריק)",
+    "showing": "מציג {{shown}} מתוך {{all}}",
+    "clearAll": "נקה הכול",
+    "groupBy": "קיבוץ",
+    "columns": "עמודות",
+    "error": "לא ניתן לטעון את הנתונים. הסינון נשמר.",
+    "retry": "לנסות שוב",
+    "noResults": "אין שורות שמתאימות לסינון.",
+    "rowsCount": "{{count}} שורות",
+    "totals": "סה״כ לפי הסינון: {{count}} שורות · הכנסות {{income}} · הוצאות נטו {{expense}} · נטו {{net}}",
+    "totalsCount": "שורות לפי הסינון: {{count}}",
+    "transfersExcluded": "העברות פנימיות לא נכללות בסיכומים.",
+    "chip": {
+      "selected": "{{count}} נבחרו",
+      "remove": "הסרת סינון"
+    },
+    "filter": {
+      "all": "הכול",
+      "yes": "כן",
+      "no": "לא",
+      "contains": "מכיל",
+      "min": "מ־",
+      "max": "עד",
+      "onlyEmpty": "ריק בלבד",
+      "clear": "ניקוי",
+      "apply": "החלה",
+      "invalid": "יש להזין ערך תקין.",
+      "open": "סינון",
+      "active": "מסונן"
+    }
   }
 }

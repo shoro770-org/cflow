@@ -1,0 +1,391 @@
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Button,
+  Checkbox,
+  CloseButton,
+  Group,
+  Menu,
+  Pagination,
+  Popover,
+  Select,
+  Skeleton,
+  Stack,
+  Table,
+  Text,
+  UnstyledButton,
+} from "@mantine/core";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type {
+  ColumnDef,
+  Filter,
+  GroupsResult,
+  RowsResult,
+  Sort,
+  TotalsResult,
+  ViewDef,
+  ViewRow,
+} from "@cflow/contracts";
+import { isGroupable } from "@cflow/contracts";
+import { toMinor } from "@cflow/domain";
+import { formatAmount, formatIsoDate } from "../format/index.js";
+import { httpApi, type QueryApi } from "./api.js";
+import { FilterPopover } from "./FilterPopover.js";
+import { cycleSort, withFilter, type FilterMap } from "./state.js";
+
+// Generic table over a registry view (FR-XC-01/02, ADR 0016, global-patterns section 1). Every column gets a
+// sort and a filter from its type alone; totals, count and group subtotals come from the server over the
+// whole filtered set. Only the answer to the latest request is shown, so rapid changes cannot leave stale
+// totals on screen (TC-XC-005 row h).
+const FUNNEL_GLYPH = "\u25BE";
+
+interface Props {
+  view: ViewDef;
+  api?: QueryApi;
+  pageSize?: number;
+}
+
+interface Loaded {
+  rows: RowsResult;
+  totals: TotalsResult;
+  all: number;
+  groups: GroupsResult | null;
+}
+
+// Whole pages needed for `count` rows (integer arithmetic only).
+function pageCount(count: number, size: number): number {
+  const padded = count + size - 1;
+  return Math.max(1, (padded - (padded % size)) / size);
+}
+
+function net(totals: TotalsResult): bigint | null {
+  if (totals.incomeMinor === undefined || totals.expenseMinor === undefined) return null;
+  return BigInt(totals.incomeMinor) - BigInt(totals.expenseMinor);
+}
+
+export function DataTable({ view, api = httpApi, pageSize = 50 }: Props) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === "en" ? "en" : "he-IL";
+  const [filters, setFilters] = useState<FilterMap>({});
+  const [sorts, setSorts] = useState<Sort[]>([]);
+  const [groupBy, setGroupBy] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(
+    () => new Set(view.columns.filter((c) => !c.defaultVisible).map((c) => c.id)),
+  );
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [openFilter, setOpenFilter] = useState<string | null>(null);
+  const latest = useRef(0);
+
+  const filterList = useMemo(() => Object.values(filters), [filters]);
+  const columns = view.columns.filter((c) => !hidden.has(c.id));
+  const labelOf = useCallback((c: ColumnDef) => t(c.labelKey), [t]);
+
+  useEffect(() => {
+    const ticket = ++latest.current;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const spec = {
+      filters: filterList,
+      sort: sorts,
+      offset: (page - 1) * pageSize,
+      limit: pageSize,
+    };
+    const bare = { filters: filterList };
+    setFailed(false);
+    void (async () => {
+      try {
+        const [rows, totals, all, groups] = await Promise.all([
+          api.rows(view.id, spec, signal),
+          api.totals(view.id, bare, signal),
+          filterList.length === 0 ? Promise.resolve(null) : api.totals(view.id, {}, signal),
+          groupBy === null
+            ? Promise.resolve(null)
+            : api.groups(view.id, { ...bare, groupBy }, signal),
+        ]);
+        if (ticket !== latest.current) return;
+        setLoaded({ rows, totals, all: (all ?? totals).count, groups });
+      } catch {
+        if (ticket === latest.current && !signal.aborted) setFailed(true);
+      }
+    })();
+    return () => controller.abort();
+  }, [api, view.id, filterList, sorts, groupBy, page, pageSize, retry]);
+
+  const changeFilter = (column: string, filter: Filter | null) => {
+    setFilters((now) => withFilter(now, column, filter));
+    setPage(1);
+    setOpenFilter(null);
+  };
+
+  const chipText = (filter: Filter): string => {
+    const col = view.columns.find((c) => c.id === filter.column);
+    const label = col === undefined ? filter.column : labelOf(col);
+    switch (filter.op) {
+      case "contains":
+        return `${label}: ${filter.value}`;
+      case "range":
+        return `${label}: ${filter.min ?? ""}..${filter.max ?? ""}`;
+      case "in":
+        return `${label}: ${t("table.chip.selected", { count: filter.values.length })}`;
+      case "is":
+        return `${label}: ${filter.value ? t("table.filter.yes") : t("table.filter.no")}`;
+      case "is_empty":
+        return `${label}: ${t("table.empty")}`;
+    }
+  };
+
+  const cell = (col: ColumnDef, row: ViewRow): string => {
+    const value = row[col.id];
+    if (value === null || value === undefined) return "";
+    if (col.type === "boolean") return value ? t("table.filter.yes") : t("table.filter.no");
+    if (col.type === "money") return formatAmount(toMinor(BigInt(String(value))));
+    if (col.type === "date") return formatIsoDate(String(value), locale);
+    if (col.type === "enum") {
+      const label = row[`${col.id}__label`];
+      return typeof label === "string" ? label : String(value);
+    }
+    return String(value);
+  };
+
+  const totalPages = loaded === null ? 1 : pageCount(loaded.rows.count, pageSize);
+  const groupable = view.columns.filter(isGroupable);
+
+  return (
+    <Stack gap="sm" data-testid="data-table" aria-busy={loaded === null && !failed}>
+      <Group justify="space-between" gap="xs">
+        <Group gap="xs" data-testid="filter-chips">
+          {filterList.map((filter) => (
+            <Badge
+              key={filter.column}
+              variant="light"
+              size="lg"
+              rightSection={
+                <CloseButton
+                  size="xs"
+                  aria-label={t("table.chip.remove")}
+                  onClick={() => changeFilter(filter.column, null)}
+                />
+              }
+            >
+              {chipText(filter)}
+            </Badge>
+          ))}
+          {loaded !== null ? (
+            <Text size="sm" data-testid="result-count">
+              {t("table.showing", { shown: loaded.totals.count, all: loaded.all })}
+            </Text>
+          ) : null}
+          {filterList.length > 0 ? (
+            <Button
+              variant="subtle"
+              size="xs"
+              onClick={() => {
+                setFilters({});
+                setPage(1);
+              }}
+            >
+              {t("table.clearAll")}
+            </Button>
+          ) : null}
+        </Group>
+        <Group gap="xs">
+          <Select
+            size="xs"
+            aria-label={t("table.groupBy")}
+            data-testid="group-by"
+            placeholder={t("table.groupBy")}
+            clearable
+            data={groupable.map((c) => ({ value: c.id, label: labelOf(c) }))}
+            value={groupBy}
+            onChange={(value) => {
+              setGroupBy(value);
+              setPage(1);
+            }}
+          />
+          <Menu closeOnItemClick={false}>
+            <Menu.Target>
+              <Button variant="default" size="xs">
+                {t("table.columns")}
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {view.columns.map((c) => (
+                <Menu.Item key={c.id}>
+                  <Checkbox
+                    checked={!hidden.has(c.id)}
+                    label={labelOf(c)}
+                    onChange={(event) =>
+                      setHidden((now) => {
+                        const next = new Set(now);
+                        if (event.currentTarget.checked) next.delete(c.id);
+                        else next.add(c.id);
+                        return next;
+                      })
+                    }
+                  />
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>
+        </Group>
+      </Group>
+
+      {failed ? (
+        <Alert color="red" data-testid="table-error">
+          <Group justify="space-between">
+            <Text>{t("table.error")}</Text>
+            <Button size="xs" onClick={() => setRetry((n) => n + 1)}>
+              {t("table.retry")}
+            </Button>
+          </Group>
+        </Alert>
+      ) : null}
+
+      {loaded?.groups ? (
+        <Table data-testid="group-subtotals" withTableBorder>
+          <Table.Tbody>
+            {loaded.groups.groups.map((g) => (
+              <Table.Tr key={g.key ?? "(empty)"}>
+                <Table.Td>{g.label ?? g.key ?? t("table.empty")}</Table.Td>
+                <Table.Td>{t("table.rowsCount", { count: g.count })}</Table.Td>
+                <Table.Td>
+                  {g.incomeMinor !== undefined && g.expenseMinor !== undefined
+                    ? formatAmount(toMinor(BigInt(g.incomeMinor) - BigInt(g.expenseMinor)))
+                    : ""}
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      ) : null}
+
+      <Table.ScrollContainer minWidth={600}>
+        <Table highlightOnHover stickyHeader>
+          <Table.Thead>
+            <Table.Tr>
+              {columns.map((col) => {
+                const sort = sorts.find((s) => s.column === col.id);
+                const active = filters[col.id] !== undefined;
+                return (
+                  <Table.Th
+                    key={col.id}
+                    scope="col"
+                    ta="start"
+                    aria-sort={
+                      sort === undefined
+                        ? "none"
+                        : sort.direction === "asc"
+                          ? "ascending"
+                          : "descending"
+                    }
+                  >
+                    <Group gap={4} wrap="nowrap">
+                      <UnstyledButton
+                        fw={700}
+                        data-testid={`sort-${col.id}`}
+                        onClick={(event) => {
+                          setSorts((now) => cycleSort(now, col.id, event.shiftKey));
+                          setPage(1);
+                        }}
+                      >
+                        {labelOf(col)}
+                        {sort === undefined ? "" : sort.direction === "asc" ? " ▲" : " ▼"}
+                      </UnstyledButton>
+                      <Popover
+                        opened={openFilter === col.id}
+                        onChange={(opened) => setOpenFilter(opened ? col.id : null)}
+                        withinPortal={false}
+                        trapFocus
+                        position="bottom-start"
+                      >
+                        <Popover.Target>
+                          <ActionIcon
+                            variant={active ? "filled" : "subtle"}
+                            size="sm"
+                            data-testid={`funnel-${col.id}`}
+                            aria-label={`${t("table.filter.open")}: ${labelOf(col)}${active ? ` (${t("table.filter.active")})` : ""}`}
+                            onClick={() => setOpenFilter((now) => (now === col.id ? null : col.id))}
+                          >
+                            <span aria-hidden="true">{FUNNEL_GLYPH}</span>
+                          </ActionIcon>
+                        </Popover.Target>
+                        <Popover.Dropdown>
+                          <FilterPopover
+                            view={view.id}
+                            column={col}
+                            current={filters[col.id]}
+                            api={api}
+                            onApply={(filter) => changeFilter(col.id, filter)}
+                          />
+                        </Popover.Dropdown>
+                      </Popover>
+                    </Group>
+                  </Table.Th>
+                );
+              })}
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {loaded === null && !failed
+              ? Array.from({ length: 5 }, (_, i) => (
+                  <Table.Tr key={i}>
+                    <Table.Td colSpan={columns.length}>
+                      <Skeleton height={16} />
+                    </Table.Td>
+                  </Table.Tr>
+                ))
+              : null}
+            {loaded?.rows.rows.map((row, index) => (
+              <Table.Tr key={String(row["id"] ?? index)} data-testid="table-row">
+                {columns.map((col) => (
+                  <Table.Td
+                    key={col.id}
+                    ta={col.type === "money" || col.type === "number" ? "end" : "start"}
+                    dir={col.type === "text" ? "auto" : undefined}
+                  >
+                    {cell(col, row)}
+                  </Table.Td>
+                ))}
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
+
+      {loaded !== null && loaded.rows.count === 0 ? (
+        <Text c="dimmed" data-testid="table-empty">
+          {t("table.noResults")}
+        </Text>
+      ) : null}
+
+      {totalPages > 1 ? (
+        <Pagination total={totalPages} value={page} onChange={setPage} data-testid="table-paging" />
+      ) : null}
+
+      {loaded !== null ? (
+        <Stack gap={2} data-testid="table-footer">
+          <Text fw={700}>
+            {net(loaded.totals) === null
+              ? t("table.totalsCount", { count: loaded.totals.count })
+              : t("table.totals", {
+                  count: loaded.totals.count,
+                  income: formatAmount(toMinor(BigInt(loaded.totals.incomeMinor ?? "0"))),
+                  expense: formatAmount(toMinor(BigInt(loaded.totals.expenseMinor ?? "0"))),
+                  net: formatAmount(toMinor(net(loaded.totals) ?? 0n)),
+                })}
+          </Text>
+          {view.totals !== undefined ? (
+            <Text size="sm" c="dimmed">
+              {t("table.transfersExcluded")}
+            </Text>
+          ) : null}
+        </Stack>
+      ) : null}
+    </Stack>
+  );
+}
