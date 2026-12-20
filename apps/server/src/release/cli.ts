@@ -3,7 +3,7 @@ import { connect } from "../db/client.js";
 import { runBackup } from "../jobs/backup/index.js";
 import { s3Store } from "../jobs/backup/storage.js";
 import { createLogger } from "../logging/index.js";
-import { releaseStep } from "./index.js";
+import { backupPolicy, releaseStep } from "./index.js";
 
 // Runs before the new version starts (Docker command): pnpm --filter @cflow/server release
 const config = loadConfig(process.env);
@@ -13,22 +13,27 @@ const sql = connect(config.DATABASE_URL);
 
 // The pre-release backup (ADR 0008 layer 4). In production a release without a working backup does not migrate.
 async function backup(): Promise<void> {
+  const policy = backupPolicy(config);
+  if (policy === "refuse") throw new Error("Backup is not configured: refusing to release");
+  if (policy === "skip") {
+    logger.log("release_without_backup", { reason: "off_site_backup_not_configured" });
+    return;
+  }
   const {
     BACKUP_S3_ENDPOINT,
     BACKUP_S3_BUCKET,
     BACKUP_S3_ACCESS_KEY_ID,
     BACKUP_S3_SECRET_ACCESS_KEY,
+    BACKUP_AGE_PUBLIC_KEY,
   } = config;
   if (
     BACKUP_S3_ENDPOINT === undefined ||
     BACKUP_S3_BUCKET === undefined ||
     BACKUP_S3_ACCESS_KEY_ID === undefined ||
     BACKUP_S3_SECRET_ACCESS_KEY === undefined ||
-    config.BACKUP_AGE_PUBLIC_KEY === undefined
+    BACKUP_AGE_PUBLIC_KEY === undefined
   ) {
-    if (config.NODE_ENV === "production")
-      throw new Error("Backup is not configured: refusing to release");
-    return;
+    throw new Error("Backup is not configured: refusing to release");
   }
   const store = s3Store({
     endpoint: BACKUP_S3_ENDPOINT,
@@ -39,7 +44,7 @@ async function backup(): Promise<void> {
   const result = await runBackup({
     sql,
     store,
-    publicKey: config.BACKUP_AGE_PUBLIC_KEY,
+    publicKey: BACKUP_AGE_PUBLIC_KEY,
     now: () => new Date(),
   });
   if (!result.ok) throw new Error("Pre-release backup failed: refusing to release");

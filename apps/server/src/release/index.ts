@@ -51,3 +51,30 @@ export async function releaseStep(sql: Sql, options: ReleaseOptions): Promise<Re
   );
   return { applied, before, after, unexpectedChanges };
 }
+
+export type BackupPolicy = "configured" | "skip" | "refuse";
+
+/**
+ * What the release does about the pre-release backup (ADR 0008 layer 4). With the off-site backup fully configured it
+ * runs. Otherwise a production release refuses, unless the owner set ALLOW_RELEASE_WITHOUT_BACKUP=true (decision of
+ * 2026-12-20: off-site backup deferred); outside production it is skipped.
+ */
+export function backupPolicy(config: {
+  NODE_ENV: string;
+  allowReleaseWithoutBackup: boolean;
+  BACKUP_S3_ENDPOINT?: string | undefined;
+  BACKUP_S3_BUCKET?: string | undefined;
+  BACKUP_S3_ACCESS_KEY_ID?: string | undefined;
+  BACKUP_S3_SECRET_ACCESS_KEY?: string | undefined;
+  BACKUP_AGE_PUBLIC_KEY?: string | undefined;
+}): BackupPolicy {
+  const configured = [
+    config.BACKUP_S3_ENDPOINT,
+    config.BACKUP_S3_BUCKET,
+    config.BACKUP_S3_ACCESS_KEY_ID,
+    config.BACKUP_S3_SECRET_ACCESS_KEY,
+    config.BACKUP_AGE_PUBLIC_KEY,
+  ].every((value) => value !== undefined);
+  if (configured) return "configured";
+  return config.NODE_ENV !== "production" || config.allowReleaseWithoutBackup ? "skip" : "refuse";
+}
