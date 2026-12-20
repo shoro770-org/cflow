@@ -2,9 +2,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import ts from "typescript";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { App } from "../src/App.js";
 
 const SRC = join(import.meta.dirname, "../src");
@@ -62,12 +62,26 @@ beforeAll(() => {
   (globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverStub;
 });
 
+const roots: Root[] = [];
+
+// Mantine's AppShell starts a timer on mount (its transition duration, 200 ms by default) and
+// never clears it. Unmount every screen and let those timers fire while jsdom still exists;
+// otherwise a timer can fire after the environment is torn down ("window is not defined").
+afterAll(async () => {
+  await act(async () => {
+    for (const root of roots) root.unmount();
+  });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+});
+
 async function visibleTexts(path: string, signedIn: boolean): Promise<string[]> {
   window.history.pushState({}, "", `${path}?lng=qps`);
   const container = document.createElement("div");
   document.body.appendChild(container);
+  const root = createRoot(container);
+  roots.push(root);
   await act(async () => {
-    createRoot(container).render(<App signedIn={signedIn} />);
+    root.render(<App signedIn={signedIn} />);
   });
   const texts: string[] = [];
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
