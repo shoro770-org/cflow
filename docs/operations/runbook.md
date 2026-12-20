@@ -14,10 +14,9 @@ Only in the host's secret settings (Render), never in chat or the repository:
 | `PUBLIC_BASE_URL` | the exact public address of the app (host-provided address, D-061) |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Google OAuth client (section 4) |
 | `BOOTSTRAP_EMAIL` | the first user's e-mail; also the owner's break-glass way in (ADR 0004) |
-
 | `ALLOW_RELEASE_WITHOUT_BACKUP` | `true` while the off-site backup (R2 or B2, task F-08) is deferred; without it a production release refuses to start when the backup is not configured |
 
-**Owner decision of 2026-12-20:** the off-site backup is deferred to a later version. Until then the protection is the 6-hour Neon restore window plus a monthly manual full-copy download from the app (kept on the owner's own computer). The restore drill gate (section 5) still applies before the first real file; the drill can use such a downloaded copy. Remove the flag and configure the `BACKUP_*` settings when real data accumulates.
+**Owner decision of 2026-12-20 (D-114):** the off-site backup is deferred to a later version. Until then the protection is the 6-hour Neon restore window plus a monthly manual full-copy download from the app (kept on the owner's own computer). The restore drill gate (section 5) still applies before the first real file; the drill can use such a downloaded copy. Remove the flag and configure the `BACKUP_*` settings when real data accumulates.
 
 `NODE_ENV=production` makes cookies `Secure` (`__Host-` prefix), sends HSTS and redirects plain HTTP to HTTPS.
 
@@ -48,7 +47,7 @@ Filled by the owner or the coordinator; counts and dates only, no data.
 | Backup provider terms re-read (R2 or B2) | not yet |
 
 ## 6. Setup status and what is left (2026-12-20)
-Done by the owner in Render: the web service `cflow` (Docker, `main`, auto-deploy off), `DATABASE_URL` (Neon, direct connection, `?sslmode=require` only), `PUBLIC_BASE_URL`, `BOOTSTRAP_EMAIL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `BACKUP_AGE_PUBLIC_KEY` (private key kept by the owner). The R2 bucket was deliberately not created (off-site backup deferred, owner decision of 2026-12-20).
+Done by the owner in Render: the web service `cflow` (Docker, `main`, auto-deploy off), `DATABASE_URL` (Neon, direct connection, `?sslmode=require` only), `PUBLIC_BASE_URL`, `BOOTSTRAP_EMAIL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `BACKUP_AGE_PUBLIC_KEY` (private key kept by the owner). The R2 bucket was deliberately not created (off-site backup deferred, D-114).
 
 Left to bring the first deploy up:
 1. Merge the pull request that adds `ALLOW_RELEASE_WITHOUT_BACKUP` (needs the owner's approval), then add `ALLOW_RELEASE_WITHOUT_BACKUP=true` in Render.
