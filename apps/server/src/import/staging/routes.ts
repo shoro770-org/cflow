@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Sql } from "../../db/client.js";
+import { allowEverything, type Policy } from "../../command/index.js";
+import { CommitRefusedError, commitImport } from "../commit.js";
 import { parseUpload } from "../parse-upload.js";
 import { DEFAULT_LIMITS, FileError, type ImportLimits } from "../types.js";
 import { sqlLedgerReader, type LedgerReader } from "./ledger-reader.js";
@@ -15,10 +17,15 @@ export interface ImportRouteOptions {
   limits?: Partial<ImportLimits>;
   /** Writes the standard error body (ADR 0006). */
   fail: (reply: FastifyReply, status: number, code: string, requestId: string) => FastifyReply;
+  /** Permission seam of the command layer (default: every member may do everything, V1). */
+  policy?: Policy;
   /** Overrides the ledger reader (tests only). */
   ledger?: LedgerReader;
 }
 
+/** A file name for the history record: visible text, bounded (it is shown, never used as a path). */
+const validFileName = (name: string): boolean =>
+  name.length >= 1 && name.length <= 255 && ![...name].some((c) => c < " " || c === "\u007f");
 const EXTENSION = /^[a-z0-9]{1,5}$/;
 const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
 
@@ -92,6 +99,42 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
           staged,
         );
         return { token, expiresAt: expiresAt.toISOString(), preview };
+      },
+    );
+
+    scope.post<{ Body: { token?: unknown; fileName?: unknown } | null }>(
+      "/api/import/commit",
+      { config: { action: "import.commit" } },
+      async (request, reply) => {
+        const session = request.session;
+        if (session === null) return fail(reply, 401, "unauthenticated", request.id);
+        const { token, fileName } = request.body ?? {};
+        if (
+          typeof token !== "string" ||
+          !TOKEN.test(token) ||
+          (fileName !== undefined &&
+            fileName !== null &&
+            (typeof fileName !== "string" || !validFileName(fileName)))
+        ) {
+          return fail(reply, 400, "invalid_request", request.id);
+        }
+        // The token is single-use: taking it removes the staged rows, whatever happens next.
+        const staged = store.take(token, session.userId);
+        if (staged === undefined) return fail(reply, 404, "expired", request.id);
+        try {
+          const result = await commitImport(
+            { sql, policy: options.policy ?? allowEverything, now: options.now },
+            { userId: session.userId },
+            staged,
+            { fileName: fileName ?? null, templateSnapshot: templates(staged.provider) },
+          );
+          return result;
+        } catch (error) {
+          if (error instanceof CommitRefusedError) {
+            return fail(reply, 400, "invalid_request", request.id);
+          }
+          throw error;
+        }
       },
     );
 

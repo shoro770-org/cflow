@@ -9,6 +9,8 @@ export interface LedgerReader {
   accountProvider(accountKey: string): Promise<string | null>;
   /** Which of these transaction IDs already exist. */
   existingIds(ids: readonly string[]): Promise<Set<string>>;
+  /** How many stored rows hold each of these content keys (identical rows of one account). */
+  contentCounts(contentKeys: readonly string[]): Promise<Map<string, number>>;
   /** Which of these dates (YYYY-MM-DD) already hold rows of the account. */
   datesWithRows(accountKey: string, dates: readonly string[]): Promise<Set<string>>;
   /** The latest original date held for the account, or null for an account with no rows. */
@@ -29,6 +31,13 @@ export function sqlLedgerReader(sql: Sql): LedgerReader {
       const rows = await sql<{ id: string }[]>`
         SELECT id FROM transaction WHERE id = ANY(${ids as string[]})`;
       return new Set(rows.map((r) => r.id));
+    },
+    async contentCounts(contentKeys) {
+      if (contentKeys.length === 0) return new Map();
+      const rows = await sql<{ k: string; n: string }[]>`
+        SELECT content_key AS k, count(*) AS n FROM transaction
+        WHERE content_key = ANY(${contentKeys as string[]}) GROUP BY content_key`;
+      return new Map(rows.map((r) => [r.k, Number(r.n)]));
     },
     async datesWithRows(accountKey, dates) {
       if (dates.length === 0) return new Set();

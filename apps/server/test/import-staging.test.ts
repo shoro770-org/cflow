@@ -116,7 +116,7 @@ async function seed(name: string, template: object, provider: string, key: strin
     await db.sql`INSERT INTO transaction
       (id, content_key, occurrence, import_batch_id, account_id, original_date, direction, amount_minor, type, is_refund,
        description, description_norm, category_id, classification_source)
-      VALUES (${r.id}, ${`g${r.group}`}, ${r.occurrence}, ${batch?.id ?? ""}, ${account?.id ?? ""}, ${r.row.originalDate},
+      VALUES (${r.id}, ${r.contentKey}, ${r.occurrence}, ${batch?.id ?? ""}, ${account?.id ?? ""}, ${r.row.originalDate},
        ${r.row.direction}, ${String(r.row.amountMinor)}, ${r.row.direction === "debit" ? "expense" : "expense"}, ${r.row.direction === "credit"},
        ${r.row.description}, ${r.row.description.toLowerCase()}, ${categoryId}, 'default')`;
   }

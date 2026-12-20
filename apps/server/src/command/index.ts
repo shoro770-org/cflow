@@ -37,6 +37,8 @@ export interface CommandDeps {
   now: () => Date;
 }
 
+const AUDIT_CHUNK = 1000;
+
 export async function run<T>(
   deps: CommandDeps,
   actor: Actor,
@@ -48,12 +50,20 @@ export async function run<T>(
   const occurredAt = deps.now();
   return (await deps.sql.begin(async (tx) => {
     const { result, audit } = await change(tx);
-    for (const entry of audit) {
-      await tx`
-        INSERT INTO audit_entry (occurred_at, actor_user_id, action, entity_type, entity_id, changes, reason, operation_id, details)
-        VALUES (${occurredAt}, ${actor.userId}, ${action}, ${entry.entityType}, ${entry.entityId},
-                ${tx.json((entry.changes ?? []) as never)}, ${entry.reason ?? null}, ${entry.operationId ?? null},
-                ${tx.json((entry.details ?? {}) as never)})`;
+    // Bulk entries (an import of thousands of rows) go in chunks of one statement each.
+    for (let from = 0; from < audit.length; from += AUDIT_CHUNK) {
+      const rows = audit.slice(from, from + AUDIT_CHUNK).map((entry) => ({
+        occurred_at: occurredAt,
+        actor_user_id: actor.userId,
+        action,
+        entity_type: entry.entityType,
+        entity_id: entry.entityId,
+        changes: tx.json((entry.changes ?? []) as never),
+        reason: entry.reason ?? null,
+        operation_id: entry.operationId ?? null,
+        details: tx.json((entry.details ?? {}) as never),
+      }));
+      await tx`INSERT INTO audit_entry ${tx(rows)}`;
     }
     return result;
   })) as T;

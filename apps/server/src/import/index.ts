@@ -7,3 +7,9 @@ export { decodeCsv } from "./decode.js";
 export { checkFile, type FileKind } from "./file-check.js";
 export * from "./types.js";
 export * from "./staging/index.js";
+export {
+  commitImport,
+  CommitRefusedError,
+  type CommitResult,
+  type ImportReport,
+} from "./commit.js";

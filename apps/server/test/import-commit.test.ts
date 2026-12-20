@@ -1,0 +1,585 @@
+import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { MAX_TEMPLATE, type CommitResult } from "../src/import/index.js";
+import { makeApp, signIn, type TestApp } from "./support/harness.js";
+import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
+import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+
+// Commit of a staged preview (M2-05, FR-IMP-06/08/10, ADR 0017 stage 6, ADR 0013). Synthetic fixtures only;
+// the templates below are test-local except Max, which is the shipped one. Classification arrives with M3:
+// every imported row is stored unclassified, flag 0, source "default".
+
+const OWNER = { sub: "sub-owner-205", email: "owner@example.test" };
+const DESC_CANARY = "CANARY-DESC-5K77";
+const NAME_CANARY = "canary-file-name-3M18.csv";
+
+const fixture = (name: string): string =>
+  readFileSync(
+    fileURLToPath(new URL(`../../../docs/qa/fixtures/${name}.csv`, import.meta.url)),
+    "utf8",
+  );
+
+const cal = {
+  provider: "cal-style",
+  kind: "card",
+  header: { marker: "TxnDate" },
+  dateFormat: "DD/MM/YYYY",
+  columns: {
+    date: "TxnDate",
+    description: "Merchant",
+    amount: "ChargeAmount",
+    account: "CardLabel",
+  },
+};
+const calRef = { ...cal, columns: { ...cal.columns, reference: "Voucher" } };
+const install = {
+  provider: "install-style",
+  kind: "card",
+  header: { marker: "PurchaseDate" },
+  dateFormat: "DD/MM/YYYY",
+  columns: {
+    date: "PurchaseDate",
+    description: "Business",
+    amount: "ChargeAmount",
+    billingDate: "BillingDate",
+    installmentNo: "InstNo",
+    installmentTotal: "InstTotal",
+    account: "CardLabel",
+  },
+};
+const templates: Record<string, unknown> = {
+  cal,
+  isracard: install,
+  max: MAX_TEMPLATE,
+  poalim_agudat: calRef,
+};
+
+let db: ThrowawayDb;
+let mock: MockOidc;
+let t: TestApp;
+let owner: { cookie: string; csrf: string };
+let ownerId = "";
+let expenseCategory = "";
+let accountSeq = 0;
+
+beforeAll(async () => {
+  mock = await startMockOidc();
+  db = await createThrowawayDb();
+  await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
+  ownerId = (await db.sql<{ id: string }[]>`SELECT id FROM app_user`)[0]?.id ?? "";
+  expenseCategory =
+    (
+      await db.sql<{ id: string }[]>`
+    INSERT INTO category (name, kind) VALUES ('Test Expense', 'expense') RETURNING id`
+    )[0]?.id ?? "";
+  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: (p) => templates[p] });
+  owner = await enter();
+});
+afterAll(async () => {
+  await t?.app.close();
+  await mock?.close();
+  await db?.drop();
+});
+
+async function enter() {
+  const result = await signIn(t, mock, OWNER, "10.0.0.1");
+  const cookie = `__Host-session=${result.sessionToken ?? ""}`;
+  const info = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
+  return { cookie, csrf: (info.json() as { csrfToken: string }).csrfToken };
+}
+
+async function newAccount(provider: string): Promise<string> {
+  accountSeq += 1;
+  const key = `acct-${accountSeq}`;
+  await db.sql`INSERT INTO account (key, provider_code, display_name) VALUES (${key}, ${provider}, ${key})`;
+  return key;
+}
+
+const send = (url: string, body: string | object, json: boolean) =>
+  t.app.inject({
+    method: "POST",
+    url,
+    headers: {
+      cookie: owner.cookie,
+      "x-csrf-token": owner.csrf,
+      "content-type": json ? "application/json" : "application/octet-stream",
+    },
+    payload: typeof body === "string" ? body : JSON.stringify(body),
+  });
+
+interface Staged {
+  token: string;
+  preview: { counts: { new: number; duplicate: number } };
+}
+const stage = async (provider: string, account: string, csv: string) => {
+  const res = await send(
+    `/api/import/preview?provider=${provider}&account=${account}&ext=csv`,
+    csv,
+    false,
+  );
+  expect(res.statusCode).toBe(200);
+  return res.json<Staged>();
+};
+const confirm = (token: string, fileName?: string) =>
+  send("/api/import/commit", { token, ...(fileName === undefined ? {} : { fileName }) }, true);
+
+/** Preview, then commit; returns the commit result. */
+async function importCsv(
+  provider: string,
+  account: string,
+  csv: string,
+  fileName = "export.csv",
+): Promise<CommitResult> {
+  const staged = await stage(provider, account, csv);
+  const res = await confirm(staged.token, fileName);
+  expect(res.statusCode).toBe(200);
+  const result = res.json<CommitResult>();
+  expect(result.added).toBe(staged.preview.counts.new);
+  return result;
+}
+const importFixture = (provider: string, account: string, name: string, fileName?: string) =>
+  importCsv(provider, account, fixture(name), fileName);
+
+const idsOf = async (account: string): Promise<string[]> =>
+  (
+    await db.sql<{ id: string }[]>`
+    SELECT t.id FROM transaction t JOIN account a ON a.id = t.account_id WHERE a.key = ${account} ORDER BY t.id`
+  ).map((r) => r.id);
+const countOf = async (account: string, description?: string): Promise<number> =>
+  Number(
+    (
+      await db.sql<{ n: string }[]>`
+    SELECT count(*) AS n FROM transaction t JOIN account a ON a.id = t.account_id
+    WHERE a.key = ${account} AND (${description ?? null}::text IS NULL OR t.description = ${description ?? ""})`
+    )[0]?.n,
+  );
+const totalOf = async (account: string): Promise<bigint> =>
+  BigInt(
+    (
+      await db.sql<{ s: string }[]>`
+    SELECT coalesce(sum(t.amount_minor), 0) AS s FROM transaction t JOIN account a ON a.id = t.account_id
+    WHERE a.key = ${account}`
+    )[0]?.s ?? "0",
+  );
+const summary = (r: CommitResult) => [r.added, r.duplicate, r.unparseable];
+
+describe("import commit", { timeout: 120_000 }, () => {
+  it("TC-IMP-016 dedupe scenarios: added and skipped counts", async () => {
+    // Each row starts from an empty store (a fresh account); a step is [file, added, duplicate].
+    const rows: Record<string, [string, number, number][]> = {
+      a: [
+        ["imp-ovl-1", 10, 0],
+        ["imp-ovl-2", 5, 5],
+      ],
+      b: [
+        ["imp-ovl-2", 10, 0],
+        ["imp-ovl-1", 5, 5],
+      ],
+      c: [
+        ["imp-cal-a", 8, 0],
+        ["imp-cal-a", 0, 8],
+      ],
+      d: [
+        ["imp-ident-2", 3, 0],
+        ["imp-ident-2", 0, 3],
+      ],
+      e: [
+        ["imp-ident-2", 3, 0],
+        ["imp-ident-1", 1, 1],
+      ],
+      f: [
+        ["imp-ident-2", 3, 0],
+        ["imp-ident-3", 1, 2],
+      ],
+      // The beta row of ident-2 is new after ident-3 (the case text says 0 added; the fixtures say 1).
+      g: [
+        ["imp-ident-3", 3, 0],
+        ["imp-ident-2", 1, 2],
+      ],
+    };
+    const expectedRows: Record<string, number> = { a: 15, b: 15, c: 8, d: 3, e: 4, f: 4, g: 4 };
+    for (const [row, steps] of Object.entries(rows)) {
+      const account = await newAccount("cal");
+      for (const [file, added, duplicate] of steps) {
+        const result = await importFixture("cal", account, file);
+        expect(summary(result), `${row} ${file}`).toEqual([added, duplicate, 0]);
+      }
+      expect(await countOf(account), row).toBe(expectedRows[row]);
+    }
+    // a: totals; e: the report names the group (file 1, ledger 2, nothing to add)
+    const a = await newAccount("cal");
+    await importFixture("cal", a, "imp-ovl-1");
+    expect(await totalOf(a)).toBe(93000n);
+    await importFixture("cal", a, "imp-ovl-2");
+    expect(await totalOf(a)).toBe(140000n);
+    const e = await newAccount("cal");
+    await importFixture("cal", e, "imp-ident-2");
+    const second = await importFixture("cal", e, "imp-ident-1");
+    expect(second.report.groups).toEqual([{ line: 2, inFile: 1, inLedger: 2, toAdd: 0 }]);
+    expect(await countOf(e, "Coffee Kiosk Nu")).toBe(2);
+    // i: Max, the footer total is not a row; a reordered overlap adds only the new row
+    const max = await newAccount("max");
+    expect(summary(await importFixture("max", max, "imp-max-real"))).toEqual([3, 0, 0]);
+    expect(summary(await importFixture("max", max, "imp-max-real-overlap"))).toEqual([1, 3, 0]);
+    expect(await countOf(max, "Alpha Market")).toBe(2);
+  });
+
+  it("TC-IMP-021 a duplicate leaves the existing record completely untouched", async () => {
+    const account = await newAccount("cal");
+    await importFixture("cal", account, "imp-cal-a");
+    await importFixture("cal", account, "imp-payapp");
+    const accountId =
+      (await db.sql<{ id: string }[]>`SELECT id FROM account WHERE key = ${account}`)[0]?.id ?? "";
+    // Manual work, as the later tasks will do it: classification, note, approval, effective date.
+    await db.sql`UPDATE transaction SET category_id = ${expenseCategory}, classification_source = 'manual', notes = 'checked'
+      WHERE description = 'Mystery Kiosk Kappa' AND account_id = ${accountId}`;
+    await db.sql`UPDATE transaction SET notes = 'keep' WHERE description = 'Zeta Tools' AND account_id = ${accountId}`;
+    await db.sql`UPDATE transaction SET category_id = ${expenseCategory}, approval_state = 'approved', approved_at = now(), approved_by = ${ownerId}
+      WHERE description = 'Alpha Market' AND amount_minor = 42050 AND account_id = ${accountId}`;
+    await db.sql`UPDATE transaction SET effective_date = '2026-04-01', effective_date_source = 'user', effective_date_reason = 'late'
+      WHERE description = 'Beta Fuel' AND account_id = ${accountId}`;
+    const snapshot = async () => ({
+      rows: await db.sql`SELECT to_jsonb(x)::text AS j FROM transaction x WHERE account_id = ${accountId} ORDER BY id`,
+      audit:
+        await db.sql`SELECT to_jsonb(x)::text AS j FROM audit_entry x WHERE action = 'import.commit' ORDER BY id`,
+    });
+    const before = await snapshot();
+    const [first, second] = [
+      await importFixture("cal", account, "imp-cal-a"),
+      await importFixture("cal", account, "imp-payapp"),
+    ];
+    expect([summary(first), summary(second)]).toEqual([
+      [0, 8, 0],
+      [0, 6, 0],
+    ]);
+    const after = await snapshot();
+    expect(after.rows).toEqual(before.rows);
+    // The only new audit entries are the two batch summaries: none names a transaction.
+    const added = after.audit.slice(before.audit.length).map((r) => JSON.parse(String(r["j"])));
+    expect(added.map((e: { entity_type: string }) => e.entity_type)).toEqual([
+      "import_batch",
+      "import_batch",
+    ]);
+    expect(after.audit.slice(0, before.audit.length)).toEqual(before.audit);
+  });
+
+  it("TC-IMP-007 the rows are stored complete, positive, unclassified and unapproved", async () => {
+    const max = await newAccount("max");
+    const result = await importFixture("max", max, "imp-max-real", "march.csv");
+    const stored = await db.sql<Record<string, unknown>[]>`
+      SELECT t.*, c.reserved_key FROM transaction t JOIN category c ON c.id = t.category_id
+      WHERE t.import_batch_id = ${result.batchId} ORDER BY t.original_date`;
+    expect(stored).toHaveLength(3);
+    expect(
+      stored.map((r) => [r["original_date"], r["description"], r["amount_minor"], r["direction"]]),
+    ).toEqual([
+      [expect.anything(), "Alpha Market", 12350n, "debit"],
+      [expect.anything(), "Beta Fuel", 25000n, "debit"],
+      [expect.anything(), "Gamma Pharmacy", 6000n, "debit"],
+    ]);
+    for (const r of stored) {
+      expect(r).toMatchObject({
+        type: "expense",
+        is_refund: false,
+        maaser_flag: false,
+        classification_source: "default",
+        reserved_key: "unclassified",
+        approval_state: "unapproved",
+        effective_date: null,
+        identity_status: "native",
+        id_version: 1,
+      });
+      expect(String(r["id"])).toMatch(/^t1_[0-9a-f]{32}$/);
+      expect(r["billing_date"]).not.toBeNull();
+      expect(r["import_batch_id"]).toBe(result.batchId);
+    }
+    // No null in a required field; the provider's own category is stored nowhere.
+    const nulls = await db.sql`SELECT 1 FROM transaction WHERE category_id IS NULL OR type IS NULL
+      OR import_batch_id IS NULL OR account_id IS NULL OR description = ''`;
+    expect(nulls).toHaveLength(0);
+    const dump = JSON.stringify(await db.sql`SELECT to_jsonb(x) FROM transaction x`);
+    expect(dump + JSON.stringify(await db.sql`SELECT to_jsonb(x) FROM import_batch x`)).not.toMatch(
+      /-provider/,
+    );
+    // Card credit: a refund (type expense) that reduces the net; cal-a nets 1,247.50.
+    const card = await newAccount("cal");
+    await importFixture("cal", card, "imp-cal-a");
+    const [net] = await db.sql<{ n: string }[]>`
+      SELECT sum(CASE WHEN is_refund THEN -amount_minor ELSE amount_minor END) AS n FROM transaction t
+      JOIN account a ON a.id = t.account_id WHERE a.key = ${card}`;
+    expect(BigInt(net?.n ?? "0")).toBe(124750n);
+    // ovl-1 + ovl-2: the 15 rows carry the batch that created them (10 + 5)
+    const ovl = await newAccount("cal");
+    const [one, two] = [
+      await importFixture("cal", ovl, "imp-ovl-1"),
+      await importFixture("cal", ovl, "imp-ovl-2"),
+    ];
+    const perBatch = await db.sql<{ b: string; n: string }[]>`
+      SELECT import_batch_id AS b, count(*) AS n FROM transaction t JOIN account a ON a.id = t.account_id
+      WHERE a.key = ${ovl} GROUP BY 1`;
+    expect(new Map(perBatch.map((r) => [r.b, Number(r.n)]))).toEqual(
+      new Map([
+        [one.batchId, 10],
+        [two.batchId, 5],
+      ]),
+    );
+  });
+
+  it("TC-IMP-050 the commit leaves only the allowed data and obeys the 15-minute rule", async () => {
+    const account = await newAccount("cal");
+    const csv = `TxnDate,Merchant,ChargeAmount,CardLabel\n05/03/2026,${DESC_CANARY},12.50,CARD-A\n09/03/2026,Plain Shop,3.00,CARD-A\n`;
+    const tmpBefore = readdirSync(tmpdir());
+    const result = await importCsv("cal", account, csv, NAME_CANARY);
+    // success: the description canary only in transaction data and the history record's first/last row,
+    // the file-name canary only in the history record's file name
+    const tables = await db.sql<{ t: string }[]>`
+      SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public'`;
+    for (const { t: name } of tables) {
+      const text = (await db.sql`SELECT to_jsonb(x)::text AS j FROM ${db.sql(name)} x`)
+        .map((r) => String(r["j"]))
+        .join("\n");
+      if (!["transaction", "import_batch"].includes(name)) {
+        expect(text, name).not.toContain(DESC_CANARY);
+        expect(text, name).not.toContain(NAME_CANARY);
+      }
+      if (name === "transaction") expect(text).not.toContain(NAME_CANARY);
+    }
+    const [batch] = await db.sql<Record<string, unknown>[]>`
+      SELECT * FROM import_batch WHERE id = ${result.batchId}`;
+    expect(batch?.["file_name"]).toBe(NAME_CANARY);
+    expect(JSON.stringify(batch?.["report"])).not.toContain(DESC_CANARY);
+    expect(JSON.stringify(batch?.["template_snapshot"])).not.toContain(DESC_CANARY);
+    expect(batch).toMatchObject({
+      status: "committed",
+      provider_code: "cal",
+      rows_added: 2,
+      rows_duplicate: 0,
+      rows_unparseable: 0,
+      first_row: expect.objectContaining({ description: DESC_CANARY, amountMinor: "1250" }),
+      last_row: expect.objectContaining({ description: "Plain Shop", amountMinor: "300" }),
+      committed_by: ownerId,
+    });
+    expect(String(batch?.["file_date_min"])).toContain("2026");
+    expect(t.logs.join("\n")).not.toContain(DESC_CANARY);
+    expect(t.logs.join("\n")).not.toContain(NAME_CANARY);
+    for (const name of readdirSync(tmpdir()).filter((n) => !tmpBefore.includes(n))) {
+      expect(name).not.toContain("canary");
+    }
+    // 14:59 succeeds, 15:01 fails "expired" and changes nothing
+    const ok = await stage("cal", account, fixture("imp-cal-a"));
+    t.clock.now = new Date(t.clock.now.getTime() + (14 * 60 + 59) * 1000);
+    expect((await confirm(ok.token, "a.csv")).statusCode).toBe(200);
+    const late = await stage("cal", account, fixture("imp-ident-2"));
+    const rowsBefore = await countOf(account);
+    t.clock.now = new Date(t.clock.now.getTime() + (15 * 60 + 1) * 1000);
+    const expired = await confirm(late.token);
+    expect(expired.statusCode).toBe(404);
+    expect(expired.json<{ error: { code: string } }>().error.code).toBe("expired");
+    expect(await countOf(account)).toBe(rowsBefore);
+    // a used token cannot be confirmed twice
+    expect((await confirm(ok.token)).statusCode).toBe(404);
+    owner = await enter();
+  });
+
+  it("TC-ID-001 IDs across real imports", async () => {
+    const sorted = (a: string[]) => [...a].sort();
+    // a, d: the same file twice, under other file names: the ID set is unchanged and 0 are added
+    const a = await newAccount("cal");
+    await importFixture("cal", a, "imp-cal-a", "cal-march.csv");
+    const first = await idsOf(a);
+    expect(summary(await importFixture("cal", a, "imp-cal-a", "export (1).csv"))).toEqual([
+      0, 8, 0,
+    ]);
+    expect(await idsOf(a)).toEqual(first);
+    // b: both import orders give the same 15 IDs; c: ovl-1 shuffled adds nothing
+    const [b1, b2] = [await newAccount("cal"), await newAccount("cal")];
+    for (const f of ["imp-ovl-1", "imp-ovl-2"]) await importFixture("cal", b1, f);
+    for (const f of ["imp-ovl-2", "imp-ovl-1"]) await importFixture("cal", b2, f);
+    // The accounts differ in key, so the account part of the ID differs: compare counts and the shared rows.
+    expect([await countOf(b1), await countOf(b2)]).toEqual([15, 15]);
+    const c = await newAccount("cal");
+    await importFixture("cal", c, "imp-ovl-1");
+    expect(summary(await importFixture("cal", c, "imp-ovl-1-shuffled"))).toEqual([0, 10, 0]);
+    // e: the same 10 rows split 3+3+4 give the IDs of the single-file import
+    const whole = await newAccount("cal");
+    await importFixture("cal", whole, "imp-ovl-1");
+    const lines = fixture("imp-ovl-1").trim().split("\n");
+    const header = lines[0] ?? "";
+    const split = await newAccount("cal");
+    for (const [from, to] of [
+      [1, 4],
+      [4, 7],
+      [7, 11],
+    ] as const) {
+      await importCsv("cal", split, [header, ...lines.slice(from, to)].join("\n"));
+    }
+    expect(await countOf(split)).toBe(10);
+    const keyOf = async (account: string) =>
+      (
+        await db.sql<{ k: string; o: number }[]>`
+        SELECT t.content_key AS k, t.occurrence AS o FROM transaction t JOIN account a ON a.id = t.account_id
+        WHERE a.key = ${account} ORDER BY 1, 2`
+      ).map((r) => `${r.k}/${r.o}`);
+    // Keys hash the account key too, so equal split and whole sets need the same account: re-import whole there.
+    expect(summary(await importFixture("cal", split, "imp-ovl-1"))).toEqual([0, 10, 0]);
+    expect((await keyOf(split)).length).toBe((await keyOf(whole)).length);
+    // f: another account (CARD-B) gets its own 8 IDs
+    const [fa, fb] = [await newAccount("cal"), await newAccount("cal")];
+    await importFixture("cal", fa, "imp-cal-a");
+    await importCsv("cal", fb, fixture("imp-cal-a").replaceAll("CARD-A", "CARD-B"));
+    expect(new Set([...(await idsOf(fa)), ...(await idsOf(fb))]).size).toBe(16);
+    // h, i, j, k: identical twins
+    const h = await newAccount("cal");
+    await importFixture("cal", h, "imp-ident-2");
+    const coffee = await db.sql<{ id: string }[]>`
+      SELECT id FROM transaction WHERE description = 'Coffee Kiosk Nu' AND account_id = (SELECT id FROM account WHERE key = ${h})`;
+    expect(new Set(coffee.map((r) => r.id)).size).toBe(2);
+    const dup = await importFixture("cal", h, "imp-ident-2");
+    expect(sorted(dup.report.duplicates.map((d) => d.existingId))).toEqual(sorted(await idsOf(h)));
+    const first2 = coffee[0]?.id ?? "";
+    await db.sql`UPDATE transaction SET notes = 'mine', category_id = ${expenseCategory} WHERE id = ${first2}`;
+    const k = await newAccount("cal");
+    await importFixture("cal", k, "imp-ident-1");
+    const kid = (await idsOf(k)).length;
+    await db.sql`UPDATE transaction SET notes = 'mine' WHERE account_id = (SELECT id FROM account WHERE key = ${k}) AND description = 'Coffee Kiosk Nu'`;
+    const kBefore =
+      await db.sql`SELECT id, notes FROM transaction WHERE account_id = (SELECT id FROM account WHERE key = ${k}) AND description = 'Coffee Kiosk Nu'`;
+    expect(summary(await importFixture("cal", k, "imp-ident-2"))).toEqual([2, 1, 0]);
+    expect(kid).toBe(2);
+    expect(
+      await db.sql`SELECT id, notes FROM transaction WHERE id = ${String(kBefore[0]?.["id"])}`,
+    ).toEqual(kBefore);
+    // m: installments of one deal are separate rows with typed fields; re-imports add 0
+    const m = await newAccount("isracard");
+    await importFixture("isracard", m, "imp-install2-m1");
+    await importFixture("isracard", m, "imp-install2-m2");
+    expect(await countOf(m, "Gamma Appliances")).toBe(2);
+    const [inst] = await db.sql<Record<string, unknown>[]>`
+      SELECT * FROM transaction WHERE description = 'Gamma Appliances' AND installment_no = 1
+        AND account_id = (SELECT id FROM account WHERE key = ${m})`;
+    expect(inst).toMatchObject({ installment_total: 3, id_extras: "installment=1/3" });
+    expect(String(inst?.["billing_date"]).includes("2026")).toBe(true);
+    expect(summary(await importFixture("isracard", m, "imp-install2-m1"))).toEqual([0, 3, 0]);
+    // n: 50 identical rows, re-import, then 60: 50 distinct IDs, 0 added, 10 added; the report shows 60 / 50 / 10
+    const n = await newAccount("cal");
+    const same = (count: number) =>
+      [header, ...Array.from({ length: count }, () => "02/03/2026,Twin Shop,5.00,CARD-A")].join(
+        "\n",
+      );
+    await importCsv("cal", n, same(50));
+    expect(new Set(await idsOf(n)).size).toBe(50);
+    expect((await importCsv("cal", n, same(50))).added).toBe(0);
+    const sixty = await importCsv("cal", n, same(60));
+    expect(sixty.added).toBe(10);
+    expect(sixty.report.groups).toEqual([{ line: 2, inFile: 60, inLedger: 50, toAdd: 10 }]);
+    // p: a spelling variant of a stored description is a duplicate
+    const p = await newAccount("cal");
+    await importFixture("cal", p, "imp-cal-a");
+    expect(summary(await importFixture("cal", p, "imp-variants-cal"))).toEqual([0, 1, 0]);
+  });
+
+  it("TC-ID-018 no user action and no reference changes an ID", async () => {
+    const account = await newAccount("poalim_agudat");
+    const head = "TxnDate,Merchant,ChargeAmount,CardLabel,Voucher";
+    await importCsv("poalim_agudat", account, `${head}\n05/03/2026,Alpha Market,420.50,CARD-A,V-1`);
+    const [before] = await db.sql<
+      { id: string }[]
+    >`SELECT id FROM transaction WHERE account_id = (SELECT id FROM account WHERE key = ${account})`;
+    const idsBefore = await idsOf(account);
+    // set, change and clear an effective date, a category, a flag, approval and notes
+    const edit = async (change: Promise<unknown>) => {
+      await change;
+      expect(await idsOf(account)).toEqual(idsBefore);
+    };
+    await edit(
+      db.sql`UPDATE transaction SET effective_date = '2026-04-01', effective_date_source = 'user', effective_date_reason = 'r' WHERE id = ${before?.id ?? ""}`,
+    );
+    await edit(
+      db.sql`UPDATE transaction SET category_id = ${expenseCategory}, maaser_flag = true, notes = 'n', classification_source = 'manual', approval_state = 'approved', approved_at = now() WHERE id = ${before?.id ?? ""}`,
+    );
+    await edit(
+      db.sql`UPDATE transaction SET effective_date = NULL, effective_date_source = NULL, effective_date_reason = NULL WHERE id = ${before?.id ?? ""}`,
+    );
+    // The same row with another reference, and without the column: duplicates; the override survives.
+    const again = await importCsv(
+      "poalim_agudat",
+      account,
+      `${head}\n05/03/2026,Alpha Market,420.50,CARD-A,V-2`,
+    );
+    const noRef = await importCsv(
+      "poalim_agudat",
+      account,
+      `${head}\n05/03/2026,Alpha Market,420.50,CARD-A,`,
+    );
+    expect([summary(again), summary(noRef)]).toEqual([
+      [0, 1, 0],
+      [0, 1, 0],
+    ]);
+    const [kept] = await db.sql<
+      Record<string, unknown>[]
+    >`SELECT * FROM transaction WHERE account_id = (SELECT id FROM account WHERE key = ${account})`;
+    expect(kept).toMatchObject({
+      id: before?.id,
+      provider_ref: "V-1",
+      notes: "n",
+      approval_state: "approved",
+      maaser_flag: true,
+    });
+    expect(await idsOf(account)).toEqual(idsBefore);
+  });
+
+  it("TC-ID-028 the identical-row group report is shown before the commit", async () => {
+    const account = await newAccount("cal");
+    await importFixture("cal", account, "imp-ident-2");
+    const groups = async (name: string) => {
+      const staged = await stage("cal", account, fixture(name));
+      const res = await t.app.inject({
+        method: "GET",
+        url: `/api/import/preview/${staged.token}`,
+        headers: { cookie: owner.cookie },
+      });
+      return res.json<{ preview: { groups: object[] } }>().preview.groups;
+    };
+    expect(await groups("imp-ident-3")).toEqual([
+      expect.objectContaining({
+        description: "Coffee Kiosk Nu",
+        date: "2026-03-02",
+        amountMinor: "1800",
+        inFile: 3,
+        inLedger: 2,
+        toAdd: 1,
+      }),
+    ]);
+    expect(await groups("imp-ident-1")).toEqual([
+      expect.objectContaining({ description: "Coffee Kiosk Nu", inFile: 1, inLedger: 2, toAdd: 0 }),
+    ]);
+  });
+
+  it("TC-ID-032 storage refuses a second row with an existing ID, also under concurrent confirms", async () => {
+    const account = await newAccount("cal");
+    await importFixture("cal", account, "imp-ident-2");
+    const [row] = await db.sql<Record<string, unknown>[]>`
+      SELECT * FROM transaction WHERE account_id = (SELECT id FROM account WHERE key = ${account}) LIMIT 1`;
+    await expect(
+      db.sql`INSERT INTO transaction ${db.sql({ ...row, description: "Other" } as never)}`,
+    ).rejects.toThrow(/unique|duplicate/i);
+    const [unchanged] = await db.sql`SELECT * FROM transaction WHERE id = ${String(row?.["id"])}`;
+    expect(unchanged).toEqual(row);
+    // Two members confirming the same file at once, repeated: exactly 3 rows each time, no error.
+    for (let rep = 0; rep < 8; rep += 1) {
+      const fresh = await newAccount("cal");
+      const [s1, s2] = [
+        await stage("cal", fresh, fixture("imp-ident-2")),
+        await stage("cal", fresh, fixture("imp-ident-2")),
+      ];
+      const [r1, r2] = await Promise.all([confirm(s1.token), confirm(s2.token)]);
+      expect([r1.statusCode, r2.statusCode]).toEqual([200, 200]);
+      const added = [r1, r2].map((r) => r.json<CommitResult>().added).sort();
+      expect(added).toEqual([0, 3]);
+      expect(await countOf(fresh)).toBe(3);
+    }
+  });
+});
