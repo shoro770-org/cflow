@@ -34,7 +34,7 @@ The owner described the data sheet in chat with the column labels and five sampl
 | expense/income | the word "expense" or "income"; the owner confirmed (2026-12-20) that this column, not the sign, gives the direction | direction: expense = debit, income = credit (section 5) |
 | relevant for ma'aser | "yes" or empty | `maaser_flag` |
 | notes | free text, empty in the sample | `notes` |
-Seen in the sample: a 2025 row (reported, not imported, D-011), an American Express row, card rows labelled with the last four digits, and an income row from the bank with the ma'aser flag. Still open for section 5: how a refund appears when every amount is positive (an "income" row in an expense category, or another way) **[OWNER]**.
+Seen in the sample: a 2025 row (reported, not imported, D-011), an American Express row, card rows labelled with the last four digits, and an income row from the bank with the ma'aser flag. Refunds (owner, 2026-12-20): every amount is positive and the expense/income column is the only direction marker; there is no separate refund marker. A refund therefore appears as an "income" row (direction credit), and it can be told apart from real income only by its category or description. Under section 5 a credit row whose category is of kind expense becomes a refund (type expense, refund indicator), and a credit row in an income category stays income. **[UNVERIFIED: whether every refund row in the sheet carries an expense category; a refund filed under an income category would be counted as income, the owner checks this in the report's refunds section (section 8).]**
 
 ## 3. Account mapping step
 Before any row is read the admin screen lists the distinct card/account identifiers found in the data sheet and asks the owner to map each to an account: provider, display name, new or existing account key (ADR 0013). The mapping is shown with row counts per identifier and must be complete (a row with an unmapped identifier is unparseable, reported by row number). Account keys, once chosen, never change (IDs depend on them). **[OWNER]** how many cards and accounts exist and what the sheet shows as identifier (last digits only?).
@@ -109,3 +109,4 @@ Owner input still needed from the real sheet: only the [OWNER] blanks above (cou
 - 2026-12-17: Section 12 updated: Q-041, Q-074 and Q-077 are answered or decided (D-084, D-081, D-082, D-011); only the owner blanks remain.
 - 2026-12-20: Section 2.1 added: the data sheet's columns and formats from the owner's description; the remaining [OWNER] blanks are unchanged.
 - 2026-12-20: Section 2.1: the owner confirmed the direction column and gave the form of a filled unique id.
+- 2026-12-20: Section 2.1: refunds are "income" rows with no separate marker (owner answer).
