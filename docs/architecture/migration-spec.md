@@ -25,13 +25,13 @@ The owner exports the legacy workbook and uploads the parts in the admin screen 
 The owner described the data sheet in chat with the column labels and five sample rows; the labels are Hebrew in the sheet and are given here in English (the exact labels are in the fixture `qa/fixtures/legacy-sheet-real.csv`, whose rows are invented). About 1,600 rows.
 | Column (in sheet order) | Content seen | Maps to (section 4) |
 |---|---|---|
-| unique id | empty on most rows; the owner says not every row has one **[OWNER: format of a filled id and whether it must be kept]** | not used for the ID (ADR 0013); may go to `notes` if the owner wants it kept |
+| unique id | empty on many rows (the owner says not every row has one); a filled id has the form `PROVIDER_yyyy-mm-dd_<reference>`: an upper-case provider tag, the date, and the provider's reference number (a long digit string; invented example `CAL_2026-03-03_12345678`) **[OWNER: whether it must be kept]** | not used for the ID (ADR 0013); a possible hint for the adoption step (ADR 0021), since its reference may equal a provider file's reference; may go to `notes` if the owner wants it kept |
 | date | `dd/mm/yyyy` | `original_date` **[OWNER: for card rows, purchase or billing date; installments]** |
 | amount | shekel sign then the amount, POSITIVE for both expenses and income; two decimals or none (for example a whole salary amount) **[OWNER: number with a currency format or text]** | `amount_minor` |
 | description | merchant or payer text | `description` |
 | source | a free label for the card or account: card company plus card product plus last four digits, a bank's short name, or "American Express" | account mapping (section 3); "American Express" rows are the dropped provider (D-083) |
 | category | the sub category name (for example shopping, charity, insurance and health, a salary line) | `category_id` |
-| expense/income | the word "expense" or "income" | direction: expense = debit, income = credit (section 5) |
+| expense/income | the word "expense" or "income"; the owner confirmed (2026-12-20) that this column, not the sign, gives the direction | direction: expense = debit, income = credit (section 5) |
 | relevant for ma'aser | "yes" or empty | `maaser_flag` |
 | notes | free text, empty in the sample | `notes` |
 Seen in the sample: a 2025 row (reported, not imported, D-011), an American Express row, card rows labelled with the last four digits, and an income row from the bank with the ma'aser flag. Still open for section 5: how a refund appears when every amount is positive (an "income" row in an expense category, or another way) **[OWNER]**.
@@ -108,3 +108,4 @@ Owner input still needed from the real sheet: only the [OWNER] blanks above (cou
 - 2026-12-17: Zero-amount legacy rows are stored like any row (D-088).
 - 2026-12-17: Section 12 updated: Q-041, Q-074 and Q-077 are answered or decided (D-084, D-081, D-082, D-011); only the owner blanks remain.
 - 2026-12-20: Section 2.1 added: the data sheet's columns and formats from the owner's description; the remaining [OWNER] blanks are unchanged.
+- 2026-12-20: Section 2.1: the owner confirmed the direction column and gave the form of a filled unique id.
