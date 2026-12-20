@@ -103,6 +103,8 @@ Local, CI (including a production-like job with a migration rehearsal) and produ
 
 State after M1: the server query layer (`apps/server/src/query`: column-registry-driven row, total, group and value queries, and the dashboard aggregates) and `packages/contracts/src/registry` (only the ledger view is registered) are built; the web app has the generic `DataTable` (`apps/web/src/table`, server paging of 50 rows, no virtualization) and the dashboard screens (`apps/web/src/dashboard`). `apps/server` depends on `packages/domain` (`deriveTypeAndRefund`, money). Charts (Recharts) arrive in M5.
 
+State after M6: the web app has the Categories, Provider templates, Settings (language, direction, opening balances, extra percentage) and Users and full copy screens; the server adds `/api/categories`, `/api/templates`, `/api/settings`, `/api/accounts` and `/api/users` routes, all mapped to catalog actions (`template.validate` is new and memory-only). There is no persistent template store: templates are code, so the editor cannot save. No migration in M6.
+
 ## Changelog
 
 - 2026-12-15: Initial draft (architect).
@@ -113,3 +115,4 @@ State after M1: the server query layer (`apps/server/src/query`: column-registry
 - 2026-12-17: Section 10 and the diagram aligned with D-094, D-095 (Chrome only) and D-097 (lighter CI cadence).
 - 2026-12-17: Section 10 and the diagram: "mobile" means Chrome on Android only, iPhone expected to work, not tested (D-104).
 - 2026-12-20: M1 state note (builder, M1 close).
+- 2026-12-20: M6 state note (builder, M6 close).

@@ -29,15 +29,18 @@ Last updated by the coordinator: 2026-12-20
 
 | ID | Task | Role / session | Result (PR or file) | Date |
 |----|------|----------------|---------------------|------|
-| M1-01 | Ledger core schema, invariants, `deriveTypeAndRefund` | builder | PR 88 | 2026-12-20 |
-| M1-02 | Synthetic seed generator | builder | PR 89 | 2026-12-20 |
-| M1-03 | Column registry and query layer | builder | PR 92 | 2026-12-20 |
 | M1-07 | Category service | builder | PR 93 | 2026-12-20 |
-| M1-04 | Generic DataTable | builder | PR 94 | 2026-12-20 |
 | M1-05 | Dashboard aggregates API | builder | PR 95 | 2026-12-20 |
 | M1-06 | Dashboard UI (and E2E workspace fix) | builder | PR 96 | 2026-12-20 |
 | M1 | Close-out: traceability, R-009 re-check, outcome notes, docs check | builder | `builder/M1-close` | 2026-12-20 |
+| M6-01 | Categories management UI and routes | builder | PR 104 | 2026-12-20 |
+| M6-02 | Provider templates editor (validate, sample test) | builder | PR 110 | 2026-12-20 |
+| M6-03 | Settings: language, direction, opening balances; extra percentage | builder | PRs 111, 115 | 2026-12-20 |
+| M6-04 | User management and full copy | builder | PR 103 | 2026-12-20 |
+| M6-05 | Destructive-action confirmations | builder | PR 114 | 2026-12-20 |
+| M6 | Close-out: outcome notes, R-009 re-check, Q-103..Q-105 | builder | `builder/M6-close` | 2026-12-20 |
 
 ## Changelog
 - 2026-12-17: First version (coordinator session-status file).
 - 2026-12-20: M1 tasks done, M2 planned, active and merge-order sections cleared (builder, M1 close).
+- 2026-12-20: M6 tasks done (builder, M6 close).
