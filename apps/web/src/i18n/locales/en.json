@@ -16,6 +16,7 @@
     "transactions": "Transactions",
     "categories": "Categories",
     "access": "Users and full copy",
+    "templates": "Provider templates",
     "settings": "Settings"
   },
   "overview": {
@@ -268,6 +269,47 @@
       "age": "Last full copy downloaded {{count}} days ago.",
       "banner": "The daily off-site copy failed or is overdue.",
       "failed": "The download failed. Try again."
+    }
+  },
+  "templates": {
+    "title": "Provider templates",
+    "provider": "Provider",
+    "kind": "Type",
+    "kindBank": "Bank",
+    "kindCard": "Credit card",
+    "dateFormat": "Date pattern",
+    "headerMarker": "Header marker",
+    "column": {
+      "date": "Date column",
+      "description": "Description column",
+      "amount": "Amount column",
+      "account": "Account column"
+    },
+    "validate": "Validate",
+    "valid": "The template is valid.",
+    "sample": "Sample file (not stored)",
+    "test": "Test against the sample",
+    "nextImportOnly": "The change affects the next import only. Existing transactions do not change.",
+    "result": "{{rows}} rows mapped, {{errors}} unparseable.",
+    "unparseable": "Unparseable lines: {{lines}}",
+    "direction": "Direction",
+    "dir": {
+      "debit": "Expense",
+      "credit": "Income"
+    },
+    "error": {
+      "load": "The templates could not be loaded.",
+      "failed": "The request failed.",
+      "template_invalid": "The template is not valid. Fields to fix:",
+      "header_not_found": "The header row was not found in the sample.",
+      "column_missing": "A mapped column is missing in the sample.",
+      "column_repeated": "A mapped column appears twice in the sample.",
+      "column_moved": "A mapped column is in a different order in the sample.",
+      "unsupported_type": "This file type is not supported.",
+      "empty_file": "The sample is empty.",
+      "too_large": "The sample is too large.",
+      "invalid_encoding": "The sample encoding is not supported.",
+      "parse_failed": "The sample could not be read."
     }
   },
   "settings": {

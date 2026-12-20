@@ -53,6 +53,10 @@ export const ACTIONS = {
     audit:
       "one entry: previous and new values (cancel, replacement, rename, re-parent, delete, reactivate)",
   },
+  "template.validate": {
+    audit:
+      "no audit entry (memory only): validation and the sample test of a template write nothing and keep no sample",
+  },
   "template.change": { audit: "one entry: previous and new template values" },
   "setting.change": {
     audit: "one entry: previous and new value (both percentages for the extra percentage)",
