@@ -21,6 +21,8 @@ pnpm exec tsx scripts/cost/cli.ts --task M1-01 --role builder --prices scripts/c
 Use `--header` only if the ledger file is empty. Commit the new lines with the task's PR or in a small docs PR.
 
 ## 2b. Cloud sessions: OpenTelemetry to Grafana Cloud, then a script pulls into the ledger
+**Status: blocked (2026-12-20).** Four verification sessions with all variables set sent no metrics. In a project-thread session the container runs only a tool server (`claude mcp serve --session-tunnel`); the model loop, which would export the metrics, runs outside it, so `OTEL_*` variables of the environment have no effect there. The pull script and the Grafana stack are kept for when such sessions can export, or for sessions started with Claude Code running inside the environment. Until then use section 2 (transcripts) where a transcript exists; otherwise a gap is recorded as a gap. Do not add more environment settings for this.
+
 Owner decision 2026-12-20: cloud sessions export token metrics with OpenTelemetry to a free Grafana Cloud stack; a deterministic script copies finished sessions into the ledger (no LLM involved). Grafana keeps data for 14 days on the free plan, so the ledger in git is the archive and the pull must run at least every two weeks (each close-out, or a scheduled weekly run).
 
 Environment variables of the cloud environment (settings, not the repository):
@@ -52,3 +54,4 @@ Owner decision 2026-12-20: the coordinator close-out ([coordinator.md](../guidel
 - 2026-12-20: First version.
 - 2026-12-20: Prices filled from the official pricing page; close-out duty added.
 - 2026-12-20: Cloud path added (OpenTelemetry to Grafana Cloud, `scripts/cost/pull.ts`).
+- 2026-12-20: Section 2b marked blocked after verification.
