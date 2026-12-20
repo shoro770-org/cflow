@@ -13,6 +13,14 @@ export function directionOf(language: Language): Direction {
   return language === "en" ? "ltr" : "rtl";
 }
 
+/** The stored direction setting: `auto` follows the language (FR-SET-02). */
+export const DIRECTION_SETTINGS = ["auto", "rtl", "ltr"] as const;
+export type DirectionSetting = (typeof DIRECTION_SETTINGS)[number];
+
+export function resolveDirection(language: Language, setting: DirectionSetting): Direction {
+  return setting === "auto" ? directionOf(language) : setting;
+}
+
 export function isLanguage(value: unknown): value is Language {
   return typeof value === "string" && (LANGUAGES as readonly string[]).includes(value);
 }

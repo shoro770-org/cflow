@@ -14,6 +14,7 @@ import type { ImportLimits } from "../import/index.js";
 import type { ObjectStore } from "../jobs/backup/storage.js";
 import { registerImportRoutes, StagingStore } from "../import/index.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
+import { registerSettingsRoutes } from "../settings/routes.js";
 import { registerQueryRoutes } from "../query/index.js";
 import { createLogger, type LogSink } from "../logging/index.js";
 
@@ -159,6 +160,7 @@ export async function buildApp({
     });
     registerQueryRoutes(app, { sql: db });
     registerCategoryRoutes(app, { sql: db, policy, now });
+    registerSettingsRoutes(app, { sql: db, policy, now });
     if (importTemplates !== undefined) {
       registerImportRoutes(app, {
         sql: db,
