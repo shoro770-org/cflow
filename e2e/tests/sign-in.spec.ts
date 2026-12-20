@@ -1,19 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-const PROVIDER = "http://127.0.0.1:4181";
-const IDENTITIES = {
-  owner: { sub: "sub-owner-e2e", email: "owner@example.test", name: "Owner Display" },
-  spouse: { sub: "sub-spouse-e2e", email: "spouse@example.test", name: "Spouse Display" },
-  stranger: { sub: "sub-stranger-e2e", email: "stranger@example.test", name: "Stranger Display" },
-};
-
-async function signInAs(page: Page, who: keyof typeof IDENTITIES) {
-  const identity = IDENTITIES[who];
-  const query = new URLSearchParams(identity).toString();
-  await page.request.get(`${PROVIDER}/__identity?${query}`);
-  await page.goto("/login");
-  await page.getByTestId("sign-in").click();
-}
+import { expect, test } from "@playwright/test";
+import { signInAs } from "../support/sign-in.js";
 
 test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stranger, sign out", async ({
   page,

@@ -1,0 +1,20 @@
+import type { TFunction } from "i18next";
+import type { ColumnDef, Filter, ViewDef } from "@cflow/contracts";
+
+/** The text of a filter chip: column label and the condition, in words (never colour alone). */
+export function describeFilter(view: ViewDef, t: TFunction, filter: Filter): string {
+  const col: ColumnDef | undefined = view.columns.find((c) => c.id === filter.column);
+  const label = col === undefined ? filter.column : t(col.labelKey);
+  switch (filter.op) {
+    case "contains":
+      return `${label}: ${filter.value}`;
+    case "range":
+      return `${label}: ${filter.min ?? ""}..${filter.max ?? ""}`;
+    case "in":
+      return `${label}: ${t("table.chip.selected", { count: filter.values.length })}`;
+    case "is":
+      return `${label}: ${filter.value ? t("table.filter.yes") : t("table.filter.no")}`;
+    case "is_empty":
+      return `${label}: ${t("table.empty")}`;
+  }
+}

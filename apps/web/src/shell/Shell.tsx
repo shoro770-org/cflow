@@ -1,5 +1,7 @@
-import { AppShell, Button, Group, NavLink, Stack, Text, Title } from "@mantine/core";
+import { AppShell, Burger, Button, Group, NavLink, Text, Title } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import type { Language } from "../i18n/index.js";
 
 export function Shell({
@@ -13,11 +15,27 @@ export function Shell({
 }) {
   const { t, i18n } = useTranslation();
   const next: Language = i18n.language === "en" ? "he" : "en";
+  const [navOpen, { toggle, close }] = useDisclosure(false);
+  const { pathname } = useLocation();
   return (
-    <AppShell header={{ height: 56 }} navbar={{ width: 220, breakpoint: "sm" }} padding="md">
+    <AppShell
+      header={{ height: 56 }}
+      navbar={{ width: 220, breakpoint: "sm", collapsed: { mobile: !navOpen } }}
+      padding="md"
+    >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
-          <Title order={3}>{t("app.name")}</Title>
+          <Group gap="xs">
+            <Burger
+              opened={navOpen}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label={t("nav.label")}
+              data-testid="nav-burger"
+            />
+            <Title order={3}>{t("app.name")}</Title>
+          </Group>
           <Group gap="xs">
             {displayName ? <Text data-testid="user-name">{displayName}</Text> : null}
             <Button
@@ -37,15 +55,25 @@ export function Shell({
         </Group>
       </AppShell.Header>
       <AppShell.Navbar p="md" data-testid="main-nav" aria-label={t("nav.label")}>
-        <NavLink href="/" label={t("nav.overview")} active />
+        <NavLink
+          component={Link}
+          to="/"
+          label={t("nav.overview")}
+          active={pathname === "/"}
+          data-testid="nav-overview"
+          onClick={close}
+        />
+        <NavLink
+          component={Link}
+          to="/transactions"
+          label={t("nav.transactions")}
+          active={pathname.startsWith("/transactions")}
+          data-testid="nav-transactions"
+          onClick={close}
+        />
       </AppShell.Navbar>
       <AppShell.Main>
-        <Stack gap="sm">
-          <Title order={2} data-testid="overview-title">
-            {t("overview.title")}
-          </Title>
-          <Text c="dimmed">{t("overview.empty")}</Text>
-        </Stack>
+        <Outlet />
       </AppShell.Main>
     </AppShell>
   );

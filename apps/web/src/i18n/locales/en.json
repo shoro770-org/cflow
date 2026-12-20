@@ -12,7 +12,8 @@
   "nav": {
     "overview": "Overview",
     "label": "Main navigation",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "transactions": "Transactions"
   },
   "overview": {
     "title": "Overview",
@@ -82,5 +83,63 @@
       "open": "Filter",
       "active": "filtered"
     }
+  },
+  "tx": {
+    "title": "Transactions"
+  },
+  "period": {
+    "previous": "Previous period",
+    "next": "Next period",
+    "mode": "Period type",
+    "month": "Month",
+    "year": "Year",
+    "range": "Custom range",
+    "from": "From date",
+    "to": "To date",
+    "until": "to",
+    "basisOriginal": "original date",
+    "basisLine": "Date basis: {{basis}}",
+    "previousGlyph": "‹",
+    "nextGlyph": "›"
+  },
+  "dash": {
+    "filters": "Filters",
+    "filterBy": "Filter by",
+    "filtersActive": "Filters active",
+    "widgetError": "This part could not be loaded.",
+    "summary": "Summary of the period",
+    "income": "Income",
+    "expenses": "Expenses",
+    "expensesNet": "Net expenses",
+    "net": "Net",
+    "surplus": "Surplus",
+    "deficit": "Deficit",
+    "unclassified": "Unclassified",
+    "unclassifiedValue": "{{count}} rows · {{amount}}",
+    "allClassified": "All classified",
+    "toClassify": "To classify",
+    "unclassifiedNote": "Follows the period only, not the filters.",
+    "openTransactions": "Open transactions",
+    "transfersExcluded": "Totals exclude internal transfers ({{count}} rows).",
+    "showTransfers": "Show the transfers",
+    "noMatch": "No transactions match the filters.",
+    "noDataPeriod": "No transactions in this period.",
+    "noData": "No data for the period.",
+    "charity": "Charity",
+    "charityPlaceholder": "The charity figures will appear here once the charity calculation is added.",
+    "charityBasis": "Charity always uses the original date.",
+    "tabCategories": "Categories",
+    "tabMatrix": "Month by category",
+    "groupCategory": "Category",
+    "groupProvider": "Provider",
+    "groupMonth": "Month",
+    "category": "Category",
+    "provider": "Provider",
+    "month": "Month",
+    "count": "Rows",
+    "share": "Share of expenses",
+    "total": "Total",
+    "expand": "Expand",
+    "collapse": "Collapse"
   }
 }
