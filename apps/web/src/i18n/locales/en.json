@@ -16,11 +16,8 @@
     "transactions": "Transactions",
     "categories": "Categories",
     "access": "Users and full copy",
-<<<<<<< HEAD
-    "charity": "Charity"
-=======
+    "charity": "Charity",
     "settings": "Settings"
->>>>>>> origin/builder/M4-03-charity-api-widget
   },
   "overview": {
     "title": "Overview",
@@ -273,7 +270,6 @@
       "failed": "The download failed. Try again."
     }
   },
-<<<<<<< HEAD
   "charity": {
     "title": "Charity",
     "periodShown": "Charity period: {{period}}",
@@ -319,7 +315,7 @@
     "tableTitle": "By period",
     "figures": "Figures of the period",
     "closingDirection": "Balance at the end of the period: {{direction}}"
-=======
+  },
   "settings": {
     "title": "Settings",
     "language": {
@@ -347,6 +343,5 @@
       "saved": "Saved",
       "failed": "The balance could not be saved."
     }
->>>>>>> origin/builder/M4-03-charity-api-widget
   }
 }

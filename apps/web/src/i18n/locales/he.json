@@ -16,11 +16,8 @@
     "transactions": "תנועות",
     "categories": "קטגוריות",
     "access": "משתמשים ועותק מלא",
-<<<<<<< HEAD
-    "charity": "צדקה"
-=======
+    "charity": "צדקה",
     "settings": "הגדרות"
->>>>>>> origin/builder/M4-03-charity-api-widget
   },
   "overview": {
     "title": "סקירה",
@@ -273,7 +270,6 @@
       "failed": "ההורדה נכשלה. אפשר לנסות שוב."
     }
   },
-<<<<<<< HEAD
   "charity": {
     "title": "צדקה",
     "periodShown": "תקופת הצדקה: {{period}}",
@@ -319,7 +315,7 @@
     "tableTitle": "לפי תקופה",
     "figures": "נתוני התקופה",
     "closingDirection": "היתרה בסוף התקופה: {{direction}}"
-=======
+  },
   "settings": {
     "title": "הגדרות",
     "language": {
@@ -347,6 +343,5 @@
       "saved": "נשמר",
       "failed": "לא ניתן לשמור את היתרה."
     }
->>>>>>> origin/builder/M4-03-charity-api-widget
   }
 }
