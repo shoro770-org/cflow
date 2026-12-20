@@ -20,10 +20,25 @@ pnpm exec tsx scripts/cost/cli.ts --task M1-01 --role builder --prices scripts/c
 
 Use `--header` only if the ledger file is empty. Commit the new lines with the task's PR or in a small docs PR.
 
+## 2b. Cloud sessions: OpenTelemetry to Grafana Cloud, then a script pulls into the ledger
+Owner decision 2026-12-20: cloud sessions export token metrics with OpenTelemetry to a free Grafana Cloud stack; a deterministic script copies finished sessions into the ledger (no LLM involved). Grafana keeps data for 14 days on the free plan, so the ledger in git is the archive and the pull must run at least every two weeks (each close-out, or a scheduled weekly run).
+
+Environment variables of the cloud environment (settings, not the repository):
+- Export, set once: `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_EXPORTER_OTLP_ENDPOINT` (the stack's OTLP gateway), `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=cumulative`, `OTEL_EXPORTER_OTLP_HEADERS` (secret: write-only token). The collector domain `*.grafana.net` must be in the environment's allowed domains.
+- Pull: `GRAFANA_PROM_URL` and `GRAFANA_PROM_USER` (not secret) and `GRAFANA_READ_TOKEN` (secret, read-only).
+
+Pull (after a session has been quiet for 30 minutes, default):
+```
+pnpm exec tsx scripts/cost/pull.ts --role coordinator --dry-run
+pnpm exec tsx scripts/cost/pull.ts --role coordinator
+```
+Each cloud session is labelled with the task named in the subject of its commits (`M1-01: ...`) through the `Claude-Session` trailer; a session without such a commit gets the task `unmapped`. Sessions already in the ledger are skipped. The metric and label names in `scripts/cost/pull-lib.ts` (`DEFAULT_CONFIG`) are the expected OTLP-to-Prometheus names and must be verified against the first real data.
+
 ## 3. Rules
 - No message text, file content, e-mail, name or secret in the ledger. Labels contain ids only (characters outside letters, digits and `._:/#-` are replaced).
 - Never edit or delete existing ledger lines; correct by adding a line with a note in the PR.
-- Re-running the script over the same transcripts creates duplicate lines: record each finished session once.
+- Re-running `cli.ts` over the same transcripts creates duplicate lines: record each finished session once. `pull.ts` skips sessions already in the ledger.
+- No token, header or credential in the repository, chat or ledger; credentials only in the environment settings.
 
 ## 4. Known limits
 - Only sessions whose transcripts are reachable are counted; a cloud session that ended without recording is a gap, not a zero.
@@ -36,3 +51,4 @@ Owner decision 2026-12-20: the coordinator close-out ([coordinator.md](../guidel
 ## Changelog
 - 2026-12-20: First version.
 - 2026-12-20: Prices filled from the official pricing page; close-out duty added.
+- 2026-12-20: Cloud path added (OpenTelemetry to Grafana Cloud, `scripts/cost/pull.ts`).
