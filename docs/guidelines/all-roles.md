@@ -16,7 +16,7 @@ Rules that apply to every role (architect, QA, UX, planner, builder). Role guide
 The owner's attention is the scarcest resource in the project.
 
 - **Decide it yourself** if it is inside your role and cheap to reverse; record it as a proposed `D-NNN` or ADR with the reason.
-- **Ask only** when it changes a business rule, cost, privacy, or what the owner sees and does every day.
+- **Ask only** at the checkpoints of [human-checkpoints.md](human-checkpoints.md) section 2; otherwise choose your recommended option and state it in one line. In short: ask when it changes a business rule, cost, privacy, or what the owner sees and does every day.
 - **Question budget:** at most **5 open questions per deliverable** unless the prompt sets another number. If you have more, rank them; keep the 5 that block the most work and decide the rest with a stated default.
 - **Every question carries:** a stable ID, the question in plain language (no jargon), the options (at most 3), a **recommended default**, what it blocks, and an empty `Answer` field.
 - **Open-ended freedom is not a license to return open decisions.** When the prompt says "define it yourself", return a decision, not a menu.
@@ -72,3 +72,4 @@ The owner's attention is the scarcest resource in the project.
 - 2026-12-17: Quality bar: English-only check added (D-087).
 - 2026-12-17: Quality bar: critical topics (AUTH, RULES, HARNESS) section in the PR, enforced by CI.
 - 2026-12-17: Section 4/5: BLOCKED message to the coordinator is mandatory; a question only in the session chat is not a report (D-113).
+- 2026-12-20: Section 2 points to human-checkpoints.md (D-117).

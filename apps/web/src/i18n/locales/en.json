@@ -13,7 +13,8 @@
     "overview": "Overview",
     "label": "Main navigation",
     "signOut": "Sign out",
-    "transactions": "Transactions"
+    "transactions": "Transactions",
+    "access": "Users and full copy"
   },
   "overview": {
     "title": "Overview",
@@ -141,5 +142,36 @@
     "total": "Total",
     "expand": "Expand",
     "collapse": "Collapse"
+  },
+  "access": {
+    "title": "Users and full copy",
+    "users": {
+      "title": "Users",
+      "hint": "Two household accounts can sign in. Changes need a Google sign-in within the last 15 minutes.",
+      "email": "Google e-mail of the new user",
+      "add": "Add user",
+      "remove": "Remove",
+      "reset": "Reset sign-in",
+      "signOutAll": "Sign out everywhere",
+      "you": "You",
+      "inactive": "Removed",
+      "sessions": "Active sessions: {{count}}",
+      "full": "The list already has two active users. Remove one first.",
+      "exists": "This e-mail is already on the list.",
+      "invalid": "Enter a valid e-mail.",
+      "failed": "The change was not saved. Try again.",
+      "reconfirm": "Confirm with Google to continue",
+      "confirmRemove": "Remove this user? Their sessions end at once.",
+      "confirmReset": "Reset this user's sign-in? Their sessions end and the next sign-in binds the account again."
+    },
+    "copy": {
+      "title": "Full copy",
+      "hint": "Downloads all data as one ZIP file. Keep it somewhere private.",
+      "download": "Download full copy",
+      "never": "No full copy was downloaded yet.",
+      "age": "Last full copy downloaded {{count}} days ago.",
+      "banner": "The daily off-site copy failed or is overdue.",
+      "failed": "The download failed. Try again."
+    }
   }
 }

@@ -15,6 +15,13 @@ export const ACTIONS = {
   "user.remove": {
     audit: "one entry: actor, removed user entity; sessions of that user end at once",
   },
+  "user.reset": {
+    audit:
+      "one entry: actor, user entity; the identity binding is cleared and every session of that user ends",
+  },
+  "user.revoke_sessions": {
+    audit: "one entry: actor, user entity; every session of that user ends",
+  },
   "import.commit": {
     audit:
       "one entry per added row plus one summary entry for the batch, sharing an operation id; ids, line numbers and counts only, never file content or the file name",

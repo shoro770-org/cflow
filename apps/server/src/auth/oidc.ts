@@ -42,7 +42,7 @@ export class OidcFlow {
     return this.configuration;
   }
 
-  async begin(): Promise<{ url: URL; transaction: OidcTransaction }> {
+  async begin(reconfirm = false): Promise<{ url: URL; transaction: OidcTransaction }> {
     const configuration = await this.discover();
     const transaction: OidcTransaction = {
       state: client.randomState(),
@@ -56,7 +56,8 @@ export class OidcFlow {
       nonce: transaction.nonce,
       code_challenge: await client.calculatePKCECodeChallenge(transaction.codeVerifier),
       code_challenge_method: "S256",
-      prompt: "select_account",
+      prompt: reconfirm ? "login" : "select_account",
+      ...(reconfirm ? { max_age: "0" } : {}),
     });
     return { url, transaction };
   }
