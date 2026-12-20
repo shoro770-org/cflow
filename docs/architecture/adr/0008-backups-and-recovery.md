@@ -6,6 +6,9 @@ Owner: software architect
 
 Revised after owner feedback round 1 (free backup, free-first hosting). Replaces the 2026-12-15 text of this draft.
 
+## Amendment 2026-12-20 (D-114): off-site backup deferred, temporary
+Layers 2 (scheduled encrypted off-site copy) and 4 (pre-migration dump through layer 2) are **deferred** by the owner (D-114); the rest of this ADR is unchanged. For the first production deploys the release step may run without a backup when the environment flag `ALLOW_RELEASE_WITHOUT_BACKUP=true` is set (off by default; the release step logs a warning; without the flag production refuses to release without a backup). Meanwhile layers 1 (monthly manual download) and 3 (Neon 6-hour restore) apply. **Exit condition:** layer 2 must exist and a restore from an off-site copy must have passed before the first real file is imported; then the flag is removed. The restore-drill gate (D-050) is unchanged. Reversal cost: low (turn layer 2 on; the full-copy format does not change).
+
 ## Context
 NFR-BAK-01: automatic backups at least daily, documented and TESTED restore, the user can retrieve a full copy. On the free database (ADR 0002) the provider's own recovery is only a 6-hour window, so the independent backup is the real protection.
 
@@ -40,3 +43,4 @@ The full-copy format becomes a tested contract (`packages/contracts`), versioned
 
 ## History
 2026-12-15 text: nightly pg_dump to a second paid-tier provider (about 1 to 3 USD per month); replaced by the free design above.
+2026-12-20: amendment for D-114 (off-site layers deferred, temporary).
