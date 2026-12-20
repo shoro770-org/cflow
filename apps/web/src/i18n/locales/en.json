@@ -338,6 +338,33 @@
       "invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
       "saved": "Saved",
       "failed": "The balance could not be saved."
+    },
+    "charity": {
+      "title": "Charity",
+      "fixed": "Ma'aser (fixed): 10%",
+      "extra": "Extra percentage (%)",
+      "total": "Total required from the base: {{value}}",
+      "period": "Calendar year (read-only)",
+      "later": "A different percentage per period will be possible later.",
+      "view": "View the impact",
+      "invalid": "Enter a percentage from 0 to 100 with at most two decimals.",
+      "empty": "Enter a percentage.",
+      "previewTitle": "Change the extra percentage from {{from}}% to {{to}}%",
+      "previewFailed": "The impact could not be calculated.",
+      "periodCol": "Period",
+      "beforeCol": "Required before",
+      "afterCol": "Required after",
+      "diffCol": "Difference",
+      "closing": "Running balance at the end of the latest period: {{before}} -> {{after}}",
+      "warning": "The change recalculates every period, including approved ones. Transactions do not change, only the required charity amount.",
+      "ack": "I understand the calculation changes for approved periods too",
+      "confirm": "Change to {{to}}% and recalculate",
+      "cancel": "Cancel",
+      "saved": "The percentage was updated. Every period was recalculated.",
+      "failed": "The percentage could not be saved.",
+      "stale": "The saved percentage changed meanwhile. Review the impact again.",
+      "reconfirm": "Confirm with Google, then try again.",
+      "reconfirmButton": "Confirm with Google"
     }
   }
 }
