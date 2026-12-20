@@ -1,7 +1,8 @@
 import { ACTION_NAMES, ACTIONS, type ActionName } from "@cflow/contracts";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { NotPermittedError, run, type Policy } from "../src/command/index.js";
+import { allowEverything, NotPermittedError, run, type Policy } from "../src/command/index.js";
+import { registerRuleRoutes } from "../src/rules/routes.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
@@ -209,7 +210,10 @@ describe("action catalog, command layer and audit", () => {
   it("TC-AUD-014 NFR-AUD-01 every action of the registry leaves one correct audit entry", async () => {
     // A registry action without an audit expectation fails.
     for (const name of ACTION_NAMES) expect(ACTIONS[name].audit.length, name).toBeGreaterThan(10);
-    const t = await makeApp(db.sql, mock);
+    // The rule routes join the app in apps/server/src/http/app.ts after PR 116; until then they are added here.
+    const t: TestApp = await makeApp(db.sql, mock, {}, (app: FastifyInstance) =>
+      registerRuleRoutes(app, { sql: db.sql, policy: allowEverything, now: () => t.clock.now }),
+    );
     const users = await db.sql<{ id: string; email: string }[]>`SELECT id, email FROM app_user`;
     const idOf = (email: string) => users.find((u) => u.email === email)?.id ?? "";
     // The actions that exist in F0 (sign-in and sign-out), as the owner and then as the spouse.
@@ -320,6 +324,79 @@ describe("action catalog, command layer and audit", () => {
     ]);
     expect(entries[0]?.changes[0]).toEqual({ field: "category", old: groceries, new: eatingOut });
     expect(entries[1]?.changes[0]).toEqual({ field: "category", old: eatingOut, new: pharmacy });
+
+    // M3-02: rule changes (add, edit, move, delete), owner then spouse, each one `rule.change` entry with the
+    // real actor and the previous and new values; a repeated value and a refused change leave nothing.
+    const rule = async (
+      who: { token: string; csrf: string },
+      method: "POST" | "PATCH" | "DELETE",
+      url: string,
+      payload: object,
+    ) =>
+      t.app.inject({
+        method,
+        url,
+        headers: { ...sessionHeaders(who.token, who.csrf), origin: "http://app.example.test" },
+        payload,
+      });
+    const charity =
+      (await db.sql<{ id: string }[]>`SELECT id FROM category WHERE reserved_key = 'charity'`)[0]
+        ?.id ?? "";
+    const ruleStart = (await auditRows()).length;
+    const added = await rule(owner, "POST", "/api/rules", {
+      list: "expense",
+      keyword: "kiosk",
+      targetCategoryId: eatingOut,
+    });
+    const ruleId = (added.json() as { id: string }).id;
+    expect(
+      (await rule(spouse, "PATCH", `/api/rules/${ruleId}`, { maaserFlag: true })).statusCode,
+    ).toBe(200);
+    expect(
+      (
+        await rule(spouse, "POST", `/api/rules/${ruleId}/move`, {
+          position: 1,
+          confirm: true,
+        })
+      ).statusCode,
+    ).toBe(200);
+    const afterRules = (await auditRows()).length;
+    expect(
+      (await rule(spouse, "PATCH", `/api/rules/${ruleId}`, { maaserFlag: true })).statusCode,
+    ).toBe(200);
+    expect(
+      (await rule(spouse, "PATCH", `/api/rules/${ruleId}`, { targetCategoryId: charity }))
+        .statusCode,
+    ).toBe(400);
+    expect((await auditRows()).length).toBe(afterRules);
+    expect(
+      (await rule(owner, "DELETE", `/api/rules/${ruleId}`, { confirm: true })).statusCode,
+    ).toBe(200);
+    const ruleTrail = await db.sql<
+      {
+        actor_user_id: string;
+        action: string;
+        entity_type: string;
+        changes: { field: string; old: unknown; new: unknown }[];
+      }[]
+    >`SELECT actor_user_id, action, entity_type, changes FROM audit_entry ORDER BY id OFFSET ${ruleStart}`;
+    expect(ruleTrail.length).toBe(4);
+    expect(
+      ruleTrail.map((e) => [
+        e.actor_user_id === idOf(OWNER.email) ? "owner" : "spouse",
+        e.action,
+        e.entity_type,
+      ]),
+    ).toEqual([
+      ["owner", "rule.change", "rule"],
+      ["spouse", "rule.change", "rule"],
+      ["spouse", "rule.change", "rule"],
+      ["owner", "rule.change", "rule"],
+    ]);
+    expect(ruleTrail[0]?.changes).toContainEqual({ field: "keyword", old: null, new: "kiosk" });
+    expect(ruleTrail[1]?.changes).toEqual([{ field: "maaser_flag", old: false, new: true }]);
+    expect(ruleTrail[2]?.changes).toEqual([{ field: "position", old: 3, new: 1 }]);
+    expect(ruleTrail[3]?.changes).toContainEqual({ field: "maaser_flag", old: true, new: null });
     await t.app.close();
   });
 });

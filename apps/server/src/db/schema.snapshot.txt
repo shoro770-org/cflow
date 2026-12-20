@@ -78,6 +78,19 @@ provider.code text not null
 provider.history_only boolean not null
 provider.kind text not null
 provider.name_he text not null
+rule.created_at timestamp with time zone not null
+rule.created_by uuid
+rule.id uuid not null
+rule.is_system boolean not null
+rule.keyword text not null
+rule.keyword_norm text not null
+rule.list text not null
+rule.maaser_flag boolean not null
+rule.match_mode text not null
+rule.position integer not null
+rule.target_category_id uuid not null
+rule.updated_at timestamp with time zone not null
+rule.updated_by uuid
 schema_migrations.applied_at timestamp with time zone not null
 schema_migrations.id text not null
 setting.key text not null
@@ -137,12 +150,16 @@ index gate_record.gate_record_pkey
 index import_batch.import_batch_pkey
 index import_batch.import_batch_provider_idx
 index provider.provider_pkey
+index rule.rule_list_position_key
+index rule.rule_pkey
+index rule.rule_target_idx
 index schema_migrations.schema_migrations_pkey
 index setting.setting_pkey
 index transaction.transaction_account_date_idx
 index transaction.transaction_approval_idx
 index transaction.transaction_batch_idx
 index transaction.transaction_category_idx
+index transaction.transaction_classified_rule_idx
 index transaction.transaction_legacy_idx
 index transaction.transaction_original_date_idx
 index transaction.transaction_pkey
@@ -154,5 +171,7 @@ trigger category.category_guard INSERT
 trigger category.category_guard UPDATE
 trigger import_batch.import_batch_guard DELETE
 trigger import_batch.import_batch_guard UPDATE
+trigger rule.rule_guard INSERT
+trigger rule.rule_guard UPDATE
 trigger transaction.transaction_guard INSERT
 trigger transaction.transaction_guard UPDATE
