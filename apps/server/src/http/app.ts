@@ -13,6 +13,8 @@ import { registerBackupRoutes } from "../jobs/backup/routes.js";
 import type { ImportLimits } from "../import/index.js";
 import type { ObjectStore } from "../jobs/backup/storage.js";
 import { registerImportRoutes, StagingStore } from "../import/index.js";
+import { registerTemplateRoutes } from "../import/template-routes.js";
+import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
 import { registerQueryRoutes } from "../query/index.js";
 import { createLogger, type LogSink } from "../logging/index.js";
@@ -43,6 +45,8 @@ export interface AppOptions {
   backupStore?: ObjectStore;
   // Import templates by provider code (data, FR-IMP-04); the import preview is off without them.
   importTemplates?: (provider: string) => unknown;
+  // Provider codes listed by the templates editor (default: max only).
+  importProviders?: string[];
   // Upload limits override (tests only).
   importLimits?: Partial<ImportLimits>;
 }
@@ -81,6 +85,7 @@ export async function buildApp({
   policy = allowEverything,
   backupStore,
   importTemplates,
+  importProviders,
   importLimits,
 }: AppOptions): Promise<FastifyInstance> {
   const logger = createLogger(logSink);
@@ -159,6 +164,20 @@ export async function buildApp({
     });
     registerQueryRoutes(app, { sql: db });
     registerCategoryRoutes(app, { sql: db, policy, now });
+    // The templates editor (M6-02) works in memory over the stored templates; Max is the first one (M2-03).
+    const stored = (provider: string): unknown =>
+      importTemplates === undefined
+        ? provider === "max"
+          ? MAX_TEMPLATE
+          : undefined
+        : importTemplates(provider);
+    registerTemplateRoutes(app, {
+      providers: () => (importProviders === undefined ? ["max"] : importProviders),
+      templates: stored,
+      ...(importLimits === undefined ? {} : { limits: importLimits }),
+      fail: (reply, status, code, requestId) =>
+        reply.status(status).send(errorBodyFor(code, requestId)),
+    });
     if (importTemplates !== undefined) {
       registerImportRoutes(app, {
         sql: db,
