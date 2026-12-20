@@ -32,6 +32,7 @@ import { isGroupable } from "@cflow/contracts";
 import { toMinor } from "@cflow/domain";
 import { formatAmount, formatIsoDate } from "../format/index.js";
 import { httpApi, type QueryApi } from "./api.js";
+import { describeFilter } from "./chips.js";
 import { FilterPopover } from "./FilterPopover.js";
 import { cycleSort, withFilter, type FilterMap } from "./state.js";
 
@@ -45,6 +46,11 @@ interface Props {
   view: ViewDef;
   api?: QueryApi;
   pageSize?: number;
+  /** Filters that always apply and are not offered as chips (the screen's period); totals and counts include them. */
+  fixedFilters?: readonly Filter[];
+  /** Controlled filters (a screen that keeps them in the URL); without them the table keeps its own. */
+  filters?: FilterMap;
+  onFiltersChange?: (filters: FilterMap) => void;
 }
 
 interface Loaded {
@@ -65,10 +71,24 @@ function net(totals: TotalsResult): bigint | null {
   return BigInt(totals.incomeMinor) - BigInt(totals.expenseMinor);
 }
 
-export function DataTable({ view, api = httpApi, pageSize = 50 }: Props) {
+const NO_FILTERS: readonly Filter[] = [];
+
+export function DataTable({
+  view,
+  api = httpApi,
+  pageSize = 50,
+  fixedFilters = NO_FILTERS,
+  filters: controlled,
+  onFiltersChange,
+}: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
-  const [filters, setFilters] = useState<FilterMap>({});
+  const [local, setLocal] = useState<FilterMap>({});
+  const filters = controlled ?? local;
+  const setFilters = (next: FilterMap) => {
+    setLocal(next);
+    onFiltersChange?.(next);
+  };
   const [sorts, setSorts] = useState<Sort[]>([]);
   const [groupBy, setGroupBy] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -81,7 +101,8 @@ export function DataTable({ view, api = httpApi, pageSize = 50 }: Props) {
   const [openFilter, setOpenFilter] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const filterList = useMemo(() => Object.values(filters), [filters]);
+  const userFilters = useMemo(() => Object.values(filters), [filters]);
+  const filterList = useMemo(() => [...fixedFilters, ...userFilters], [fixedFilters, userFilters]);
   const columns = view.columns.filter((c) => !hidden.has(c.id));
   const labelOf = useCallback((c: ColumnDef) => t(c.labelKey), [t]);
 
@@ -102,7 +123,9 @@ export function DataTable({ view, api = httpApi, pageSize = 50 }: Props) {
         const [rows, totals, all, groups] = await Promise.all([
           api.rows(view.id, spec, signal),
           api.totals(view.id, bare, signal),
-          filterList.length === 0 ? Promise.resolve(null) : api.totals(view.id, {}, signal),
+          userFilters.length === 0
+            ? Promise.resolve(null)
+            : api.totals(view.id, { filters: [...fixedFilters] }, signal),
           groupBy === null
             ? Promise.resolve(null)
             : api.groups(view.id, { ...bare, groupBy }, signal),
@@ -114,30 +137,15 @@ export function DataTable({ view, api = httpApi, pageSize = 50 }: Props) {
       }
     })();
     return () => controller.abort();
-  }, [api, view.id, filterList, sorts, groupBy, page, pageSize, retry]);
+  }, [api, view.id, filterList, userFilters, fixedFilters, sorts, groupBy, page, pageSize, retry]);
 
   const changeFilter = (column: string, filter: Filter | null) => {
-    setFilters((now) => withFilter(now, column, filter));
+    setFilters(withFilter(filters, column, filter));
     setPage(1);
     setOpenFilter(null);
   };
 
-  const chipText = (filter: Filter): string => {
-    const col = view.columns.find((c) => c.id === filter.column);
-    const label = col === undefined ? filter.column : labelOf(col);
-    switch (filter.op) {
-      case "contains":
-        return `${label}: ${filter.value}`;
-      case "range":
-        return `${label}: ${filter.min ?? ""}..${filter.max ?? ""}`;
-      case "in":
-        return `${label}: ${t("table.chip.selected", { count: filter.values.length })}`;
-      case "is":
-        return `${label}: ${filter.value ? t("table.filter.yes") : t("table.filter.no")}`;
-      case "is_empty":
-        return `${label}: ${t("table.empty")}`;
-    }
-  };
+  const chipText = (filter: Filter): string => describeFilter(view, t, filter);
 
   const cell = (col: ColumnDef, row: ViewRow): string => {
     const value = row[col.id];
@@ -159,7 +167,7 @@ export function DataTable({ view, api = httpApi, pageSize = 50 }: Props) {
     <Stack gap="sm" data-testid="data-table" aria-busy={loaded === null && !failed}>
       <Group justify="space-between" gap="xs">
         <Group gap="xs" data-testid="filter-chips">
-          {filterList.map((filter) => (
+          {userFilters.map((filter) => (
             <Badge
               key={filter.column}
               variant="light"
@@ -180,7 +188,7 @@ export function DataTable({ view, api = httpApi, pageSize = 50 }: Props) {
               {t("table.showing", { shown: loaded.totals.count, all: loaded.all })}
             </Text>
           ) : null}
-          {filterList.length > 0 ? (
+          {userFilters.length > 0 ? (
             <Button
               variant="subtle"
               size="xs"

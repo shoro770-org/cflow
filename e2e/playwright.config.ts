@@ -23,15 +23,17 @@ export default defineConfig({
     video: media,
   },
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.02 } },
-  webServer: external
-    ? undefined
+  ...(external
+    ? {}
     : {
-        command: "pnpm --filter @cflow/web build && pnpm exec tsx e2e/support/launch.ts",
-        cwd: "..",
-        url: `${APP_URL}/health`,
-        reuseExistingServer: !process.env["CI"],
-        timeout: 180_000,
-      },
+        webServer: {
+          command: "pnpm --filter @cflow/web build && pnpm exec tsx e2e/support/launch.ts",
+          cwd: "..",
+          url: `${APP_URL}/health`,
+          reuseExistingServer: !process.env["CI"],
+          timeout: 180_000,
+        },
+      }),
   projects: [
     // Each project sends its own client address so the sign-in throttling counts them separately.
     {

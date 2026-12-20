@@ -4,6 +4,7 @@
 import { loadConfig } from "../../apps/server/src/config/index.js";
 import { buildApp } from "../../apps/server/src/http/app.js";
 import { startMockOidc } from "../../apps/server/test/support/mock-oidc.js";
+import { loadCore } from "../../apps/server/test/support/ds-core.js";
 import { createThrowawayDb } from "../../apps/server/test/support/test-db.js";
 
 const APP_PORT = 4180;
@@ -12,6 +13,8 @@ const MOCK_PORT = 4181;
 const mock = await startMockOidc("e2e-client", MOCK_PORT);
 const db = await createThrowawayDb();
 await db.sql`INSERT INTO app_user (email) VALUES ('owner@example.test'), ('spouse@example.test')`;
+// The synthetic DS-CORE ledger (33 invented rows): the data of the dashboard journey, the oracle of its numbers.
+await loadCore(db.sql);
 const config = loadConfig({
   NODE_ENV: "test",
   PORT: String(APP_PORT),

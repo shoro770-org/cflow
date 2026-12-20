@@ -12,7 +12,8 @@
   "nav": {
     "overview": "סקירה",
     "label": "ניווט ראשי",
-    "signOut": "יציאה"
+    "signOut": "יציאה",
+    "transactions": "תנועות"
   },
   "overview": {
     "title": "סקירה",
@@ -82,5 +83,63 @@
       "open": "סינון",
       "active": "מסונן"
     }
+  },
+  "tx": {
+    "title": "תנועות"
+  },
+  "period": {
+    "previous": "התקופה הקודמת",
+    "next": "התקופה הבאה",
+    "mode": "סוג תקופה",
+    "month": "חודש",
+    "year": "שנה",
+    "range": "טווח מותאם",
+    "from": "מתאריך",
+    "to": "עד תאריך",
+    "until": "עד",
+    "basisOriginal": "תאריך מקורי",
+    "basisLine": "בסיס תאריך: {{basis}}",
+    "previousGlyph": "›",
+    "nextGlyph": "‹"
+  },
+  "dash": {
+    "filters": "סינון",
+    "filterBy": "לסנן לפי",
+    "filtersActive": "מסונן",
+    "widgetError": "לא ניתן לטעון את החלק הזה.",
+    "summary": "סיכום התקופה",
+    "income": "הכנסות",
+    "expenses": "הוצאות",
+    "expensesNet": "הוצאות נטו",
+    "net": "נטו",
+    "surplus": "עודף",
+    "deficit": "גירעון",
+    "unclassified": "לא מסווגות",
+    "unclassifiedValue": "{{count}} שורות · {{amount}}",
+    "allClassified": "הכול מסווג",
+    "toClassify": "לסיווג",
+    "unclassifiedNote": "לפי התקופה בלבד, בלי הסינון.",
+    "openTransactions": "פתיחה ברשימת התנועות",
+    "transfersExcluded": "הסיכומים לא כוללים העברות פנימיות ({{count}} שורות).",
+    "showTransfers": "הצגת ההעברות",
+    "noMatch": "אין תנועות שמתאימות לסינון.",
+    "noDataPeriod": "אין תנועות בתקופה הזו.",
+    "noData": "אין נתונים לתקופה.",
+    "charity": "צדקה",
+    "charityPlaceholder": "נתוני הצדקה יופיעו כאן אחרי שחישוב הצדקה יתווסף.",
+    "charityBasis": "צדקה תמיד לפי התאריך המקורי.",
+    "tabCategories": "קטגוריות",
+    "tabMatrix": "חודש × קטגוריה",
+    "groupCategory": "קטגוריה",
+    "groupProvider": "ספק",
+    "groupMonth": "חודש",
+    "category": "קטגוריה",
+    "provider": "ספק",
+    "month": "חודש",
+    "count": "שורות",
+    "share": "אחוז מההוצאות",
+    "total": "סה״כ",
+    "expand": "פתיחה",
+    "collapse": "סגירה"
   }
 }

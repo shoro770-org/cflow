@@ -72,8 +72,8 @@ jobs:
         env:
           E2E_BASE_URL: http://localhost:10000
           E2E_MEDIA: "on"
-        # The sign-in journey needs the mock identity provider, which the image does not contain: it runs in the normal CI job.
-        run: pnpm --filter @cflow/e2e run e2e --project desktop --grep-invert TC-E2E-001
+        # The sign-in and dashboard journeys need the mock identity provider and the DS-CORE ledger, which the image does not contain: they run in the normal CI job.
+        run: pnpm --filter @cflow/e2e run e2e --project desktop --grep-invert "TC-E2E-001|TC-E2E-010"
       - name: Log-residue scan
         run: |
           docker logs cflow > "$RUNNER_TEMP/cflow.log" 2>&1
