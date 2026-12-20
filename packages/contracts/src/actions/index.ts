@@ -18,6 +18,13 @@ export const ACTIONS = {
   "import.commit": {
     audit: "one entry per added or changed row plus one summary entry with an operation id",
   },
+  "import.stage": {
+    audit:
+      "no audit entry (memory only): a preview stages parsed rows for 15 minutes and writes nothing to the ledger, history or audit",
+  },
+  "import.cancel": {
+    audit: "no audit entry (memory only): cancel drops the staged preview and writes nothing",
+  },
   "import.undo": { audit: "one entry per removed row plus one summary entry with an operation id" },
   "transaction.classify": {
     audit: "one entry: previous and new category, actor, reason when given",

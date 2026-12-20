@@ -6,3 +6,4 @@ export { MAX_TEMPLATE } from "./templates/max.js";
 export { decodeCsv } from "./decode.js";
 export { checkFile, type FileKind } from "./file-check.js";
 export * from "./types.js";
+export * from "./staging/index.js";

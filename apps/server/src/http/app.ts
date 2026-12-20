@@ -9,7 +9,9 @@ import { allowEverything, NotPermittedError, type Policy } from "../command/inde
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
 import { registerBackupRoutes } from "../jobs/backup/routes.js";
+import type { ImportLimits } from "../import/index.js";
 import type { ObjectStore } from "../jobs/backup/storage.js";
+import { registerImportRoutes, StagingStore } from "../import/index.js";
 import { registerQueryRoutes } from "../query/index.js";
 import { createLogger, type LogSink } from "../logging/index.js";
 
@@ -37,6 +39,10 @@ export interface AppOptions {
   policy?: Policy;
   // Off-site storage for the backup job; built from the configuration when omitted.
   backupStore?: ObjectStore;
+  // Import templates by provider code (data, FR-IMP-04); the import preview is off without them.
+  importTemplates?: (provider: string) => unknown;
+  // Upload limits override (tests only).
+  importLimits?: Partial<ImportLimits>;
 }
 
 // Error format (ADR 0006): a stable code, a generic message and a correlation id. Never a stack trace,
@@ -72,6 +78,8 @@ export async function buildApp({
   now = () => new Date(),
   policy = allowEverything,
   backupStore,
+  importTemplates,
+  importLimits,
 }: AppOptions): Promise<FastifyInstance> {
   const logger = createLogger(logSink);
   const inventory: string[] = [];
@@ -141,6 +149,17 @@ export async function buildApp({
   if (db !== undefined) {
     await registerBackupRoutes(app, { config, sql: db, logger, now, policy, store: backupStore });
     registerQueryRoutes(app, { sql: db });
+    if (importTemplates !== undefined) {
+      registerImportRoutes(app, {
+        sql: db,
+        now,
+        store: new StagingStore(now),
+        templates: importTemplates,
+        ...(importLimits === undefined ? {} : { limits: importLimits }),
+        fail: (reply, status, code, requestId) =>
+          reply.status(status).send(errorBodyFor(code, requestId)),
+      });
+    }
   }
 
   const staticRoot =
