@@ -54,11 +54,12 @@ const base: RowContent = {
 const idBase = (row: RowContent) => transactionId(row, 1);
 
 describe("TC-ID-020 fixed-ID golden vectors", () => {
-  it.each([...byCase.keys()])("%s reproduces its fixed ID", (name) => {
-    expect(idOf(name)).toBe(byCase.get(name)?.id);
+  it("TC-ID-020 every fixed vector V01..V15 reproduces its ID", () => {
+    expect(byCase.size).toBe(15);
+    for (const name of byCase.keys()) expect(idOf(name)).toBe(byCase.get(name)?.id);
   });
 
-  it("v1 equal pairs, v2 different pairs", () => {
+  it("TC-ID-020 v1 equal pairs, v2 different pairs", () => {
     for (const [a, b] of [
       ["V01", "V02"],
       ["V07", "V08"],
@@ -73,7 +74,7 @@ describe("TC-ID-020 fixed-ID golden vectors", () => {
       expect(idOf(a)).not.toBe(idOf(b));
   });
 
-  it("v3 a credit of -35.00 differs from a charge of 35.00", () => {
+  it("TC-ID-020 v3 a credit of -35.00 differs from a charge of 35.00", () => {
     const credit = parseAmountMinor("-35.00");
     const debit = parseAmountMinor("35.00");
     if (!credit.ok || !debit.ok) throw new Error("amounts must parse");
@@ -83,7 +84,7 @@ describe("TC-ID-020 fixed-ID golden vectors", () => {
     );
   });
 
-  it("a1 one change each gives 7 distinct IDs, a2 noise gives an equal ID", () => {
+  it("TC-ID-020 a1 one change each gives 7 distinct IDs, a2 noise gives an equal ID", () => {
     const changed: RowContent[] = [
       base,
       { ...base, provider: "max" },
@@ -98,43 +99,40 @@ describe("TC-ID-020 fixed-ID golden vectors", () => {
       expect(idBase({ ...base, description: noisy })).toBe(idBase(base));
   });
 
-  it("a3 parsed dates 2026-03-04 and 2026-04-03 give different IDs", () => {
+  it("TC-ID-020 a3 parsed dates 2026-03-04 and 2026-04-03 give different IDs", () => {
     expect(idBase({ ...base, originalDate: "2026-03-04" })).not.toBe(
       idBase({ ...base, originalDate: "2026-04-03" }),
     );
   });
 
-  it.each([
-    ["m1", ["420.5", "420.50", "420.500", "0420.50"], 42050n],
-    ["m2", ["1,234.50", 1234.5], 123450n],
-  ] as const)("%s equal amount forms give one value", (_row, inputs, expected) => {
-    for (const input of inputs) {
-      const parsed = parseAmountMinor(input);
-      expect(parsed).toEqual({ ok: true, value: expected });
-    }
+  it("TC-ID-020 m1, m2 equal amount forms give one value", () => {
+    const rows: [(string | number)[], bigint][] = [
+      [["420.5", "420.50", "420.500", "0420.50"], 42050n],
+      [["1,234.50", 1234.5], 123450n],
+    ];
+    for (const [inputs, expected] of rows)
+      for (const input of inputs)
+        expect(parseAmountMinor(input)).toEqual({ ok: true, value: expected });
   });
 
-  it("m3 420.505 is unparseable and never rounded", () => {
+  it("TC-ID-020 m3 420.505 is unparseable and never rounded", () => {
     expect(parseAmountMinor("420.505")).toEqual({ ok: false, reason: "amount_precision" });
   });
 
-  it.each([
-    ["n1", "\uFF21\uFF2C\uFF30\uFF28\uFF21 market", "alpha market"],
-    ["n2a", "Alpha\u200f market", "alpha market"],
-    ["n2b", "Alpha\u202b market\u202c", "alpha market"],
-    [
-      "n3",
-      "\u05de\u05b7\u05e9\u05b0\u05db\u05d5\u05e8\u05ea",
-      "\u05de\u05e9\u05db\u05d5\u05e8\u05ea",
-    ],
-    ["n4", "Alpha \u201cMarket\u201d \u2013 2", 'alpha "market" - 2'],
-    ["n5a", "  Alpha \t\u00a0 market  ", "alpha market"],
-    ["n5b", "ALPHA MARKET", "alpha market"],
-  ])("%s normalizes to the expected text", (_row, input, expected) => {
-    expect(normalizeDescription(input)).toBe(expected);
+  it("TC-ID-020 n1..n5 normalize to the expected text", () => {
+    const rows: [string, string][] = [
+      ["\uFF21\uFF2C\uFF30\uFF28\uFF21 market", "alpha market"],
+      ["Alpha\u200f market", "alpha market"],
+      ["Alpha\u202b market\u202c", "alpha market"],
+      ["\u05de\u05b7\u05e9\u05b0\u05db\u05d5\u05e8\u05ea", "\u05de\u05e9\u05db\u05d5\u05e8\u05ea"],
+      ["Alpha \u201cMarket\u201d \u2013 2", 'alpha "market" - 2'],
+      ["  Alpha \t\u00a0 market  ", "alpha market"],
+      ["ALPHA MARKET", "alpha market"],
+    ];
+    for (const [input, expected] of rows) expect(normalizeDescription(input)).toBe(expected);
   });
 
-  it("n6 Alpha Market and Alpha Markets differ", () => {
+  it("TC-ID-020 n6 Alpha Market and Alpha Markets differ", () => {
     expect(normalizeDescription("Alpha Market")).not.toBe(normalizeDescription("Alpha Markets"));
   });
 });
@@ -160,7 +158,7 @@ function idPairs(rows: readonly RowContent[]): string[] {
 describe("TC-ID-021 ID properties", () => {
   const params = { numRuns: 1000, seed: 20261217 };
 
-  it("order independence, noise independence, idempotence, no repeated IDs", () => {
+  it("TC-ID-021 order independence, noise independence, idempotence, no repeated IDs", () => {
     fc.assert(
       fc.property(
         fc.array(rowArb, { minLength: 1, maxLength: 12 }),
@@ -191,7 +189,7 @@ describe("TC-ID-021 ID properties", () => {
     );
   });
 
-  it("occurrences are numbered per identical group", () => {
+  it("TC-ID-021 occurrences are numbered per identical group", () => {
     const coffee = (date: string): RowContent => ({
       ...base,
       originalDate: date,
