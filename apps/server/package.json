@@ -25,7 +25,10 @@
     "@cflow/domain": "workspace:*",
     "age-encryption": "^0.2.4",
     "aws4fetch": "^1.0.20",
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "exceljs": "^4.4.0",
+    "csv-parse": "^7.0.3",
+    "iconv-lite": "^0.7.3"
   },
   "devDependencies": {
     "tsx": "^4.23.16",

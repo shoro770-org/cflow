@@ -1,0 +1,25 @@
+import { checkFile } from "./file-check.js";
+import { parseSpreadsheet } from "./table.js";
+import { mapTable, validateTemplate } from "./template.js";
+import { DEFAULT_LIMITS, type ImportLimits, type ParseResult } from "./types.js";
+
+export interface ParseRequest {
+  readonly bytes: Uint8Array;
+  /** The upload's extension only (for example "csv"); the file name itself never enters this module. */
+  readonly extension: string;
+  readonly template: unknown;
+  readonly limits?: Partial<ImportLimits>;
+}
+
+/** The whole parse in one function: signature, decode, table, template mapping. Runs inside the worker. */
+export async function parseCore(request: ParseRequest): Promise<ParseResult> {
+  const limits: ImportLimits = { ...DEFAULT_LIMITS, ...request.limits };
+  const template = validateTemplate(request.template);
+  const kind = checkFile(request.bytes, request.extension, limits);
+  // Preamble and footer lines are not data rows, so the raw read allows some headroom.
+  const table = await parseSpreadsheet(request.bytes, kind, {
+    delimiter: template.delimiter,
+    maxRows: limits.maxDataRows + 1_000,
+  });
+  return mapTable(table, template, limits);
+}
