@@ -1,0 +1,159 @@
+import type { FastifyInstance, FastifyReply } from "fastify";
+import type { RuleList } from "@cflow/domain";
+import type { CommandDeps } from "../command/index.js";
+import type { Sql } from "../db/client.js";
+import {
+  createRule,
+  deleteRuleById,
+  listRules,
+  moveRule,
+  RuleError,
+  updateRuleFields,
+  type RuleFilter,
+} from "./index.js";
+
+// HTTP surface of the rules service (M3-02; the screen is M3-08). Thin: validate the shape, call the service,
+// map its errors. Every mutation carries the action `rule.change`.
+
+export interface RuleRouteDeps extends CommandDeps {
+  sql: Sql;
+}
+
+const STATUS: Record<string, number> = {
+  not_found: 404,
+  category_not_found: 404,
+  category_cancelled: 409,
+};
+
+function fail(reply: FastifyReply, requestId: string, error: RuleError) {
+  return reply.status(STATUS[error.code] ?? 400).send({
+    error: { code: error.code, message: error.message, correlationId: requestId },
+  });
+}
+
+const bad = (): Error => Object.assign(new Error("invalid request"), { statusCode: 400 });
+
+const isList = (value: unknown): value is RuleList => value === "income" || value === "expense";
+
+const optional = <T>(value: unknown, check: (v: unknown) => v is T): T | undefined => {
+  if (value === undefined) return undefined;
+  if (!check(value)) throw bad();
+  return value;
+};
+const isString = (v: unknown): v is string => typeof v === "string";
+const isBoolean = (v: unknown): v is boolean => typeof v === "boolean";
+const isNumber = (v: unknown): v is number => typeof v === "number";
+
+export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps): void {
+  const { sql } = options;
+  const actor = (request: { session: { userId: string } | null }) => ({
+    userId: request.session?.userId ?? "",
+  });
+  const guarded = async <T>(
+    request: { id: string },
+    reply: FastifyReply,
+    call: () => Promise<T>,
+  ) => {
+    try {
+      return await call();
+    } catch (error) {
+      if (error instanceof RuleError) return fail(reply, request.id, error);
+      throw error;
+    }
+  };
+
+  app.get<{ Querystring: { list?: string; q?: string; categoryId?: string } }>(
+    "/api/rules",
+    async (request) => {
+      const { list, q, categoryId } = request.query;
+      if (list !== undefined && !isList(list)) throw bad();
+      const filter: RuleFilter = {
+        ...(list === undefined ? {} : { list }),
+        ...(q === undefined ? {} : { text: q }),
+        ...(categoryId === undefined || categoryId === "" ? {} : { categoryId }),
+      };
+      return { rules: await listRules(sql, filter) };
+    },
+  );
+
+  app.post<{ Body: Record<string, unknown> | undefined }>(
+    "/api/rules",
+    { config: { action: "rule.change" } },
+    async (request, reply) => {
+      const body = request.body ?? {};
+      if (!isList(body["list"])) throw bad();
+      const keyword = optional(body["keyword"], isString);
+      const targetCategoryId = optional(body["targetCategoryId"], isString);
+      if (keyword === undefined || targetCategoryId === undefined) throw bad();
+      const maaserFlag = optional(body["maaserFlag"], isBoolean);
+      const wholeWord = optional(body["wholeWord"], isBoolean);
+      const position = optional(body["position"], isNumber);
+      const confirm = optional(body["confirm"], isBoolean);
+      const list = body["list"];
+      return guarded(request, reply, () =>
+        createRule(options, actor(request), {
+          list,
+          keyword,
+          targetCategoryId,
+          ...(maaserFlag === undefined ? {} : { maaserFlag }),
+          ...(wholeWord === undefined ? {} : { wholeWord }),
+          ...(position === undefined ? {} : { position }),
+          ...(confirm === undefined ? {} : { confirm }),
+        }),
+      );
+    },
+  );
+
+  app.patch<{ Params: { id: string }; Body: Record<string, unknown> | undefined }>(
+    "/api/rules/:id",
+    { config: { action: "rule.change" } },
+    async (request, reply) => {
+      const body = request.body ?? {};
+      const keyword = optional(body["keyword"], isString);
+      const targetCategoryId = optional(body["targetCategoryId"], isString);
+      const maaserFlag = optional(body["maaserFlag"], isBoolean);
+      const wholeWord = optional(body["wholeWord"], isBoolean);
+      return guarded(request, reply, () =>
+        updateRuleFields(options, actor(request), {
+          ruleId: request.params.id,
+          ...(keyword === undefined ? {} : { keyword }),
+          ...(targetCategoryId === undefined ? {} : { targetCategoryId }),
+          ...(maaserFlag === undefined ? {} : { maaserFlag }),
+          ...(wholeWord === undefined ? {} : { wholeWord }),
+        }),
+      );
+    },
+  );
+
+  app.post<{ Params: { id: string }; Body: Record<string, unknown> | undefined }>(
+    "/api/rules/:id/move",
+    { config: { action: "rule.change" } },
+    async (request, reply) => {
+      const body = request.body ?? {};
+      const position = optional(body["position"], isNumber);
+      if (position === undefined) throw bad();
+      const confirm = optional(body["confirm"], isBoolean);
+      return guarded(request, reply, () =>
+        moveRule(options, actor(request), {
+          ruleId: request.params.id,
+          position,
+          ...(confirm === undefined ? {} : { confirm }),
+        }),
+      );
+    },
+  );
+
+  app.delete<{ Params: { id: string }; Body: Record<string, unknown> | undefined }>(
+    "/api/rules/:id",
+    { config: { action: "rule.change" } },
+    async (request, reply) => {
+      const confirm = optional((request.body ?? {})["confirm"], isBoolean);
+      return guarded(request, reply, () =>
+        deleteRuleById(options, actor(request), {
+          ruleId: request.params.id,
+          ...(confirm === undefined ? {} : { confirm }),
+        }),
+      );
+    },
+  );
+}
