@@ -67,6 +67,7 @@ export type RowErrorCode =
   | "description_empty"
   | "missing_columns"
   | "installment_invalid"
+  | "charge_currency_not_shekel"
   | "text_after_data";
 
 /** An unparseable row: physical line and reason code only, never the row's text (FR-IMP-09). */
@@ -75,7 +76,7 @@ export interface RowError {
   readonly code: RowErrorCode;
 }
 
-export type RowWarningCode = "float_noise_normalized";
+export type RowWarningCode = "float_noise_normalized" | "unknown_transaction_type";
 export type RowNoteCode = "zero_amount";
 
 export interface ParsedRow {
@@ -92,6 +93,7 @@ export interface ParsedRow {
   readonly billingDate: string | null;
   readonly installmentNo: number | null;
   readonly installmentTotal: number | null;
+  /** Named extra columns of the template; `transactionType` holds the value of an unknown transaction type (ADR 0017). */
   readonly extras: Readonly<Record<string, string>>;
   readonly warnings: readonly RowWarningCode[];
   readonly notes: readonly RowNoteCode[];

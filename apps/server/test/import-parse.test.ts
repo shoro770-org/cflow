@@ -6,9 +6,11 @@ import { describe, expect, it } from "vitest";
 import {
   decodeCsv,
   FileError,
+  MAX_TEMPLATE,
   parseCore,
   parseUpload,
   type ParseResult,
+  validateTemplate,
 } from "../src/import/index.js";
 
 // Synthetic data only: the fixtures under docs/qa/fixtures are invented.
@@ -41,20 +43,6 @@ const discount = {
     credit: "Credit",
   },
   accountFromPreamble: { line: 2, pattern: "Account: (\\S+)" },
-};
-const max = {
-  provider: "max-style",
-  kind: "card",
-  header: { marker: "Transaction date" },
-  footer: { stopMarkers: ["Total"] },
-  dateFormat: "DD-MM-YYYY",
-  columns: {
-    date: "Transaction date",
-    description: "Business name",
-    account: "Card last four",
-    amount: "Charge amount",
-    billingDate: "Billing date",
-  },
 };
 const isracard = {
   provider: "isracard-style",
@@ -223,13 +211,39 @@ describe("import parsing", () => {
     });
     expect(disc.rows[5]).toMatchObject({ line: 10, direction: "debit", amountMinor: 123450n });
     // Max: footer stop, per-row card digits; Isracard: preamble digits, footer ignored
-    const mx = await run(fixture("imp-max-real"), max);
+    const mx = await run(fixture("imp-max-real"), MAX_TEMPLATE);
     expect(mx.errors).toEqual([]);
-    expect(mx.rows.map((r) => [r.originalDate, r.account, r.amountMinor])).toEqual([
-      ["2026-03-12", "0001", 12350n],
-      ["2026-03-13", "0002", 25000n],
-      ["2026-03-20", "0001", 6000n],
+    expect(
+      mx.rows.map((r) => [r.line, r.originalDate, r.billingDate, r.account, r.amountMinor]),
+    ).toEqual([
+      [5, "2026-03-12", "2026-04-02", "0001", 12350n],
+      [6, "2026-03-13", "2026-04-02", "0002", 25000n],
+      [7, "2026-03-20", "2026-04-02", "0001", 6000n],
     ]);
+    // Max: no installment, no reference, the provider category in no field, a verified type has no warning
+    for (const row of mx.rows) {
+      expect(row).toMatchObject({
+        direction: "debit",
+        reference: null,
+        installmentNo: null,
+        extras: {},
+        warnings: [],
+      });
+    }
+    expect(json(mx)).not.toContain("provider");
+    // Max: a transaction type other than "regular" is imported as a normal row with a warning and its value
+    const unusual = await run(
+      fixture("imp-max-real").toString().replace("0001,regular,123.50", "0001,payments,123.50"),
+      MAX_TEMPLATE,
+    );
+    expect(unusual.errors).toEqual([]);
+    expect(unusual.rows[0]).toMatchObject({
+      direction: "debit",
+      amountMinor: 12350n,
+      warnings: ["unknown_transaction_type"],
+      extras: { transactionType: "payments" },
+    });
+    expect(unusual.rows[1]?.warnings).toEqual([]);
     const isr = await run(fixture("imp-isracard-real"), isracard);
     expect(isr.errors).toEqual([]);
     expect(isr.rows).toHaveLength(4);
@@ -377,6 +391,13 @@ describe("import parsing", () => {
       [5, 123450n],
     ]);
     expect(precision.errors).toEqual([{ line: 3, code: "amount_precision" }]);
+    // Max: a charge currency other than the shekel is reported by line; the other rows import
+    const foreign = await run(
+      fixture("imp-max-real").toString().replace("250.00,\u20aa", "250.00,USD"),
+      MAX_TEMPLATE,
+    );
+    expect(foreign.rows.map((r) => r.line)).toEqual([5, 7]);
+    expect(foreign.errors).toEqual([{ line: 6, code: "charge_currency_not_shekel" }]);
     // e: header-only parses to zero rows; an empty file and an empty sheet are refused as a whole
     expect(await run("TxnDate,Merchant,ChargeAmount,CardLabel\n", cal)).toEqual({
       rows: [],
@@ -392,6 +413,51 @@ describe("import parsing", () => {
     const result = await run(odd, cal);
     expect(result.rows[0]?.description).toBe("a\nb 😀 \u202e\u200b\t");
     expect(result.errors).toEqual([{ line: 4, code: "amount_not_a_number" }]);
+  });
+
+  it("TC-IMP-057 template validation (schema part): an invalid template is refused", () => {
+    const base = {
+      provider: "t",
+      kind: "card",
+      header: { line: 4, marker: "D" },
+      dateFormat: "DD-MM-YYYY",
+      columns: { date: "D", description: "Desc", amount: "Amt" },
+    };
+    const bad = (patch: object) => {
+      expect(() => validateTemplate({ ...base, ...patch })).toThrowError(
+        expect.objectContaining({ code: "template_invalid" }),
+      );
+    };
+    expect(validateTemplate(base).footer).toMatchObject({ stopMarkers: [], afterStop: "report" });
+    // date patterns: empty, no date tokens, a repeated or missing part, letters as separators
+    for (const dateFormat of ["", "text", "DD-MM", "DD-DD-YYYY", "DDxMMxYYYY", "YYYY-MM-DD-YY"]) {
+      bad({ dateFormat });
+    }
+    bad({ billingDateFormat: "not a date" });
+    // a card template dated by the billing date column
+    bad({ columns: { ...base.columns, billingDate: "D" } });
+    // two fields on one column label; a missing amount definition; half an installment pair
+    bad({ columns: { ...base.columns, description: "D" } });
+    bad({ columns: { date: "D", description: "Desc" } });
+    bad({ columns: { ...base.columns, installmentNo: "No" } });
+    // header rule needs a line or a marker; the card digits come from one preamble line above the header
+    bad({ header: {} });
+    bad({ header: { line: 0, marker: "D" } });
+    bad({ accountFromPreamble: { line: 2, pattern: "(" } });
+    bad({ accountFromPreamble: { line: 2, pattern: "\\d{4}" } });
+    bad({ accountFromPreamble: { line: 2, pattern: "(\\d)(\\d{3})" } });
+    bad({ accountFromPreamble: { line: 4, pattern: "(\\d{4})" } });
+    expect(
+      validateTemplate({ ...base, accountFromPreamble: { line: 2, pattern: "- (\\d{4})" } })
+        .accountFromPreamble,
+    ).toBeDefined();
+    // footer rules: empty marker; currency and type rules need their column
+    bad({ footer: { stopMarkers: [""] } });
+    bad({ chargeCurrency: "\u20aa" });
+    bad({ columns: { ...base.columns, chargeCurrency: "Cur" } });
+    bad({ knownTransactionTypes: ["regular"] });
+    // the shipped Max template is itself valid
+    expect(MAX_TEMPLATE.columns.chargeCurrency).toBe("Charge currency");
   });
 
   it("TC-IMP-061 installment and billing fields are parsed as typed fields (parse level)", async () => {
@@ -448,7 +514,7 @@ describe("import parsing", () => {
     expect((await run(isrText.slice(0, isrText.indexOf("Terms apply")), isracard)).errors).toEqual(
       [],
     );
-    const after = await run(fixture("imp-max-real").toString() + "Late text,1\n", max);
+    const after = await run(fixture("imp-max-real").toString() + "Late text,1\n", MAX_TEMPLATE);
     expect(after.errors).toEqual([{ line: 9, code: "text_after_data" }]);
     expect(after.rows).toHaveLength(3);
     // an appended block of another provider is reported row by row; valid rows import
