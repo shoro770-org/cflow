@@ -7,6 +7,10 @@ import { signInAs } from "../support/sign-in.js";
 // Not in this run: the DS-CHR-OVER overpayment and DS-CHR-ROUND fraction steps of TC-E2E-011 (they need a
 // different ledger than the one this stack serves).
 
+// Own client address: the sign-in throttle counts attempts per address, and the other specs already use up the
+// desktop project's allowance.
+test.use({ extraHTTPHeaders: { "x-forwarded-for": "10.1.0.3" } });
+
 test("TC-E2E-011 FR-CHR-08 FR-CHR-09#1 FR-CHR-10#3 FR-CHR-04#2 FR-DASH-07 charity widget for a month and a year", async ({
   page,
 }) => {
