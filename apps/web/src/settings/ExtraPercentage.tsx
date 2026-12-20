@@ -117,16 +117,13 @@ export function ExtraPercentage({ csrfToken }: { csrfToken: string }) {
     <Card withBorder data-testid="charity-card">
       <Stack gap="sm">
         <Title order={3}>{t("settings.charity.title")}</Title>
-        <Text>
-          {t("settings.charity.fixed")}: {t("settings.charity.fixedValue")}
-        </Text>
+        <Text>{t("settings.charity.fixed")}</Text>
         <TextInput
           label={t("settings.charity.extra")}
           value={draft}
           dir="ltr"
           data-testid="extra-percent-input"
           error={error}
-          rightSection="%"
           onChange={(event) => {
             setDraft(event.currentTarget.value);
             setError(null);
@@ -136,7 +133,7 @@ export function ExtraPercentage({ csrfToken }: { csrfToken: string }) {
           }}
         />
         <Text data-testid="extra-percent-total">
-          {t("settings.charity.total")}: {total === null ? "" : `${total}%`}
+          {t("settings.charity.total", { value: total === null ? "" : `${total}%` })}
         </Text>
         <Text size="sm">{t("settings.charity.period")}</Text>
         <Text size="sm">{t("settings.charity.later")}</Text>
@@ -194,7 +191,10 @@ export function ExtraPercentage({ csrfToken }: { csrfToken: string }) {
               </Table.Tbody>
             </Table>
             <Text data-testid="preview-closing">
-              {t("settings.charity.closing")}: {preview.closingBefore} {"->"} {preview.closingAfter}
+              {t("settings.charity.closing", {
+                before: preview.closingBefore,
+                after: preview.closingAfter,
+              })}
             </Text>
             <Text size="sm">{t("settings.charity.warning")}</Text>
             <Checkbox
