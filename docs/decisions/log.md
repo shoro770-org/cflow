@@ -995,3 +995,30 @@ Critical question: Which questions deserve the owner's attention, given that the
 Owner's answer: Sessions should choose their own recommendation instead of asking, with limits; and a short "approved" in the thread should suffice to merge (owner chat 2026-12-20; the eight triggers are the agreed limits).
 Basis: owner, explicit
 Rationale / consequences: Removes per-choice interruptions while keeping a human on irreversible, costly, scope-changing and safety-weakening steps. Amends the per-PR wait of ADR 0020 section 6 and D-115 only in that a short owner reply in the thread counts as merge approval. Risk: a wrongly judged "safe" step; mitigated by "when in doubt whether something is safe, ask" and by the one-line statement of every choice.
+
+### D-118: A charity category row can never carry the ma'aser flag (QR-11)
+Status: accepted   Date: 2026-12-20
+Area: charity, classification
+Decision: A transaction in the charity category never carries the ma'aser flag. Any attempt to set it is refused with a message and nothing is stored: a rule whose target is the charity category with flag 1 cannot be saved, and a manual flag on a donation row is refused. No charity row in the database ever has the flag set.
+Critical question: QR-11: when someone tries to flag a charity row, does the app refuse, or store the flag with no effect on the base?
+Owner's answer: "There is no need to allow marking charity as part of ma'aser" (owner chat 2026-12-20; the coordinator restated it as "refuse, with a message, for both the rule and the manual path" and the owner then approved the task built on it).
+Basis: owner, explicit
+Rationale / consequences: Keeps D-003 and BR-03 true in the data itself: "donated" is the charity category and can never also enter the base, and no stored flag silently does nothing. TC-CHR-031 asserts the refusal (base stays 8,000.00, the message shows). The refusal is built in M3-02 (rules) and the manual flag action of M3-04; QA's QR-11 tag is closed.
+
+### D-119: Charity widget big number includes the carried balance (M4 divergence accepted)
+Status: accepted   Date: 2026-12-20
+Area: charity, ux, dashboard
+Decision: The big number of the dashboard charity widget is the running remaining including the balance carried from earlier periods (D-108: required + carried - donated), the same figure as the Charity page hero; the period-only remaining is shown as a smaller line under it. This is what M4 shipped (PR 113); `ux/screens/dashboard.md` is aligned to it.
+Critical question: Keep the shipped widget, or change it back to the period-only figure the dashboard sketch showed?
+Owner's answer: Approved the M4 divergences ("approve M4", owner chat 2026-12-20).
+Basis: owner, explicit
+Rationale / consequences: One headline meaning on both screens, so the two figures are never confused. No business rule changes; FR-CHR-04 and D-108 already define both figures.
+
+### D-120: TC-PERF-004 runs on a 12-month seed (M4 divergence accepted)
+Status: accepted   Date: 2026-12-20
+Area: qa, performance
+Decision: The performance case TC-PERF-004 (charity view on a large ledger) runs on a seed of 12 months, not the 5 years its case text names; the bound stays 3 seconds and is asserted on that seed.
+Critical question: Accept the shorter seed that M4 shipped, or extend it to 5 years?
+Owner's answer: Approved the M4 divergences ("approve M4", owner chat 2026-12-20).
+Basis: owner, explicit
+Rationale / consequences: Matches what CI runs today (PR 112). Risk: the running balance over many years is not timed; revisit if the charity view slows on real multi-year data. QA to align the data line of TC-PERF-004 in `qa/test-cases/audit-security-nfr.md` (left for a follow-up, outside this change).

@@ -42,7 +42,7 @@ M4-01..M4-03 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Risks and open questions
 - Risks: R-021 (late installments change closed years), R-027 (long decimals confuse readers). ([risk register](../risks.md)).
-- Open: Q-043 (charity chart and widget versus filters) and Q-063 (one ma'aser flag in V1) are UX questions in the UX file; the defaults are enough to build. QR-07, QR-10, QR-11 are decided or waived at entry (acceptance plan).
+- Open: Q-043 (charity chart and widget versus filters) and Q-063 (one ma'aser flag in V1) are UX questions in the UX file; the defaults are enough to build. QR-07 and QR-10 are decided or waived at entry (acceptance plan); QR-11 was decided after the close (refuse the flag on charity rows, D-118).
 
 ## Done criteria
 - Every gate case and exit extra named under Acceptance passes in CI; exit rules of [acceptance plan](../qa/acceptance-plan.md) section 1 hold (traceability regenerated, no open D1 or D2 defect, scope re-check recorded, no real data).
@@ -58,16 +58,16 @@ What shipped:
 - The charity widget on the dashboard and the charity screen with drill-down, in `apps/web/src/charity` (M4-03b, PR 113); TC-E2E-011 and TC-CHR-035 run in `e2e/tests/charity.spec.ts`. The extra-percentage setting UI (M6-03, PR 115) was built on the same aggregates.
 - Close-out: the DS-CHR-OVER (April running balance -900.00 shown as overpaid) and DS-CHR-ROUND (August 20.006) steps of TC-E2E-011 run in `e2e/tests/charity-ledgers.spec.ts`; `e2e/support/launch.ts` now serves those two ledgers on ports 4182 and 4183 next to DS-CORE on 4180. The traceability matrix and tag index were regenerated with no change (190 cases, 342 ACs).
 
-What diverged (no business rule changed):
-- The widget big number is the running balance including the carried amount (D-108: required + carried - donated), as the charity screen shows it; `dashboard.md` still sketches a period-only figure. The period-only remaining is shown as a smaller line. The UX file should be aligned (UX).
-- The performance seed for TC-PERF-004 is 12 months, not the 5 years the case text suggests; the bound (3 seconds) is asserted on that seed.
+What diverged (no business rule changed; both divergences below were accepted by the owner on 2026-12-20):
+- The widget big number is the running balance including the carried amount (D-108: required + carried - donated), as the charity screen shows it; The period-only remaining is shown as a smaller line. Accepted (D-119); `dashboard.md` is aligned.
+- The performance seed for TC-PERF-004 is 12 months, not the 5 years the case text suggests; the bound (3 seconds) is asserted on that seed. Accepted (D-120); QA aligns the case text in `audit-security-nfr.md` as a follow-up.
 - TC-CHR-035 is level E in `charity.md` but is not listed among the journeys in `journeys.md` (reviewer note); QA decides where it lives. It is implemented at level E next to TC-E2E-011.
 - The opening charity balance (`setting` key `opening_charity_balance_minor`, default 0) has no editing path yet: only the SQL tests write it directly. FR-CHR-10#4 (changeable at any time, audited) needs one.
 
 Coverage left for later milestones (tests not built, not skipped silently):
 - TC-CHR-030 (reclassify and flag changes move the figures) needs the transaction edit actions of M3-04 (`transaction.classify`, `transaction.flag` exist only in the action registry) and, for row d, rules (M3-02).
 - TC-CHR-021 (no action sets a balance or allocates donations; opening balance persists and is audited) needs the opening-balance edit path (the settings milestone M6, see QA Q-105 and architecture Q-104) and M3-04; the registry half alone would be a partial case, so it was not split out.
-- TC-CHR-031 (charity category rows carry no flag) needs rules (M3-02) and the owner decision QR-11 on refuse versus store with no effect.
+- TC-CHR-031 (charity category rows carry no flag) needs rules (M3-02) and the manual flag action (M3-04); it asserts refusal with a message (QR-11 decided, D-118).
 - TC-E2E-011 mobile (read-only) and the mobile layout of the charity screen were not run.
 - The exploratory session of the acceptance plan (D-099) is not done by builders; QA or the owner runs it with the charity charter (acceptance plan section 5).
 
@@ -76,5 +76,5 @@ Scope re-check (R-009, acceptance-plan section 1 exit (f)), M4 close: shipped sc
 Follow-ups:
 - QA: Q-105 (TC-CHR-035 placement and level; unblock points of TC-CHR-021, 030, 031).
 - Architect: Q-104 (edit path and audit for the opening charity balance).
-- UX: align the `dashboard.md` widget sketch with D-108.
-- M3-04 and M3-02 unblock TC-CHR-030 and TC-CHR-031 (QR-11 owner decision too); M6 unblocks TC-CHR-021.
+- UX: align the `dashboard.md` widget sketch with D-108 (done 2026-12-20, D-119).
+- M3-04 and M3-02 unblock TC-CHR-030 and TC-CHR-031 (M3-02 builds the refusal of D-118); M6 unblocks TC-CHR-021.

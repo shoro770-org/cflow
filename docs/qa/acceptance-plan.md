@@ -40,7 +40,7 @@ Exit of F: auth, audit and backup gates green; the production-like CI job is gre
 
 ### M1 Ledger and dashboard core (FR-DASH-01..07, FR-XC, FR-CAT)
 
-Entry: QR-11, QR-21, QR-22 decided or waived (QR-01 resolved 2026-12-16: re-parenting applies to all rows; QR-02 category cancel/delete/rename is decided, D-056, and its cases are no longer blocked); DS-CORE and the seed loader exist.
+Entry: QR-21, QR-22 decided or waived (QR-11 decided 2026-12-20: charity rows are refused the flag, D-118; QR-01 resolved 2026-12-16: re-parenting applies to all rows; QR-02 category cancel/delete/rename is decided, D-056, and its cases are no longer blocked); DS-CORE and the seed loader exist.
 
 | Area | Cases |
 |---|---|
@@ -88,7 +88,7 @@ Exit extra: TC-APR-007 (no automatic process changes an approved row; property r
 
 ### M4 Charity (FR-CHR, FR-DASH-07)
 
-Entry: QR-07 (negative base), QR-10 (widget scope), QR-11 (charity category) decided or waived; QR-04 is resolved (no rounding, exact arithmetic, 2026-12-16) but ADR 0015 and the PRD must be amended first; display of exact values (OQ-9) decided.
+Entry: QR-07 (negative base), QR-10 (widget scope) decided or waived; QR-11 (charity category) is decided (refuse, D-118); QR-04 is resolved (no rounding, exact arithmetic, 2026-12-16) but ADR 0015 and the PRD must be amended first; display of exact values (OQ-9) decided.
 
 | Area | Cases |
 |---|---|
@@ -244,3 +244,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
 - 2026-12-17: Gate rows for F-07, F-09, F-10, F-11 and M1-01/02/07 added (QA M1 pass): TC-PLAT-005, TC-MONEY-001/002, TC-HOST-006, TC-CAT-003 (service part), TC-CAT-020, TC-CAT-024, TC-PERF-005.
 - 2026-12-17: Platform wording: supported mobile is Chrome on Android only, iPhone expected to work, not tested (D-104).
+- 2026-12-20: QR-11 decided (refuse the flag on charity rows, D-118); M1 and M4 entry lines updated.
