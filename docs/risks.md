@@ -189,7 +189,7 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Owner role: architect
 
 ## R-023
-- Risk: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Branch protection and required checks are also unavailable there.
+- Risk: GitHub Free private repositories have no environments, protected secrets or required reviewers (read 2026-12-16). Branch protection and required checks are also unavailable there. The repository is public (checked 2026-12-18), so rulesets and required checks are available now; the risk returns only if it becomes private.
 - Status: mitigation-planned
 - Mitigation: No production secret in GitHub, owner-only merges as a process rule, production deployed only by the owner's deploy button (ADR 0005, 0014).
 - Next action: Re-read GitHub's plan limits before the first real file.
@@ -213,7 +213,7 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Owner role: architect
 
 ## R-026
-- Risk: Free GitHub Actions allowance (a dollar amount, about 2,000 Linux minutes per month) could run out with three-engine end-to-end runs.
+- Risk: Free GitHub Actions allowance (a dollar amount, about 2,000 Linux minutes per month) could run out with three-engine end-to-end runs. Applies only to a private repository; standard runners are free while the repository is public (checked 2026-12-18).
 - Status: mitigation-planned
 - Mitigation: Test impact selection, FULL only before merge, nightly drops to weekly first (ADR 0020).
 - Next action: Watch usage after the first milestones.

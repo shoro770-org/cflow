@@ -39,7 +39,7 @@ A long report (lists, warnings, format notes) enters the context in full, and ev
 
 ### 4.2 Status requests: read the minimum
 "What is the status of the three sessions?" once pulled three full transcripts into context, a minute after the user asked for an update and one session finished.
-- **Do:** read `post_turn_summary` (from `list_sessions` with `children: true`) or the PR list (`gh api repos/shoro770/cflow/pulls`).
+- **Do:** read `post_turn_summary` (from `list_sessions` with `children: true`) or the PR list (`gh api repos/<owner>/cflow/pulls`).
 - **Don't:** use `list_events`, `get_event` or full transcripts for status. Only if a session is stuck and needs diagnosis, and then only with `kinds: ["result"]`.
 - **Do:** after starting any sub-session, set one status check a few minutes later (`send_later`) that reads only `status_bucket` and `post_turn_summary.needs_action` (not transcripts). A session in `need_input` / `blocked` counts as BLOCKED even if it sent nothing; handle it like a BLOCKED message (answer from the docs, or take it to the owner).
 - **Do:** at the start of every turn run `list_sessions` with `children: true` and look only at the blocked ones.
@@ -47,7 +47,7 @@ A long report (lists, warnings, format notes) enters the context in full, and ev
 
 ### 4.3 Don't use the coordinator for technical work
 A request for "a direct link to the PRD in the repo" led to a 403, then `add_repo`, then thousands of characters of clone instructions. The link could have been built from the known file name and commit.
-- **Do:** build links from what is known: `https://github.com/shoro770/cflow/blob/<branch-or-commit>/<path>`. No fetch, no clone.
+- **Do:** build links from what is known: `https://github.com/<owner>/cflow/blob/<branch-or-commit>/<path>`. No fetch, no clone.
 - **Do:** hand technical work (cloning, code search, file edits, tests) to a sub agent or a small session, or let the owner open it on GitHub.
 - **Don't:** run `add_repo`, clone, or read large files in the coordinator "just to answer".
 
@@ -127,7 +127,7 @@ No progress updates. If you are blocked (you need a decision or input you cannot
   Do not wait silently. Report only when finished.
 Final report: Report in 5 lines maximum, plus a file path. 3-5 lines: what was done,
   what is open, and a link to the file on the branch
-  (https://github.com/shoro770/cflow/blob/<branch>/<path>). Details, warnings and notes go in the file, not in the report.
+  (https://github.com/<owner>/cflow/blob/<branch>/<path>). Details, warnings and notes go in the file, not in the report.
 ```
 
 - **Do:** propose questions and decisions that came up as `Q-NNN` / `D-NNN` entries in the file, not in the report.
@@ -142,6 +142,8 @@ When a task was handed to a sub session:
 - **Do:** when a message of the owner covers several topics, first reply with one line per target session (`Architect: items 1-3; QA: 4`) so a misrouting is caught at once.
 - **Do:** end every reply with one line, `Waiting for you: Architect (n), QA (n), Product (n), UX (n)` (counts from the `Waiting for owner:` line of each open-questions file, with links; plus any pending approval), or `nothing`. Re-check this list at the start of each turn.
 
+`<owner>` in a GitHub link or `gh api` path is the repository owner, read with `git remote get-url origin` (never hardcoded, so a transfer to an organization does not break this guide).
+
 ## Changelog
 - 2026-12-16: First version (coordinator guidelines: sub agent/session, context hygiene, handoff, prompt template, reply format).
 - 2026-12-16: Rewritten in English (docs must be in English); added the language rule; removed the session-state record from the handoff list (not needed for now).
@@ -153,3 +155,4 @@ When a task was handed to a sub session:
 - 2026-12-17: Added 4.8 (coordinator status file `docs/coordination/status.md`, edited only by the coordinator); handoff checklist step 6 and opening prompt now include it; removed the "session state is not recorded" line.
 - 2026-12-17: Prompt template: a Tests line points test work to lean-testing.md, the lean-testing skill and the test-case-reviewer agent (QA lead, D-089 to D-093).
 - 2026-12-17: Blocked-reporting rule (D-113): 4.5 separates forbidden progress updates from the mandatory BLOCKED message; 4.2 adds the post-start status check and the per-turn blocked scan; prompt template updated.
+- 2026-12-18: Hardcoded repository owner replaced by `<owner>` (repository moves to an organization); see github-workflow-recommendations.md.
