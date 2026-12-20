@@ -63,6 +63,21 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
       (_request, body, done) => done(null, body),
     );
 
+    // What step 1 of the import screen offers: the providers (with whether their template is ready) and the
+    // household's accounts. Nicknames only; account identifiers are never sent (FR-IMP-02, NFR-SEC-03).
+    scope.get("/api/import/options", async (request, reply) => {
+      if (request.session === null) return fail(reply, 401, "unauthenticated", request.id);
+      const providers = await sql<{ code: string; kind: "bank" | "card" }[]>`
+        SELECT code, kind FROM provider WHERE NOT history_only ORDER BY kind DESC, code`;
+      const accounts = await sql<{ key: string; displayName: string; provider: string }[]>`
+        SELECT key, display_name AS "displayName", provider_code AS provider
+        FROM account WHERE active ORDER BY display_name, key`;
+      return {
+        providers: providers.map((p) => ({ ...p, ready: templates(p.code) !== undefined })),
+        accounts,
+      };
+    });
+
     scope.post<{ Querystring: { provider?: string; account?: string; ext?: string } }>(
       "/api/import/preview",
       { config: { action: "import.stage" }, bodyLimit: limits.maxBytes + 1 },
