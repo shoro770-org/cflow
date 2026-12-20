@@ -24,5 +24,63 @@
   },
   "error": {
     "notFound": "Page not found."
+  },
+  "view": {
+    "ledger": "Transactions"
+  },
+  "col": {
+    "ledger": {
+      "approved": "Approved",
+      "date": "Date",
+      "effective_date": "Effective date",
+      "description": "Description",
+      "provider": "Provider",
+      "account": "Account",
+      "category": "Category",
+      "category_rollup": "Category in reports",
+      "parent_category": "Parent category",
+      "installment_no": "Installment",
+      "flag": "Ma'aser flag",
+      "amount": "Amount",
+      "signed_effect": "Signed amount",
+      "type": "Type",
+      "classification_source": "Classification source",
+      "notes": "Notes",
+      "import": "Import",
+      "running_balance": "Running balance",
+      "id": "Transaction ID"
+    }
+  },
+  "table": {
+    "empty": "(empty)",
+    "showing": "Showing {{shown}} of {{all}}",
+    "clearAll": "Clear all",
+    "groupBy": "Group by",
+    "columns": "Columns",
+    "error": "The data could not be loaded. Your filters are kept.",
+    "retry": "Try again",
+    "noResults": "No rows match the filters.",
+    "rowsCount": "{{count}} rows",
+    "totals": "Totals for the filter: {{count}} rows · income {{income}} · net expenses {{expense}} · net {{net}}",
+    "totalsCount": "Rows for the filter: {{count}}",
+    "transfersExcluded": "Internal transfers are not included in the totals.",
+    "chip": {
+      "selected": "{{count}} selected",
+      "remove": "Remove filter"
+    },
+    "filter": {
+      "all": "All",
+      "yes": "Yes",
+      "no": "No",
+      "contains": "Contains",
+      "min": "From",
+      "max": "To",
+      "onlyEmpty": "Only empty",
+      "clear": "Clear",
+      "apply": "Apply",
+      "invalid": "Enter a valid value.",
+      "open": "Filter",
+      "active": "filtered"
+    }
   }
 }
