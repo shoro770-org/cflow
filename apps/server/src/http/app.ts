@@ -17,7 +17,7 @@ import { registerTemplateRoutes } from "../import/template-routes.js";
 import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
 import { registerSettingsRoutes } from "../settings/routes.js";
-import { registerQueryRoutes } from "../query/index.js";
+import { registerCharityRoutes, registerQueryRoutes } from "../query/index.js";
 import { createLogger, type LogSink } from "../logging/index.js";
 
 declare module "fastify" {
@@ -164,6 +164,7 @@ export async function buildApp({
         reply.status(status).send(errorBodyFor(code, requestId)),
     });
     registerQueryRoutes(app, { sql: db });
+    registerCharityRoutes(app, { sql: db });
     registerCategoryRoutes(app, { sql: db, policy, now });
     // The templates editor (M6-02) works in memory over the stored templates; Max is the first one (M2-03).
     const stored = (provider: string): unknown =>

@@ -1,5 +1,6 @@
 import type { CharityMonth, CharityYear, Minor } from "@cflow/domain";
 import { toMicro, toMinor } from "@cflow/domain";
+import type { CharityDrill, CharityDrillFigure } from "@cflow/contracts";
 import type { Sql } from "../db/client.js";
 
 // Monthly and yearly charity aggregates in SQL (M4-02, FR-CHR-01..05, FR-CHR-10, ADR 0015 section 2).
@@ -151,4 +152,79 @@ export async function queryCharityYears(
     carriedIn: toMicro(BigInt(row.carried_in)),
     closing: toMicro(BigInt(row.closing)),
   }));
+}
+
+/** First day of the period and of the day after it, as `YYYY-MM-DD`; null for a malformed period. */
+export function periodBounds(period: string): { from: string; to: string } | null {
+  const match = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(period);
+  if (match === null) return null;
+  const year = Number(match[1]);
+  const pad = (n: number) => String(n).padStart(4, "0");
+  if (match[2] === undefined) return { from: `${pad(year)}-01-01`, to: `${pad(year + 1)}-01-01` };
+  const month = Number(match[2]);
+  const next =
+    month === 12
+      ? `${pad(year + 1)}-01-01`
+      : `${pad(year)}-${String(month + 1).padStart(2, "0")}-01`;
+  return { from: `${pad(year)}-${match[2]}-01`, to: next };
+}
+
+interface DrillRowRecord {
+  id: string;
+  date: string;
+  description: string;
+  amount_minor: string;
+  is_refund: boolean;
+  category: string;
+  contribution: string;
+}
+
+/**
+ * The rows behind one figure of a period (FR-CHR-09), by original date. The contributions follow the same
+ * rules as the aggregates, so their sum is the displayed figure: flagged income, flagged expenses net of
+ * refunds, or donated (a refund in the charity category reduces it).
+ */
+export async function queryCharityDrill(
+  sql: Sql,
+  period: string,
+  figure: CharityDrillFigure,
+): Promise<CharityDrill> {
+  const bounds = periodBounds(period);
+  if (bounds === null) throw new Error("invalid charity period");
+  const rows = await sql<DrillRowRecord[]>`
+    WITH charity_parent AS (SELECT parent_id AS id FROM category WHERE reserved_key = 'charity'),
+    tx AS (
+      SELECT t.id, t.original_date, t.description, t.amount_minor, t.type, t.is_refund,
+        t.maaser_flag AS flag, r.kind, r.name AS category,
+        (COALESCE(r.reserved_key = 'charity', false)
+          OR r.parent_id IN (SELECT id FROM charity_parent)) AS is_charity
+      FROM transaction t
+      JOIN category_resolved cr ON cr.category_id = t.category_id
+      JOIN category r ON r.id = cr.active_category_id
+      WHERE t.original_date >= ${bounds.from}::date AND t.original_date < ${bounds.to}::date
+    )
+    SELECT id, to_char(original_date, 'YYYY-MM-DD') AS date, description, amount_minor::text,
+      is_refund, category,
+      (CASE WHEN is_refund AND type = 'expense' THEN -amount_minor ELSE amount_minor END)::text AS contribution
+    FROM tx
+    WHERE CASE ${figure}::text
+      WHEN 'flagged_income' THEN flag AND NOT is_charity AND kind <> 'transfer' AND type = 'income'
+      WHEN 'flagged_expenses' THEN flag AND NOT is_charity AND kind <> 'transfer' AND type = 'expense'
+      ELSE is_charity AND type = 'expense' END
+    ORDER BY original_date, id`;
+  const total = rows.reduce((sum, row) => sum + BigInt(row.contribution), 0n);
+  return {
+    period,
+    figure,
+    rows: rows.map((row) => ({
+      id: row.id,
+      date: row.date,
+      description: row.description,
+      amountMinor: row.amount_minor,
+      isRefund: row.is_refund,
+      category: row.category,
+      contributionMinor: row.contribution,
+    })),
+    totalMinor: total.toString(),
+  };
 }
