@@ -17,6 +17,7 @@
     "categories": "Categories",
     "access": "Users and full copy",
     "templates": "Provider templates",
+    "charity": "Charity",
     "settings": "Settings"
   },
   "overview": {
@@ -130,7 +131,6 @@
     "noDataPeriod": "No transactions in this period.",
     "noData": "No data for the period.",
     "charity": "Charity",
-    "charityPlaceholder": "The charity figures will appear here once the charity calculation is added.",
     "charityBasis": "Charity always uses the original date.",
     "tabCategories": "Categories",
     "tabMatrix": "Month by category",
@@ -207,7 +207,7 @@
     },
     "delete": {
       "title": "Delete {{name}}?",
-      "unused": "The category is not used.",
+      "unused": "No transactions and no rules are affected: 0 rows, 0 rules.",
       "confirm": "Delete"
     },
     "done": {
@@ -258,8 +258,15 @@
       "invalid": "Enter a valid e-mail.",
       "failed": "The change was not saved. Try again.",
       "reconfirm": "Confirm with Google to continue",
-      "confirmRemove": "Remove this user? Their sessions end at once.",
-      "confirmReset": "Reset this user's sign-in? Their sessions end and the next sign-in binds the account again."
+      "resetTitle": "Reset sign-in of {{name}}?",
+      "removeTitle": "Remove {{name}}?",
+      "signOutAllTitle": "Sign {{name}} out everywhere?",
+      "resetEffect": "Ends {{count}} active sessions. The next sign-in binds the account again.",
+      "removeEffect": "Ends {{count}} active sessions and removes the user from the allow-list.",
+      "signOutAllEffect": "Ends {{count}} active sessions.",
+      "resetConfirm": "Reset sign-in",
+      "removeConfirm": "Remove user",
+      "signOutAllConfirm": "Sign out"
     },
     "copy": {
       "title": "Full copy",
@@ -312,6 +319,52 @@
       "parse_failed": "The sample could not be read."
     }
   },
+  "charity": {
+    "title": "Charity",
+    "periodShown": "Charity period: {{period}}",
+    "periodShownRange": "Charity period shown: {{period}} (selected range {{from}} to {{to}})",
+    "unaffectedByFilters": "Not affected by the filters",
+    "unit": "Period unit",
+    "toDonate": "Remaining to donate",
+    "overpaid": "Overpaid",
+    "periodRemaining": "Remaining for the period",
+    "base": "Base",
+    "maaser": "Ma'aser (10%)",
+    "extra": "Extra ({{percent}}%)",
+    "required": "Total required",
+    "equation": "Required {{required}} = ma'aser {{maaser}} + extra {{extra}}",
+    "donated": "Donated",
+    "progress": "{{percent}}% of the requirement donated",
+    "carried": "Carried in from earlier periods",
+    "owed": "owed",
+    "overpaidDirection": "overpaid",
+    "opening": "Includes the opening balance {{amount}}",
+    "openLink": "Open the charity page",
+    "negativeBase": "The base for this period is negative. The negative amount reduces what is left to donate in later periods.",
+    "noBase": "There is no flagged income in this period yet.",
+    "unavailable": "Not available",
+    "noManual": "The donated amount is taken from transactions in the charity category. There is no manual entry.",
+    "explainerTitle": "How the base is calculated",
+    "explainer": "Income flagged as ma'aser minus expenses flagged as ma'aser. Refunds of flagged expenses reduce the deducted expenses. Internal transfers never count.",
+    "drillTitle": "Rows behind the figure",
+    "flaggedIncome": "Flagged income",
+    "flaggedExpenses": "Flagged expenses (net of refunds)",
+    "listTotal": "List total = {{amount}}",
+    "noRows": "No rows for this figure in the period.",
+    "colDate": "Date",
+    "colDescription": "Description",
+    "colCategory": "Category",
+    "colAmount": "Amount",
+    "colEffect": "Effect on the figure",
+    "refund": "refund",
+    "colPeriod": "Period",
+    "colRequired": "Required",
+    "colRemaining": "Remaining for the period",
+    "colClosing": "Running balance at the end",
+    "tableTitle": "By period",
+    "figures": "Figures of the period",
+    "closingDirection": "Balance at the end of the period: {{direction}}"
+  },
   "settings": {
     "title": "Settings",
     "language": {
@@ -338,6 +391,36 @@
       "invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
       "saved": "Saved",
       "failed": "The balance could not be saved."
+    },
+    "charity": {
+      "title": "Charity",
+      "fixed": "Ma'aser (fixed): 10%",
+      "extra": "Extra percentage (%)",
+      "total": "Total required from the base: {{value}}",
+      "period": "Calendar year (read-only)",
+      "later": "A different percentage per period will be possible later.",
+      "view": "View the impact",
+      "invalid": "Enter a percentage from 0 to 100 with at most two decimals.",
+      "empty": "Enter a percentage.",
+      "previewTitle": "Change the extra percentage from {{from}}% to {{to}}%",
+      "previewFailed": "The impact could not be calculated.",
+      "periodCol": "Period",
+      "beforeCol": "Required before",
+      "afterCol": "Required after",
+      "diffCol": "Difference",
+      "closing": "Running balance at the end of the latest period: {{before}} -> {{after}}",
+      "warning": "The change recalculates every period, including approved ones. Transactions do not change, only the required charity amount.",
+      "ack": "I understand the calculation changes for approved periods too",
+      "confirm": "Change to {{to}}% and recalculate",
+      "cancel": "Cancel",
+      "saved": "The percentage was updated. Every period was recalculated.",
+      "failed": "The percentage could not be saved.",
+      "stale": "The saved percentage changed meanwhile. Review the impact again.",
+      "reconfirm": "Confirm with Google, then try again.",
+      "reconfirmButton": "Confirm with Google"
     }
+  },
+  "confirm": {
+    "cancel": "Cancel"
   }
 }

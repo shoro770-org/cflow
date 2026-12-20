@@ -7,6 +7,7 @@ import {
   type DirectionSetting,
   type Language,
 } from "../i18n/index.js";
+import { ExtraPercentage } from "./ExtraPercentage.js";
 
 interface AccountItem {
   id: string;
@@ -136,6 +137,7 @@ export function Settings({
           ) : null}
         </Stack>
       </Card>
+      <ExtraPercentage csrfToken={csrfToken} />
       <Card withBorder data-testid="balances-card">
         <Stack gap="sm">
           <Title order={3}>{t("settings.balances.title")}</Title>
