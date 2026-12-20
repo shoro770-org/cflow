@@ -1,4 +1,9 @@
 {
-  "note": "Integer milli-USD per million tokens by model id (0.30 USD = 300). Fill from the provider price page; a model with no entry is reported unpriced. Not hardcoded here so a stale price never looks authoritative.",
-  "models": {}
+  "note": "Integer milli-USD per million tokens (0.30 USD = 300). Source: https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-20. cacheWrite is the 5-minute write price (transcripts do not split 5m and 1h writes). Haiku 5.5 uses the prompts up to 100k tokens tier; longer prompts cost more, so its estimate is a lower bound. Standard (not batch, not fast mode, no US-only surcharge). A model with no entry is reported unpriced.",
+  "models": {
+    "claude-fable-5-2": { "input": 8000, "output": 40000, "cacheRead": 200, "cacheWrite": 10000 },
+    "claude-opus-5-5": { "input": 4000, "output": 20000, "cacheRead": 200, "cacheWrite": 5000 },
+    "claude-sonnet-5-5": { "input": 2000, "output": 10000, "cacheRead": 100, "cacheWrite": 2500 },
+    "claude-haiku-5-5": { "input": 100, "output": 500, "cacheRead": 10, "cacheWrite": 125 }
+  }
 }

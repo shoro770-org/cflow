@@ -27,11 +27,12 @@ Use `--header` only if the ledger file is empty. Commit the new lines with the t
 
 ## 4. Known limits
 - Only sessions whose transcripts are reachable are counted; a cloud session that ended without recording is a gap, not a zero.
-- Reading the ledger is manual for now (sum by `task`, `role` or `model`). A report command is a follow-up if the ledger grows.
-- Wiring the recording step into the coordinator and builder guidelines is a HARNESS change and is not part of this change; it needs the owner's decision (section 5).
+- Per-task totals: `pnpm exec tsx scripts/cost/report.ts` (sums the ledger by task, role or model with `--by`).
+- Recording at close-out is required by coordinator.md section 8.7 (a HARNESS change, approved by the owner on 2026-12-20).
 
-## 5. Open question for the owner
-Should the coordinator's close-out step (guidelines/coordinator.md section 8) require recording usage per task? Recommendation: yes, one line in the close-out list.
+## 5. Close-out duty
+Owner decision 2026-12-20: the coordinator close-out ([coordinator.md](../guidelines/coordinator.md) section 8.7) records usage per task.
 
 ## Changelog
 - 2026-12-20: First version.
+- 2026-12-20: Prices filled from the official pricing page; close-out duty added.
