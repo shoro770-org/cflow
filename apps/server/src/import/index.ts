@@ -2,6 +2,7 @@ export { parseUpload } from "./parse-upload.js";
 export { parseCore, type ParseRequest } from "./parse-core.js";
 export { parseSpreadsheet } from "./table.js";
 export { mapTable, validateTemplate, templateSchema, type ImportTemplate } from "./template.js";
+export { MAX_TEMPLATE } from "./templates/max.js";
 export { decodeCsv } from "./decode.js";
 export { checkFile, type FileKind } from "./file-check.js";
 export * from "./types.js";

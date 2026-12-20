@@ -13,6 +13,29 @@ import {
 
 const label = z.string().min(1);
 
+/** A date pattern names day, month and year once each (tokens DD, D, MM, M, YYYY, YY); anything else is a literal separator. */
+function validDatePattern(pattern: string): boolean {
+  const tokens = pattern.match(/YYYY|YY|DD|D|MM|M/g) ?? [];
+  const kinds = tokens.map((token) => token[0]);
+  const literals = pattern.replace(/YYYY|YY|DD|D|MM|M/g, "");
+  return (
+    kinds.length === 3 &&
+    new Set(kinds).size === 3 &&
+    !/[A-Za-z0-9]/.test(literals) &&
+    !/[YDM]/.test(literals)
+  );
+}
+const datePattern = label.refine(validDatePattern);
+
+/** A preamble pattern is a regular expression with exactly one capture group (the card digits). */
+function validAccountPattern(pattern: string): boolean {
+  try {
+    return new RegExp(`${pattern}|`).exec("")?.length === 2;
+  } catch {
+    return false;
+  }
+}
+
 /** Template data (FR-IMP-03/04). Column values are the header labels of the provider's file. */
 export const templateSchema = z
   .object({
@@ -31,8 +54,8 @@ export const templateSchema = z
         afterStop: z.enum(["report", "ignore"]).default("report"),
       })
       .default({}),
-    dateFormat: label,
-    billingDateFormat: label.optional(),
+    dateFormat: datePattern,
+    billingDateFormat: datePattern.optional(),
     /** Two-digit years are read as base + yy (the pivot rule, written in the template). */
     twoDigitYearBase: z.number().int().default(2000),
     /** With one signed amount column: the direction of a positive amount (a zero takes it too). */
@@ -50,12 +73,25 @@ export const templateSchema = z
       billingDate: label.optional(),
       installmentNo: label.optional(),
       installmentTotal: label.optional(),
+      /** Provider transaction type column; values outside `knownTransactionTypes` give a warning, never a guess. */
+      transactionType: label.optional(),
+      /** Charge currency column; a value other than `chargeCurrency` makes the row unparseable. */
+      chargeCurrency: label.optional(),
       extras: z.record(label).default({}),
     }),
     /** Expected left-to-right order of the mapped columns (keys of `columns`); defaults to the declared key order. */
     columnOrder: z.array(label).optional(),
+    /** Expected value of the charge currency column (the shekel sign for Max). */
+    chargeCurrency: label.optional(),
+    /** Transaction type values that are verified; any other value is imported as a normal row with a warning. */
+    knownTransactionTypes: z.array(label).default([]),
     /** The card digits live in one named preamble line; no other preamble line is ever read. */
-    accountFromPreamble: z.object({ line: z.number().int().min(1), pattern: label }).optional(),
+    accountFromPreamble: z
+      .object({
+        line: z.number().int().min(1),
+        pattern: label.refine(validAccountPattern),
+      })
+      .optional(),
   })
   .refine(
     (t) =>
@@ -64,7 +100,28 @@ export const templateSchema = z
   )
   .refine(
     (t) => (t.columns.installmentNo === undefined) === (t.columns.installmentTotal === undefined),
-  );
+  )
+  // A card template is dated by the purchase date, never by the billing date (D-047).
+  .refine((t) => t.columns.billingDate === undefined || t.columns.billingDate !== t.columns.date)
+  .refine((t) => (t.columns.chargeCurrency === undefined) === (t.chargeCurrency === undefined))
+  .refine((t) => t.columns.transactionType !== undefined || t.knownTransactionTypes.length === 0)
+  // The preamble line with the digits must lie above a fixed header line.
+  .refine(
+    (t) =>
+      t.accountFromPreamble === undefined ||
+      t.header.line === undefined ||
+      t.accountFromPreamble.line < t.header.line,
+  )
+  // Two mapped fields on one column label would read one cell twice.
+  .refine((t) => {
+    const labels = [
+      ...Object.entries(t.columns)
+        .filter(([key]) => key !== "extras")
+        .map(([, value]) => value as string | undefined),
+      ...Object.values(t.columns.extras),
+    ].filter((value): value is string => value !== undefined);
+    return new Set(labels).size === labels.length;
+  });
 
 export type ImportTemplate = z.infer<typeof templateSchema>;
 
@@ -189,6 +246,8 @@ export function mapTable(
     "billingDate",
     "installmentNo",
     "installmentTotal",
+    "transactionType",
+    "chargeCurrency",
   ] as const;
   for (const key of optional) {
     const wanted = c[key];
@@ -265,6 +324,12 @@ function mapRow(
   if (description.trim() === "") return { code: "description_empty" };
   const amount = readAmount(row, cols, template);
   if (!amount.ok) return { code: amount.code };
+  if (
+    template.chargeCurrency !== undefined &&
+    text(at("chargeCurrency")).trim() !== template.chargeCurrency
+  ) {
+    return { code: "charge_currency_not_shekel" };
+  }
 
   let billingDate: string | null = null;
   if (cols["billingDate"] !== undefined && !blank(at("billingDate"))) {
@@ -303,6 +368,12 @@ function mapRow(
   const account = blank(accountCell) ? presetAccount : text(accountCell).trim();
   const referenceCell = at("reference");
   const warnings: RowWarningCode[] = amount.noise ? ["float_noise_normalized"] : [];
+  // An unverified transaction type is not interpreted: a normal row, the value kept, a warning (ADR 0017).
+  const typeValue = text(at("transactionType")).trim();
+  if (typeValue !== "" && !template.knownTransactionTypes.includes(typeValue)) {
+    warnings.push("unknown_transaction_type");
+    extras["transactionType"] = typeValue;
+  }
   return {
     line,
     direction: amount.direction,
