@@ -1,2 +1,3 @@
 // Shared schemas and the action catalog (ADR 0012): imports nothing from apps.
 export * from "./actions/index.js";
+export * from "./registry/index.js";
