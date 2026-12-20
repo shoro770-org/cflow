@@ -1,6 +1,7 @@
 import { Alert, Button, Card, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "../confirm/ConfirmDialog.js";
 
 interface UserItem {
   id: string;
@@ -15,6 +16,13 @@ interface BackupState {
   banner: boolean;
 }
 
+type UserAction = "signOutAll" | "reset" | "remove";
+const USER_ACTIONS: Record<UserAction, { method: string; url: (id: string) => string }> = {
+  signOutAll: { method: "POST", url: (id) => `/api/users/${id}/sessions/revoke` },
+  reset: { method: "POST", url: (id) => `/api/users/${id}/reset` },
+  remove: { method: "DELETE", url: (id) => `/api/users/${id}` },
+};
+
 // Whole days, truncated with a bit-or (a day count, not money).
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -26,6 +34,7 @@ export function Access({ csrfToken }: { csrfToken: string }) {
   const [backup, setBackup] = useState<BackupState | null>(null);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ kind: UserAction; user: UserItem } | null>(null);
 
   const load = useCallback(async () => {
     const [u, b] = await Promise.all([fetch("/api/users"), fetch("/api/backup/status")]);
@@ -89,6 +98,21 @@ export function Access({ csrfToken }: { csrfToken: string }) {
 
   return (
     <Stack gap="md" data-testid="access">
+      {pending ? (
+        <ConfirmDialog
+          title={t(`access.users.${pending.kind}Title`, {
+            name: pending.user.displayName ?? pending.user.email,
+          })}
+          effect={t(`access.users.${pending.kind}Effect`, { count: pending.user.activeSessions })}
+          confirmLabel={t(`access.users.${pending.kind}Confirm`)}
+          onCancel={() => setPending(null)}
+          onConfirm={() => {
+            const { kind, user } = pending;
+            setPending(null);
+            void change(USER_ACTIONS[kind].method, USER_ACTIONS[kind].url(user.id));
+          }}
+        />
+      ) : null}
       <Title order={2} data-testid="access-title">
         {t("access.title")}
       </Title>
@@ -121,7 +145,7 @@ export function Access({ csrfToken }: { csrfToken: string }) {
                     size="xs"
                     variant="default"
                     data-testid="user-sign-out-all"
-                    onClick={() => void change("POST", `/api/users/${user.id}/sessions/revoke`)}
+                    onClick={() => setPending({ kind: "signOutAll", user })}
                   >
                     {t("access.users.signOutAll")}
                   </Button>
@@ -129,10 +153,7 @@ export function Access({ csrfToken }: { csrfToken: string }) {
                     size="xs"
                     variant="default"
                     data-testid="user-reset"
-                    onClick={() =>
-                      window.confirm(t("access.users.confirmReset")) &&
-                      void change("POST", `/api/users/${user.id}/reset`)
-                    }
+                    onClick={() => setPending({ kind: "reset", user })}
                   >
                     {t("access.users.reset")}
                   </Button>
@@ -141,10 +162,7 @@ export function Access({ csrfToken }: { csrfToken: string }) {
                       size="xs"
                       color="red"
                       data-testid="user-remove"
-                      onClick={() =>
-                        window.confirm(t("access.users.confirmRemove")) &&
-                        void change("DELETE", `/api/users/${user.id}`)
-                      }
+                      onClick={() => setPending({ kind: "remove", user })}
                     >
                       {t("access.users.remove")}
                     </Button>

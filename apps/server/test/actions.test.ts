@@ -5,6 +5,7 @@ import { NotPermittedError, run, type Policy } from "../src/command/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { loadCore } from "./support/ds-core.js";
 
 const OWNER = { sub: "sub-owner-101", email: "owner@example.test" };
 const SPOUSE = { sub: "sub-spouse-102", email: "spouse@example.test" };
@@ -263,6 +264,62 @@ describe("action catalog, command layer and audit", () => {
       ["spouse", "auth.sign_in"],
       ["spouse", "auth.sign_out"],
     ]);
+    // M3-04: the transaction edits (classification, flag, note) on C02, owner then spouse, each one entry with
+    // the real actor and the previous and new values; a repeated value and a refused edit leave nothing.
+    const ids = await loadCore(db.sql);
+    const c02 = encodeURIComponent(ids.get("C02") ?? "");
+    const category = async (name: string) =>
+      (await db.sql<{ id: string }[]>`SELECT id FROM category WHERE name = ${name}`)[0]?.id ?? "";
+    const groceries = await category("Groceries");
+    const eatingOut = await category("Eating out");
+    const pharmacy = await category("Pharmacy");
+    const edit = async (who: { token: string; csrf: string }, url: string, payload: object) =>
+      (
+        await t.app.inject({
+          method: "PATCH",
+          url: `/api/transactions/${c02}/${url}`,
+          headers: { ...sessionHeaders(who.token, who.csrf), origin: "http://app.example.test" },
+          payload,
+        })
+      ).statusCode;
+    const owner = await enter(t, OWNER);
+    const spouse = await enter(t, SPOUSE);
+    const before = (await auditRows()).length;
+    expect(await edit(owner, "classification", { categoryId: eatingOut })).toBe(200);
+    expect(await edit(spouse, "classification", { categoryId: pharmacy })).toBe(200);
+    expect(await edit(spouse, "classification", { maaserFlag: true })).toBe(200);
+    expect(await edit(spouse, "notes", { notes: "check" })).toBe(200);
+    const afterEdits = (await auditRows()).length;
+    // Repeated values and an unknown category change nothing and leave no entry.
+    expect(await edit(spouse, "classification", { categoryId: pharmacy })).toBe(200);
+    expect(
+      await edit(spouse, "classification", { categoryId: "00000000-0000-4000-8000-000000000000" }),
+    ).toBe(404);
+    expect((await auditRows()).length).toBe(afterEdits);
+    const entries = await db.sql<
+      {
+        actor_user_id: string;
+        action: string;
+        entity_type: string;
+        changes: { field: string; old: unknown; new: unknown }[];
+      }[]
+    >`SELECT actor_user_id, action, entity_type, changes FROM audit_entry
+      WHERE entity_id = ${ids.get("C02") ?? ""} ORDER BY id`;
+    expect(entries.length).toBe(afterEdits - before);
+    expect(
+      entries.map((e) => [
+        e.actor_user_id === idOf(OWNER.email) ? "owner" : "spouse",
+        e.action,
+        e.entity_type,
+      ]),
+    ).toEqual([
+      ["owner", "transaction.classify", "transaction"],
+      ["spouse", "transaction.classify", "transaction"],
+      ["spouse", "transaction.flag", "transaction"],
+      ["spouse", "transaction.note", "transaction"],
+    ]);
+    expect(entries[0]?.changes[0]).toEqual({ field: "category", old: groceries, new: eatingOut });
+    expect(entries[1]?.changes[0]).toEqual({ field: "category", old: eatingOut, new: pharmacy });
     await t.app.close();
   });
 });
