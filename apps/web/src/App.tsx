@@ -17,12 +17,22 @@ function initialLanguage(): Language {
   return isLanguage(fromUrl) ? fromUrl : "he";
 }
 
+// Signed-out visitors of "/" go straight to Google (one click fewer). After an explicit sign-out they
+// get the login screen instead, so signing out does not bounce them back into Google.
+function StartSignIn() {
+  useEffect(() => {
+    window.location.assign("/api/auth/google/start");
+  }, []);
+  return null;
+}
+
 // `signedIn` is a fixed answer for tests that render a screen directly; without it the app asks the server.
 export function App({ signedIn }: { signedIn?: boolean }) {
   const { state, signOut } = useSession(signedIn === undefined);
   const isSignedIn = signedIn ?? state.status === "signedIn";
   const loading = signedIn === undefined && state.status === "loading";
   const displayName = state.status === "signedIn" ? state.user.displayName : null;
+  const [signedOutByUser, setSignedOutByUser] = useState(false);
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [i18n] = useState(() => createI18n(language));
   const direction = directionOf(language);
@@ -55,9 +65,18 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                   loading ? null : isSignedIn ? (
                     <Shell
                       onSwitchLanguage={setLanguage}
-                      onSignOut={signedIn === undefined ? signOut : undefined}
+                      onSignOut={
+                        signedIn === undefined
+                          ? async () => {
+                              await signOut();
+                              setSignedOutByUser(true);
+                            }
+                          : undefined
+                      }
                       displayName={displayName}
                     />
+                  ) : signedIn === undefined && !signedOutByUser ? (
+                    <StartSignIn />
                   ) : (
                     <Navigate to="/login" replace />
                   )
