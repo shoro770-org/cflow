@@ -90,7 +90,42 @@
     }
   },
   "tx": {
-    "title": "תנועות"
+    "title": "תנועות",
+    "edit": {
+      "title": "עריכת תנועה",
+      "category": "קטגוריה",
+      "flag": "דגל מעשר",
+      "reason": "סיבה (רשות)",
+      "save": "שמירה",
+      "notes": "הערות",
+      "saveNotes": "שמירת הערה",
+      "approved": "התנועה מאושרת. השינוי יתועד והיא תישאר מאושרת.",
+      "history": "היסטוריה",
+      "noHistory": "עוד אין שינויים.",
+      "previous": "קודם",
+      "next": "חדש",
+      "by": "על ידי",
+      "saved": "נשמר",
+      "failed": "השמירה נכשלה.",
+      "unclassifyApproved": "יש לבטל את האישור לפני החזרה ללא סיווג.",
+      "categoryCancelled": "הקטגוריה מבוטלת.",
+      "kindMismatch": "הקטגוריה אינה מתאימה לכיוון התנועה.",
+      "field": {
+        "category": "קטגוריה",
+        "maaser_flag": "דגל מעשר",
+        "notes": "הערות",
+        "classification_source": "מקור"
+      },
+      "source_value": {
+        "rule": "לפי כלל",
+        "default": "אוטומטי: לא מסווג",
+        "manual": "ידני",
+        "migrated": "מועבר"
+      },
+      "empty": "(ריק)",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "sourceLine": "מקור הסיווג: {{source}}"
+    }
   },
   "period": {
     "previous": "התקופה הקודמת",

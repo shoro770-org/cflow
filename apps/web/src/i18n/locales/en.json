@@ -90,7 +90,42 @@
     }
   },
   "tx": {
-    "title": "Transactions"
+    "title": "Transactions",
+    "edit": {
+      "title": "Edit transaction",
+      "category": "Category",
+      "flag": "Ma'aser flag",
+      "reason": "Reason (optional)",
+      "save": "Save",
+      "notes": "Notes",
+      "saveNotes": "Save note",
+      "approved": "This transaction is approved. The change is recorded and it stays approved.",
+      "history": "History",
+      "noHistory": "No changes yet.",
+      "previous": "Previous",
+      "next": "New",
+      "by": "by",
+      "saved": "Saved",
+      "failed": "Could not save.",
+      "unclassifyApproved": "Unapprove the transaction before making it unclassified.",
+      "categoryCancelled": "The category is cancelled.",
+      "kindMismatch": "This category does not fit the direction of the transaction.",
+      "field": {
+        "category": "Category",
+        "maaser_flag": "Ma'aser flag",
+        "notes": "Notes",
+        "classification_source": "Source"
+      },
+      "source_value": {
+        "rule": "By rule",
+        "default": "Automatic: unclassified",
+        "manual": "Manual",
+        "migrated": "Migrated"
+      },
+      "empty": "(empty)",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "sourceLine": "Classification source: {{source}}"
+    }
   },
   "period": {
     "previous": "Previous period",
