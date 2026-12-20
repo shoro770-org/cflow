@@ -66,7 +66,7 @@ What diverged (no business rule changed):
 
 Coverage left for later milestones (tests not built, not skipped silently):
 - TC-CHR-030 (reclassify and flag changes move the figures) needs the transaction edit actions of M3-04 (`transaction.classify`, `transaction.flag` exist only in the action registry) and, for row d, rules (M3-02).
-- TC-CHR-021 (no action sets a balance or allocates donations; opening balance persists and is audited) needs the opening-balance edit path (the settings milestone M6, see Q-103) and M3-04; the registry half alone would be a partial case, so it was not split out.
+- TC-CHR-021 (no action sets a balance or allocates donations; opening balance persists and is audited) needs the opening-balance edit path (the settings milestone M6, see QA Q-105 and architecture Q-104) and M3-04; the registry half alone would be a partial case, so it was not split out.
 - TC-CHR-031 (charity category rows carry no flag) needs rules (M3-02) and the owner decision QR-11 on refuse versus store with no effect.
 - TC-E2E-011 mobile (read-only) and the mobile layout of the charity screen were not run.
 - The exploratory session of the acceptance plan (D-099) is not done by builders; QA or the owner runs it with the charity charter (acceptance plan section 5).
@@ -74,7 +74,7 @@ Coverage left for later milestones (tests not built, not skipped silently):
 Scope re-check (R-009, acceptance-plan section 1 exit (f)), M4 close: shipped scope equals the Scope section above plus the DS-CHR e2e steps. Nothing was added beyond it; deferred to the named milestones: the extra percentage UI with preview (M6-03, now merged), the effective-date interplay (M5-05), the classification and flag actions behind TC-CHR-030/031 (M3). No new feature, screen or requirement entered V1. Drift noted: none in scope; the divergences above are UX alignment and test placement. R-009 stays accepted-by-owner; the next re-check is the M2 close.
 
 Follow-ups:
-- QA: Q-103 (TC-CHR-035 placement and level; unblock points of TC-CHR-021, 030, 031).
+- QA: Q-105 (TC-CHR-035 placement and level; unblock points of TC-CHR-021, 030, 031).
 - Architect: Q-104 (edit path and audit for the opening charity balance).
 - UX: align the `dashboard.md` widget sketch with D-108.
 - M3-04 and M3-02 unblock TC-CHR-030 and TC-CHR-031 (QR-11 owner decision too); M6 unblocks TC-CHR-021.

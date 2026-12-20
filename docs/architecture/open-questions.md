@@ -15,6 +15,7 @@ Waiting for owner: 3
 | Q-093 | When may the first real file be uploaded? | After the F-08 restore drill passes and M3 is closed, so the first real import already arrives classified. | Start of real-data use (M2 close wording) | [Q-093](#q-093) | |
 | Q-102 | `code-area-map.md` has no row for paths that shipped in M1: `apps/server/src/query/dashboard.ts` (map says `dashboard/**`), `apps/web/src/dashboard/**`, `apps/web/src/table/**` (map says `features/<area>/**` and `components/data-table/**`). Align the map or the code? | Align the map to the code (add `apps/web/src/dashboard/**` = DASH, `apps/web/src/table/**` = XC); until then these paths select FULL, which is safe but slow. A change to the map is a HARNESS PR. | Test selection precision only | [Q-102](#q-102) | |
 | Q-104 | The setting `opening_charity_balance_minor` (FR-CHR-10#4: changeable at any time, audited) is read by the charity queries but has no edit path: M6-03 built the extra percentage and per-account opening balances only. Which task adds it? | Add it to the settings screen as one more `setting.change` (audit with previous and new value) in an M6 follow-up task; TC-CHR-021 gates it. | TC-CHR-021 (M6) | [Q-104](#q-104) | |
+| Q-105 | M6-02 shipped a templates editor that cannot save: templates are code and there is no template store. Build a persistent store (with a `template.change` audit) in V1, or keep templates in code until a provider needs an owner edit? | Keep templates in code for V1 (the editor stays a validator and sample tester); add the store when M7 needs owner-edited templates. | Save button and `template.change` audit of FR-MGT-03 | [Q-105](#q-105) | |
 
 ## Details
 
@@ -32,6 +33,8 @@ Decision D-050 already requires the backup restore drill before any real file. T
 
 ### Q-104
 Found at the M4 close. The value defaults to 0 and only SQL tests write it today. `docs/product/PRD.md` FR-CHR-10 allows the manual opening charity balance, so this is a missing path, not a new rule.
+### Q-105
+Found at the M6 close. FR-IMP-04 and FR-MGT-03 mention editing and saving; the slice built validation and the in-memory sample test only, because the M2-03 template is data in code.
 
 ## Changelog
 - 2026-12-16: Created from the former central questions file (decentralized model).
@@ -45,3 +48,4 @@ Found at the M4 close. The value defaults to 0 and only SQL tests write it today
 - 2026-12-17: Milestone slicing: Q-091 (first provider), Q-092 (when M8 runs), Q-093 (first real file) added.
 - 2026-12-20: Q-102 added at the M1 close (map paths versus shipped code).
 - 2026-12-20: Q-104 added at the M4 close (edit path for the opening charity balance).
+- 2026-12-20: Q-105 added at the M6 close (templates store).
