@@ -20,6 +20,7 @@ Index of "role definition and working style" documents for Claude sessions in th
 | [github-workflow-recommendations.md](github-workflow-recommendations.md) | GitHub settings, branch and PR handling for many parallel agents, deterministic scripts instead of LLM work, new-project checklist (portable) | draft | 2026-12-18 |
 | [lean-testing.md](lean-testing.md) | Lean testing for every role: rubric for a case, one level per case, vector tables, journeys, absorbed IDs, checks, builder rules, review checklist (skill `lean-testing`, agent `test-case-reviewer`) | draft | 2026-12-17 |
 | [builder.md](builder.md) | Builder (developer): reading order, one test per assigned case ID, small PRs per milestone slice, critical topics for builder work, when to stop and ask, final report (skill `builder`) | draft | 2026-12-17 |
+| [human-checkpoints.md](human-checkpoints.md) | Human checkpoints: choose the recommended option; the eight triggers that stop work for the owner; what is not a checkpoint; how to stop; merge approval by a short owner reply | draft | 2026-12-20 |
 | [new-role.md](new-role.md) | Creating a new role: guideline plus slash skill, steps, checklist, test in a fresh session | accepted | 2026-12-17 |
 
 ## Rules
@@ -49,3 +50,4 @@ Index of "role definition and working style" documents for Claude sessions in th
 - 2026-12-17: Added builder.md (Builder role) and the `builder` skill.
 - 2026-12-17: BLOCKED-message rule added to coordinator, all-roles, role guides and new-role (D-113).
 - 2026-12-18: Added github-workflow-recommendations.md; coordinator.md and builder.md use `<owner>` instead of a hardcoded repository owner.
+- 2026-12-20: Added human-checkpoints.md (ideas-list item 10, D-117).

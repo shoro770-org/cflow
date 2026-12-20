@@ -32,7 +32,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `ux/` | UX overview, information architecture, screen specs, wireframes, visual direction | draft | 2026-12-16 |
 | `ux/style-direction-review.md` | Visual-direction choice: component set, four directions compared, owner questions (mockups in `ux/style-directions/`) | draft | 2026-12-17 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability (Hebrew test strings allowed in test cases and fixtures, D-103) | draft | 2026-12-17 |
-| `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, builder, QA, UX, owner-communication, lean-testing, github-workflow-recommendations drafts) | accepted | 2026-12-18 |
+| `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, builder, QA, UX, owner-communication, lean-testing, github-workflow-recommendations, human-checkpoints drafts) | accepted | 2026-12-20 |
 | `operations/runbook.md` | Deploy, rollback, Google sign-in set-up and the gate record (owner inputs) | draft | 2026-12-17 |
 | `operations/cost-tracking.md` | How token and cost use is recorded per task (usage ledger, script, rules) | draft | 2026-12-20 |
 | `runbooks/restore.md` | Restore from an off-site backup and the restore drill | draft | 2026-12-17 |
