@@ -16,7 +16,8 @@
     "transactions": "Transactions",
     "categories": "Categories",
     "access": "Users and full copy",
-    "templates": "Provider templates"
+    "templates": "Provider templates",
+    "settings": "Settings"
   },
   "overview": {
     "title": "Overview",
@@ -309,6 +310,34 @@
       "too_large": "The sample is too large.",
       "invalid_encoding": "The sample encoding is not supported.",
       "parse_failed": "The sample could not be read."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": {
+      "title": "Language and direction",
+      "label": "Language",
+      "he": "Hebrew",
+      "en": "English",
+      "directionLabel": "Direction",
+      "auto": "Follow the language (recommended)",
+      "rtl": "Right to left",
+      "ltr": "Left to right",
+      "saved": "Saved",
+      "failed": "The change could not be saved."
+    },
+    "balances": {
+      "title": "Opening balances (optional)",
+      "hint": "Not needed to use the system; every balance starts at zero. Opening balances do not change income, expenses or charity amounts.",
+      "account": "Account",
+      "provider": "Provider",
+      "balance": "Opening balance",
+      "changed": "Last changed",
+      "never": "Never",
+      "empty": "Accounts appear here after the first import.",
+      "invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
+      "saved": "Saved",
+      "failed": "The balance could not be saved."
     }
   }
 }

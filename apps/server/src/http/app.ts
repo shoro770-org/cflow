@@ -16,6 +16,7 @@ import { registerImportRoutes, StagingStore } from "../import/index.js";
 import { registerTemplateRoutes } from "../import/template-routes.js";
 import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
+import { registerSettingsRoutes } from "../settings/routes.js";
 import { registerQueryRoutes } from "../query/index.js";
 import { createLogger, type LogSink } from "../logging/index.js";
 
@@ -178,6 +179,7 @@ export async function buildApp({
       fail: (reply, status, code, requestId) =>
         reply.status(status).send(errorBodyFor(code, requestId)),
     });
+    registerSettingsRoutes(app, { sql: db, policy, now });
     if (importTemplates !== undefined) {
       registerImportRoutes(app, {
         sql: db,

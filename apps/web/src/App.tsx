@@ -2,7 +2,14 @@ import { DirectionProvider, MantineProvider } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { createI18n, directionOf, isLanguage, type Language } from "./i18n/index.js";
+import {
+  createI18n,
+  isLanguage,
+  resolveDirection,
+  type DirectionSetting,
+  type Language,
+} from "./i18n/index.js";
+import { Settings } from "./settings/Settings.js";
 import { useSession } from "./session/index.js";
 import { Dashboard } from "./dashboard/Dashboard.js";
 import { Templates } from "./templates/Templates.js";
@@ -40,7 +47,25 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const [signedOutByUser, setSignedOutByUser] = useState(false);
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [i18n] = useState(() => createI18n(language));
-  const direction = directionOf(language);
+  const [directionSetting, setDirectionSetting] = useState<DirectionSetting>("auto");
+  const direction = resolveDirection(language, directionSetting);
+  const signedInSession = state.status === "signedIn";
+
+  // The household's stored language and direction apply when a session starts (FR-SET-05); an explicit
+  // ?lng= in the URL (tests, pseudo-locale) wins over the stored language.
+  useEffect(() => {
+    if (signedIn !== undefined || !signedInSession) return;
+    void fetch("/api/settings").then(async (response) => {
+      if (!response.ok) return;
+      const stored = (await response.json()) as { language: string; direction: DirectionSetting };
+      if (
+        new URLSearchParams(window.location.search).get("lng") === null &&
+        isLanguage(stored.language)
+      )
+        setLanguage(stored.language);
+      setDirectionSetting(stored.direction);
+    });
+  }, [signedIn, signedInSession]);
 
   useEffect(() => {
     void i18n.changeLanguage(language);
@@ -91,6 +116,18 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                 <Route path="transactions" element={<Transactions />} />
                 <Route path="categories" element={<Categories />} />
                 <Route path="templates" element={<Templates />} />
+                <Route
+                  path="settings"
+                  element={
+                    <Settings
+                      csrfToken={state.status === "signedIn" ? state.csrfToken : ""}
+                      onApply={(next) => {
+                        setLanguage(next.language);
+                        setDirectionSetting(next.direction);
+                      }}
+                    />
+                  }
+                />
                 <Route
                   path="settings/users"
                   element={
