@@ -70,5 +70,11 @@ TC-ID-028
 TC-ID-032
 TC-AUTH-002
 TC-PERF-004
+<<<<<<< HEAD
 TC-E2E-011
 TC-CHR-035
+=======
+TC-SET-003
+TC-MGT-004
+TC-SET-007
+>>>>>>> origin/builder/M4-03-charity-api-widget
