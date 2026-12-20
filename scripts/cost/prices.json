@@ -1,0 +1,4 @@
+{
+  "note": "Integer milli-USD per million tokens by model id (0.30 USD = 300). Fill from the provider price page; a model with no entry is reported unpriced. Not hardcoded here so a stale price never looks authoritative.",
+  "models": {}
+}
