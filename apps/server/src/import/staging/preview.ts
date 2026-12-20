@@ -29,6 +29,8 @@ export interface Preview {
   readonly zeroAmountLines: readonly number[];
   /** Groups of identical rows in the file: how many in the file, how many already stored, how many to add. */
   readonly groups: readonly {
+    /** The file line of the first row of the group. */
+    readonly line: number;
     readonly date: string;
     readonly direction: "debit" | "credit";
     readonly amountMinor: string;
@@ -60,33 +62,33 @@ export async function buildPreview(staged: StagedImport, ledger: LedgerReader): 
   const existing = await ledger.existingIds(identified.map((r) => r.id));
   const fresh = identified.filter((r) => !existing.has(r.id));
 
-  const groupStats = new Map<
-    number,
-    { first: (typeof identified)[number]; file: number; stored: number }
-  >();
+  const groupStats = new Map<number, { first: (typeof identified)[number]; file: number }>();
   for (const r of identified) {
-    const stat = groupStats.get(r.group) ?? { first: r, file: 0, stored: 0 };
+    const stat = groupStats.get(r.group) ?? { first: r, file: 0 };
     stat.file += 1;
-    if (existing.has(r.id)) stat.stored += 1;
     groupStats.set(r.group, stat);
   }
+  const held = await ledger.contentCounts([...groupStats.values()].map((g) => g.first.contentKey));
+  // A group is reported when the file repeats a row or when the ledger holds more copies than the file (R-007).
   const groups = [...groupStats.values()]
-    .filter((g) => g.file > 1)
-    .map((g) => ({
+    .map((g) => ({ g, stored: held.get(g.first.contentKey) ?? 0 }))
+    .filter(({ g, stored }) => g.file > 1 || stored > g.file)
+    .map(({ g, stored }) => ({
+      line: g.first.row.line,
       date: g.first.row.originalDate,
       direction: g.first.row.direction,
       amountMinor: g.first.row.amountMinor.toString(),
       description: g.first.row.description,
       inFile: g.file,
-      inLedger: g.stored,
-      toAdd: g.file - g.stored,
+      inLedger: stored,
+      toAdd: Math.max(0, g.file - stored),
     }));
 
   const warnings: { -readonly [K in keyof Preview["warnings"]]: Preview["warnings"][K] } = {};
   if (fresh.length > 0) {
     const dates = [...new Set(fresh.map((r) => r.row.originalDate))];
-    const held = await ledger.datesWithRows(accountKey, dates);
-    const hits = fresh.filter((r) => held.has(r.row.originalDate));
+    const sameDay = await ledger.datesWithRows(accountKey, dates);
+    const hits = fresh.filter((r) => sameDay.has(r.row.originalDate));
     if (hits.length > 0) {
       warnings.sameDayOtherBatch = {
         rows: hits.length,

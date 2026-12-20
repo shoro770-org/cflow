@@ -154,6 +154,7 @@ export async function buildApp({
         sql: db,
         now,
         store: new StagingStore(now),
+        policy,
         templates: importTemplates,
         ...(importLimits === undefined ? {} : { limits: importLimits }),
         fail: (reply, status, code, requestId) =>

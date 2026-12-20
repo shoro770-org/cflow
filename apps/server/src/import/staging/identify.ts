@@ -1,4 +1,10 @@
-import { assignOccurrences, transactionId, type RowContent } from "@cflow/domain/identity";
+import { createHash } from "node:crypto";
+import {
+  assignOccurrences,
+  buildContentKey,
+  transactionId,
+  type RowContent,
+} from "@cflow/domain/identity";
 import type { ParsedRow } from "../types.js";
 
 /** The ID v1 inputs of a parsed row (ADR 0013, ADR 0019: an installment row carries the extra `installment=n/N`). */
@@ -24,6 +30,10 @@ export interface IdentifiedRow {
   /** Rows with the same content share a group; the group key never leaves the server. */
   readonly group: number;
   readonly occurrence: number;
+  /** The stored `content_key`: SHA-256 of the canonical content without the occurrence (ADR 0013). */
+  readonly contentKey: string;
+  /** The ID v1 identity extras that were hashed, for `id_extras`; null when there are none. */
+  readonly idExtras: string | null;
 }
 
 /** Identifies every row of a file: occurrence numbers per identical content, then the ID. */
@@ -51,6 +61,8 @@ export function identifyRows(
       id: transactionId(content, occurrence),
       group: groups.get(key) as number,
       occurrence,
+      contentKey: createHash("sha256").update(buildContentKey(content), "utf8").digest("hex"),
+      idExtras: content.extras?.map((pair) => pair.join("=")).join(";") ?? null,
     };
   });
 }
