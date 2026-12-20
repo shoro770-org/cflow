@@ -1,5 +1,5 @@
 # F0 Foundation (Phase F, before M1)
-Status: draft
+Status: closed
 Date: 2026-12-17
 Owner: software architect
 
@@ -57,4 +57,13 @@ Gate cases per task: [acceptance plan](../qa/acceptance-plan.md) section 2, "Pha
 - Outcome notes below filled and the overview and ADRs updated.
 
 ## Outcome notes
-(Filled after the milestone: what shipped, what diverged, follow-ups.)
+Closed 2026-12-20 by the owner's instruction (chat).
+
+What shipped: F-01 to F-11 are merged to main and CI is green. The owner deployed the production service on Render (manual deploy); `/health` returns `ok` and the owner signs in with Google and sees the empty Hebrew RTL shell. TC-E2E-001 is merged (sign-in, refused stranger, sign-out).
+
+What diverged:
+- The off-site encrypted backup is deferred (D-114); the first deploy used `ALLOW_RELEASE_WITHOUT_BACKUP=true`. The first deploy attempt failed only because the variable value was not exactly `true`; it was corrected in the host settings.
+- Owner waivers, 2026-12-20 (chat): the first restore drill (TC-BAK-002) and the re-read of the Render and Neon terms (TC-HOST-002) are moved to later; both stay required before the first real file (D-050, D-114). The "Backup trigger" workflow keeps failing daily until the off-site backup exists; this is accepted.
+- The formal exit items not done in this close: traceability regeneration, the R-009 scope re-check record, and an overview/ADR refresh. They move to the M1 entry check.
+
+Follow-ups: restore drill and terms re-read before the first real file; off-site backup and a passing restore from it before the first real import, then remove the flag (D-114); the owner to check the off-site backup on real data after the first real import.
