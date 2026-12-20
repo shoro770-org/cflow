@@ -18,6 +18,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import type { DashboardSummary, Filter } from "@cflow/contracts";
 import { httpApi, type QueryApi } from "../table/api.js";
+import { CharityWidget } from "../charity/CharityWidget.js";
+import { httpCharityApi, type CharityApi } from "../charity/api.js";
 import { httpDashboardApi, type DashboardApi } from "./api.js";
 import { CategoryTable } from "./CategoryTable.js";
 import { FilterPanel } from "./FilterPanel.js";
@@ -31,7 +33,7 @@ import { linkTo, readState, specFilters, writeState, type ScreenState } from "./
 import { useLoaded } from "./useLoaded.js";
 
 // Overview (dashboard) screen, M1-06 (FR-DASH-01..07): period, filters, summary tiles, unclassified link,
-// charity widget placeholder, category table with drill-down, month-by-category matrix, grouping. Period and
+// charity widget, category table with drill-down, month-by-category matrix, grouping. Period and
 // filters live in the URL; every figure comes from the server (one SQL sum, one filter builder), so the tiles,
 // the tables and the transactions behind them agree. Charts and the effective-date basis arrive in M5.
 
@@ -44,9 +46,11 @@ const inList = (column: string, values: string[]): Filter => ({ column, op: "in"
 export function Dashboard({
   api = httpDashboardApi,
   queryApi = httpApi,
+  charityApi = httpCharityApi,
 }: {
   api?: DashboardApi;
   queryApi?: QueryApi;
+  charityApi?: CharityApi;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
@@ -217,17 +221,7 @@ export function Dashboard({
         ) : null}
       </Stack>
 
-      <Paper withBorder p="md" data-testid="charity-widget">
-        <Stack gap={4}>
-          <Text fw={700}>{t("dash.charity")}</Text>
-          <Text c="dimmed" data-testid="charity-placeholder">
-            {t("dash.charityPlaceholder")}
-          </Text>
-          <Text size="sm" c="dimmed">
-            {t("dash.charityBasis")}
-          </Text>
-        </Stack>
-      </Paper>
+      <CharityWidget api={charityApi} period={state.period} filtered={filtered} />
 
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List>

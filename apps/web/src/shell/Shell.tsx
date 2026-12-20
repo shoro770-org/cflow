@@ -73,6 +73,14 @@ export function Shell({
         />
         <NavLink
           component={Link}
+          to="/charity"
+          label={t("nav.charity")}
+          active={pathname.startsWith("/charity")}
+          data-testid="nav-charity"
+          onClick={close}
+        />
+        <NavLink
+          component={Link}
           to="/categories"
           label={t("nav.categories")}
           active={pathname.startsWith("/categories")}
