@@ -16,6 +16,7 @@ import { Categories } from "./categories/Categories.js";
 import { Transactions } from "./dashboard/Transactions.js";
 import { LoginScreen } from "./shell/LoginScreen.js";
 import { Access } from "./shell/Access.js";
+import { ImportPage } from "./features/import/ImportPage.js";
 import { Shell } from "./shell/Shell.js";
 
 // Font stack from the visual direction (docs/ux/visual-direction.md); Heebo is self-hosted (D-107).
@@ -124,6 +125,12 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                         setDirectionSetting(next.direction);
                       }}
                     />
+                  }
+                />
+                <Route
+                  path="import"
+                  element={
+                    <ImportPage csrfToken={state.status === "signedIn" ? state.csrfToken : ""} />
                   }
                 />
                 <Route

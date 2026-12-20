@@ -89,6 +89,14 @@ export function Shell({
         />
         <NavLink
           component={Link}
+          to="/import"
+          label={t("nav.import")}
+          active={pathname.startsWith("/import")}
+          data-testid="nav-import"
+          onClick={close}
+        />
+        <NavLink
+          component={Link}
           to="/settings/users"
           label={t("nav.access")}
           active={pathname.startsWith("/settings/users")}

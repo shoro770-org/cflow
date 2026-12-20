@@ -1,0 +1,127 @@
+// Client of the import endpoints (M2-04, M2-05). The screen talks to this interface only. The file goes up as a
+// raw body (no multipart, nothing written to disk on the server); its name is sent only with the commit, where
+// it becomes the history label, and is never put into an error text (FR-IMP-11).
+export interface ProviderOption {
+  code: string;
+  kind: "bank" | "card";
+  ready: boolean;
+}
+export interface AccountOption {
+  key: string;
+  displayName: string;
+  provider: string;
+}
+export interface ImportOptions {
+  providers: ProviderOption[];
+  accounts: AccountOption[];
+}
+export interface PreviewRow {
+  line: number;
+  date: string;
+  direction: "debit" | "credit";
+  amountMinor: string;
+  description: string;
+}
+export interface Preview {
+  counts: {
+    new: number;
+    duplicate: number;
+    unparseable: number;
+    zeroAmount: number;
+    floatNoiseNormalized: number;
+  };
+  sample: PreviewRow[];
+  duplicates: { line: number; existingId: string }[];
+  unparseable: { line: number; code: string }[];
+  zeroAmountLines: number[];
+  groups: (PreviewRow & { inFile: number; inLedger: number; toAdd: number })[];
+  warnings: {
+    sameDayOtherBatch?: { rows: number; dates: string[] };
+    lateArrival?: {
+      rows: number;
+      latestImportedDate: string;
+      byMonth: { month: string; rows: number }[];
+      inApprovedMonths: number;
+    };
+  };
+}
+export interface Staged {
+  token: string;
+  expiresAt: string;
+  preview: Preview;
+}
+export interface CommitResult {
+  batchId: string;
+  added: number;
+  duplicate: number;
+  unparseable: number;
+  report: Pick<Preview, "duplicates" | "unparseable">;
+}
+
+/** A refusal with the server's error code only; it never carries file content or a file name. */
+export class ImportApiError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+  ) {
+    super(code);
+  }
+}
+
+export interface ImportApi {
+  options(): Promise<ImportOptions>;
+  stage(input: { file: File; provider: string; account: string }): Promise<Staged>;
+  commit(token: string, fileName: string): Promise<CommitResult>;
+  cancel(token: string, keepalive?: boolean): Promise<void>;
+}
+
+async function fail(response: Response): Promise<never> {
+  const body = (await response.json().catch(() => ({}))) as { error?: { code?: string } };
+  throw new ImportApiError(body.error?.code ?? "failed", response.status);
+}
+
+/** The lower-case extension after the last dot, as the preview endpoint expects it (the type check is server-side). */
+export function extensionOf(name: string): string {
+  const dot = name.lastIndexOf(".");
+  return dot < 0 ? "" : name.slice(dot + 1).toLowerCase();
+}
+
+export function httpImportApi(csrfToken: string): ImportApi {
+  const headers = { "x-csrf-token": csrfToken };
+  return {
+    async options() {
+      const response = await fetch("/api/import/options", { credentials: "same-origin" });
+      if (!response.ok) return fail(response);
+      return (await response.json()) as ImportOptions;
+    },
+    async stage({ file, provider, account }) {
+      const query = new URLSearchParams({ provider, account, ext: extensionOf(file.name) });
+      const response = await fetch(`/api/import/preview?${query.toString()}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { ...headers, "content-type": "application/octet-stream" },
+        body: file,
+      });
+      if (!response.ok) return fail(response);
+      return (await response.json()) as Staged;
+    },
+    async commit(token, fileName) {
+      const response = await fetch("/api/import/commit", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ token, fileName }),
+      });
+      if (!response.ok) return fail(response);
+      return (await response.json()) as CommitResult;
+    },
+    async cancel(token, keepalive = false) {
+      await fetch(`/api/import/preview/${encodeURIComponent(token)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers,
+        keepalive,
+      });
+    },
+  };
+}
