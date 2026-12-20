@@ -1,0 +1,331 @@
+import {
+  Alert,
+  Button,
+  Group,
+  Loader,
+  Radio,
+  Select,
+  Stack,
+  Stepper,
+  Text,
+  Title,
+} from "@mantine/core";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DragEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import {
+  httpImportApi,
+  ImportApiError,
+  type CommitResult,
+  type ImportApi,
+  type ImportOptions,
+  type Staged,
+} from "./api.js";
+import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js";
+
+type Step = "file" | "preview" | "report";
+
+// Import screen (route /import, docs/ux/screens/import.md): file and provider, preview, report. Nothing is saved
+// before the confirm; leaving the page during the preview discards the held file (FR-IMP-05). Error texts name
+// the problem class only, never the file name or content (FR-IMP-11). The server decides everything.
+export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: ImportApi }) {
+  const { t } = useTranslation();
+  const client = useMemo(() => api ?? httpImportApi(csrfToken), [api, csrfToken]);
+  const [step, setStep] = useState<Step>("file");
+  const [options, setOptions] = useState<ImportOptions | null>(null);
+  const [optionsFailed, setOptionsFailed] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [several, setSeveral] = useState(false);
+  const [provider, setProvider] = useState<string | null>(null);
+  const [account, setAccount] = useState<string | null>(null);
+  const [staged, setStaged] = useState<Staged | null>(null);
+  const [result, setResult] = useState<CommitResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+
+  const loadOptions = useCallback(() => {
+    setOptionsFailed(false);
+    client.options().then(setOptions, () => setOptionsFailed(true));
+  }, [client]);
+  useEffect(() => loadOptions(), [loadOptions]);
+
+  // Browsing away or closing the tab during the preview discards the held file.
+  const heldToken = useRef<string | null>(null);
+  heldToken.current = step === "preview" && staged !== null ? staged.token : null;
+  useEffect(() => {
+    const discard = () => {
+      if (heldToken.current !== null) void client.cancel(heldToken.current, true);
+    };
+    window.addEventListener("pagehide", discard);
+    return () => {
+      window.removeEventListener("pagehide", discard);
+      discard();
+    };
+  }, [client]);
+
+  const accounts = (options?.accounts ?? []).filter((a) => a.provider === provider);
+  const providerOk = provider !== null;
+  const reason =
+    file === null || !providerOk
+      ? "import.needBoth"
+      : account === null
+        ? "import.needAccount"
+        : null;
+
+  function chooseFiles(files: FileList | readonly File[]) {
+    setErrorKey(null);
+    setSeveral(files.length > 1);
+    setFile(files.length > 1 ? null : (files[0] ?? null));
+  }
+  const onDrop = (event: DragEvent) => {
+    event.preventDefault();
+    chooseFiles(event.dataTransfer.files);
+  };
+
+  async function stage() {
+    if (file === null || provider === null || account === null) return;
+    setBusy(true);
+    setErrorKey(null);
+    try {
+      const next = await client.stage({ file, provider, account });
+      setStaged(next);
+      setStep("preview");
+    } catch (error) {
+      setErrorKey(
+        error instanceof ImportApiError ? `import.file.${error.code}` : "import.file.network",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirm() {
+    if (staged === null || file === null) return;
+    setBusy(true);
+    setErrorKey(null);
+    try {
+      setResult(await client.commit(staged.token, file.name));
+      setStaged(null);
+      setStep("report");
+    } catch (error) {
+      if (error instanceof ImportApiError && error.status === 404) {
+        setStaged(null);
+        setStep("file");
+        setErrorKey("import.expired");
+      } else {
+        setErrorKey("import.commitFailed");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function discard(keepFile: boolean) {
+    if (staged !== null) await client.cancel(staged.token).catch(() => undefined);
+    setStaged(null);
+    if (!keepFile) setFile(null);
+    setStep("file");
+  }
+
+  function startOver() {
+    setResult(null);
+    setFile(null);
+    setErrorKey(null);
+    setStep("file");
+  }
+
+  const active = step === "file" ? 0 : step === "preview" ? 1 : 2;
+  return (
+    <Stack gap="md" data-testid="import-page">
+      <Title order={2}>{t("import.title")}</Title>
+      <Stepper active={active} allowNextStepsSelect={false} aria-label={t("import.steps.label")}>
+        <Stepper.Step label={t("import.steps.file")} />
+        <Stepper.Step label={t("import.steps.preview")} />
+        <Stepper.Step label={t("import.steps.report")} />
+      </Stepper>
+      {errorKey !== null ? (
+        <Alert color="red" data-testid="import-error" role="alert">
+          {t(errorKey)}
+        </Alert>
+      ) : null}
+
+      {step === "file" ? (
+        <Stack gap="md" data-testid="import-file-step">
+          <Text size="sm">{t("import.intro")}</Text>
+          <div
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={onDrop}
+            style={{
+              border: "2px dashed var(--mantine-color-gray-5)",
+              borderRadius: 8,
+              padding: "var(--mantine-spacing-lg)",
+            }}
+            data-testid="import-dropzone"
+          >
+            <Group gap="xs">
+              <Text>{t("import.drop.prompt")}</Text>
+              <Button
+                variant="light"
+                onClick={() => picker.current?.click()}
+                data-testid="import-choose"
+              >
+                {t("import.drop.choose")}
+              </Button>
+              <Text size="sm" c="dimmed">
+                {t("import.drop.types")}
+              </Text>
+            </Group>
+            <input
+              ref={picker}
+              type="file"
+              multiple
+              hidden
+              accept=".xlsx,.csv"
+              onChange={(event) => chooseFiles(event.currentTarget.files ?? [])}
+              data-testid="import-file-input"
+            />
+            {file !== null ? (
+              <Text size="sm" mt="xs" dir="auto" data-testid="import-file-name">
+                {t("import.drop.selected", { name: file.name })}
+              </Text>
+            ) : null}
+            {several ? (
+              <Text size="sm" mt="xs">
+                {t("import.drop.several")}
+              </Text>
+            ) : null}
+          </div>
+
+          {options === null && !optionsFailed ? (
+            <Group gap="xs">
+              <Loader size="xs" />
+              <Text size="sm">{t("import.loading.options")}</Text>
+            </Group>
+          ) : null}
+          {optionsFailed ? (
+            <Alert color="red">
+              <Group gap="sm">
+                <Text size="sm">{t("import.optionsFailed")}</Text>
+                <Button size="xs" variant="default" onClick={loadOptions}>
+                  {t("import.retry")}
+                </Button>
+              </Group>
+            </Alert>
+          ) : null}
+          {options !== null ? (
+            <Radio.Group
+              label={t("import.provider.legend")}
+              value={provider ?? ""}
+              onChange={(value) => {
+                // The choice is always the person's: no provider is preselected (FR-IMP-02).
+                setProvider(value);
+                setAccount(null);
+              }}
+              data-testid="import-providers"
+            >
+              <Stack gap="xs" mt="xs">
+                {options.providers.map((p) => (
+                  <Radio
+                    key={p.code}
+                    value={p.code}
+                    disabled={!p.ready}
+                    label={
+                      <>
+                        {t(`import.provider.${p.code}`, { defaultValue: p.code })}{" "}
+                        <Text span size="xs" c="dimmed">
+                          {t(`import.provider.${p.kind}`)}
+                          {p.ready ? "" : ` · ${t("import.provider.notReady")}`}
+                        </Text>
+                      </>
+                    }
+                  />
+                ))}
+              </Stack>
+            </Radio.Group>
+          ) : null}
+          {providerOk ? (
+            accounts.length === 0 ? (
+              <Alert color="yellow">{t("import.account.none")}</Alert>
+            ) : (
+              <Select
+                label={t("import.account.label")}
+                placeholder={t("import.account.placeholder")}
+                data={accounts.map((a) => ({ value: a.key, label: a.displayName }))}
+                value={account}
+                onChange={setAccount}
+                allowDeselect={false}
+                data-testid="import-account"
+              />
+            )
+          ) : null}
+          <Group gap="sm">
+            <Button
+              onClick={() => void stage()}
+              disabled={reason !== null}
+              loading={busy}
+              data-testid="import-continue"
+            >
+              {t("import.continue")}
+            </Button>
+            {busy ? (
+              <Text size="sm" role="status">
+                {t("import.loading.parsing")}
+              </Text>
+            ) : reason !== null ? (
+              <Text size="sm" c="dimmed" data-testid="import-reason">
+                {t(reason)}
+              </Text>
+            ) : null}
+          </Group>
+        </Stack>
+      ) : null}
+
+      {step === "preview" && staged !== null ? (
+        <PreviewStep
+          preview={staged.preview}
+          busy={busy}
+          onConfirm={() => void confirm()}
+          onCancel={() => void discard(false)}
+          onBack={() => void discard(true)}
+        />
+      ) : null}
+
+      {step === "report" && result !== null ? (
+        <Stack gap="md" data-testid="import-report">
+          <Alert color="green" title={t("import.report.done")} role="status">
+            <Text data-testid="import-report-counts">
+              {t("import.report.counts", {
+                added: result.added,
+                duplicate: result.duplicate,
+                unparseable: result.unparseable,
+              })}
+            </Text>
+            <Text size="sm">{t("import.report.unclassified", { count: result.added })}</Text>
+          </Alert>
+          {result.report.duplicates.length > 0 ? (
+            <Stack gap="xs">
+              <Text fw={600}>{t("import.report.dupHeading")}</Text>
+              <DuplicateTable duplicates={result.report.duplicates} />
+            </Stack>
+          ) : null}
+          {result.report.unparseable.length > 0 ? (
+            <Stack gap="xs">
+              <Text fw={600}>{t("import.report.unparsedHeading")}</Text>
+              <UnparseableTable rows={result.report.unparseable} />
+            </Stack>
+          ) : null}
+          <Group gap="sm">
+            <Button component={Link} to="/transactions" data-testid="import-view-rows">
+              {t("import.report.viewRows")}
+            </Button>
+            <Button variant="default" onClick={startOver} data-testid="import-another">
+              {t("import.report.another")}
+            </Button>
+          </Group>
+        </Stack>
+      ) : null}
+    </Stack>
+  );
+}

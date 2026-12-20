@@ -77,8 +77,12 @@ Acceptance gaps (the gate and exit extras of the Acceptance section that are not
 Scope re-check (R-009, acceptance-plan section 1 exit (f)), M6 close: shipped scope equals the Scope section above. Nothing was added beyond it except the minimal users page placement. Not built and left out of V1 scope drift: the category UX extras listed above (they were never in the requirements). No new feature, screen or requirement entered V1. Drift noted: none in scope. R-009 stays accepted-by-owner; the next re-check is the M2 close.
 
 Follow-ups:
-- QA: Q-103 (controllable clock for the 16-minute steps of TC-E2E-012 and TC-E2E-020), Q-104 (which M6 gate cases are still unautomated, and whether the exit extras run now or at the final acceptance).
-- Architect: Q-105 (persistent template store, or templates stay in code in V1; decides the Save button and `template.change` audit).
+- QA: Q-103 and Q-104 decided (D-127): the 16-minute steps move to TC-AUTH-005 (server, fake clock); before acceptance automate TC-E2E-016 and extend the pseudo-locale walk; TC-E2E-020, the other I18N cases and the English smoke subset go to the final acceptance.
+- Architect: Q-105 decided (D-126): templates stay in code for V1; the editor is a validator with no Save button and no `template.change` audit.
+- Opening charity balance edit path on the settings screen (D-125), gated by TC-CHR-021: an M6 follow-up task after M2 and M3 merge.
 - UX: merge the users page into the settings screen spec (`settings.md`); decide the category extras (re-point, flat view, search, drag, shortcuts) for V1 or Later.
 - Extend the pseudo-locale walk to `/categories`, `/templates` and `/settings/users`; automate TC-E2E-016 (with TC-MGT-006) and TC-E2E-020.
 - M4-03 adds the opening charity balance (TC-SET-009).
+
+## Changelog
+- 2026-12-20: Follow-ups Q-103, Q-104 (QA) and Q-105 (architecture) decided (D-126, D-127); opening balance edit path added (D-125).

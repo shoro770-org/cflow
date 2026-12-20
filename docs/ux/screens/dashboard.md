@@ -45,7 +45,7 @@ Four steps, each a card segment with a state icon + text (never color alone): `�
 | ① ייבוא | per account: "כאל: עד 30.11", with a warning label "ישן" (text) if its latest transaction date is before the end of the previous month. Collapsed to "5 מתוך 6 חשבונות מעודכנים". | latest transaction date per provider/account from import history (FR-IMP-10) | Import |
 | ② לסיווג | "12 לא מסווגות · ₪3,420" (count and total as FR-DASH-06) | FR-DASH-06 | To classify |
 | ③ אישור | "230 ממתינות לאישור בדצמבר", with "לאשר את החודש" | FR-APR-02 | Approval impact preview for the month |
-| ④ צדקה | "נותר לתרומה ₪1,300" | FR-CHR-04 | Charity |
+| ④ צדקה | "נותר לתרומה ₪1,900" (the widget big number, D-108) | FR-CHR-04 | Charity |
 
 - The strip's primary button is the first step that is not complete. When all are complete: state "החודש הושלם" with a static check and one sentence, reserved slot `slot.success.month`.
 - "ישן" and "מעודכנים" depend on which accounts exist. The strip never claims completeness it cannot know: wording is "עודכן עד <date>", the person judges. **Proposal** (derived data only; no new requirement). The list of expected accounts comes from accounts seen in earlier imports.
@@ -70,12 +70,14 @@ Internal transfers: a quiet line under the tiles "העברות פנימיות ל
 ```
 צדקה · דצמבר 2026                     [לעמוד הצדקה ←]
 נותר לתרומה
-   ₪1,300                         ← the largest number on the page
+   ₪1,900                         ← the largest number on the page: includes the carried balance (D-108)
+remaining for the period ₪1,300   ← smaller line: required for the period minus donated in the period
 נדרש ₪1,600 = מעשר ₪800 + תוספת ₪800          (portions sum to required)
 נתרם ₪300   ▓▓▓░░░░░░░░ 19%                    (progress bar with the number)
 יתרה מצטברת שהובאה מקודם: ₪600 חייבים           (running balance, FR-CHR-10)
 ```
 - One total donated, one remaining; never donated per portion (D-016).
+- **Big number (D-108)**: the remaining to donate **including the balance carried from earlier periods** (example: required 1,600 + carried 600 owed - donated 300 = 1,900), as on the [Charity page](charity.md). The period-only figure, "remaining for the period" (required for the period minus donated in the period, example 1,300), is shown directly under it, smaller. The figure in the month routine strip (step 4) is the same big number.
 - **Custom date range (D-063)**: when the page period is a custom range, the widget is still shown. It shows the **whole month or calendar year that contains the range** and says so in a visible label: "מוצגת תקופת הצדקה: דצמבר 2026 (הטווח שנבחר: 5.12 עד 20.12)". Open details (a range spanning several calendar years, narrowing by dashboard filters, chart (c) context months) are Q-043 and stay as proposed there: the widget and chart (c) use the original date and are not narrowed by the dashboard filters, and the label says "לא מושפע מהסינון".
 - Period toggle inside the widget: month | year (FR-CHR-08). Default follows the page period; year default is the current calendar year.
 - State "שולם ביתר": when donated exceeds required the big label reads "שולם ביתר ₪250" and the progress bar is full with an extra segment; the text states it (FR-CHR-04 AC).
@@ -128,3 +130,4 @@ Tabs: **קטגוריות** (default) and **חודש × קטגוריה** (FR-DASH
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-20: Charity widget big number includes the carried balance; period-only remaining shown as a smaller line (D-108, accepted M4 divergence D-119).

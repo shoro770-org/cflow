@@ -2,6 +2,7 @@ import { loadConfig } from "./config/index.js";
 import { connect } from "./db/client.js";
 import { migrate } from "./db/migrate.js";
 import { buildApp } from "./http/app.js";
+import { MAX_TEMPLATE } from "./import/index.js";
 
 const config = loadConfig(process.env);
 const db = config.DATABASE_URL === undefined ? undefined : connect(config.DATABASE_URL);
@@ -10,6 +11,8 @@ if (db !== undefined && process.env["RUN_MIGRATIONS"] === "true") await migrate(
 const app = await buildApp({
   config,
   logSink: process.stdout,
+  // Provider templates by code (data, FR-IMP-04); only Max is ready in M2 (Q-091).
+  importTemplates: (provider) => (provider === "max" ? MAX_TEMPLATE : undefined),
   ...(db === undefined ? {} : { db }),
 });
 await app.listen({ port: config.PORT, host: config.HOST });

@@ -51,6 +51,10 @@ interface Props {
   /** Controlled filters (a screen that keeps them in the URL); without them the table keeps its own. */
   filters?: FilterMap;
   onFiltersChange?: (filters: FilterMap) => void;
+  /** A screen that opens a details panel on a row (the transaction edit). */
+  onRowClick?: (row: ViewRow) => void;
+  /** Change it to reload the rows and totals after an edit made outside the table. */
+  refreshKey?: number;
 }
 
 interface Loaded {
@@ -80,6 +84,8 @@ export function DataTable({
   fixedFilters = NO_FILTERS,
   filters: controlled,
   onFiltersChange,
+  onRowClick,
+  refreshKey = 0,
 }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
@@ -137,7 +143,19 @@ export function DataTable({
       }
     })();
     return () => controller.abort();
-  }, [api, view.id, filterList, userFilters, fixedFilters, sorts, groupBy, page, pageSize, retry]);
+  }, [
+    api,
+    view.id,
+    filterList,
+    userFilters,
+    fixedFilters,
+    sorts,
+    groupBy,
+    page,
+    pageSize,
+    retry,
+    refreshKey,
+  ]);
 
   const changeFilter = (column: string, filter: Filter | null) => {
     setFilters(withFilter(filters, column, filter));
@@ -349,7 +367,13 @@ export function DataTable({
                 ))
               : null}
             {loaded?.rows.rows.map((row, index) => (
-              <Table.Tr key={String(row["id"] ?? index)} data-testid="table-row">
+              <Table.Tr
+                key={String(row["id"] ?? index)}
+                data-testid="table-row"
+                {...(onRowClick === undefined
+                  ? {}
+                  : { onClick: () => onRowClick(row), style: { cursor: "pointer" } })}
+              >
                 {columns.map((col) => (
                   <Table.Td
                     key={col.id}

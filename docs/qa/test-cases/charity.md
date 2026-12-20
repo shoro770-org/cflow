@@ -156,11 +156,11 @@ Expect: a range inside one month shows that month (March: required 2,000.00, don
 ## Conditional
 
 **TC-CHR-031** Charity category rows carry no flag  
-Pri: P1 | Level: I | Req: FR-CHR-05, BR-03 | Data: DS-CHR-A [PROPOSED: QR-11]  
-Anchor: BR-03, QR-11.  
-New failure: a flag on a donation row changes the base.  
+Pri: P1 | Level: I | Req: FR-CHR-05, BR-03, D-118 | Data: DS-CHR-A  
+Anchor: BR-03, D-118 (QR-11 decided: refuse).  
+New failure: a flag on a donation row is stored or changes the base.  
 Steps: create a rule targeting the charity category with flag 1; manually set flag 1 on a donation row.  
-Expect: either refused with a message, or stored with no effect on the base (base stays 8,000.00); the owner decides which and the case asserts that decision.
+Expect: both attempts are refused with a message; the rule is not saved and the donation row keeps no flag (no charity row in the database has the flag set); the base stays 8,000.00.
 
 ## Absorbed IDs (D-091)
 
@@ -207,3 +207,4 @@ Also absorbed from other areas: TC-DASH-020 (charity widget) into TC-CHR-020 (no
 - 2026-12-17: Round 4: TC-CHR-043 (D-073).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 43 case IDs to 15; vector tables, one level per case, priorities re-rated; absorbed IDs listed above.
 - 2026-12-17: TC-CHR-020 absorbs the dashboard charity widget (TC-DASH-020) and the empty-month carried balance (TC-DASH-031).
+- 2026-12-20: TC-CHR-031 asserts refusal (owner decision QR-11, D-118); the [PROPOSED] mark is removed.

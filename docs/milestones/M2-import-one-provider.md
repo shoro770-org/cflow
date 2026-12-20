@@ -35,7 +35,7 @@ FR-IMP-01..03, 05, 06, 08..13, FR-IMP-12 (identity), NFR-SEC-03, D-044, D-047, D
 - [data-model](../architecture/data-model.md) import_batch and transaction
 
 ## Dependencies
-M1-01 and F-05 (commit), F-06 (UI), M1-04 (history table); M2-01/02 need only F-01/F-03/F-10. F-08 (restore drill) before any REAL file; synthetic files do not need it.
+M1-01 and F-05 (commit), F-06 (UI), M1-04 (history table); M2-01/02 need only F-01/F-03/F-10. Real provider files are imported only after the legacy history is in through M8 and checked (D-123); the restore drill and off-site backup (F-08) follow D-116 (before data that cannot be re-created from source files). Synthetic files need neither.
 
 ## Tasks
 M2-01..M2-08 in the [build plan](../architecture/build-plan.md) (each task: dependencies, PRD IDs and the done condition live there).
@@ -48,7 +48,7 @@ M2-01..M2-08 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Risks and open questions
 - Risks: R-001, R-002, R-007, R-012, R-014, R-015, R-021. ([risk register](../risks.md)).
-- Open: Q-091 (which provider first). Entry questions of the acceptance plan (QR-06 which date, QR-09 concurrency, QR-33) are decided or waived there; check their current state at entry.
+- Decided: Max is the first provider; Isracard is the next template, in M7 (D-121, Q-091). Entry questions of the acceptance plan (QR-06 which date, QR-09 concurrency, QR-33) are decided or waived there; check their current state at entry.
 
 ## Done criteria
 - Every gate case and exit extra named under Acceptance passes in CI; exit rules of [acceptance plan](../qa/acceptance-plan.md) section 1 hold (traceability regenerated, no open D1 or D2 defect, scope re-check recorded, no real data).
@@ -56,3 +56,6 @@ M2-01..M2-08 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Outcome notes
 (Filled after the milestone: what shipped, what diverged, follow-ups.)
+
+## Changelog
+- 2026-12-20: First provider decided (D-121); real provider files wait for the M8 history (D-123).

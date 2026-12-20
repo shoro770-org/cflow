@@ -18,6 +18,7 @@
     "access": "Users and full copy",
     "templates": "Provider templates",
     "charity": "Charity",
+    "import": "Import",
     "settings": "Settings"
   },
   "overview": {
@@ -90,7 +91,42 @@
     }
   },
   "tx": {
-    "title": "Transactions"
+    "title": "Transactions",
+    "edit": {
+      "title": "Edit transaction",
+      "category": "Category",
+      "flag": "Ma'aser flag",
+      "reason": "Reason (optional)",
+      "save": "Save",
+      "notes": "Notes",
+      "saveNotes": "Save note",
+      "approved": "This transaction is approved. The change is recorded and it stays approved.",
+      "history": "History",
+      "noHistory": "No changes yet.",
+      "previous": "Previous",
+      "next": "New",
+      "by": "by",
+      "saved": "Saved",
+      "failed": "Could not save.",
+      "unclassifyApproved": "Unapprove the transaction before making it unclassified.",
+      "categoryCancelled": "The category is cancelled.",
+      "kindMismatch": "This category does not fit the direction of the transaction.",
+      "field": {
+        "category": "Category",
+        "maaser_flag": "Ma'aser flag",
+        "notes": "Notes",
+        "classification_source": "Source"
+      },
+      "source_value": {
+        "rule": "By rule",
+        "default": "Automatic: unclassified",
+        "manual": "Manual",
+        "migrated": "Migrated"
+      },
+      "empty": "(empty)",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "sourceLine": "Classification source: {{source}}"
+    }
   },
   "period": {
     "previous": "Previous period",
@@ -418,6 +454,143 @@
       "stale": "The saved percentage changed meanwhile. Review the impact again.",
       "reconfirm": "Confirm with Google, then try again.",
       "reconfirmButton": "Confirm with Google"
+    }
+  },
+  "import": {
+    "title": "Import",
+    "intro": "Export the file from the bank or card website, choose the provider here, and see a preview before anything is saved.",
+    "steps": {
+      "label": "Import steps",
+      "file": "File and provider",
+      "preview": "Preview",
+      "report": "Report"
+    },
+    "drop": {
+      "prompt": "Drop a file here or",
+      "choose": "choose a file",
+      "types": "xlsx or csv",
+      "several": "Import one file at a time. You can start with the first one.",
+      "selected": "Selected file: {{name}}"
+    },
+    "provider": {
+      "legend": "Provider",
+      "bank": "Bank",
+      "card": "Card",
+      "notReady": "Template not ready yet",
+      "discount": "Discount",
+      "poalim_agudat": "Poalei Agudat Israel",
+      "cal": "Cal",
+      "isracard": "Isracard",
+      "max": "Max"
+    },
+    "account": {
+      "label": "Account / card",
+      "placeholder": "Choose an account",
+      "none": "No account of this provider exists yet. Add one before importing."
+    },
+    "continue": "Continue",
+    "needBoth": "Choose a file and a provider.",
+    "needAccount": "Choose an account.",
+    "needProvider": "Choose a provider.",
+    "loading": {
+      "options": "Loading the providers",
+      "parsing": "Reading the file and checking duplicates",
+      "commit": "Importing"
+    },
+    "optionsFailed": "The providers could not be loaded.",
+    "retry": "Try again",
+    "previewBanner": "This is a preview. Nothing has been saved yet.",
+    "tempNotice": "The file is kept temporarily only for the preview and is deleted after confirmation, cancellation or a timeout.",
+    "summary": {
+      "label": "Summary",
+      "new": "{{count}} new",
+      "duplicate": "{{count}} duplicates (skipped)",
+      "unparseable": "{{count}} not read"
+    },
+    "tabs": {
+      "new": "New",
+      "duplicate": "Duplicates",
+      "unparseable": "Not read"
+    },
+    "col": {
+      "line": "Row",
+      "date": "Date",
+      "direction": "Direction",
+      "description": "Description",
+      "amount": "Amount",
+      "existing": "Existing transaction",
+      "reason": "Reason",
+      "count": "Count"
+    },
+    "sampleNote": "A sample of {{shown}} of {{count}} new rows.",
+    "dup": {
+      "statement": "These already exist and will not change: their category, flag, notes, effective date and approval stay as they are."
+    },
+    "unparsed": {
+      "statement": "Rows that were not read are not imported. The valid rows can still be imported.",
+      "empty": "All rows were read."
+    },
+    "none": "None",
+    "warn": {
+      "zeroNew": "The file adds no new transactions. It was probably imported already.",
+      "allUnparseable": "No row could be read, so there is nothing to import.",
+      "sameDay": "{{rows}} new rows fall on dates that already hold rows of this account. Descriptions may differ between exports.",
+      "late": "{{rows}} new rows are dated before the latest imported date ({{date}}).",
+      "lateApproved": "{{count}} of them are in approved months.",
+      "zeroAmount": "{{count}} rows have a zero amount.",
+      "floatNoise": "{{count}} amounts were normalized to two decimals.",
+      "groups": "Identical-row groups",
+      "groupsNote": "Identical rows are separate transactions. If the file was cut in the middle of a day, some may be missing.",
+      "groupRow": "{{description}}: {{inFile}} in the file, {{inLedger}} already stored, {{toAdd}} to add"
+    },
+    "cancel": "Cancel",
+    "back": "Back",
+    "confirm": "Import {{count}} transactions",
+    "confirmDisabledNone": "Nothing to import",
+    "cannot": "Cannot import",
+    "expired": "The file was deleted for privacy. Choose it again.",
+    "commitFailed": "The import did not complete. No transaction was saved.",
+    "report": {
+      "done": "The import is complete",
+      "counts": "Added {{added}} · skipped {{duplicate}} duplicates · not read {{unparseable}}",
+      "unclassified": "{{count}} of them are unclassified",
+      "viewRows": "View the transactions",
+      "another": "Import another file",
+      "dupHeading": "Duplicates skipped",
+      "unparsedHeading": "Rows not read"
+    },
+    "file": {
+      "empty_file": "The file is empty.",
+      "too_large": "The file is too large.",
+      "too_many_rows": "The file has too many rows.",
+      "unsupported_type": "Only xlsx or csv files can be imported.",
+      "invalid_encoding": "The file text encoding could not be read.",
+      "parse_failed": "The file could not be read.",
+      "parse_timeout": "Reading the file took too long.",
+      "resource_limit": "The file is too large to read.",
+      "template_invalid": "The provider template is not valid.",
+      "header_not_found": "The header row was not found. Check that the provider is right.",
+      "column_missing": "A column of the provider template is missing. Check that the provider is right.",
+      "column_repeated": "A column appears more than once.",
+      "column_moved": "The columns are not in the expected order.",
+      "invalid_request": "The request is not valid. Check the provider and account.",
+      "failed": "The file could not be read. Nothing was changed.",
+      "network": "The server could not be reached. Nothing was changed."
+    },
+    "rowError": {
+      "date_invalid": "Invalid date",
+      "date_pattern_mismatch": "Invalid date",
+      "billing_date_invalid": "Invalid billing date",
+      "amount_not_a_number": "Amount is missing or not a number",
+      "amount_precision": "Amount precision: more than two digits after the decimal point",
+      "amount_too_large": "Amount is too large",
+      "amount_sign_ambiguous": "The direction of the amount is unclear",
+      "amount_both_columns": "Amount appears in both columns",
+      "description_empty": "Description is missing",
+      "missing_columns": "Required columns are missing in the row",
+      "installment_invalid": "Installment details are invalid",
+      "charge_currency_not_shekel": "Charge currency is not the shekel",
+      "text_after_data": "Unexpected text after the data rows"
     }
   },
   "confirm": {
