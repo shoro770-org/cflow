@@ -71,6 +71,14 @@ export function Shell({
           data-testid="nav-transactions"
           onClick={close}
         />
+        <NavLink
+          component={Link}
+          to="/categories"
+          label={t("nav.categories")}
+          active={pathname.startsWith("/categories")}
+          data-testid="nav-categories"
+          onClick={close}
+        />
       </AppShell.Navbar>
       <AppShell.Main>
         <Outlet />

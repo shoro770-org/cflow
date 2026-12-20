@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { createI18n, directionOf, isLanguage, type Language } from "./i18n/index.js";
 import { useSession } from "./session/index.js";
 import { Dashboard } from "./dashboard/Dashboard.js";
+import { Categories } from "./categories/Categories.js";
 import { Transactions } from "./dashboard/Transactions.js";
 import { LoginScreen } from "./shell/LoginScreen.js";
 import { Shell } from "./shell/Shell.js";
@@ -86,6 +87,7 @@ export function App({ signedIn }: { signedIn?: boolean }) {
               >
                 <Route index element={<Dashboard />} />
                 <Route path="transactions" element={<Transactions />} />
+                <Route path="categories" element={<Categories />} />
               </Route>
             </Routes>
           </BrowserRouter>

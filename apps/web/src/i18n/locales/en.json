@@ -13,7 +13,8 @@
     "overview": "Overview",
     "label": "Main navigation",
     "signOut": "Sign out",
-    "transactions": "Transactions"
+    "transactions": "Transactions",
+    "categories": "Categories"
   },
   "overview": {
     "title": "Overview",
@@ -141,5 +142,99 @@
     "total": "Total",
     "expand": "Expand",
     "collapse": "Collapse"
+  },
+  "categories": {
+    "title": "Categories",
+    "tab": {
+      "expense": "Expenses",
+      "income": "Income"
+    },
+    "col": {
+      "name": "Name",
+      "transactions": "Transactions",
+      "rules": "Rules",
+      "approved": "Approved"
+    },
+    "reserved": "(fixed)",
+    "cancelledTag": "Cancelled, reported under {{name}}",
+    "cancelledList": "Cancelled categories",
+    "dismiss": "Close",
+    "field": {
+      "name": "Name",
+      "parent": "Parent category: {{name}}",
+      "reason": "Reason (optional)"
+    },
+    "add": {
+      "parent": "Add parent category",
+      "sub": "Add sub category",
+      "confirm": "Add"
+    },
+    "action": {
+      "rename": "Rename",
+      "addSub": "Add sub",
+      "reparent": "Move to another parent",
+      "cancel": "Cancel from now on",
+      "reactivate": "Reactivate",
+      "delete": "Delete"
+    },
+    "rename": {
+      "title": "Rename {{name}}",
+      "effect": "This changes only the name, everywhere. Totals do not change.",
+      "confirm": "Rename"
+    },
+    "reparent": {
+      "title": "Move {{name}} to another parent",
+      "pick": "New parent category",
+      "effect": "The parent of {{count}} transactions will change, approved ones included.",
+      "confirm": "Move {{count}} transactions"
+    },
+    "cancel": {
+      "title": "Cancel {{name}} from now on",
+      "explain": "New transactions cannot use it. Old transactions keep the original category, but reports and charts show them under the replacement category.",
+      "replacement": "Replacement category",
+      "rules": "Rules that will move to the replacement category: {{count}}",
+      "understood": "I understand that past reports will change",
+      "confirm": "Cancel {{name}} and move {{count}} rules"
+    },
+    "reactivate": {
+      "title": "Reactivate {{name}}",
+      "effect": "Reports for {{count}} transactions will show them under this category again.",
+      "restoreRules": "Also restore the {{count}} rules that were moved",
+      "confirm": "Reactivate"
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "unused": "The category is not used.",
+      "confirm": "Delete"
+    },
+    "done": {
+      "added": "The category was added.",
+      "renamed": "The category was renamed.",
+      "reparented": "The parent of {{count}} transactions was changed.",
+      "cancelled": "The category was cancelled.",
+      "reactivated": "The category was reactivated.",
+      "deleted": "The category was deleted."
+    },
+    "preview": {
+      "category": "Category",
+      "year": "Year",
+      "before": "Before",
+      "after": "After"
+    },
+    "error": {
+      "failed": "The change was not saved.",
+      "load": "The categories could not be loaded.",
+      "duplicate_name": "A category with this name already exists here.",
+      "name_clash": "An active category with this name already exists, so this one cannot be reactivated.",
+      "invalid_name": "The name is empty or too long.",
+      "reserved": "This is a fixed system category and cannot be changed this way.",
+      "used": "A category in use cannot be deleted. Cancel it and choose a replacement.",
+      "invalid_replacement": "This replacement is not allowed.",
+      "invalid_parent": "This parent is not allowed.",
+      "confirmation_required": "Confirmation is required.",
+      "not_found": "The category was not found.",
+      "already_cancelled": "The category is already cancelled.",
+      "not_cancelled": "The category is not cancelled."
+    }
   }
 }
