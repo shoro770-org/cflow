@@ -198,6 +198,7 @@ The coordinator's context is reloaded on every turn (section 2), so retries are 
 - Loading real data (the owner's 2026 data, already classified, with the source files kept by the owner) is done by the owner inside the app after the import and approval milestones, never through a session ([D-116](../decisions/log.md)).
 
 ### 8.7 After closing a milestone
+- Record token use of every session of the milestone in `docs/operations/usage-ledger.csv` before its container is reclaimed, one task label per task, as described in [cost-tracking.md](../operations/cost-tracking.md) (owner decision 2026-12-20, idea 15). If a transcript is not reachable, add a line to the PR or final report saying which session is missing; never invent numbers.
 - Fill the outcome notes, update `status.md` (move rows to Done, keep the last ~10), record decisions and open questions in their files, then give the owner the final report: a link plus 5 lines.
 - Start the next milestone in a NEW coordinator session ([4.4](#44-one-session-must-not-carry-every-phase)) with the opening prompt of the handoff checklist plus the slice file of the next milestone; do not carry the conversation over. Ideas that came up go to the ideas list ([ideas-list.md](ideas-list.md)), not into the running milestone.
 
@@ -214,3 +215,4 @@ The coordinator's context is reloaded on every turn (section 2), so retries are 
 - 2026-12-17: Blocked-reporting rule (D-113): 4.5 separates forbidden progress updates from the mandatory BLOCKED message; 4.2 adds the post-start status check and the per-turn blocked scan; prompt template updated.
 - 2026-12-18: Hardcoded repository owner replaced by `<owner>` (repository moves to an organization); see github-workflow-recommendations.md.
 - 2026-12-20: Section 8, run-to-completion mode: definition of done, builder prompt for code, merge rule, order and concurrency, stop thresholds and token budget, real-data rule, close-out (D-115, D-116).
+- 2026-12-20: Section 8.7: close-out records token use per task in the usage ledger (idea 15).
