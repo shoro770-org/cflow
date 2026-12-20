@@ -30,7 +30,7 @@ export interface Built {
   params: (string | boolean | string[])[];
 }
 
-class Params {
+export class Params {
   readonly values: (string | boolean | string[])[] = [];
   add(value: string | boolean | string[]): string {
     this.values.push(value);
@@ -38,7 +38,7 @@ class Params {
   }
 }
 
-function withClause(view: ViewDef): string {
+export function withClause(view: ViewDef): string {
   const parts: string[] = [];
   for (const col of view.columns) {
     parts.push(`${col.expr} AS "${col.id}"`);
@@ -83,10 +83,15 @@ function filterSql(view: ViewDef, filter: Filter, params: Params): string | unde
   }
 }
 
-function whereSql(view: ViewDef, spec: QuerySpec, params: Params): string {
-  const clauses = spec.filters
+/** The filter conditions of a spec, bound into `params`; the one WHERE builder shared with the dashboard aggregates. */
+export function filterClauses(view: ViewDef, spec: QuerySpec, params: Params): string[] {
+  return spec.filters
     .map((filter) => filterSql(view, filter, params))
     .filter((clause): clause is string => clause !== undefined);
+}
+
+function whereSql(view: ViewDef, spec: QuerySpec, params: Params): string {
+  const clauses = filterClauses(view, spec, params);
   return clauses.length === 0 ? "" : ` WHERE ${clauses.join(" AND ")}`;
 }
 
@@ -170,7 +175,7 @@ export function buildValues(view: ViewDef, columnId: string): Built {
   return { text, params: [] };
 }
 
-async function run<T>(sql: Sql, built: Built): Promise<T[]> {
+export async function run<T>(sql: Sql, built: Built): Promise<T[]> {
   return (await sql.unsafe(built.text, built.params as never[])) as unknown as T[];
 }
 
