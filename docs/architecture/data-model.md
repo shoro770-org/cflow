@@ -35,6 +35,7 @@ Invariant: changing a template affects only later imports; the batch keeps a sna
 
 ### import_batch
 `id`, `kind` (`file` | `migration` | `collector`, later), `status` (`committed` | `undone`), `provider_code`, `file_name` (the only place a file name is stored), `committed_at`, `committed_by`, `rows_added`, `rows_duplicate`, `rows_unparseable`, `file_date_min`, `file_date_max`, `export_local_at` (naive timestamp from the file preamble, nullable; the provider's time zone is not assumed), `first_row` and `last_row` (JSON snapshot of the first and last parsed data rows in FILE ORDER: date, amount, direction, description, account identifier, reference; before classification), `report` (JSON: counts, row numbers with reason codes for unparseable rows, duplicate row numbers with the matching existing transaction id, zero-amount row numbers, warning counts and identical-row group counts keyed by the file line of the group's first row; no file content and no row text), `template_snapshot` (JSON), `undone_at`, `undone_by`, `undo_reason` (nullable).
+Undo (M2-07a): `import.undo` deletes the batch's transactions and sets `status`, `undone_at`, `undone_by`, `undo_reason` in one transaction under the per-provider advisory lock; the batch keeps every history field. "Manually modified" (interim, M3 refines it): `classification_source = 'manual'` or `maaser_flag` or `notes IS NOT NULL`. `export_local_at` is read by the history view as naive text; the import does not fill it yet.
 Invariants: a batch row is never deleted (undone batches stay in the history, FR-IMP-13); `status = undone` implies `undone_at` and `undone_by` are set; after undo no transaction references the batch; nothing else from the file is stored.
 
 ### category
@@ -154,3 +155,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-17: `backup_run` and `gate_record` tables (builder, F-08).
 - 2026-12-20: Ledger core tables, triggers and `category_resolved` (builder, M1-01).
 - 2026-12-20: Ledger views note: totals of filtered views, running balance, placeholders (builder, M1 close).
+- 2026-12-20: Import undo and the interim definition of a manually modified row (builder, M2-07a).

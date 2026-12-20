@@ -13,3 +13,12 @@ export {
   type CommitResult,
   type ImportReport,
 } from "./commit.js";
+export { registerHistoryRoutes, type HistoryRouteOptions } from "./history/routes.js";
+export {
+  previewUndo,
+  undoImport,
+  UndoError,
+  type UndoConfirmation,
+  type UndoPreview,
+  type UndoResult,
+} from "./undo/index.js";

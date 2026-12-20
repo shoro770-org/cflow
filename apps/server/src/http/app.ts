@@ -12,7 +12,7 @@ import type { Sql } from "../db/client.js";
 import { registerBackupRoutes } from "../jobs/backup/routes.js";
 import type { ImportLimits } from "../import/index.js";
 import type { ObjectStore } from "../jobs/backup/storage.js";
-import { registerImportRoutes, StagingStore } from "../import/index.js";
+import { registerHistoryRoutes, registerImportRoutes, StagingStore } from "../import/index.js";
 import { registerTemplateRoutes } from "../import/template-routes.js";
 import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
@@ -66,6 +66,9 @@ const GENERIC_MESSAGES: Record<string, string> = {
   csrf: "The request was refused.",
   not_permitted: "You are not permitted to do this.",
   too_many_requests: "Too many attempts. Try again later.",
+  already_undone: "This import was already undone.",
+  confirmation_required: "The undo needs the explicit confirmation of the full warning.",
+  confirmation_stale: "The rows changed since the warning was shown. Review it again.",
 };
 
 function errorBody(code: keyof typeof GENERIC_MESSAGES, correlationId: string): ErrorBody {
@@ -181,6 +184,13 @@ export async function buildApp({
         reply.status(status).send(errorBodyFor(code, requestId)),
     });
     registerSettingsRoutes(app, { sql: db, policy, now });
+    registerHistoryRoutes(app, {
+      sql: db,
+      now,
+      policy,
+      fail: (reply, status, code, requestId) =>
+        reply.status(status).send(errorBodyFor(code, requestId)),
+    });
     if (importTemplates !== undefined) {
       registerImportRoutes(app, {
         sql: db,
