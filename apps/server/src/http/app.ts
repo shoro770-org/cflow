@@ -10,6 +10,7 @@ import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
 import { registerBackupRoutes } from "../jobs/backup/routes.js";
 import type { ObjectStore } from "../jobs/backup/storage.js";
+import { registerQueryRoutes } from "../query/index.js";
 import { createLogger, type LogSink } from "../logging/index.js";
 
 declare module "fastify" {
@@ -139,6 +140,7 @@ export async function buildApp({
 
   if (db !== undefined) {
     await registerBackupRoutes(app, { config, sql: db, logger, now, policy, store: backupStore });
+    registerQueryRoutes(app, { sql: db });
   }
 
   const staticRoot =

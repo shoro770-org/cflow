@@ -143,7 +143,11 @@ importers:
         specifier: ^7.3.8
         version: 7.3.8(@types/node@22.20.8)(sugarss@5.0.2(postcss@8.5.35))(tsx@4.23.16)
 
-  packages/contracts: {}
+  packages/contracts:
+    dependencies:
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
 
   packages/domain: {}
 
