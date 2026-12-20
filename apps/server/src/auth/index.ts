@@ -52,7 +52,10 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
   const sessionCookie = secure ? "__Host-session" : "session";
   const limiter = new Limiter();
   const oidc = new OidcFlow(config);
-  const transactions = new Map<string, { transaction: OidcTransaction; expires: number }>();
+  const transactions = new Map<
+    string,
+    { transaction: OidcTransaction; expires: number; reconfirm: boolean }
+  >();
 
   await app.register(fastifyCookie);
   app.decorateRequest("session", null);
@@ -109,9 +112,15 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
   app.get("/api/auth/google/start", async (request, reply) => {
     const wait = limiter.hit(`signin:${request.ip}`, SIGN_IN_LIMIT, now().getTime());
     if (wait > 0) return tooMany(reply, request, wait);
-    const { url, transaction } = await oidc.begin();
+    // `reconfirm=1` asks Google to authenticate again (sensitive actions, ADR 0022) and returns to the settings.
+    const reconfirm = (request.query as { reconfirm?: string }).reconfirm === "1";
+    const { url, transaction } = await oidc.begin(reconfirm);
     const id = randomUUID();
-    transactions.set(id, { transaction, expires: now().getTime() + TRANSACTION_TTL_MS });
+    transactions.set(id, {
+      transaction,
+      expires: now().getTime() + TRANSACTION_TTL_MS,
+      reconfirm,
+    });
     reply.setCookie("oidc_tx", id, {
       httpOnly: true,
       secure,
@@ -166,7 +175,7 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
       maxAge: ABSOLUTE_SECONDS,
     });
     logger.log("sign_in", { requestId: request.id, userId: resolution.userId });
-    return reply.redirect("/", 303);
+    return reply.redirect(pending.reconfirm ? "/settings/users" : "/", 303);
   });
 
   app.get("/api/session", async (request) => {
