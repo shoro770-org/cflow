@@ -236,8 +236,17 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Depends on question: -
 - Owner role: architect
 
+## R-029
+- Risk: Until the off-site backup exists (D-114), a loss of the production database is recoverable only through the Neon 6-hour window or a manual full-copy download; the first real data could be entered before that is fixed.
+- Status: open
+- Mitigation: The first real import is the hard exit trigger (D-114): off-site backup and a passed restore from it first; the restore-drill gate (D-050) stays; `ALLOW_RELEASE_WITHOUT_BACKUP` is off by default and removed at the exit.
+- Next action: Builder implements the flag (off by default); architect and coordinator check the exit condition before the first real file.
+- Depends on question: -
+- Owner role: architect
+
 ## Changelog
 - 2026-12-16: Created from the risks section of the former central questions file (decentralized model); statuses assigned.
 - 2026-12-16: Merged main's risk changes: R-010 reworded; R-020..R-028 added; R-005, R-014, R-018 next actions updated after D-050, D-052, D-059.
 - 2026-12-17: Architect phase closure: R-004 next action updated after D-084 (no open question); R-025 next action updated after ADR 0021 (depends on Q-076).
 - 2026-12-17: R-025 no longer depends on Q-076 (answered, D-100).
+- 2026-12-20: R-029 added; R-018 applies once off-site copies exist (D-114).

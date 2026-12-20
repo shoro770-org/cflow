@@ -20,7 +20,7 @@ Only in the host's secret settings (Render), never in chat or the repository:
 ## 2. Deploy
 1. Merge the pull request (the owner merges; merging deploys nothing).
 2. Press the deploy button of the Render service (manual deploy of the latest `main`; auto-deploy must be OFF). NOT verified: the exact name of the Render setting; confirm it when the service is created. Fallback: a `production` branch that Render follows and only the owner moves.
-3. The container command runs the **release step** and then the server: the pre-release backup (wired with task F-08), all pending migrations in ONE transaction (a failure leaves the database as it was), control totals before and after (counts only; a change the release did not declare is reported and the process exits with an error so the new version does not start).
+3. The container command runs the **release step** and then the server: the pre-release backup (wired with task F-08; until the off-site backup exists, D-114 allows `ALLOW_RELEASE_WITHOUT_BACKUP=true`, which is off by default, logs a warning and skips only the backup; remove it before the first real file), all pending migrations in ONE transaction (a failure leaves the database as it was), control totals before and after (counts only; a change the release did not declare is reported and the process exits with an error so the new version does not start).
 4. Check `/health` and the short acceptance checklist of the pull request.
 
 ## 3. Roll back
@@ -41,7 +41,9 @@ Filled by the owner or the coordinator; counts and dates only, no data.
 | Restore drill passed (TC-BAK-002) | not yet |
 | Hosting provider terms re-read (Render) | not yet |
 | Database provider terms re-read (Neon) | not yet |
-| Backup provider terms re-read (R2 or B2) | not yet |
+| Backup provider terms re-read (R2 or B2) | deferred (D-114): required before the first real file |
+| Off-site backup exists and a restore from it passed; `ALLOW_RELEASE_WITHOUT_BACKUP` removed | not yet (D-114 exit condition) |
 
 ## Changelog
 - 2026-12-17: First draft (builder, F-07).
+- 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).
