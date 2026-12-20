@@ -41,9 +41,9 @@ Filled by the owner or the coordinator; counts and dates only, no data.
 
 | Gate | Recorded (date, result) |
 |------|-------------------------|
-| Restore drill passed (TC-BAK-002) | not yet |
-| Hosting provider terms re-read (Render) | not yet |
-| Database provider terms re-read (Neon) | not yet |
+| Restore drill passed (TC-BAK-002) | not yet; owner moved it to before the first real file (2026-12-20) |
+| Hosting provider terms re-read (Render) | not yet; owner skipped it for now (2026-12-20) |
+| Database provider terms re-read (Neon) | not yet; owner skipped it for now (2026-12-20) |
 | Backup provider terms re-read (R2 or B2) | deferred (D-114): required before the first real file |
 | Off-site backup exists and a restore from it passed; `ALLOW_RELEASE_WITHOUT_BACKUP` removed | not yet (D-114 exit condition) |
 
@@ -63,4 +63,5 @@ Deferred (a later version): the off-site encrypted backup (R2 or B2 bucket with 
 ## Changelog
 - 2026-12-17: First draft (builder, F-07).
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
+- 2026-12-20: First production deploy up: `/health` is ok and owner sign-in works; deferrals recorded (builder).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).
