@@ -207,7 +207,7 @@
     },
     "delete": {
       "title": "Delete {{name}}?",
-      "unused": "The category is not used.",
+      "unused": "No transactions and no rules are affected: 0 rows, 0 rules.",
       "confirm": "Delete"
     },
     "done": {
@@ -258,8 +258,15 @@
       "invalid": "Enter a valid e-mail.",
       "failed": "The change was not saved. Try again.",
       "reconfirm": "Confirm with Google to continue",
-      "confirmRemove": "Remove this user? Their sessions end at once.",
-      "confirmReset": "Reset this user's sign-in? Their sessions end and the next sign-in binds the account again."
+      "resetTitle": "Reset sign-in of {{name}}?",
+      "removeTitle": "Remove {{name}}?",
+      "signOutAllTitle": "Sign {{name}} out everywhere?",
+      "resetEffect": "Ends {{count}} active sessions. The next sign-in binds the account again.",
+      "removeEffect": "Ends {{count}} active sessions and removes the user from the allow-list.",
+      "signOutAllEffect": "Ends {{count}} active sessions.",
+      "resetConfirm": "Reset sign-in",
+      "removeConfirm": "Remove user",
+      "signOutAllConfirm": "Sign out"
     },
     "copy": {
       "title": "Full copy",
@@ -339,5 +346,8 @@
       "saved": "Saved",
       "failed": "The balance could not be saved."
     }
+  },
+  "confirm": {
+    "cancel": "Cancel"
   }
 }
