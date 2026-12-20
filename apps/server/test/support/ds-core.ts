@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import type { Sql } from "../../src/db/client.js";
 
 // DS-CORE (docs/qa/fixtures/ds-core-ledger.csv): 33 invented rows, the oracle of the dashboard and registry cases.
-const FIXTURE = new URL("../../../../docs/qa/fixtures/ds-core-ledger.csv", import.meta.url);
+const fixtureUrl = (file: string): URL =>
+  new URL(`../../../../docs/qa/fixtures/${file}`, import.meta.url);
 
 export interface CoreRow {
   key: string;
@@ -29,8 +30,9 @@ export function minorOf(text: string): bigint {
   return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
 }
 
-export function readCore(): CoreRow[] {
-  const [, ...lines] = readFileSync(FIXTURE, "utf8").trim().split("\n");
+/** Reads a ledger fixture of the same column layout (default DS-CORE; DS-BOUND uses it too). */
+export function readCore(file = "ds-core-ledger.csv"): CoreRow[] {
+  const [, ...lines] = readFileSync(fixtureUrl(file), "utf8").trim().split("\n");
   return lines.map((line) => {
     const [
       key,
@@ -78,9 +80,12 @@ const PROVIDER_CODE: Record<string, string> = {
 };
 
 /** Loads DS-CORE into a migrated database; returns the transaction id of each fixture key (C01 ...). */
-export async function loadCore(sql: Sql): Promise<Map<string, string>> {
+export async function loadCore(
+  sql: Sql,
+  file = "ds-core-ledger.csv",
+): Promise<Map<string, string>> {
   const [batch] = await sql<{ id: string }[]>`
-    INSERT INTO import_batch (kind, file_name) VALUES ('migration', 'ds-core-ledger.csv') RETURNING id`;
+    INSERT INTO import_batch (kind, file_name) VALUES ('migration', ${file}) RETURNING id`;
   const accounts = new Map<string, string>();
   const categories = new Map<string, string>();
   const ids = new Map<string, string>();
@@ -103,7 +108,7 @@ export async function loadCore(sql: Sql): Promise<Map<string, string>> {
     return id;
   }
 
-  for (const row of readCore()) {
+  for (const row of readCore(file)) {
     let accountId = accounts.get(row.account);
     if (accountId === undefined) {
       const [account] = await sql<{ id: string }[]>`
