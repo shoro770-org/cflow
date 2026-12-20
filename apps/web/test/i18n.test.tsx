@@ -97,6 +97,7 @@ describe("translatable text", () => {
     for (const [path, signedIn] of [
       ["/login", false],
       ["/", true],
+      ["/settings", true],
     ] as const) {
       const texts = await visibleTexts(path, signedIn);
       expect(texts.length).toBeGreaterThan(0);
