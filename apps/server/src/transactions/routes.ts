@@ -1,0 +1,85 @@
+import type { FastifyInstance, FastifyReply } from "fastify";
+import type { CommandDeps } from "../command/index.js";
+import type { Sql } from "../db/client.js";
+import { classify, history, setNotes, TransactionError } from "./index.js";
+
+// HTTP surface of the transaction edit (M3-04). Thin: validate the shape, call the service, map its errors.
+export interface TransactionRouteDeps extends CommandDeps {
+  sql: Sql;
+}
+
+const STATUS: Record<string, number> = {
+  not_found: 404,
+  category_not_found: 404,
+  category_cancelled: 409,
+  unclassify_approved: 409,
+  kind_mismatch: 409,
+};
+
+function fail(reply: FastifyReply, requestId: string, error: TransactionError) {
+  return reply.status(STATUS[error.code] ?? 400).send({
+    error: { code: error.code, message: error.message, correlationId: requestId },
+  });
+}
+
+const bad = (): Error => Object.assign(new Error("invalid request"), { statusCode: 400 });
+
+export function registerTransactionRoutes(
+  app: FastifyInstance,
+  options: TransactionRouteDeps,
+): void {
+  const { sql } = options;
+  const actor = (request: { session: { userId: string } | null }) => ({
+    userId: request.session?.userId ?? "",
+  });
+  const guarded = async <T>(
+    request: { id: string },
+    reply: FastifyReply,
+    call: () => Promise<T>,
+  ) => {
+    try {
+      return await call();
+    } catch (error) {
+      if (error instanceof TransactionError) return fail(reply, request.id, error);
+      throw error;
+    }
+  };
+
+  app.patch<{
+    Params: { id: string };
+    Body: { categoryId?: unknown; maaserFlag?: unknown; reason?: unknown };
+  }>(
+    "/api/transactions/:id/classification",
+    { config: { action: "transaction.classify" } },
+    async (request, reply) => {
+      const { categoryId, maaserFlag, reason } = request.body ?? {};
+      if (categoryId !== undefined && typeof categoryId !== "string") throw bad();
+      if (maaserFlag !== undefined && typeof maaserFlag !== "boolean") throw bad();
+      if (reason !== undefined && typeof reason !== "string") throw bad();
+      return guarded(request, reply, () =>
+        classify(options, actor(request), {
+          transactionId: request.params.id,
+          ...(categoryId === undefined ? {} : { categoryId }),
+          ...(maaserFlag === undefined ? {} : { maaserFlag }),
+          ...(reason === undefined ? {} : { reason }),
+        }),
+      );
+    },
+  );
+
+  app.patch<{ Params: { id: string }; Body: { notes?: unknown } }>(
+    "/api/transactions/:id/notes",
+    { config: { action: "transaction.note" } },
+    async (request, reply) => {
+      const { notes } = request.body ?? {};
+      if (typeof notes !== "string") throw bad();
+      return guarded(request, reply, () =>
+        setNotes(options, actor(request), { transactionId: request.params.id, notes }),
+      );
+    },
+  );
+
+  app.get<{ Params: { id: string } }>("/api/transactions/:id/history", async (request) => ({
+    entries: await history(sql, request.params.id),
+  }));
+}
