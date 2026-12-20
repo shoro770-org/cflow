@@ -97,6 +97,12 @@ describe("charity API", () => {
     expect(BigInt(income.totalMinor) - BigInt(expenses.totalMinor)).toBe(month.base);
     expect(BigInt(donated.totalMinor) * 10_000n).toBe(month.donated);
     expect(donated.rows.length).toBeGreaterThan(0);
+    // A month after the last row extends the running balance with zero rows and keeps every earlier month.
+    const after = (await get("/api/charity?through=2030-02")).json() as CharityResponse;
+    expect(after.months.length).toBeGreaterThan(months.length);
+    expect(after.months.at(-1)?.month).toBe("2030-02");
+    expect(after.months.at(-1)?.carriedIn).toBe(months.at(-1)?.closing.toString());
+    expect(after.months.slice(0, months.length)).toEqual(body?.months);
     expect((await get("/api/charity/rows?period=2026-13&figure=donated")).statusCode).toBe(400);
     expect((await get("/api/charity?through=bad")).statusCode).toBe(400);
   }, 60_000);

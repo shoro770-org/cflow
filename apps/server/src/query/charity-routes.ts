@@ -47,10 +47,17 @@ export function registerCharityRoutes(app: FastifyInstance, options: { sql: Sql 
       throw badRequest();
     }
     const settings = await readCharitySettings(sql);
+    // Never cut the ledger short: the last month reported is the later of `through` and the latest row.
+    const [latest] = await sql<{ month: string | null }[]>`
+      SELECT to_char(max(original_date), 'YYYY-MM') AS month FROM transaction`;
+    const last =
+      through !== undefined && (latest?.month == null || through > latest.month)
+        ? through
+        : latest?.month;
     const sqlOptions = {
       extraHundredths: settings.extraHundredths,
       openingBalance: settings.openingBalance,
-      ...(through === undefined ? {} : { throughMonth: through }),
+      ...(last == null ? {} : { throughMonth: last }),
     };
     const [months, years] = await Promise.all([
       queryCharityMonths(sql, sqlOptions),
