@@ -5,3 +5,4 @@ export { mapTable, validateTemplate, templateSchema, type ImportTemplate } from 
 export { decodeCsv } from "./decode.js";
 export { checkFile, type FileKind } from "./file-check.js";
 export * from "./types.js";
+export * from "./staging/index.js";
