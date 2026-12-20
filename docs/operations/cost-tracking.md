@@ -24,7 +24,7 @@ Use `--header` only if the ledger file is empty. Commit the new lines with the t
 Owner decision 2026-12-20: cloud sessions export token metrics with OpenTelemetry to a free Grafana Cloud stack; a deterministic script copies finished sessions into the ledger (no LLM involved). Grafana keeps data for 14 days on the free plan, so the ledger in git is the archive and the pull must run at least every two weeks (each close-out, or a scheduled weekly run).
 
 Environment variables of the cloud environment (settings, not the repository):
-- Export, set once: `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_EXPORTER_OTLP_ENDPOINT` (the stack's OTLP gateway), `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=cumulative`, `OTEL_EXPORTER_OTLP_HEADERS` (secret: write-only token). The collector domain `*.grafana.net` must be in the environment's allowed domains.
+- Export, set once: `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_EXPORTER_OTLP_ENDPOINT` (the stack's OTLP gateway), `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=cumulative`, `OTEL_EXPORTER_OTLP_HEADERS` (a secret; holds the write-only credential). The collector domain `*.grafana.net` must be in the environment's allowed domains.
 - Pull: `GRAFANA_PROM_URL` and `GRAFANA_PROM_USER` (not secret) and `GRAFANA_READ_TOKEN` (secret, read-only).
 
 Pull (after a session has been quiet for 30 minutes, default):
