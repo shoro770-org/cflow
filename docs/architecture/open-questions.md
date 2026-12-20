@@ -13,6 +13,7 @@ Waiting for owner: 3
 | Q-091 | Which provider does M2 build first: Max (sample structure already in `reference/import-formats.md`) or Cal (acceptance plan's earlier recommendation, no real structure yet)? | Max first, then Isracard; Cal when its sample arrives (M7). | M2-03 and the M2 gate cases (provider rows) | [Q-091](#q-091) | |
 | Q-092 | Should M8 (migration of 2026) run early, right after M3, so the household validates on real history sooner? | No: keep it after M4; M8-01..M8-04 may start earlier only if the owner has filled the migration spec (M8-00) by then. | Order of M5..M8 | [Q-092](#q-092) | |
 | Q-093 | When may the first real file be uploaded? | After the F-08 restore drill passes and M3 is closed, so the first real import already arrives classified. | Start of real-data use (M2 close wording) | [Q-093](#q-093) | |
+| Q-102 | `code-area-map.md` has no row for paths that shipped in M1: `apps/server/src/query/dashboard.ts` (map says `dashboard/**`), `apps/web/src/dashboard/**`, `apps/web/src/table/**` (map says `features/<area>/**` and `components/data-table/**`). Align the map or the code? | Align the map to the code (add `apps/web/src/dashboard/**` = DASH, `apps/web/src/table/**` = XC); until then these paths select FULL, which is safe but slow. A change to the map is a HARNESS PR. | Test selection precision only | [Q-102](#q-102) | |
 
 ## Details
 
@@ -38,3 +39,4 @@ Decision D-050 already requires the backup restore drill before any real file. T
 - 2026-12-17: Architect phase closure: Q-031, Q-054, Q-061 (already decided: D-052, ADR 0016, ADR 0011) and Q-077 (D-011, FR-IMP-10/13) removed; Q-076 kept with details; Q-089 (accept baseline) and Q-090 (form of the next phase) added; exit criteria in `phase-closure.md`.
 - 2026-12-17: Q-076, Q-089 and Q-090 answered by the owner (accepted the recommended defaults): recorded as D-100, D-101, D-102 and removed; the baseline is accepted and the architect phase is closed.
 - 2026-12-17: Milestone slicing: Q-091 (first provider), Q-092 (when M8 runs), Q-093 (first real file) added.
+- 2026-12-20: Q-102 added at the M1 close (map paths versus shipped code).

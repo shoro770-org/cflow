@@ -10,8 +10,16 @@ Waiting for owner: 0
 
 | ID | Question | Recommended default | Blocks | Details | Answer |
 |----|----------|---------------------|--------|---------|--------|
+| Q-100 | `deriveTypeAndRefund` (M1-01, `packages/domain`) has no test-case ID, so its vector table is not tracked. Add a case? | Yes: one unit case under XC or MONEY (QA picks the area) with a vector table of the section 3 rows of `data-model.md` (debit, credit into income, credit into expense or charity, unclassified card credit, unclassified bank credit with and without the refund word, internal transfer); then list it in `automated-cases.txt`. | Nothing (the function is tested by name today) | [Q-100](#q-100) | |
+| Q-101 | TC-E2E-010 expects 500.00 for provider Cal AND flag yes after the range 2026-01-15..2026-02-15, but 500.00 is the whole-year figure; the range gives 120.00. Which is right? | Correct the case: keep the range and expect 120.00 (the dashboard builder tested year 2026 to stay consistent with the text). | TC-E2E-010 step on the range | [Q-101](#q-101) | |
 
 ## Details
+
+### Q-100
+Found at the M1 close. The function derives type and refund by category kind (D-043); the M1-01 unit test checks it without a case ID. A case with a vector table keeps the rows in one place (lean-testing, vector tables).
+
+### Q-101
+Found by the M1-06 builder. Data DS-CORE: the range 2026-01-15..2026-02-15 gives Cal AND flag yes 120.00; the figure 500.00 is the whole year 2026. The step text and the Expect line disagree.
 
 ## Changelog
 - 2026-12-16: Created from the former central questions file and from the QA PRD review (which was removed; its open findings are in Details).
@@ -26,3 +34,4 @@ Waiting for owner: 0
 - 2026-12-17: Q-084 to Q-088 answered; recorded as D-095 to D-099 and removed.
 - 2026-12-17: Q-098 and Q-099 added from the M1 and F0 test-case pass.
 - 2026-12-17: Q-098 and Q-099 answered by the owner (accepted the defaults); recorded as D-111 and removed.
+- 2026-12-20: Q-100 and Q-101 added at the M1 close (QA owns them; no owner decision needed, QA answers).

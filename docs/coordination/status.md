@@ -8,19 +8,18 @@ Live status of the work the coordinator is running, so a new or compacted coordi
 
 Status values: `planned`, `in progress`, `waiting for owner`, `blocked`, `in review` (PR open), `done`.
 
-Last updated by the coordinator: 2026-12-17
+Last updated by the coordinator: 2026-12-20
 
 ## Active tasks
 
 | ID | Task (few words) | Role / session | Branch / PR | Status | Next step / note |
 |----|------------------|----------------|-------------|--------|------------------|
-| T-001 | Add coordinator status file (this file, guideline 4.8) | coordinator | `coordinator/session-status-file` | waiting for owner | pushed; owner decides whether to open a PR (HARNESS critical topic: needs `## Critical topics` section) |
+| M2 | Import one provider (M2-01..M2-08) | - | - | planned | Starts in a new coordinator session with the M2 slice file |
 
 ## Waiting for owner
 
-Mirror of the one-line summary the coordinator gives each turn: Architect (n), QA (n), Product (n), UX (n) (from each `open-questions.md`), plus pending PR approvals.
-
-- nothing recorded yet
+- The M1 close PR (`builder/M1-close`): docs only, owner brief inside.
+- Open questions: QA Q-100, Q-101 (QA answers); architect Q-102 (HARNESS change if accepted).
 
 ## Merge order (dependent PRs)
 
@@ -30,6 +29,15 @@ Mirror of the one-line summary the coordinator gives each turn: Architect (n), Q
 
 | ID | Task | Role / session | Result (PR or file) | Date |
 |----|------|----------------|---------------------|------|
+| M1-01 | Ledger core schema, invariants, `deriveTypeAndRefund` | builder | PR 88 | 2026-12-20 |
+| M1-02 | Synthetic seed generator | builder | PR 89 | 2026-12-20 |
+| M1-03 | Column registry and query layer | builder | PR 92 | 2026-12-20 |
+| M1-07 | Category service | builder | PR 93 | 2026-12-20 |
+| M1-04 | Generic DataTable | builder | PR 94 | 2026-12-20 |
+| M1-05 | Dashboard aggregates API | builder | PR 95 | 2026-12-20 |
+| M1-06 | Dashboard UI (and E2E workspace fix) | builder | PR 96 | 2026-12-20 |
+| M1 | Close-out: traceability, R-009 re-check, outcome notes, docs check | builder | `builder/M1-close` | 2026-12-20 |
 
 ## Changelog
 - 2026-12-17: First version (coordinator session-status file).
+- 2026-12-20: M1 tasks done, M2 planned, active and merge-order sections cleared (builder, M1 close).

@@ -1,5 +1,5 @@
 # M1 Ledger and dashboard core
-Status: draft
+Status: closed
 Date: 2026-12-17
 Owner: software architect
 
@@ -54,4 +54,33 @@ M1-01..M1-07 in the [build plan](../architecture/build-plan.md) (each task: depe
 - Outcome notes below filled and the overview and ADRs updated.
 
 ## Outcome notes
-(Filled after the milestone: what shipped, what diverged, follow-ups.)
+Closed 2026-12-20 (builder close-out; the coordinator reports to the owner). Tasks M1-01..M1-07 are merged to main (PRs 88, 89, 92, 93, 94, 95, 96); the E2E workflow fix is in PR 96.
+
+What shipped:
+- Schema and invariants for provider, account, category (with `category_resolved`), transaction, import_batch (minimal) and setting; reserved categories; `deriveTypeAndRefund` in `packages/domain` (M1-01).
+- Synthetic seed generator over the LV1 overlay (M1-02); column registry, query-spec builder and the rows, totals, groups and values endpoints (M1-03); generic `DataTable` with type-aware filters, sort, totals and paging (M1-04).
+- Dashboard aggregates API and the dashboard UI: period selector, filters, drill-down, month-by-category matrix, unclassified indicator, charity widget placeholder (M1-05, M1-06).
+- Category service with audit: rename, re-parent with preview, cancel with replacement, reactivate, delete never-used (M1-07; PR 93 touches RULES because cancelling retargets rules).
+- TC-E2E-010 runs against the seed (desktop). The traceability matrix regenerated with no change (190 cases, 342 ACs).
+
+What diverged (no business rule changed):
+- `provider.name_he` holds English placeholders until the owner-approved Hebrew labels exist.
+- `deriveTypeAndRefund` has no test-case ID; Q-100 proposes one with a vector table.
+- The seed copy row (i mod 50 = 49) is an expense.
+- `apps/server` depends on `@cflow/domain` (it was not listed before).
+- The text filter uses `lower()` until the ADR 0013 normalization fills `description_norm` (M2).
+- Only the ledger view is registered in the column registry; the other views arrive with their milestones.
+- Running balance = opening balance + credits - debits in (original date, id) order, unaffected by filters (owner confirmed). Amounts of a filtered view are the sums of the rows shown (owner confirmed). The unclassified indicator follows the period only.
+- `DataTable` pages on the server (50 rows) instead of virtualizing; group subtotals are a list. The charity widget is a placeholder. The unclassified link opens Transactions filtered (the work queue is M3).
+- TC-E2E-010: the case text says 500.00 after the 2026-01-15..2026-02-15 range, but 500.00 is the whole-year figure (the range gives 120.00); the test uses year 2026. Q-101 asks QA to clarify.
+- The `e2e` workspace was missing from `pnpm-workspace.yaml`, so the E2E CI job had been a silent no-op since F0; fixed in PR 96.
+
+Coverage left for later milestones: TC-XC-001 row f and the TC-DASH effective-basis rows (M5); TC-DASH-018 rows d and e (M3); TC-CAT-017 row a is covered only by the database refusing a direct insert until M2/M3 add the other paths. The mobile run of TC-E2E-010 and the phone layout were not tested. The `test-case-reviewer` agent was unavailable to the builders, so test cases were not agent-reviewed.
+
+Scope re-check (R-009, acceptance-plan section 1 exit (f)), M1 close: shipped scope equals the Scope section above. Nothing was added beyond it; deferred to the named later milestones: charity values (M4), date basis and charts (M5), categories UI (M6), imports (M2), work queue (M3). No new feature, screen or requirement entered V1. The F0 close moved its re-check and traceability regeneration to this entry check; both are done here (no F0 scope drift: F-01..F-11 only). Drift noted: none in scope; the divergences above are implementation details. R-009 stays accepted-by-owner; the next re-check is the M2 close.
+
+Follow-ups:
+- QA: Q-100 (case for `deriveTypeAndRefund`), Q-101 (TC-E2E-010 figure).
+- Architect: Q-102 (code-area map lacks the paths of the M1 query, dashboard and table code).
+- Owner-approved Hebrew provider names; fill `description_norm` with the ADR 0013 normalization (M2) and switch the text filter to it.
+- M2 and M3 add the remaining paths for TC-CAT-017 row a; M5 adds the effective-basis rows.

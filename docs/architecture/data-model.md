@@ -131,6 +131,9 @@ Category and period totals (grouped by the parent of the rolled-up category), mo
 ### Ledger core (M1-01)
 Migration `0004_ledger_core.sql` creates `provider` (seeded with the six codes, `amex` history only), `account`, `import_batch` (minimal shape, never deleted, undo refused while transactions reference it), `category` with the view `category_resolved(category_id, active_category_id)`, `transaction` and `setting` (seeded with the defaults above; `opening_charity_balance_minor` is stored as a JSON string of integer agorot). The three reserved categories and their reserved parents are inserted by the migration (names are English labels, renamable). Enforced in the database: invariants 1, 2, 3, 5, 8, 9 and 10 of the transaction, the type and refund consistency with the category kind (section 3), no assignment of a cancelled category, the category rules of this section 2 (same-kind parent, depth 2, reserved protections, replacement active, non-reserved, same kind, no cycle, chain of at most 10). Not yet enforced: invariant 4 (approved change variable) and the foreign key of `transaction.classified_rule_id`, both arrive with M3 (rule table); the partial index on unclassified rows cannot be expressed on `category_id` alone and is left to M1-03. `provider.name_he` holds English placeholders until the Hebrew labels come through the i18n resources. The domain function `deriveTypeAndRefund` (`packages/domain/src/classification/`) implements the table of section 3.
 
+### Ledger views (M1-03..M1-06)
+Amounts shown in any filtered view are the sums of the rows shown (signed effect as in section 3). The running balance of an account is its opening balance plus credits minus debits in (original date, id) order and is not changed by filters. The unclassified indicator follows the selected period only. The text filter uses `lower(description)` until the ADR 0013 normalization fills `description_norm` (the seed only lower-cases it; the import arrives in M2). The provider column `name_he` holds English placeholders until the owner-approved Hebrew labels arrive.
+
 ### Migration bookkeeping (F-02)
 `schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
 
@@ -150,3 +153,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-17: `audit_entry` table with append-only triggers (builder, F-05).
 - 2026-12-17: `backup_run` and `gate_record` tables (builder, F-08).
 - 2026-12-20: Ledger core tables, triggers and `category_resolved` (builder, M1-01).
+- 2026-12-20: Ledger views note: totals of filtered views, running balance, placeholders (builder, M1 close).
