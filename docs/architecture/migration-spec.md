@@ -3,7 +3,7 @@ Status: accepted
 Date: 2026-12-17
 Owner: software architect
 
-Skeleton of the 2026 migration specification (PRD FR-MIG-01..07, D-011, D-034, D-048, D-049, D-057; Q-041, Q-058). It fixes the structure, the mapping rules and the checks; items marked **[OWNER]** can only be answered from the real legacy sheet by the owner and must be filled in (counts and descriptions of structure only, never real rows) before milestone M8 starts. All examples are invented.
+Skeleton of the 2026 migration specification (PRD FR-MIG-01..07, D-011, D-034, D-048, D-049, D-057; Q-041, Q-058). It fixes the structure, the mapping rules and the checks; the former **[OWNER]** blanks were filled on 2026-12-20 from the legacy code that wrote the sheet (source: legacy code reading (structure only), the owner's legacy scraper and Apps Script repository); answers the code does not give are sensible defaults marked **[ASSUMED, owner to confirm]**. All examples are invented.
 
 ## 1. Principles
 1. The owner loads the legacy data through an in-app admin upload (ADR 0017); real data never enters the repository, documents or builder sessions. Builders work from invented fixtures that copy the STRUCTURE the owner describes here.
@@ -15,34 +15,34 @@ Skeleton of the 2026 migration specification (PRD FR-MIG-01..07, D-011, D-034, D
 The owner exports the legacy workbook and uploads the parts in the admin screen (.xlsx, or .csv per sheet). Nothing is stored (ADR 0006).
 | Input | Content | Notes |
 |---|---|---|
-| Data sheet | one row per transaction; columns and formats in section 2.1 (owner description of 2026-12-20) **[OWNER: one sheet or one per provider; header rows above the column labels, if any]** | structure inventory goes in section 9 |
-| Expense rules | keyword, sub category, flag, in order (about 300) | FR-MIG-03 |
-| Income rules | same (few) | FR-MIG-03 |
+| Data sheet | ONE data tab for all providers and accounts (named after the year, "transactions 2026"), not one per provider; the column labels are in row 1 and data starts in row 2, with no title or total rows above (legacy code reading). The code writes columns A to H only; **[ASSUMED, owner to confirm]** the real tab has no extra columns, formulas or rows outside A to H. Columns and formats in section 2.1 | structure inventory goes in section 9 |
+| Expense rules | keyword, sub category, flag, in order (about 300); in the legacy Settings tab, three columns (keyword, category, ma'aser "yes"), data from row 2 (legacy code reading) | FR-MIG-03 |
+| Income rules | same (few); in the legacy Settings tab, the same three columns in a separate block (legacy code reading) | FR-MIG-03 |
 | Mapping | sub category to parent category (about 19 parents) | FR-MIG-03 |
-| Settings | extra percentage and others, if kept in the sheet **[OWNER]** | compared with the app's settings, not imported silently |
+| Settings | the legacy Settings tab holds provider parsing settings (one row per provider: column positions, date format, bank or card) and the two rule blocks above; it has NO extra percentage or other numeric setting (legacy code reading). **[ASSUMED, owner to confirm]** no percentage is kept anywhere else in the sheet, so nothing is imported from it besides the rules and the extra percentage is set in the app | provider parsing settings are not imported (the app has its own provider templates) |
 
 ### 2.1 Data sheet structure (owner description of 2026-12-20)
 The owner described the data sheet in chat with the column labels and five sample rows; the labels are Hebrew in the sheet and are given here in English (the exact labels are in the fixture `qa/fixtures/legacy-sheet-real.csv`, whose rows are invented). About 1,600 rows.
 | Column (in sheet order) | Content seen | Maps to (section 4) |
 |---|---|---|
-| unique id | empty on many rows (the owner says not every row has one); a filled id has the form `PROVIDER_yyyy-mm-dd_<reference>`: an upper-case provider tag, the date, and the provider's reference number (a long digit string; invented example `CAL_2026-03-03_12345678`) **[OWNER: whether it must be kept]** | not used for the ID (ADR 0013); a possible hint for the adoption step (ADR 0021), since its reference may equal a provider file's reference; may go to `notes` if the owner wants it kept |
-| date | `dd/mm/yyyy` | `original_date` **[OWNER: for card rows, purchase or billing date; installments]** |
-| amount | shekel sign then the amount, POSITIVE for both expenses and income; two decimals or none (for example a whole salary amount) **[OWNER: number with a currency format or text]** | `amount_minor` |
+| unique id | empty on many rows (the owner says not every row has one); a filled id has the form `PROVIDER_yyyy-mm-dd_<reference>`: an upper-case provider tag, the transaction date, and the provider's reference number (a long digit string; invented example `CAL_2026-03-03_12345678`). When the provider gave no reference the script wrote `fallback-<date>-<amount>` instead, and a later script version appended `-2`, `-3` to repeats within one fetch. The legacy code used it ONLY to skip duplicates when appending; no code reads or looks up rows by it (legacy code reading). **[ASSUMED, owner to confirm]** not kept: it is not migrated to any field | not used for the ID (ADR 0013); a possible hint for the adoption step (ADR 0021), since its reference may equal a provider file's reference; may go to `notes` if the owner wants it kept |
+| date | a date cell shown as `dd/mm/yyyy` (the code writes a date value and applies that format; a .csv export gives the text `dd/mm/yyyy`). Card rows carry the TRANSACTION (purchase) date the scraping library returns, never the billing date; bank rows the library's transaction date (legacy code reading). Installments: see section 5 | `original_date` |
+| amount | a NUMBER cell with a currency format (shekel sign, thousands separator, two decimals), POSITIVE for both expenses and income: the code writes the absolute value and puts the direction in the expense/income column (legacy code reading). An amount shown without decimals is **[ASSUMED, owner to confirm]** a row typed by hand. The reader takes the numeric value; a text cell of the same shape (a .csv export) is parsed too | `amount_minor` |
 | description | merchant or payer text | `description` |
-| source | a free label for the card or account: card company plus card product plus last four digits, a bank's short name, or "American Express" | account mapping (section 3); "American Express" rows are the dropped provider (D-083) |
-| category | the sub category name (for example shopping, charity, insurance and health, a salary line) | `category_id` |
-| expense/income | the word "expense" or "income"; the ONLY source of the direction (owner, 2026-12-20, mandatory) | direction: expense = debit, income = credit; never from sign, category or description |
+| source | the script writes the provider's display name, a space, and the last four digits of the account or card number, for banks and cards alike (legacy code reading); the owner's sample also shows a card product in the label, a bank's short name, and "American Express" | account mapping (section 3); "American Express" rows are the dropped provider (D-083) |
+| category | the sub category name (for example shopping, charity, insurance and health, a salary line); "unclassified" when no rule matched (the script also turned "other" into "unclassified"); "internal transfer" for transfers (section 5) | `category_id` |
+| expense/income | the word "expense" or "income"; the ONLY source of the direction (owner, 2026-12-20, mandatory). The legacy script filled it from the sign of the charged amount (and, for cards, "income" also when the description held a refund or credit word); the migration does not repeat that logic, it reads the word | direction: expense = debit, income = credit; never from sign, category or description |
 | relevant for ma'aser | "yes" or empty | `maaser_flag` |
 | notes | free text, empty in the sample | `notes` |
 Seen in the sample: a 2025 row (reported, not imported, D-011), an American Express row, card rows labelled with the last four digits, and an income row from the bank with the ma'aser flag. **Direction rule (owner, 2026-12-20, mandatory, D-129):** the direction of every legacy row is taken ONLY from the expense/income column: "expense" = debit, "income" = credit. It is never inferred from the amount's sign, the category or the description. Every amount is positive and there is no separate refund marker, so a refund in the sheet is an "income" row and migrates as a credit. Recorded as D-129, which supersedes the refund wording of D-084 ("negative amounts on expense rows"). Section 5's split of a credit into income or refund by category kind sets only the type and refund indicator, never the direction.
 
 ## 3. Account mapping step
-Before any row is read the admin screen lists the distinct card/account identifiers found in the data sheet and asks the owner to map each to an account: provider, display name, new or existing account key (ADR 0013). The mapping is shown with row counts per identifier and must be complete (a row with an unmapped identifier is unparseable, reported by row number). Account keys, once chosen, never change (IDs depend on them). **[OWNER]** how many cards and accounts exist and what the sheet shows as identifier (last digits only?).
+Before any row is read the admin screen lists the distinct card/account identifiers found in the data sheet and asks the owner to map each to an account: provider, display name, new or existing account key (ADR 0013). The mapping is shown with row counts per identifier and must be complete (a row with an unmapped identifier is unparseable, reported by row number). Account keys, once chosen, never change (IDs depend on them). The identifier is the whole text of the source column: the provider's display name, a space and the last four digits (legacy code reading); a label without digits (a bare provider name, or a hand-typed label) is mapped like any other. The number of cards and accounts is not needed in advance: the mapping step lists every distinct label with its row count.
 
 ## 4. Field mapping
 | Legacy field | cflow field | Rule |
 |---|---|---|
-| date | `original_date` | parsed with the sheet's format **[OWNER: format; for cards purchase date or billing date? installment rows?]**; date-only |
+| date | `original_date` | a date cell, or text `dd/mm/yyyy` in a .csv export; for cards the purchase date (section 2.1), for installments the date in section 5; date-only |
 | description | `description`, `description_norm` | stored as in the sheet (control characters removed); `description_norm` by the shared function; used for the ID |
 | amount | `amount_minor`, `direction` | see section 5; never rounded: an amount with more than two decimals is unparseable (`amount_precision`) |
 | card/account identifier | `account_id` | through the account mapping |
@@ -54,19 +54,19 @@ Before any row is read the admin screen lists the distinct card/account identifi
 
 ## 5. How refunds, internal transfers, income and unclassified rows map (Q-041)
 The direction of every legacy row must be known from the sheet; type and refund indicator then follow the single domain function (data model section 3): a debit is an expense; a credit lands in income (income) or in an expense-side category (refund) according to the KIND of the category the row already has in the sheet.
-Decision table the owner fills in, one answer per row type **[OWNER]**:
+Decision table, filled from the legacy code (source: legacy code reading (structure only)). The direction always comes only from the expense/income column (D-129):
 | Legacy row type | How the sheet shows it (check one) | Maps to |
 |---|---|---|
-| Ordinary expense | positive amount in an expense sheet/column; or negative amount; or debit column | direction debit, type expense |
-| Income (salary, interest) | positive amount in an income list; or credit column; or a sign | direction credit, type income, category of kind income |
-| Refund/credit of an expense | negative amount in the expense list; or an income row with an expense category; or a credit column | direction credit, category expense-side, type expense with refund indicator (never income) |
-| Internal transfer | a row in category "internal transfer", amount sign **[OWNER]** | its direction as shown; category kind `transfer`; excluded from totals |
-| Card-bill debit in the bank sheet | a row in "internal transfer" | as above |
+| Ordinary expense | positive amount, "expense" in the expense/income column | direction debit, type expense |
+| Income (salary, interest) | positive amount, "income" in the expense/income column | direction credit, type income, category of kind income |
+| Refund/credit of an expense | an "income" row (positive amount) whose category is expense-side or "unclassified"; there is no separate refund marker (D-129) | direction credit, category expense-side, type expense with refund indicator (never income) |
+| Internal transfer | a row in category "internal transfer" (set by a fixed keyword list in the legacy script), ma'aser flag empty, in either direction: "expense" or "income" in the expense/income column, amount positive | its direction as shown; category kind `transfer`; excluded from totals |
+| Card-bill debit at the bank | a bank row in "internal transfer" with "expense" (same data tab) | as above |
 | Legacy row of the dropped American Express provider | any row whose provider label is American Express | migrated as history under the `history_only` provider `amex` (data model, D-083): no template, no future import |
 | Zero amount | amount 0 in any column | stored like any other row (D-088): direction as shown in the sheet (a zero without a sign takes the direction of a positive amount, ADR 0017 stage 3), counted, no effect on totals; listed in the report as an informational "zero amount" line |
-| Unclassified | category "unclassified" or empty | `unclassified`, unapproved |
-| Installment | description or column with "n of N" **[OWNER]**, date used (purchase or billing) **[OWNER]** | no installment fields (the sheet lacks them); handled later by adoption (ADR 0013, 0019) |
-Checks the owner answers about the sheet (plain language): (1) Are refunds in the sheet negative expenses, or income rows? (2) Are internal transfers rows in the sheet, in both directions? (3) Do the sheet's monthly category totals include internal transfers and unclassified rows? (4) Which date does the sheet use for card purchases and installments? (5) Are descriptions edited by hand or changed by the old script (prefix, trimmed, lower-cased)? (6) Is the card identifier the last four digits? (7) Are there rows outside 2026?
+| Unclassified | category "unclassified" (the legacy value when no rule matched) or empty | `unclassified`, unapproved |
+| Installment | one ordinary row per monthly installment with the MONTHLY charge as the amount; the sheet shows NO "n of N" anywhere (not in the description, not in a column). The date is the one the scraping library returns, which for card installments is the purchase date moved forward by (n-1) months, so it falls in the month of that installment, not on the billing date (legacy code and library reading) | ordinary rows; no installment fields (the sheet lacks them); handled later by adoption (ADR 0013, 0019) |
+Checks about the sheet, answered from the legacy code where it can: (1) refunds are "income" rows, never negative expenses (D-129); (2) internal transfers are rows in category "internal transfer", in both directions; (3) whether the sheet's own monthly totals include internal transfers and unclassified rows is not in the code, so the report shows both views (section 8); (4) card purchases use the purchase date, installments the shifted purchase date above; (5) the script writes the description exactly as the library returns it (no prefix, trimming or case change; rows with an empty description were skipped), so any other change is a hand edit; (6) the identifier ends with the last four digits (section 3); (7) rows outside 2026 exist in the owner's sample and are reported (D-011).
 Invented illustration (not real data): `2026-03-05 | SUPER SHOP TLV | 123.50 | card-a | Groceries/Supermarket | flag no | note empty` becomes direction debit, type expense, amount 12350, category Supermarket, approved; `2026-03-09 | SUPER SHOP TLV | -23.50 | card-a | Groceries/Supermarket` (a credit shown as a negative expense) becomes direction credit, type expense, refund indicator set, amount 2350, approved.
 
 ## 6. IDs and duplicates inside the sheet
@@ -101,7 +101,7 @@ Re-run: same rows give the same IDs and are skipped; a changed sheet adds only r
 7. A backup was taken before the migration (automatic) and the restore drill had passed (D-050).
 
 ## 12. Questions and decisions
-Owner input still needed from the real sheet: only the [OWNER] blanks above (counts and structure, never real rows). The Q-041 questions are answered (D-084). Decided (no owner question needed): rows dated outside 2026 are reported and not imported (D-011); the migration batch appears in the import history and can be undone as a whole (FR-IMP-10, FR-IMP-13); the legacy "bit"/"paybox" rules are replaced by the whole-word system rule (D-081, D-082); legacy rows of the dropped provider are migrated as history (D-083). Q-058 is answered by sections 2, 10 and these decisions.
+Owner input still needed: only to confirm the items marked [ASSUMED, owner to confirm] (no extra columns or formulas in the data tab, no percentage setting in the sheet, the unique id is not kept, whole amounts are hand-typed rows). The Q-041 questions are answered (D-084). Decided (no owner question needed): rows dated outside 2026 are reported and not imported (D-011); the migration batch appears in the import history and can be undone as a whole (FR-IMP-10, FR-IMP-13); the legacy "bit"/"paybox" rules are replaced by the whole-word system rule (D-081, D-082); legacy rows of the dropped provider are migrated as history (D-083). Q-058 is answered by sections 2, 10 and these decisions.
 
 ## Changelog
 - 2026-12-16: Initial skeleton (architect), from QA finding QR-26 and the coordinator's request.
@@ -110,3 +110,4 @@ Owner input still needed from the real sheet: only the [OWNER] blanks above (cou
 - 2026-12-20: Section 2.1 added: the data sheet's columns and formats from the owner's description; the remaining [OWNER] blanks are unchanged.
 - 2026-12-20: Section 2.1: the owner confirmed the direction column and gave the form of a filled unique id.
 - 2026-12-20: Section 2.1: mandatory direction rule (only the expense/income column); refunds are "income" rows with no separate marker; D-129 supersedes the refund wording of D-084 (owner answers).
+- 2026-12-20: M8-00: the [OWNER] blanks filled from the legacy code (structure only): one data tab with labels in row 1, the Settings tab's content, the unique id's use, card and installment dates, numeric amounts, row types; the remaining defaults are marked [ASSUMED, owner to confirm].
