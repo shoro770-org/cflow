@@ -31,8 +31,11 @@ export function minorOf(text: string): bigint {
 }
 
 /** Reads a ledger fixture of the same column layout (default DS-CORE; DS-BOUND uses it too). */
-export function readCore(file = "ds-core-ledger.csv"): CoreRow[] {
-  const [, ...lines] = readFileSync(fixtureUrl(file), "utf8").trim().split("\n");
+export function readCore(file: string | readonly string[] = "ds-core-ledger.csv"): CoreRow[] {
+  const lines = [file].flat().flatMap((name) => {
+    const [, ...rows] = readFileSync(fixtureUrl(name), "utf8").trim().split("\n");
+    return rows;
+  });
   return lines.map((line) => {
     const [
       key,
@@ -82,10 +85,10 @@ const PROVIDER_CODE: Record<string, string> = {
 /** Loads DS-CORE into a migrated database; returns the transaction id of each fixture key (C01 ...). */
 export async function loadCore(
   sql: Sql,
-  file = "ds-core-ledger.csv",
+  file: string | readonly string[] = "ds-core-ledger.csv",
 ): Promise<Map<string, string>> {
   const [batch] = await sql<{ id: string }[]>`
-    INSERT INTO import_batch (kind, file_name) VALUES ('migration', ${file}) RETURNING id`;
+    INSERT INTO import_batch (kind, file_name) VALUES ('migration', ${[file].flat().join("+")}) RETURNING id`;
   const accounts = new Map<string, string>();
   const categories = new Map<string, string>();
   const ids = new Map<string, string>();

@@ -12,6 +12,7 @@ Waiting for owner: 0
 |----|----------|---------------------|--------|---------|--------|
 | Q-100 | `deriveTypeAndRefund` (M1-01, `packages/domain`) has no test-case ID, so its vector table is not tracked. Add a case? | Yes: one unit case under XC or MONEY (QA picks the area) with a vector table of the section 3 rows of `data-model.md` (debit, credit into income, credit into expense or charity, unclassified card credit, unclassified bank credit with and without the refund word, internal transfer); then list it in `automated-cases.txt`. | Nothing (the function is tested by name today) | [Q-100](#q-100) | |
 | Q-101 | TC-E2E-010 expects 500.00 for provider Cal AND flag yes after the range 2026-01-15..2026-02-15, but 500.00 is the whole-year figure; the range gives 120.00. Which is right? | Correct the case: keep the range and expect 120.00 (the dashboard builder tested year 2026 to stay consistent with the text). | TC-E2E-010 step on the range | [Q-101](#q-101) | |
+| Q-103 | TC-CHR-035 is level E in `charity.md` but is not listed in `journeys.md` (the M4 builder implemented it at level E). Where does it live? And the three conditional charity cases TC-CHR-021, 030, 031 were not built at M4 (no edit actions yet): confirm the milestone that builds each. | Keep TC-CHR-035 an E case in `charity.md` and add it to the journeys list; build TC-CHR-030 and 031 at M3 (M3-04, M3-02; 031 after QR-11) and TC-CHR-021 at M6 once the opening balance has an edit path. | Nothing (tracked in the M4 slice file) | [Q-103](#q-103) | |
 
 ## Details
 
@@ -20,6 +21,9 @@ Found at the M1 close. The function derives type and refund by category kind (D-
 
 ### Q-101
 Found by the M1-06 builder. Data DS-CORE: the range 2026-01-15..2026-02-15 gives Cal AND flag yes 120.00; the figure 500.00 is the whole year 2026. The step text and the Expect line disagree.
+
+### Q-103
+Found at the M4 close. The reviewer noted the level mismatch between the two files. Unblock points: TC-CHR-030 needs `transaction.classify` and `transaction.flag` (M3-04, registry only today); TC-CHR-031 needs rules (M3-02) and QR-11 (refuse or store with no effect); TC-CHR-021 needs an edit path for the opening charity balance (Q-104).
 
 ## Changelog
 - 2026-12-16: Created from the former central questions file and from the QA PRD review (which was removed; its open findings are in Details).
@@ -35,3 +39,4 @@ Found by the M1-06 builder. Data DS-CORE: the range 2026-01-15..2026-02-15 gives
 - 2026-12-17: Q-098 and Q-099 added from the M1 and F0 test-case pass.
 - 2026-12-17: Q-098 and Q-099 answered by the owner (accepted the defaults); recorded as D-111 and removed.
 - 2026-12-20: Q-100 and Q-101 added at the M1 close (QA owns them; no owner decision needed, QA answers).
+- 2026-12-20: Q-103 added at the M4 close (QA answers; no owner decision needed).

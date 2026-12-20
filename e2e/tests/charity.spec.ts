@@ -4,8 +4,7 @@ import { signInAs } from "../support/sign-in.js";
 // TC-E2E-011 (widget part) and TC-CHR-035 on the synthetic DS-CORE ledger (loaded by e2e/support/launch.ts).
 // Expected figures come from the cases (docs/qa/test-cases/journeys.md and charity.md), never from the code
 // under test. English (`lng=en`) makes the wording checkable; the Hebrew baselines are TC-E2E-015.
-// Not in this run: the DS-CHR-OVER overpayment and DS-CHR-ROUND fraction steps of TC-E2E-011 (they need a
-// different ledger than the one this stack serves).
+// The DS-CHR-OVER overpayment and DS-CHR-ROUND fraction steps of TC-E2E-011 run in charity-ledgers.spec.ts.
 
 // Own client address: the sign-in throttle counts attempts per address, and the other specs already use up the
 // desktop project's allowance.
