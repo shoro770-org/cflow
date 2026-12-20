@@ -69,6 +69,8 @@ Date basis: every transaction has `original_date` (immutable; for cards the purc
 
 Pure, exact integer functions (ADR 0015, D-044: nothing is ever rounded): base = flagged income minus net flagged expenses over the period by original date; ma'aser 10% and extra (setting, default 10%) are integer products in a finer unit (no division), so a period equals the exact sum of its months; donated = net charity-category expenses; running balance = opening + cumulative (required - donated). Because everything is linear and exact, the charity figures work for any date range (a custom range included, D-063): the balance carried into a range is opening + everything before its first day. Nothing is stored; amounts travel as decimal strings; the display shows as many decimals as needed so no fraction is hidden (option A, Q-039). Changing the extra percentage shows a before/after per period and needs confirmation.
 
+State after M4: the charity figures are computed in two places that must agree: the pure functions in `packages/domain` (exact `Micro`, per month and per year) and the SQL aggregates in `apps/server/src/query/charity.ts` (served by `charity-routes.ts`); a cross-check test proves them equal on DS-CORE and the LV1 seed. The web side is `apps/web/src/charity` (widget, screen, drill-down). The setting keys `extra_percentage_hundredths` and `opening_charity_balance_minor` are read at query time; only the first has an edit path (M6-03).
+
 ## 7. Secrets and AI
 
 V1 has no bank credentials. System secrets (database URL, session key, Google sign-in client secret) exist only in the host's secret settings, entered by the owner; Claude sessions have no production access; GitHub holds only a harmless backup trigger token. The later automatic pull is a separate collector with its own secret scope that submits parsed rows through an ingest-only token (ADR 0005). A later AI gateway reads only an allow-listed view and returns suggestions, never changes (ADR 0007). No AI function and no outbound data to an AI provider exists in V1.
@@ -115,4 +117,5 @@ State after M6: the web app has the Categories, Provider templates, Settings (la
 - 2026-12-17: Section 10 and the diagram aligned with D-094, D-095 (Chrome only) and D-097 (lighter CI cadence).
 - 2026-12-17: Section 10 and the diagram: "mobile" means Chrome on Android only, iPhone expected to work, not tested (D-104).
 - 2026-12-20: M1 state note (builder, M1 close).
+- 2026-12-20: M4 state note (builder, M4 close).
 - 2026-12-20: M6 state note (builder, M6 close).

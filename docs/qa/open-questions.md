@@ -14,6 +14,7 @@ Waiting for owner: 0
 | Q-101 | TC-E2E-010 expects 500.00 for provider Cal AND flag yes after the range 2026-01-15..2026-02-15, but 500.00 is the whole-year figure; the range gives 120.00. Which is right? | Correct the case: keep the range and expect 120.00 (the dashboard builder tested year 2026 to stay consistent with the text). | TC-E2E-010 step on the range | [Q-101](#q-101) | |
 | Q-103 | The 16-minute re-confirmation step of TC-E2E-012 and TC-E2E-020 cannot run: the e2e stack has no controllable clock. Allow a test-only clock control in the e2e launcher, or demote that step to an integration case? | Demote the 16-minute step to an integration case on the server (fake clock) and keep the E2E journeys without it. | TC-E2E-020 and one step of TC-E2E-012 | [Q-103](#q-103) | |
 | Q-104 | Several M6 gate cases are not confirmed automated at the M6 close (TC-E2E-016 with TC-MGT-006, TC-E2E-020, the I18N cases beyond the pseudo-locale walk, the 20-case English smoke subset). Which run before M6 is accepted, and which at the final acceptance? | Automate TC-E2E-016 and extend the pseudo-locale walk now (small); leave the rest to the final acceptance report. | `accepted` status of M6 | [Q-104](#q-104) | |
+| Q-105 | TC-CHR-035 is level E in `charity.md` but is not listed in `journeys.md` (the M4 builder implemented it at level E). Where does it live? And the three conditional charity cases TC-CHR-021, 030, 031 were not built at M4 (no edit actions yet): confirm the milestone that builds each. | Keep TC-CHR-035 an E case in `charity.md` and add it to the journeys list; build TC-CHR-030 and 031 at M3 (M3-04, M3-02; 031 after QR-11) and TC-CHR-021 at M6 once the opening balance has an edit path. | Nothing (tracked in the M4 slice file) | [Q-105](#q-103) | |
 
 ## Details
 
@@ -28,6 +29,9 @@ Found at the M6 close. A fixed-time test hook would touch the auth clock (AUTH);
 
 ### Q-104
 Found at the M6 close. See the "Acceptance gaps" of the M6 outcome notes.
+
+### Q-105
+Found at the M4 close. The reviewer noted the level mismatch between the two files. Unblock points: TC-CHR-030 needs `transaction.classify` and `transaction.flag` (M3-04, registry only today); TC-CHR-031 needs rules (M3-02) and QR-11 (refuse or store with no effect); TC-CHR-021 needs an edit path for the opening charity balance (Q-104).
 
 ## Changelog
 - 2026-12-16: Created from the former central questions file and from the QA PRD review (which was removed; its open findings are in Details).
@@ -44,3 +48,4 @@ Found at the M6 close. See the "Acceptance gaps" of the M6 outcome notes.
 - 2026-12-17: Q-098 and Q-099 answered by the owner (accepted the defaults); recorded as D-111 and removed.
 - 2026-12-20: Q-100 and Q-101 added at the M1 close (QA owns them; no owner decision needed, QA answers).
 - 2026-12-20: Q-103 and Q-104 added at the M6 close.
+- 2026-12-20: Q-105 added at the M4 close (QA answers; no owner decision needed).
