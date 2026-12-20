@@ -144,6 +144,63 @@ When a task was handed to a sub session:
 
 `<owner>` in a GitHub link or `gh api` path is the repository owner, read with `git remote get-url origin` (never hardcoded, so a transfer to an organization does not break this guide).
 
+## 8. Run-to-completion mode (executing a milestone)
+
+Used when the owner asks the coordinator to run a milestone (or several) to the end without being consulted per task ([D-115](../decisions/log.md)). The owner steers by exception: critical topics, blockers and the final report. Everything else follows this section.
+
+### 8.1 Definition of "done"
+A milestone is done only when all of these hold; the coordinator does not report "done" before:
+1. Every task of the slice file is merged to `main`; no open PR, branch or ticket remains for it.
+2. The gate cases and exit extras named in the slice file's Acceptance section pass in CI (FULL green on `main`).
+3. The acceptance matrix and traceability are regenerated and committed.
+4. The scope re-check required by the slice file (for example R-009) is recorded.
+5. The slice file's outcome notes are filled (what shipped, what diverged, follow-ups), and the overview, ADRs and `data-model.md` match the code.
+6. No open D1 or D2 defect; no real data anywhere.
+7. `coordination/status.md` shows every task `done` and the next milestone as `planned`.
+
+### 8.2 Builder prompt for code tasks
+Replace the documentation lines of the section 6 template with these. Keep the mandatory sentences (5-line report, BLOCKED message).
+```
+Role: builder (docs/guidelines/builder.md; start with the skill `builder`)
+Task: <build-plan task ID(s) and one sentence>
+Files to read: the slice file, the build-plan rows, the ADRs it lists, the case IDs named below
+Case IDs to implement: <TC-... one test per ID, lean-testing.md section 7>
+Branch: builder/<task-ids>-<slug> from the latest origin/main; one small PR for this task
+Before the PR: pnpm run check; python3 -I scripts/check-secrets.py; scripts/check-english-only.py;
+  scripts/check-docs-sensitive.sh when docs change; pnpm select-tests --base origin/main;
+  the test-case-reviewer agent when tests change
+PR: open it (this prompt is the request); description = ## Critical topics (only if AUTH, RULES or
+  HARNESS is touched) then ## Owner brief, in English, plus the task and case IDs; never merge it yourself
+Re-runs: after a failure re-run only what failed
+No progress updates. BLOCKED rule as in section 6. Final report: 5 lines maximum plus the PR link.
+```
+
+### 8.3 Who merges and when
+The coordinator merges (squash) a PR without waiting for the owner when ALL hold: it touches none of AUTH, RULES, HARNESS; the brief level is `No need to look`; the required checks and FULL are green; the `impact` comment shows no mismatch; the branch is up to date with `main`; the review agent (when tests changed) reported nothing open. In every other case the PR waits for the owner: the coordinator collects the waiting PRs and gives the owner one list with a one-line reason each, not one message per PR. The coordinator never merges a PR it wrote itself, and never changes required checks, rulesets or the path list to unblock a merge. Merging deploys nothing; the owner still presses the production deploy button (ADR 0014).
+
+### 8.4 Order and concurrency
+- Before starting, write in `status.md` the task list in dependency order and the merge order (section 4.7).
+- Serial tasks run one session at a time. Parallel tasks start together only when their code areas are disjoint (check `docs/architecture/code-area-map.md`) and they do not both change the same migration, contract or shared file.
+- At most 3 active builder sessions at once. A migration or `schema.snapshot.txt` change is never developed in parallel with another one.
+- Merge each PR as soon as it qualifies (8.3); a dependent session rebases on `main` after the merge it waits for. A task whose dependency is not merged is not started.
+- One task = one session = one small PR. If a task needs more than about 600 changed lines or two areas, split it before building.
+
+### 8.5 Stop thresholds and token budget
+The coordinator's context is reloaded on every turn (section 2), so retries are budgeted.
+- CI failure: the builder fixes and re-runs only the failed part, at most 2 attempts per PR. A third failure is a BLOCKED message; the coordinator makes one diagnosis from the CI log (not transcripts), then either hands a precise fix to the same session or stops and asks the owner.
+- A session with no PR after about 2 hours of work, or a status check that finds it unchanged twice in a row, is treated as BLOCKED.
+- A divergence from an accepted doc, a new business rule, a new dependency or service, or real data: stop at once (builder.md section 7). The coordinator answers from the docs if they decide it, and takes it to the owner as one decision card with a recommended default if not. Ask the owner at most once per milestone batch of such items.
+- The whole milestone stops and the owner is told when: 3 PRs in a row fail CI for different reasons; a defect of D1/D2 class appears in merged work; two sessions conflict in the same area; or work would need more than the plan's scope. Report in 5 lines with the recommended next step.
+- Token hygiene: the coordinator reads only `post_turn_summary`, PR lists and CI conclusions; it never reads diffs or transcripts for status; the full suite is run only by CI, not locally by sessions (builders run the selected tests).
+
+### 8.6 Real data
+- Sessions build and test on synthetic data only (the seed generator, invented fixtures). No session receives, reads or handles a real export, credential or real name.
+- Loading real data (the owner's 2026 data, already classified, with the source files kept by the owner) is done by the owner inside the app after the import and approval milestones, never through a session ([D-116](../decisions/log.md)).
+
+### 8.7 After closing a milestone
+- Fill the outcome notes, update `status.md` (move rows to Done, keep the last ~10), record decisions and open questions in their files, then give the owner the final report: a link plus 5 lines.
+- Start the next milestone in a NEW coordinator session ([4.4](#44-one-session-must-not-carry-every-phase)) with the opening prompt of the handoff checklist plus the slice file of the next milestone; do not carry the conversation over. Ideas that came up go to the ideas list ([ideas-list.md](ideas-list.md)), not into the running milestone.
+
 ## Changelog
 - 2026-12-16: First version (coordinator guidelines: sub agent/session, context hygiene, handoff, prompt template, reply format).
 - 2026-12-16: Rewritten in English (docs must be in English); added the language rule; removed the session-state record from the handoff list (not needed for now).
@@ -156,3 +213,4 @@ When a task was handed to a sub session:
 - 2026-12-17: Prompt template: a Tests line points test work to lean-testing.md, the lean-testing skill and the test-case-reviewer agent (QA lead, D-089 to D-093).
 - 2026-12-17: Blocked-reporting rule (D-113): 4.5 separates forbidden progress updates from the mandatory BLOCKED message; 4.2 adds the post-start status check and the per-turn blocked scan; prompt template updated.
 - 2026-12-18: Hardcoded repository owner replaced by `<owner>` (repository moves to an organization); see github-workflow-recommendations.md.
+- 2026-12-20: Section 8, run-to-completion mode: definition of done, builder prompt for code, merge rule, order and concurrency, stop thresholds and token budget, real-data rule, close-out (D-115, D-116).

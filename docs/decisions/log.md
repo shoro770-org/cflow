@@ -968,3 +968,22 @@ Critical question: Skip the off-site backup set-up for now (cost and effort of a
 Owner's answer: Skip the off-site R2/B2 backup for now, no set-up card; defer it to a later version (confirmed directly to the coordinator in chat, 2026-12-20).
 Basis: owner, explicit
 Rationale / consequences: With no real data, an off-site copy protects nothing of value; the deviation is safe only while that stays true. Risk: real data entered before the exit condition would have only the 6-hour Neon window and manual downloads (R-018 does not apply until off-site copies exist; new risk R-029). Reversal cost is low: the code for layer 2 stays in the plan (F-08) and is switched on later without changing the full-copy format. QA: TC-BAK-001/005 (off-site) are not gate cases until the exit condition; TC-HOST-001/003 stay gates. Refines D-052; ADR 0008 amended; runbooks updated.
+
+### D-115: Run-to-completion mode; the coordinator merges non-critical PRs
+Status: accepted   Date: 2026-12-20
+Area: harness, coordination
+Decision: (1) For a milestone the owner assigns, the coordinator runs the tasks to the end under `guidelines/coordinator.md` section 8: definition of done, builder prompt for code, order and concurrency (at most 3 active builder sessions), stop thresholds and token budget, close-out in a new coordinator session per milestone. (2) The coordinator merges a PR itself only when it touches none of AUTH, RULES, HARNESS, its brief level is `No need to look`, and the required checks and FULL are green; every other PR waits for the owner, who gets one consolidated list. (3) This amends the ADR 0020 workflow line "nothing merges without the owner's approval" for non-critical PRs only; deploy stays with the owner.
+Critical question: How to run a whole milestone without the owner approving every PR, and without letting critical changes through unseen?
+Owner's answer: Accepted the proposals for a "done" definition, a code-task template, a merge rule, run order and concurrency, stop thresholds with token budget, and the close-out handoff (owner chat 2026-12-20: "accepted, do it"; the exact thresholds are the coordinator's proposal and the owner approved them as proposed).
+Basis: owner, explicit
+Rationale / consequences: Removes the per-PR wait for routine work while keeping a human on AUTH, RULES and HARNESS. Changed: coordinator.md (new section 8), builder.md (sections 1, 5), ADR 0020 section 6 (note). Risk: a mistaken "routine" classification; mitigated by the path list in `scripts/critical-paths.txt` and the author's duty to declare.
+
+### D-116: Real data only by the owner in the app; backup checks do not delay the first real load
+Status: accepted   Date: 2026-12-20
+Area: operations, data
+Decision: (1) No session ever receives or handles real data; sessions use synthetic data only. (2) The first real load is the owner's 2026 data up to about October, already classified, loaded by the owner inside the app once the import milestones allow; the owner keeps all the source files, so the load can be repeated. (3) Backup work (restore drill, off-site copy) is treated as not critical for that first load and must not delay the build. This amends D-114 item 4: the exit condition "the off-site backup exists and a restore passed BEFORE the first real file" is replaced by "owner-accepted risk for the first load, off-site backup and restore drill to be done soon after, before data that cannot be re-created from source files is added"; the flag `ALLOW_RELEASE_WITHOUT_BACKUP` stays until then. D-050's restore-drill gate is deferred to the same point.
+Critical question: Should the backup checks block the first real data load?
+Owner's answer: "All backup work comes later, after real transactions exist. The first step is loading 2026 through about October, already classified, and I always have the source files. I do not want to be held up by backup checks, it is not critical." (owner chat 2026-12-20, interpretation confirmed by acting on it)
+Basis: owner, explicit
+Rationale / consequences: Data of the first load is re-creatable from the owner's source files, so loss costs a re-import, not history. The deviation stays safe only while that holds: once the household enters data that exists nowhere else (manual edits, new months), the off-site backup and a passed restore drill are required. Risk: R-029 (updated). Touches D-114, D-050, ADR 0008 and F-08 gate wording; the architect aligns those documents in a follow-up.
+
