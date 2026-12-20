@@ -11,6 +11,13 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./identity": {
+      "types": "./src/identity/index.ts",
+      "default": "./src/identity/index.ts"
     }
+  },
+  "devDependencies": {
+    "fast-check": "^5.0.1"
   }
 }
