@@ -8,6 +8,7 @@ import { Dashboard } from "./dashboard/Dashboard.js";
 import { Categories } from "./categories/Categories.js";
 import { Transactions } from "./dashboard/Transactions.js";
 import { LoginScreen } from "./shell/LoginScreen.js";
+import { Access } from "./shell/Access.js";
 import { Shell } from "./shell/Shell.js";
 
 // Font stack from the visual direction (docs/ux/visual-direction.md); Heebo is self-hosted (D-107).
@@ -88,6 +89,12 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                 <Route index element={<Dashboard />} />
                 <Route path="transactions" element={<Transactions />} />
                 <Route path="categories" element={<Categories />} />
+                <Route
+                  path="settings/users"
+                  element={
+                    <Access csrfToken={state.status === "signedIn" ? state.csrfToken : ""} />
+                  }
+                />
               </Route>
             </Routes>
           </BrowserRouter>

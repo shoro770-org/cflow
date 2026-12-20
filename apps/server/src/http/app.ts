@@ -5,6 +5,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { isActionName, type ActionName } from "@cflow/contracts";
 import { registerAuth } from "../auth/index.js";
+import { registerUserRoutes } from "../auth/users.js";
 import { allowEverything, NotPermittedError, type Policy } from "../command/index.js";
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
@@ -149,6 +150,13 @@ export async function buildApp({
 
   if (db !== undefined) {
     await registerBackupRoutes(app, { config, sql: db, logger, now, policy, store: backupStore });
+    registerUserRoutes(app, {
+      sql: db,
+      now,
+      policy,
+      fail: (reply, status, code, requestId) =>
+        reply.status(status).send(errorBodyFor(code, requestId)),
+    });
     registerQueryRoutes(app, { sql: db });
     registerCategoryRoutes(app, { sql: db, policy, now });
     if (importTemplates !== undefined) {

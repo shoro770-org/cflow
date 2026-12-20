@@ -2,6 +2,12 @@
 # The check fails when a listed case has no test, or a test names a case that is not in the tag index.
 TC-MONEY-001
 TC-MONEY-002
+TC-CHR-001
+TC-CHR-007
+TC-CHR-010
+TC-CHR-018
+TC-CHR-024
+TC-CHR-032
 TC-SEC-009
 TC-SEC-010
 TC-SET-001
@@ -53,3 +59,4 @@ TC-IMP-015
 TC-IMP-077
 TC-ID-020
 TC-ID-021
+TC-AUTH-002
