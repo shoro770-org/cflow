@@ -29,7 +29,7 @@ FR-DATE-01..08, FR-DASH-08..10, ADR 0019 behavior, Q-067 and Q-069 decisions as 
 - [overview](../architecture/overview.md) section 5
 
 ## Dependencies
-M3-04 (edit path), M1-03 (registry), M4-03 (charts include charity), M2-05 (installment rows for M5-06).
+M3-04 (edit path), M1-03 (registry), M4-03 (charts include charity), M2-05 (installment rows for M5-06). Starts after M8, which runs right after M3 (D-122).
 
 ## Tasks
 M5-01..M5-06 in the [build plan](../architecture/build-plan.md) (each task: dependencies, PRD IDs and the done condition live there).
@@ -50,3 +50,6 @@ M5-01..M5-06 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Outcome notes
 (Filled after the milestone: what shipped, what diverged, follow-ups.)
+
+## Changelog
+- 2026-12-20: Starts after M8 (D-122).

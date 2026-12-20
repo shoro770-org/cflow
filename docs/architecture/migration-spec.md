@@ -15,11 +15,26 @@ Skeleton of the 2026 migration specification (PRD FR-MIG-01..07, D-011, D-034, D
 The owner exports the legacy workbook and uploads the parts in the admin screen (.xlsx, or .csv per sheet). Nothing is stored (ADR 0006).
 | Input | Content | Notes |
 |---|---|---|
-| Data sheet | one row per transaction: date, description, amount, card/account identifier, category (sub), ma'aser flag, notes **[OWNER: exact columns, header rows, one sheet or one per provider]** | structure inventory goes in section 9 |
+| Data sheet | one row per transaction; columns and formats in section 2.1 (owner description of 2026-12-20) **[OWNER: one sheet or one per provider; header rows above the column labels, if any]** | structure inventory goes in section 9 |
 | Expense rules | keyword, sub category, flag, in order (about 300) | FR-MIG-03 |
 | Income rules | same (few) | FR-MIG-03 |
 | Mapping | sub category to parent category (about 19 parents) | FR-MIG-03 |
 | Settings | extra percentage and others, if kept in the sheet **[OWNER]** | compared with the app's settings, not imported silently |
+
+### 2.1 Data sheet structure (owner description of 2026-12-20)
+The owner described the data sheet in chat with the column labels and five sample rows; the labels are Hebrew in the sheet and are given here in English (the exact labels are in the fixture `qa/fixtures/legacy-sheet-real.csv`, whose rows are invented). About 1,600 rows.
+| Column (in sheet order) | Content seen | Maps to (section 4) |
+|---|---|---|
+| unique id | empty on many rows (the owner says not every row has one); a filled id has the form `PROVIDER_yyyy-mm-dd_<reference>`: an upper-case provider tag, the date, and the provider's reference number (a long digit string; invented example `CAL_2026-03-03_12345678`) **[OWNER: whether it must be kept]** | not used for the ID (ADR 0013); a possible hint for the adoption step (ADR 0021), since its reference may equal a provider file's reference; may go to `notes` if the owner wants it kept |
+| date | `dd/mm/yyyy` | `original_date` **[OWNER: for card rows, purchase or billing date; installments]** |
+| amount | shekel sign then the amount, POSITIVE for both expenses and income; two decimals or none (for example a whole salary amount) **[OWNER: number with a currency format or text]** | `amount_minor` |
+| description | merchant or payer text | `description` |
+| source | a free label for the card or account: card company plus card product plus last four digits, a bank's short name, or "American Express" | account mapping (section 3); "American Express" rows are the dropped provider (D-083) |
+| category | the sub category name (for example shopping, charity, insurance and health, a salary line) | `category_id` |
+| expense/income | the word "expense" or "income"; the ONLY source of the direction (owner, 2026-12-20, mandatory) | direction: expense = debit, income = credit; never from sign, category or description |
+| relevant for ma'aser | "yes" or empty | `maaser_flag` |
+| notes | free text, empty in the sample | `notes` |
+Seen in the sample: a 2025 row (reported, not imported, D-011), an American Express row, card rows labelled with the last four digits, and an income row from the bank with the ma'aser flag. **Direction rule (owner, 2026-12-20, mandatory, D-129):** the direction of every legacy row is taken ONLY from the expense/income column: "expense" = debit, "income" = credit. It is never inferred from the amount's sign, the category or the description. Every amount is positive and there is no separate refund marker, so a refund in the sheet is an "income" row and migrates as a credit. Recorded as D-129, which supersedes the refund wording of D-084 ("negative amounts on expense rows"). Section 5's split of a credit into income or refund by category kind sets only the type and refund indicator, never the direction.
 
 ## 3. Account mapping step
 Before any row is read the admin screen lists the distinct card/account identifiers found in the data sheet and asks the owner to map each to an account: provider, display name, new or existing account key (ADR 0013). The mapping is shown with row counts per identifier and must be complete (a row with an unmapped identifier is unparseable, reported by row number). Account keys, once chosen, never change (IDs depend on them). **[OWNER]** how many cards and accounts exist and what the sheet shows as identifier (last digits only?).
@@ -92,3 +107,6 @@ Owner input still needed from the real sheet: only the [OWNER] blanks above (cou
 - 2026-12-16: Initial skeleton (architect), from QA finding QR-26 and the coordinator's request.
 - 2026-12-17: Zero-amount legacy rows are stored like any row (D-088).
 - 2026-12-17: Section 12 updated: Q-041, Q-074 and Q-077 are answered or decided (D-084, D-081, D-082, D-011); only the owner blanks remain.
+- 2026-12-20: Section 2.1 added: the data sheet's columns and formats from the owner's description; the remaining [OWNER] blanks are unchanged.
+- 2026-12-20: Section 2.1: the owner confirmed the direction column and gave the form of a filled unique id.
+- 2026-12-20: Section 2.1: mandatory direction rule (only the expense/income column); refunds are "income" rows with no separate marker; D-129 supersedes the refund wording of D-084 (owner answers).

@@ -692,6 +692,7 @@ Rationale / consequences: FR-MIG-01, D-012, D-071.
 
 ### D-084: Legacy sheet totals include unclassified rows and, for now, internal transfers
 Status: accepted   Date: 2026-12-17
+Superseded in part by: D-129 (only the sentence on how refunds appear; the totals decision stands)
 Area: import
 Decision: The legacy sheet's monthly category totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional: the owner is undecided and may revise it). The reconciliation therefore compares the sheet's totals including both, and keeps internal transfers as a separate line so the comparison can be repeated without them. The sheet's refunds are negative amounts on expense rows and its internal transfers are ordinary rows in the internal-transfer category with a positive amount and the direction in the expense/income column; the mapping to (type, refund indicator) follows these examples.
 Critical question: Do the sheet's monthly category totals include the internal-transfer rows and the unclassified rows (Q-041)?
@@ -995,3 +996,111 @@ Critical question: Which questions deserve the owner's attention, given that the
 Owner's answer: Sessions should choose their own recommendation instead of asking, with limits; and a short "approved" in the thread should suffice to merge (owner chat 2026-12-20; the eight triggers are the agreed limits).
 Basis: owner, explicit
 Rationale / consequences: Removes per-choice interruptions while keeping a human on irreversible, costly, scope-changing and safety-weakening steps. Amends the per-PR wait of ADR 0020 section 6 and D-115 only in that a short owner reply in the thread counts as merge approval. Risk: a wrongly judged "safe" step; mitigated by "when in doubt whether something is safe, ask" and by the one-line statement of every choice.
+
+### D-118: A charity category row can never carry the ma'aser flag (QR-11)
+Status: accepted   Date: 2026-12-20
+Area: charity, classification
+Decision: A transaction in the charity category never carries the ma'aser flag. Any attempt to set it is refused with a message and nothing is stored: a rule whose target is the charity category with flag 1 cannot be saved, and a manual flag on a donation row is refused. No charity row in the database ever has the flag set.
+Critical question: QR-11: when someone tries to flag a charity row, does the app refuse, or store the flag with no effect on the base?
+Owner's answer: "There is no need to allow marking charity as part of ma'aser" (owner chat 2026-12-20; the coordinator restated it as "refuse, with a message, for both the rule and the manual path" and the owner then approved the task built on it).
+Basis: owner, explicit
+Rationale / consequences: Keeps D-003 and BR-03 true in the data itself: "donated" is the charity category and can never also enter the base, and no stored flag silently does nothing. TC-CHR-031 asserts the refusal (base stays 8,000.00, the message shows). The refusal is built in M3-02 (rules) and the manual flag action of M3-04; QA's QR-11 tag is closed.
+
+### D-119: Charity widget big number includes the carried balance (M4 divergence accepted)
+Status: accepted   Date: 2026-12-20
+Area: charity, ux, dashboard
+Decision: The big number of the dashboard charity widget is the running remaining including the balance carried from earlier periods (D-108: required + carried - donated), the same figure as the Charity page hero; the period-only remaining is shown as a smaller line under it. This is what M4 shipped (PR 113); `ux/screens/dashboard.md` is aligned to it.
+Critical question: Keep the shipped widget, or change it back to the period-only figure the dashboard sketch showed?
+Owner's answer: Approved the M4 divergences ("approve M4", owner chat 2026-12-20).
+Basis: owner, explicit
+Rationale / consequences: One headline meaning on both screens, so the two figures are never confused. No business rule changes; FR-CHR-04 and D-108 already define both figures.
+
+### D-120: TC-PERF-004 runs on a 12-month seed (M4 divergence accepted)
+Status: accepted   Date: 2026-12-20
+Area: qa, performance
+Decision: The performance case TC-PERF-004 (charity view on a large ledger) runs on a seed of 12 months, not the 5 years its case text names; the bound stays 3 seconds and is asserted on that seed.
+Critical question: Accept the shorter seed that M4 shipped, or extend it to 5 years?
+Owner's answer: Approved the M4 divergences ("approve M4", owner chat 2026-12-20).
+Basis: owner, explicit
+Rationale / consequences: Matches what CI runs today (PR 112). Risk: the running balance over many years is not timed; revisit if the charity view slows on real multi-year data. QA to align the data line of TC-PERF-004 in `qa/test-cases/audit-security-nfr.md` (left for a follow-up, outside this change).
+
+### D-121: M2 builds Max first; Isracard is the next template; the others follow in M7 (Q-091)
+Status: accepted   Date: 2026-12-20
+Area: import, milestones
+Decision: The first provider template (M2-03) and the provider rows of the M2 gate cases use Max. Isracard is the next template (M7-03, first in M7 because its sample exists); Discount, Poalei Agudat Israel and Cal follow in M7 as their samples arrive. This is what M2 already builds (the Max template only).
+Critical question: Q-091: which provider does M2 build first, Max (sample structure documented) or Cal (the acceptance plan's earlier recommendation, no real structure)?
+Owner's answer: "It does not matter which provider is built first; I will give you samples of all of them, you choose." (owner chat 2026-12-20, translated); the coordinator recorded the recommended default (Max, then Isracard) as the choice.
+Basis: owner, explicit (choice delegated to the recommended default)
+Rationale / consequences: Max has a documented sample structure, so the first template is real. The acceptance plan's M2 heading and scope note no longer name Cal as the first provider; the M2 and M7 slice files cite this entry.
+
+### D-122: M8 (migration of the 2026 history) runs right after M3, before M5 and M7 (Q-092)
+Status: accepted   Date: 2026-12-20
+Area: milestones, migration
+Decision: M8 starts as soon as M3 is closed and runs before M5 and M7. Its prerequisites are unchanged: M2-02, M2-05, M3-02, M3-07 and the owner's migration specification (M8-00). M8-05 (owner-run compatibility check) runs at M8 for the providers whose templates exist then (Max) and is re-run for each M7 provider when its template lands (acceptance plan M8 exit). M6 may still run in parallel.
+Critical question: Q-092: should M8 run early, right after M3, so the household validates on real history sooner? (recommended default was: no, keep it after M4.)
+Owner's answer: "I want to run everything as fast as possible once it is possible", and the history comes first (owner chat 2026-12-20, translated); restated by the coordinator as "M8 runs right after M3, before M5 and M7", which the owner then approved for recording.
+Basis: owner, explicit
+Rationale / consequences: Real-history surprises (R-004) are found before charts and the remaining providers. Changes the order in D-112 (M8 was "after the MVP, first in line"); `product/mvp.md` and the order note of `architecture/build-plan.md` are aligned in a follow-up by their owners. Updated: `milestones/README.md`, the M5, M7 and M8 slice files.
+
+### D-123: The first real data is the legacy history through M8; provider files only after it (Q-093)
+Status: accepted   Date: 2026-12-20
+Area: operations, data, migration
+Decision: (1) The first real data in the app is the owner's legacy 2026 history from the owner's spreadsheet, uploaded by the owner inside the app through the M8 migration. (2) Real provider files are imported only after that history is in and the owner has checked it (the M8 reconciliation). (3) Unchanged: no session or builder ever receives real data and nothing real enters the repository (D-116 item 1, M8 scope); the owner fills only the counts and structure of the migration specification (M8-00), never amounts or descriptions. (4) Backup condition: D-116 applies, not the original D-050 and D-114 wording. The legacy sheet is re-creatable from the owner's source, so the restore drill and the off-site backup do not gate the history upload; they must exist before data that cannot be re-created from source files is entered.
+Critical question: Q-093: when may the first real file be uploaded? (recommended default was: after the F-08 restore drill passes and M3 is closed.)
+Owner's answer: "Before I give you provider files, I first want to upload the history, so the history is saved and we see that everything is fine. I have a Google Sheets file with all the transactions and I want to upload it first; only then start giving new transactions." (owner chat 2026-12-20, translated)
+Basis: owner, explicit
+Rationale / consequences: The first real load arrives already classified, as the owner keeps it in the sheet, and later provider imports adopt migrated rows (M8-06) instead of duplicating them. Updated: the M2 and M8 slice files. The F-08 wording in `architecture/build-plan.md` is aligned with D-116 in the architect's follow-up.
+
+### D-124: The code-area map follows the shipped M1 paths (Q-102)
+Status: accepted   Date: 2026-12-20
+Area: qa, test selection
+Decision: `architecture/code-area-map.md` gets rows for the paths that shipped in M1 (`apps/server/src/query/dashboard.ts`, `apps/web/src/dashboard/**` = DASH, `apps/web/src/table/**` = XC), so changes there stop selecting FULL. The code is not moved.
+Critical question: Q-102: align the map to the code, or the code to the map?
+Owner's answer: "Q-102: yes, the decision is to add the paths to the map" (owner chat 2026-12-20, translated; the owner also accepted the proposed answers of Q-100 to Q-105).
+Basis: owner, explicit
+Rationale / consequences: Test selection becomes precise for those paths; until then they select FULL (safe, slow). The map change is a HARNESS change and is made in its own follow-up PR; the Q-102 row stays in `architecture/open-questions.md` marked decided until that PR merges.
+
+### D-125: The opening charity balance is edited in the settings screen, audited (Q-104, architecture)
+Status: accepted   Date: 2026-12-20
+Area: charity, settings
+Decision: The setting `opening_charity_balance_minor` (FR-CHR-10#4) gets an edit path on the settings screen as one more `setting.change` action, audited with the previous and the new value, in an M6 follow-up task. TC-CHR-021 gates it.
+Critical question: Q-104 (architecture): which task adds the missing edit path for the opening charity balance?
+Owner's answer: "Q-104: add it to the settings" (owner chat 2026-12-20, translated).
+Basis: owner, explicit
+Rationale / consequences: Closes a missing path, not a new rule (FR-CHR-10 already allows the manual opening balance). Code work, so it waits for a follow-up task after M2 and M3 merge; listed in the M4 and M6 slice files.
+
+### D-126: Import templates stay in code for V1; the editor is a validator (Q-105, architecture)
+Status: accepted   Date: 2026-12-20
+Area: import, management
+Decision: V1 keeps provider templates in code. The templates editor of M6-02 stays a validator and sample tester with no Save button and no `template.change` audit. A persistent template store may come in a later version, for example when a provider needs an owner-edited template.
+Critical question: Q-105 (architecture): build a persistent template store with a `template.change` audit in V1, or keep templates in code?
+Owner's answer: "I accept that they stay in code in the first version and the editor is used for checking only. In later versions we may want to change the templates so they are not in code; we will see." (owner chat 2026-12-20, translated)
+Basis: owner, explicit
+Rationale / consequences: The save half of FR-IMP-04 and FR-MGT-03 and of TC-IMP-057 is not a V1 gate; the M6 slice file records it. Revisit when M7 or a later version needs owner-edited templates.
+
+### D-127: QA questions answered with the proposed defaults (Q-100, Q-101, Q-103, Q-104 QA, Q-105 QA)
+Status: accepted   Date: 2026-12-20
+Area: qa
+Decision: (1) Q-100: `deriveTypeAndRefund` gets its own case, TC-MONEY-007 (unit, vector table of the `data-model.md` section 3 rows). (2) Q-101: TC-E2E-010 keeps the range 2026-01-15..2026-02-15 and expects 120.00 for Cal AND flag yes. (3) Q-103: the 16-minute re-confirmation steps of TC-E2E-012 (extra percentage) and TC-E2E-020 (full copy) leave the journeys and are covered by the server-level case TC-AUTH-005 with a fake clock; no clock hook enters the e2e stack. (4) Q-104 (QA): before M6 is accepted, TC-E2E-016 (with TC-MGT-006) is automated and the pseudo-locale walk is extended to the categories, templates and users screens; TC-E2E-020, the I18N cases beyond the walk and the 20-case English smoke subset move to the final acceptance report. (5) Q-105 (QA): TC-CHR-035 stays a level E case in `charity.md` and is listed in `journeys.md`; TC-CHR-030 and TC-CHR-031 are built at M3 (M3-04, M3-02; 031 asserts the refusal of D-118); TC-CHR-021 at M6 once the opening balance has its edit path (D-125).
+Critical question: The five QA questions found at the M1, M4 and M6 closes.
+Owner's answer: "Questions Q-100 to Q-105: I accept the proposed answers in the file", then per question: "Q-100 add a case; Q-101 fix the test to 120; Q-103 move it to a server test with a fake clock; Q-104 complete the two small ones now and leave the rest to the final acceptance; Q-105 as proposed" (owner chat 2026-12-20, translated).
+Basis: owner, explicit
+Rationale / consequences: Case texts updated in `qa/test-cases/` (TC-MONEY-007 new; TC-E2E-010, 012, 020 and TC-AUTH-005; journeys list), the M6 gate notes in `qa/acceptance-plan.md`. Follow-ups outside this change: list TC-MONEY-007 in `scripts/select-tests/automated-cases.txt` once the open PR that edits that file merges; the test code for TC-E2E-010 (range and 120.00), TC-AUTH-005 and TC-MONEY-007. The IDs Q-104 and Q-105 exist in both the architecture and the QA files; the file is named with each.
+
+### D-128: Overlapping filters and search and sort behave as built in M1 (QR-21, QR-22)
+Status: accepted   Date: 2026-12-20
+Area: dashboard, cross-cutting
+Decision: QR-21: classification status and category state are separate filters (D-110), so a row is never listed under two status values; several values of one filter combine with OR, different filters combine with AND; totals are the sums of the visible rows, with income, net expenses and net shown separately and internal transfers excluded. QR-22: text filters are "contains", case-insensitive; the typed text is trimmed at both ends and an empty text filters nothing; inner spaces are matched as typed (until the ADR 0013 normalization of M2 fills `description_norm`); text sorts case-insensitively under the ICU root collation; empty values sort last in both directions; equal values keep the view's tie-break, always ascending and ending in a unique column (ledger: date, then ID).
+Critical question: QR-21 (how overlapping filter values behave and what the total sums) and QR-22 (case, whitespace, empty values and tie order in search and sort).
+Owner's answer: "Yes, I approve what was built in M1" (owner chat 2026-12-20, translated, answering the coordinator's question on QR-21 and QR-22).
+Basis: owner, explicit
+Rationale / consequences: The M1 code (query builder and ledger registry) and the cases TC-DASH-010, 014, 015 and TC-XC-001 already describe this behavior; their [QR-21]/[QR-22] marks are removed and the acceptance plan's M1 entry line updated.
+
+### D-129: Legacy sheet direction comes only from the expense/income column
+Status: accepted   Date: 2026-12-20
+Area: import, migration
+Decision: In the legacy data sheet every amount is positive, and the direction of a row (debit or credit) is determined ONLY by its expense/income column: "expense" = debit, "income" = credit. The direction is never inferred from the amount's sign, the category or the description. There is no separate refund marker, so a refund appears in the sheet as an "income" row and migrates as a credit. This supersedes the sentence of D-084 saying that the sheet's refunds are negative amounts on expense rows; the rest of D-084 (what the sheet's totals include) stands.
+Critical question: How does the legacy sheet show whether a row is a debit or a credit, and how does a refund appear?
+Owner's answer: "In the existing transactions sheet all amounts are positive, and whether it is a credit or a debit depends on a column where it says expense or income"; "Not by the category or the description, only by the expense or income column. Mandatory."; then "Yes, add it" to recording this as a new decision (owner chat 2026-12-20, translated).
+Basis: owner, explicit
+Rationale / consequences: `architecture/migration-spec.md` section 2.1 states the rule; the legacy reader of M8 maps direction from that column alone. Section 5's split of a credit row into income or refund by category kind sets only the type and refund indicator, never the direction. FR-MIG-01, FR-MIG-02.

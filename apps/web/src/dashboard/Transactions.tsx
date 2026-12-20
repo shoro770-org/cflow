@@ -1,11 +1,12 @@
 import { Group, Stack, Title } from "@mantine/core";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { LEDGER_VIEW } from "@cflow/contracts";
+import { LEDGER_VIEW, type ViewRow } from "@cflow/contracts";
 import { DataTable } from "../table/DataTable.js";
 import { httpApi, type QueryApi } from "../table/api.js";
 import { BasisNote, PeriodSelector } from "./PeriodSelector.js";
+import { TransactionDrawer } from "../transactions/TransactionDrawer.js";
 import { readState, specFilters, writeState } from "./screenState.js";
 
 // Transactions screen (route /transactions): the generic table over the ledger view with the period of the
@@ -16,6 +17,8 @@ export function Transactions({ api = httpApi }: { api?: QueryApi }) {
   const [params, setParams] = useSearchParams();
   const state = useMemo(() => readState(params), [params]);
   // The period is a fixed filter of the table; the table's own chips are the person's filters.
+  const [open, setOpen] = useState<ViewRow | null>(null);
+  const [refresh, setRefresh] = useState(0);
   const fixed = useMemo(() => specFilters({ ...state, filters: {} }), [state]);
 
   return (
@@ -40,6 +43,13 @@ export function Transactions({ api = httpApi }: { api?: QueryApi }) {
         onFiltersChange={(filters) =>
           setParams(writeState({ ...state, filters }), { replace: true })
         }
+        onRowClick={setOpen}
+        refreshKey={refresh}
+      />
+      <TransactionDrawer
+        row={open}
+        onClose={() => setOpen(null)}
+        onSaved={() => setRefresh((n) => n + 1)}
       />
     </Stack>
   );
