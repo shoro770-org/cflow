@@ -80,7 +80,11 @@ Coverage left for later milestones: TC-XC-001 row f and the TC-DASH effective-ba
 Scope re-check (R-009, acceptance-plan section 1 exit (f)), M1 close: shipped scope equals the Scope section above. Nothing was added beyond it; deferred to the named later milestones: charity values (M4), date basis and charts (M5), categories UI (M6), imports (M2), work queue (M3). No new feature, screen or requirement entered V1. The F0 close moved its re-check and traceability regeneration to this entry check; both are done here (no F0 scope drift: F-01..F-11 only). Drift noted: none in scope; the divergences above are implementation details. R-009 stays accepted-by-owner; the next re-check is the M2 close.
 
 Follow-ups:
-- QA: Q-100 (case for `deriveTypeAndRefund`), Q-101 (TC-E2E-010 figure).
-- Architect: Q-102 (code-area map lacks the paths of the M1 query, dashboard and table code).
+- QA: Q-100 (case for `deriveTypeAndRefund`), Q-101 (TC-E2E-010 figure): decided (D-127): new case TC-MONEY-007; TC-E2E-010 expects 120.00 for the range. Open: list TC-MONEY-007 in `automated-cases.txt`, and switch the TC-E2E-010 test from year 2026 to the range.
+- Architect: Q-102 (code-area map lacks the paths of the M1 query, dashboard and table code): decided (D-124), the map change is a HARNESS follow-up PR.
+- QR-21 and QR-22: decided as built (D-128).
 - Owner-approved Hebrew provider names; fill `description_norm` with the ADR 0013 normalization (M2) and switch the text filter to it.
 - M2 and M3 add the remaining paths for TC-CAT-017 row a; M5 adds the effective-basis rows.
+
+## Changelog
+- 2026-12-20: Follow-ups Q-100, Q-101, Q-102 decided (D-124, D-127); QR-21 and QR-22 decided as built (D-128).

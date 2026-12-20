@@ -40,7 +40,7 @@ Exit of F: auth, audit and backup gates green; the production-like CI job is gre
 
 ### M1 Ledger and dashboard core (FR-DASH-01..07, FR-XC, FR-CAT)
 
-Entry: QR-21, QR-22 decided or waived (QR-11 decided 2026-12-20: charity rows are refused the flag, D-118; QR-01 resolved 2026-12-16: re-parenting applies to all rows; QR-02 category cancel/delete/rename is decided, D-056, and its cases are no longer blocked); DS-CORE and the seed loader exist.
+Entry: QR-21 and QR-22 are decided as built in M1 (D-128) (QR-11 decided 2026-12-20: charity rows are refused the flag, D-118; QR-01 resolved 2026-12-16: re-parenting applies to all rows; QR-02 category cancel/delete/rename is decided, D-056, and its cases are no longer blocked); DS-CORE and the seed loader exist.
 
 | Area | Cases |
 |---|---|
@@ -54,9 +54,9 @@ Entry: QR-21, QR-22 decided or waived (QR-11 decided 2026-12-20: charity rows ar
 Deferred: TC-DASH-017 (M8), TC-E2E-011 widget (M4), TC-DASH-024, 026, the effective-basis steps of TC-E2E-010 and TC-E2E-013, 014 (M5), TC-CAT-003 screen part and TC-CAT-017 rows e, f (at M6; domain rules at M3), TC-XC-001 row f (M5).
 Exit extra: the generated column-registry test lists every column of every M1 view with a sort and a filter; the oracle comparison of TC-DASH-005 runs on DS-CORE and DS-LV1 (N=5,000) with zero differences.
 
-### M2 Import one provider (recommended: Cal)
+### M2 Import one provider (Max, D-121)
 
-Entry: QR-06 (which date), QR-09 (concurrency), QR-33 decided or waived (file rules, normalization and the undo warning are decided: D-073, D-075); a trimmed synthetic copy of the real Cal layout exists (or the invented layout is accepted as a stand-in and recorded).
+Entry: QR-06 (which date), QR-09 (concurrency), QR-33 decided or waived (file rules, normalization and the undo warning are decided: D-073, D-075); a trimmed synthetic copy of the real Max layout exists (D-121). Real provider files are imported only after the M8 history is in and checked (D-123).
 
 | Area | Cases |
 |---|---|
@@ -83,6 +83,7 @@ Entry: QR-03 residual (OQ-10, which list first) decided or waived; the rule and 
 | Approval | TC-APR-004, 007, 010, 015, 022, 026; TC-E2E-008; TC-HIST-006, TC-HIST-007 (approved rows listed); TC-DASH-018 (rows d, e) |
 | Audit and history | TC-AUD-004, TC-AUD-009, TC-AUD-014 (completed progressively as each audited kind lands, D-086), TC-AUD-011 (row d at M6 with category cancel) |
 | Negative | folded into their areas (D-091): TC-APR-022, TC-RUL-001 (row u1), TC-EXT-001, TC-SEC-005, TC-CAT-017 (row b) |
+| Charity carried over from M4 | TC-CHR-030 (with M3-04), TC-CHR-031 (with M3-02; asserts the refusal of D-118) (D-127) |
 
 Exit extra: TC-APR-007 (no automatic process changes an approved row; property run on 5,000 rows with 30% approved) passes, including the direct-request bypass of TC-EXT-001.
 
@@ -92,7 +93,7 @@ Entry: QR-07 (negative base), QR-10 (widget scope) decided or waived; QR-11 (cha
 
 | Area | Cases |
 |---|---|
-| Calculation | TC-CHR-001, 007, 010, 015, 018, 021, 024, 030, 031, 032, 039, TC-CAT-005, TC-CAT-013, TC-MONEY-001, TC-MONEY-002 (TC-E2E-012 gates at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
+| Calculation | TC-CHR-001, 007, 010, 015, 018, 024, 032, 039 (TC-CHR-030 and 031 gate at M3, TC-CHR-021 at M6, D-127), TC-CAT-005, TC-CAT-013, TC-MONEY-001, TC-MONEY-002 (TC-E2E-012 gates at M6 where the setting UI lives; the arithmetic of a changed percentage is tested here with a configuration value) |
 | Widget | TC-E2E-011, TC-CHR-035 (after QR-10) |
 | Performance | TC-PERF-004 |
 | Cross-check | SQL aggregates equal the domain functions on DS-CORE and DS-LV1 (TC-CHR-039) |
@@ -122,13 +123,15 @@ Entry: QR-24 (accounts), QR-28, QR-31 decided or waived.
 | Management | TC-MGT-004, 005, 006, 009, 011; TC-EXT-001 (value limits) |
 | Categories (UI) | TC-CAT-003, 010, 017, 020; TC-APR-007 (cancelled category) |
 | Settings and language | TC-SET-001, 002, 003, 004, 005, 007, 009; TC-I18N-001, 002, 003, 005, 006 |
-| Extra percentage | TC-CHR-018 (row c), 021, 032; TC-SET-009; TC-E2E-012 |
+| Extra percentage and opening balance | TC-CHR-018 (row c), 021 (with the opening-balance edit path, D-125), 032; TC-SET-009; TC-E2E-012 |
 | Templates | TC-IMP-057 |
 | Audit | TC-AUD-014, TC-AUD-009 |
-| Full copy | TC-E2E-020 |
+| Full copy | TC-E2E-020 (at the final acceptance, D-127) |
 | Negative | folded into their areas (D-091): TC-RUL-002 (row f), TC-E2E-015 |
 
 Exit extra: pseudo-locale walk through every screen finds no unmarked text; the English test catalog passes the 20-case smoke subset.
+
+Before M6 is accepted (D-127): TC-E2E-016 (with TC-MGT-006) is automated and the pseudo-locale walk covers the categories, templates and users screens. TC-E2E-020, the I18N cases beyond the walk and the 20-case English smoke subset run at the final acceptance and are listed in its report. The 16-minute re-confirmation is proven by TC-AUTH-005 (server level, fake clock), not by the journeys.
 
 ### M7 Remaining providers (each gated by its sample, Q-007)
 
@@ -166,7 +169,7 @@ Exit: section 6 sign-off.
 - Security cases beyond NFR-SEC-01..03 and NFR-AUTH-01 (TC-SEC-006 to TC-SEC-008) are engineering checks, not gates (D-067). The session lifetime, the re-confirmation for sensitive actions, HTTPS with HSTS and the throttling of ADR 0022 became acceptance criteria NFR-AUTH-01#4 to #6 (D-069) and are tested by TC-AUTH-004 to TC-AUTH-006.
 - No recovery-point or recovery-time numbers are tested (D-068); the restore drill still gates real data.
 - Amex is not a provider (D-071): its fixture became `imp-cal-b.csv`, a second Cal card.
-- Real-structure cases for Isracard and Max (TC-IMP-066 to TC-IMP-075) belong to M7 for those two providers; Cal remains the recommended first provider (M2), and its real sample structure is not yet in `reference/import-formats.md`.
+- Real-structure cases for Isracard and Max (TC-IMP-066 to TC-IMP-075) belong to M7 for those two providers; the first provider (M2) is Max (D-121); Cal's real sample structure is not yet in `reference/import-formats.md`.
 
 ## 3 Exploratory charters (money and data milestones only, D-099)
 
@@ -245,3 +248,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-17: Gate rows for F-07, F-09, F-10, F-11 and M1-01/02/07 added (QA M1 pass): TC-PLAT-005, TC-MONEY-001/002, TC-HOST-006, TC-CAT-003 (service part), TC-CAT-020, TC-CAT-024, TC-PERF-005.
 - 2026-12-17: Platform wording: supported mobile is Chrome on Android only, iPhone expected to work, not tested (D-104).
 - 2026-12-20: QR-11 decided (refuse the flag on charity rows, D-118); M1 and M4 entry lines updated.
+- 2026-12-20: Owner decisions D-121 to D-128: M2 provider is Max; real provider files after the M8 history; QR-21 and QR-22 decided as built; TC-CHR-030/031 gate at M3 and TC-CHR-021 at M6; M6 gaps split between now and the final acceptance.

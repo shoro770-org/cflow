@@ -179,10 +179,10 @@ New failure: a 20,000-row ledger times out or totals go wrong.
 Expect: informational: dashboard and filter response times recorded; no timeout, no incorrect totals (expense 4,885,330.72; income 986,412.60); result noted as headroom.
 
 **TC-PERF-004** Charity computation on a large ledger  
-Pri: P2 | Level: I | Req: NFR-PERF-01 | Data: DS-LV1 N=5,000, 5 years of data  
+Pri: P2 | Level: I | Req: NFR-PERF-01 | Data: DS-LV1 N=5,000 over 12 months (D-120)  
 Anchor: NFR-PERF-01.  
 New failure: the charity view slows past the dashboard bound on a large ledger.  
-Expect: the charity view (month and year, with the running balance) renders within the dashboard bound; values equal the oracle.
+Expect: the charity view (month and year, with the running balance) renders within 3 seconds (the dashboard bound); values equal the oracle.
 
 **TC-PERF-005** The synthetic seed generator is deterministic, matches the reference checksums and the LV1+ overlay  
 Pri: P1 | Level: U | Req: NFR-PERF-01#1, NFR-MONEY-01#1 | Data: generator LV1 (fixtures/README.md section 8), N = 2,000, 5,000, 20,000  
@@ -267,6 +267,22 @@ Pri: P0 | Level: U | Req: NFR-MONEY-01#2, FR-IMP-09#2 | Data: imp-precision, imp
 Anchor: NFR-MONEY-01#2.  
 New failure: an amount changes between the file text and the stored value.  
 Expect: "1,234.50" -> 1234.50; "12.350" -> 12.35; "420.5" -> 420.50; the stored amount equals the file text value exactly; nothing is rounded on import (12.345 is rejected: TC-IMP-030).
+
+**TC-MONEY-007** Type and refund follow the kind of the category (`deriveTypeAndRefund`)  
+Pri: P0 | Level: U | Req: FR-IMP-14, BR-19, BR-24, D-043 | Data: none (vector table of `architecture/data-model.md` section 3)  
+Anchor: D-043, D-127 (Q-100).  
+New failure: a credit is counted as income when it landed in an expense-side category, or a provisional unclassified credit takes the wrong sign.  
+Expect (one row per input; "refund word" is the bank refund word of `data-model.md` section 3):
+
+| Row | Direction | Provider | Category kind | Description | Expect |
+|---|---|---|---|---|---|
+| a | debit | bank or card | any | any | expense, not a refund |
+| b | credit | bank or card | income | any | income, not a refund |
+| c | credit | bank or card | expense (charity included) | any | expense, refund |
+| d | credit | card | unclassified | any | expense, refund (provisional) |
+| e | credit | bank | unclassified | contains the refund word | expense, refund (provisional) |
+| f | credit | bank | unclassified | without the refund word | income, not a refund (provisional) |
+| g | debit / credit | bank | transfer | any | expense / income, not a refund (excluded from totals by category kind) |
 
 **TC-BAK-005** The daily off-site copy is encrypted before it leaves, the key is only the owner's  
 Pri: P1 | Level: I | Req: NFR-BAK-01#2, D-052 | Data: canary data (DS-CORE with canary descriptions); the backup job in the production-like CI job  
@@ -353,8 +369,8 @@ Steps: sign in; request a page at 7 h 59 min of inactivity, then again after ano
 Expect: activity within 8 hours keeps the session alive (the idle window restarts); 8 h 01 min of inactivity ends it and the next request goes to sign-in; continuous use ends the session at 30 days from sign-in, however active; logout revokes the session on the server so a replayed cookie gets no data; the session cookie is not readable by scripts and travels only over HTTPS.
 
 **TC-AUTH-005** Sensitive actions ask Google to confirm again when the last sign-in is older than 15 minutes (a large category change is more than 50 affected transactions, D-088)  
-Pri: P1 | Level: I | Req: NFR-AUTH-01#5, D-069 | Data: simulated identity provider with a max-age check; controllable clock; DS-CORE; a ledger with more than 50 transactions in one category  
-Anchor: NFR-AUTH-01#5, D-069.  
+Pri: P1 | Level: I | Req: NFR-AUTH-01#5, D-069 | Data: simulated identity provider with a max-age check; server-level fake clock (no clock hook in the running stack); DS-CORE; a ledger with more than 50 transactions in one category  
+Anchor: NFR-AUTH-01#5, D-069, D-127 (carries the 16-minute steps of TC-E2E-012 and TC-E2E-020).  
 New failure: a sensitive action runs without a recent re-confirmation.  
 Steps: at 14 minutes after sign-in and again at 16 minutes try each of: undo an import, add or remove an allow-listed user, download a full copy, change the extra percentage, cancel or re-parent a category that affects more than 50 transactions, and (as a control) edit a note and cancel a category that affects 50 or fewer transactions.  
 Expect: at 14 minutes each sensitive action runs without a prompt; at 16 minutes each is held and the user is sent to confirm with Google; the action runs only after a successful confirmation and not at all after a failed or abandoned one (ledger and settings unchanged, nothing audited as done); the ordinary edit and the small category change (50 or fewer affected transactions) never ask; direct requests are held the same way.
@@ -398,3 +414,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
 - 2026-12-17: TC-PLAT-001 and TC-PLAT-002 wording: mobile means Chrome on Android; iPhone not tested (D-104).
+- 2026-12-20: TC-MONEY-007 added for `deriveTypeAndRefund` (Q-100, D-127); TC-AUTH-005 carries the 16-minute steps of TC-E2E-012 and TC-E2E-020 with a server-level fake clock (Q-103, D-127); TC-PERF-004 runs on 12 months within 3 seconds (D-120).

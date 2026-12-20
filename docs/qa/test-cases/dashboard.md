@@ -68,16 +68,16 @@ Expect (period Jan-Apr unless stated; row count and total):
 | type = income | 9 rows, 44,500.00 |
 | type = expense | 24 rows (includes 2 refunds and 2 internal transfers) |
 | flag = yes | 10 rows (C01, C05, C09, C11, C18, C19, C20, C22, C27, C31), income 35,500.00, net expense 1,100.00 |
-| status = unclassified / manual / classified | 2 rows (C28, C29) 227.00 / 1 row (C33) / 31 rows [status values overlap: QR-21] |
-| text "market" and "MARKET" | the same 5 rows (C02, C07, C12, C23, C32), 2,196.15 [case-insensitive substring; QR-21] |
-| text "alpha  market" (two spaces) | the same result as the same text against a description stored with two spaces (consistent, documented) |
+| status = unclassified / manual / classified | 2 rows (C28, C29) 227.00 / 1 row (C33) / 31 rows (category state and classification source are separate filters, so C33 is both "classified" and "manual"; D-110, D-128) |
+| text "market" and "MARKET" | the same 5 rows (C02, C07, C12, C23, C32), 2,196.15 (case-insensitive substring, D-128) |
+| text "alpha  market" (two spaces) | the same result as the same text against a description stored with two spaces (ends trimmed, inner spaces matched as typed, D-128) |
 | provider = Cal AND flag = yes | 3 rows (C09 120.00, C19 400.00, C20 -20.00), net 500.00 |
 | ... AND category = Courses | 1 row (C19 400.00) |
 | clear all | 33 rows; totals as TC-DASH-001 row d |
 
 **TC-DASH-014** Sort order is locale-aware and deterministic  
 Pri: P1 | Level: I | Req: FR-DASH-04, FR-DASH-08 | Data: DS-CORE  
-Anchor: FR-DASH-04, QR-22.  
+Anchor: FR-DASH-04, D-128.  
 New failure: a code-point sort, an unstable tie order, or a date sort that ignores the basis.  
 Expect (period Jan-Apr): date ascending first C01 (2026-01-03), last C33 (2026-04-15), descending reverses; amount (stored positive amount) ascending 20.00 (C20), 35.00 (C15), 40.00 (C24), 60.00 (C30), 77.00 (C28); description: "Alpha Market" rows, then "Beta Fuel", then "bit payment Mu" before "bit transfer Lambda", before "Card bill Cal Jan" (a code-point sort would put the lower-case "bit" rows after "Zeta Tools"); repeating a sort gives the same order. Under the effective basis C27 sorts between C26 (2026-03-20) and C31 (2026-04-02). Every column being sortable and filterable is the column-registry test (TC-XC).
 
@@ -85,7 +85,7 @@ Expect (period Jan-Apr): date ascending first C01 (2026-01-03), last C33 (2026-0
 Pri: P0 | Level: I | Req: FR-DASH-04#1, FR-DASH-05, FR-DASH-01, FR-DASH-08 | Data: DS-CORE  
 Anchor: FR-DASH-04#1, FR-DASH-05.  
 New failure: subtotals do not add up to the total, or the matrix differs from the reference.  
-Expect: by month net 8,914.25; 10,919.60; 11,673.00; 7,350.00 (sum 38,856.85). By provider Discount 33,800.00; Cal -3,943.15; Poalei 9,000.00 (sum 38,856.85). By parent category as fixtures/README 2.3. With filter flag = yes the subtotals add up to 34,400.00 (35,500.00 - 1,100.00). Matrix 2026 (original): every cell as fixtures/README 2.3 (Groceries 730.75 / 515.40 / 500.00 / 650.00; Pharmacy 85.00 / -35.00 / 60.00 / 0.00; Salary 8,000.00 / 8,000.00 / 10,000.00 / 8,000.00); row totals 2,396.15 and 34,000.00; no Internal transfer row; column totals equal TC-DASH-001. Under the effective basis C27 is in the April group (April income 10,000.00). [mixed income/expense totals: QR-21]
+Expect: by month net 8,914.25; 10,919.60; 11,673.00; 7,350.00 (sum 38,856.85). By provider Discount 33,800.00; Cal -3,943.15; Poalei 9,000.00 (sum 38,856.85). By parent category as fixtures/README 2.3. With filter flag = yes the subtotals add up to 34,400.00 (35,500.00 - 1,100.00). Matrix 2026 (original): every cell as fixtures/README 2.3 (Groceries 730.75 / 515.40 / 500.00 / 650.00; Pharmacy 85.00 / -35.00 / 60.00 / 0.00; Salary 8,000.00 / 8,000.00 / 10,000.00 / 8,000.00); row totals 2,396.15 and 34,000.00; no Internal transfer row; column totals equal TC-DASH-001. Under the effective basis C27 is in the April group (April income 10,000.00). Income, net expenses and net are shown separately (D-110, D-128).
 
 **TC-DASH-018** Unclassified indicator and classification changes move totals at once  
 Pri: P1 | Level: I | Req: FR-DASH-06#1, FR-RUL-06#1, FR-RUL-08#1, D-006 | Data: DS-CORE  
@@ -165,3 +165,4 @@ Also absorbed from other areas: TC-DATE-011 into TC-DASH-021; TC-DATE-013 into T
 
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 34 case IDs to 13; vector tables, one level per case, priorities re-rated; charity widget moved to TC-CHR-020; absorbed IDs listed above.
+- 2026-12-20: QR-21 and QR-22 marks replaced by the behavior decided as built in M1 (D-128).

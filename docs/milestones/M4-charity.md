@@ -60,7 +60,7 @@ What shipped:
 
 What diverged (no business rule changed; both divergences below were accepted by the owner on 2026-12-20):
 - The widget big number is the running balance including the carried amount (D-108: required + carried - donated), as the charity screen shows it; The period-only remaining is shown as a smaller line. Accepted (D-119); `dashboard.md` is aligned.
-- The performance seed for TC-PERF-004 is 12 months, not the 5 years the case text suggests; the bound (3 seconds) is asserted on that seed. Accepted (D-120); QA aligns the case text in `audit-security-nfr.md` as a follow-up.
+- The performance seed for TC-PERF-004 is 12 months, not the 5 years the case text suggests; the bound (3 seconds) is asserted on that seed. Accepted (D-120); the case text in `audit-security-nfr.md` is aligned (2026-12-20).
 - TC-CHR-035 is level E in `charity.md` but is not listed among the journeys in `journeys.md` (reviewer note); QA decides where it lives. It is implemented at level E next to TC-E2E-011.
 - The opening charity balance (`setting` key `opening_charity_balance_minor`, default 0) has no editing path yet: only the SQL tests write it directly. FR-CHR-10#4 (changeable at any time, audited) needs one.
 
@@ -74,7 +74,10 @@ Coverage left for later milestones (tests not built, not skipped silently):
 Scope re-check (R-009, acceptance-plan section 1 exit (f)), M4 close: shipped scope equals the Scope section above plus the DS-CHR e2e steps. Nothing was added beyond it; deferred to the named milestones: the extra percentage UI with preview (M6-03, now merged), the effective-date interplay (M5-05), the classification and flag actions behind TC-CHR-030/031 (M3). No new feature, screen or requirement entered V1. Drift noted: none in scope; the divergences above are UX alignment and test placement. R-009 stays accepted-by-owner; the next re-check is the M2 close.
 
 Follow-ups:
-- QA: Q-105 (TC-CHR-035 placement and level; unblock points of TC-CHR-021, 030, 031).
-- Architect: Q-104 (edit path and audit for the opening charity balance).
+- QA: Q-105 decided (D-127): TC-CHR-035 stays level E in `charity.md` and is listed in `journeys.md`; TC-CHR-030 and 031 are built at M3, TC-CHR-021 at M6.
+- Architect: Q-104 decided (D-125): the opening charity balance is edited on the settings screen as a `setting.change`, audited with previous and new value, in an M6 follow-up task.
 - UX: align the `dashboard.md` widget sketch with D-108 (done 2026-12-20, D-119).
 - M3-04 and M3-02 unblock TC-CHR-030 and TC-CHR-031 (M3-02 builds the refusal of D-118); M6 unblocks TC-CHR-021.
+
+## Changelog
+- 2026-12-20: Follow-ups Q-104 and Q-105 decided (D-125, D-127); TC-PERF-004 text aligned with D-120.

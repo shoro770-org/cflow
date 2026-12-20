@@ -28,7 +28,7 @@ FR-IMP-01..03, 07..09, 12, 14, per provider; D-065, D-071.
 - [import formats](../reference/import-formats.md)
 
 ## Dependencies
-M2-03 (engine and first template), M3-03 (bank-credit classification); each provider also needs its sample (Q-007, D-065). M7-01/02 and M7-03/04 are independent (P).
+M2-03 (engine and first template), M3-03 (bank-credit classification); each provider also needs its sample (Q-007, D-065). M7 starts after M8: real provider files come only after the legacy history is in (D-122, D-123). M7-01/02 and M7-03/04 are independent (P).
 
 ## Tasks
 M7-01..M7-04 in the [build plan](../architecture/build-plan.md) (each task: dependencies, PRD IDs and the done condition live there).
@@ -41,7 +41,7 @@ M7-01..M7-04 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Risks and open questions
 - Risks: R-001, R-002, R-014, R-015, R-025. ([risk register](../risks.md)).
-- Open: Q-091 decides which provider M2 uses and therefore the first row of this slice. Samples for Discount, Poalei and Cal are owner inputs (Q-007).
+- Decided: M2 builds Max (D-121); this slice starts with Isracard (M7-03), then Discount, Poalei and Cal as their samples arrive (owner inputs, Q-007). M2-03 already built the Max template; M7-04 keeps what is left for Max (for example its identity profile).
 
 ## Done criteria
 - Every gate case and exit extra named under Acceptance passes in CI; exit rules of [acceptance plan](../qa/acceptance-plan.md) section 1 hold (traceability regenerated, no open D1 or D2 defect, scope re-check recorded, no real data).
@@ -49,3 +49,6 @@ M7-01..M7-04 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Outcome notes
 (Filled after the milestone: what shipped, what diverged, follow-ups.)
+
+## Changelog
+- 2026-12-20: Starts after M8; M2 built Max, Isracard comes first here (D-121, D-122).

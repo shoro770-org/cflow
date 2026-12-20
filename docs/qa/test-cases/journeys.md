@@ -83,7 +83,7 @@ Areas: DASH, XC, DATE | Viewport: desktop; mobile (read only)
 Anchor: FR-DASH-08#1, FR-XC-02#2.  
 New failure: the screen applies a filter or basis without showing it, or totals lag behind the filters.  
 Steps: choose 2026-01-15..2026-02-15; filter provider Cal and flag yes; open the work queue and come back; switch the basis to effective for March and April; show January with C08 listed.  
-Expect: range income 11,000.00, expenses 1,630.65; Cal AND flag yes 500.00 with a "filters active" indicator per view; the basis is named in every dated view; March income 11,000.00 and C27 shows both dates; January says in words that totals exclude internal transfers.
+Expect: range income 11,000.00, expenses 1,630.65; Cal AND flag yes 120.00 (C09 only; 500.00 is the whole-year figure, D-127) with a "filters active" indicator per view; the basis is named in every dated view; March income 11,000.00 and C27 shows both dates; January says in words that totals exclude internal transfers.
 
 **TC-E2E-011** Charity widget for a month and a year  
 Pri: P0 | Level: E | Req: FR-CHR-08, FR-CHR-08#1, FR-CHR-09#1, FR-CHR-10#3, FR-CHR-04#2, FR-DASH-07, NFR-MONEY-01#5 | Data: DS-CORE (clock 2026-12-15); DS-CHR-OVER; DS-CHR-ROUND  
@@ -93,12 +93,12 @@ New failure: the widget shows a number for another period than labelled, or hide
 Expect: year 2026 by default (required 6,880.00, donated 1,100.00); March required 2,000.00, donated 500.00, carried in 2,680.00, running balance 4,180.00; DS-CHR-OVER April running balance -900.00 shown negative as overpaid; drill-down lists add up to the figures; DS-CHR-ROUND August shows 20.006; every figure equals the oracle.
 
 **TC-E2E-012** Change the extra percentage  
-Pri: P1 | Level: E | Req: FR-CHR-03#2, FR-CHR-03#3, FR-APR-09#1, FR-APR-09#2, NFR-AUTH-01#5 | Data: DS-CORE; controllable clock  
+Pri: P1 | Level: E | Req: FR-CHR-03#2, FR-CHR-03#3, FR-APR-09#1, FR-APR-09#2 | Data: DS-CORE  
 Areas: CHR, SET | Viewport: desktop  
 Anchor: FR-APR-09.  
 New failure: the preview on screen differs from the result, or cancel leaves a change.  
-Steps: at 16 minutes after sign-in change extra to 5 (confirm with the identity provider); read the preview; cancel; repeat and confirm.  
-Expect: the re-confirmation is asked; preview Jan 1,456.00 -> 1,092.00, Feb 1,824.00 -> 1,368.00, Mar 2,000.00 -> 1,500.00, Apr 1,600.00 -> 1,200.00, year 6,880.00 -> 5,160.00; cancel leaves 10 and every figure; after confirm all periods recompute (January required 1,092.00; running balance at the end of April 4,060.00).
+Steps: change extra to 5; read the preview; cancel; repeat and confirm. (The re-confirmation after 15 minutes is proven by TC-AUTH-005 at server level with a fake clock, D-127.)  
+Expect: preview Jan 1,456.00 -> 1,092.00, Feb 1,824.00 -> 1,368.00, Mar 2,000.00 -> 1,500.00, Apr 1,600.00 -> 1,200.00, year 6,880.00 -> 5,160.00; cancel leaves 10 and every figure; after confirm all periods recompute (January required 1,092.00; running balance at the end of April 4,060.00).
 
 **TC-E2E-013** An effective date moves an expense month; charity keeps the original date  
 Pri: P1 | Level: E | Req: FR-DATE-02#1, FR-DATE-02#2, FR-DATE-02#3, FR-DATE-02#4, FR-DATE-06#1, FR-DASH-10#1 | Data: DS-CORE (C27)  
@@ -153,15 +153,23 @@ New failure: the history screen misses a change or a restore does not show.
 Expect: C02's history lists the override with its reason; the rule, category and approval changes are in their histories with who and when; restoring C02's earlier category appends a "restore" entry on screen.
 
 **TC-E2E-020** Download a full copy  
-Pri: P1 | Level: E | Req: NFR-BAK-01, NFR-BAK-01#3, NFR-AUTH-01#5 | Data: DS-CORE with canary descriptions [QR-16]  
+Pri: P1 | Level: E | Req: NFR-BAK-01, NFR-BAK-01#3 | Data: DS-CORE with canary descriptions [QR-16]  
 Areas: BAK, PRIV | Viewport: desktop  
 Anchor: NFR-BAK-01#3.  
-New failure: the copy misses data, adds data, or the download needs no re-confirmation.  
-Expect: the download asks for re-confirmation after 15 minutes; the copy holds the 33 rows and the rules, categories, settings and history, with totals equal to the application's, and nothing else (no file blobs, no secrets); the settings page then shows "last full copy downloaded 0 days ago".
+New failure: the copy misses data or adds data.  
+Expect: the copy holds the 33 rows and the rules, categories, settings and history, with totals equal to the application's, and nothing else (no file blobs, no secrets); the settings page then shows "last full copy downloaded 0 days ago". The re-confirmation of the download is proven by TC-AUTH-005 (server level, fake clock, D-127).
 
 ## Not end to end (kept elsewhere)
 
-Arithmetic variants (unit vectors), dedupe scenarios (integration), every column sortable and filterable (TC-XC-001 registry test), every action audited and authorized (TC-AUD-014, TC-EXT-001 registry tests), the visual RTL comparison and the accessibility scan (TC-I18N-001, TC-I18N-003, TC-I18N-005, TC-I18N-006, TC-SET-005, TC-PLAT-004: non-functional jobs, weekly, D-097), performance (TC-PERF-*, D-086), the conditional charity widget range case (TC-CHR-035, until QR-10 and Q-043 are decided).
+Arithmetic variants (unit vectors), dedupe scenarios (integration), every column sortable and filterable (TC-XC-001 registry test), every action audited and authorized (TC-AUD-014, TC-EXT-001 registry tests), the visual RTL comparison and the accessibility scan (TC-I18N-001, TC-I18N-003, TC-I18N-005, TC-I18N-006, TC-SET-005, TC-PLAT-004: non-functional jobs, weekly, D-097), performance (TC-PERF-*, D-086), the 16-minute re-confirmation steps (TC-AUTH-005, server level with a fake clock, D-127).
+
+## End-to-end cases kept in their area files
+
+These cases run at level E and are selected with the journeys, but their text stays in the area file (D-127):
+
+| Case | File | Note |
+|---|---|---|
+| TC-CHR-035 | `charity.md` | charity widget on a custom dashboard range and under filters; implemented next to TC-E2E-011 |
 
 ## Absorbed IDs (D-091, D-092)
 
@@ -192,3 +200,4 @@ The screen-only cases that waited for the journeys are absorbed here. Retired ID
 ## Changelog
 
 - 2026-12-17: First version: 20 journeys (D-092), Chrome only (D-094 to D-098); absorbs the screen-only cases listed above (QA lead).
+- 2026-12-20: Owner decisions (D-127): TC-E2E-010 expects 120.00 for the range; the 16-minute steps of TC-E2E-012 and TC-E2E-020 move to TC-AUTH-005; TC-CHR-035 listed as an end-to-end case kept in `charity.md`.

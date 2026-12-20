@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **190** (P0: 61, P1: 113, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 20, integration 129, end-to-end 32, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 4, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 6, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 2, PERF 5, PLAT 5, PRIV 5, RUL 13, SEC 9, SET 7, XC 2.
+- Test cases: **191** (P0: 62, P1: 113, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 129, end-to-end 32, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 4, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 6, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 5, RUL 13, SEC 9, SET 7, XC 2.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **342**; with at least one case: **342** (100%); with at least one firm case: 335 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -99,7 +99,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-13#10 | the warning states how many of the batch's rows were also present in later files (skipped there as duplicat... | F | TC-HIST-008, TC-HIST-015 |
 | FR-IMP-13#11 | the warning lists individually the rows of the batch that have an effective-date override. | F | TC-HIST-006 |
 | FR-IMP-13#12 | any batch can be undone at any time; a batch that is already undone cannot be undone again (D-075). | F | TC-HIST-007, TC-HIST-008 |
-| **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-E2E-006, TC-IMP-040, TC-MIG-001, TC-RUL-014 |
+| **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-E2E-006, TC-IMP-040, TC-MIG-001, TC-MONEY-007, TC-RUL-014 |
 | FR-IMP-14#1 | a credit matching a rule into an income-side category is stored as income (type income, no refund indicator). | F | TC-IMP-040 |
 | FR-IMP-14#2 | a credit matching a rule into an expense-side category is stored as a refund (type expense, refund indicato... | F | TC-IMP-040 |
 | FR-IMP-14#3 | a bank credit with "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-IMP-040, TC-RUL-014 |
@@ -454,12 +454,12 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-HOST-01#3 | no real file is imported while either gate is not recorded as passed. | F | TC-HOST-003, TC-PRIV-005 |
 | NFR-HOST-01#4 | V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061). | C | TC-HOST-004, TC-HOST-005 |
 | NFR-HOST-01#5 | a new version goes to production only when the owner presses the deploy button (automatic deploy is off), f... | C | TC-HOST-005 |
-| **NFR-AUTH-01** | Sign-in | F | TC-AUTH-001, TC-AUTH-002, TC-AUTH-004, TC-AUTH-005, TC-AUTH-006, TC-E2E-001, TC-E2E-012, TC-E2E-017, TC-E2E-020, TC-PRIV-001 |
+| **NFR-AUTH-01** | Sign-in | F | TC-AUTH-001, TC-AUTH-002, TC-AUTH-004, TC-AUTH-005, TC-AUTH-006, TC-E2E-001, TC-E2E-017, TC-PRIV-001 |
 | NFR-AUTH-01#1 | a Google account that is not on the allow-list gets a "not authorized" page and no data. | F | TC-AUTH-001, TC-E2E-001 |
 | NFR-AUTH-01#2 | adding or removing an allow-listed account is an audited action. | F | TC-AUTH-002 |
 | NFR-AUTH-01#3 | unauthenticated requests return no data (NFR-PRIV-01). | F | TC-PRIV-001 |
 | NFR-AUTH-01#4 | a user stays signed in for 8 hours without use and at most 30 days in a row (D-069). | F | TC-AUTH-004 |
-| NFR-AUTH-01#5 | for sensitive actions (undo of an import, user management, backup download, change of the extra percentage,... | F | TC-AUTH-005, TC-E2E-012, TC-E2E-017, TC-E2E-020 |
+| NFR-AUTH-01#5 | for sensitive actions (undo of an import, user management, backup download, change of the extra percentage,... | F | TC-AUTH-005, TC-E2E-017 |
 | NFR-AUTH-01#6 | the application is reachable over HTTPS only, with HSTS; repeated failed sign-in attempts are slowed down w... | F | TC-AUTH-006 |
 | **NFR-EXT-01** | Permission-ready design | F | TC-AUD-014, TC-E2E-001, TC-EXT-001, TC-EXT-002 |
 | NFR-EXT-01#1 | every user action (for example import, undo import, classify, approve, change rules, change settings, set e... | F | TC-EXT-001, TC-EXT-002 |
@@ -530,12 +530,12 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-16 | FR-CHR-04 |  | 5 cases; firm |
 | BR-17 | FR-CHR-08, FR-CHR-10 |  | 10 cases; firm |
 | BR-18 | FR-CAT-04 | TC-CAT-006, TC-CHR-001, TC-DASH-001 | 5 cases; firm |
-| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040 | 30 cases; firm |
+| BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040, TC-MONEY-007 | 31 cases; firm |
 | BR-20 | FR-IMP-11 |  | 9 cases; firm |
 | BR-21 | FR-IMP-12 |  | 16 cases; firm |
 | BR-22 | FR-IMP-13 |  | 10 cases; firm |
 | BR-23 | FR-SET-06 |  | 7 cases; firm |
-| BR-24 | FR-IMP-14 | TC-IMP-040 | 5 cases; firm |
+| BR-24 | FR-IMP-14 | TC-IMP-040, TC-MONEY-007 | 6 cases; firm |
 | BR-25 | FR-DATE-01, FR-DATE-03, FR-DATE-04 |  | 14 cases; firm |
 | BR-26 | FR-APR-03, FR-APR-04 | TC-APR-007 | 7 cases; firm |
 | BR-27 | FR-IMP-07, FR-RUL-02, FR-RUL-11 | TC-IMP-025 | 17 cases; firm |
