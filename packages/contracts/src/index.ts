@@ -2,3 +2,4 @@
 export * from "./actions/index.js";
 export * from "./registry/index.js";
 export * from "./dashboard.js";
+export * from "./charity.js";
