@@ -41,6 +41,7 @@ M7-01..M7-04 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Risks and open questions
 - Risks: R-001, R-002, R-014, R-015, R-025. ([risk register](../risks.md)).
+- Samples: Isracard and Max (2026-12-16); Cal, Discount and Poalei (2026-12-20). Every provider now has a sample: structure in [import formats](../reference/import-formats.md), structure-only fixtures in the [fixtures README](../qa/fixtures/README.md) sections 11 and 12.
 - Decided: M2 builds Max (D-121); this slice starts with Isracard (M7-03), then Discount, Poalei and Cal as their samples arrive (owner inputs, Q-007). M2-03 already built the Max template; M7-04 keeps what is left for Max (for example its identity profile).
 
 ## Done criteria
@@ -52,3 +53,4 @@ M7-01..M7-04 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Changelog
 - 2026-12-20: Starts after M8; M2 built Max, Isracard comes first here (D-121, D-122).
+- 2026-12-20: Samples for Cal, Discount and Poalei received; all five providers have one.
