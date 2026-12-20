@@ -692,6 +692,7 @@ Rationale / consequences: FR-MIG-01, D-012, D-071.
 
 ### D-084: Legacy sheet totals include unclassified rows and, for now, internal transfers
 Status: accepted   Date: 2026-12-17
+Superseded in part by: D-129 (only the sentence on how refunds appear; the totals decision stands)
 Area: import
 Decision: The legacy sheet's monthly category totals include the unclassified rows (yes) and, for now, the internal-transfer rows (provisional: the owner is undecided and may revise it). The reconciliation therefore compares the sheet's totals including both, and keeps internal transfers as a separate line so the comparison can be repeated without them. The sheet's refunds are negative amounts on expense rows and its internal transfers are ordinary rows in the internal-transfer category with a positive amount and the direction in the expense/income column; the mapping to (type, refund indicator) follows these examples.
 Critical question: Do the sheet's monthly category totals include the internal-transfer rows and the unclassified rows (Q-041)?
@@ -1094,3 +1095,12 @@ Critical question: QR-21 (how overlapping filter values behave and what the tota
 Owner's answer: "Yes, I approve what was built in M1" (owner chat 2026-12-20, translated, answering the coordinator's question on QR-21 and QR-22).
 Basis: owner, explicit
 Rationale / consequences: The M1 code (query builder and ledger registry) and the cases TC-DASH-010, 014, 015 and TC-XC-001 already describe this behavior; their [QR-21]/[QR-22] marks are removed and the acceptance plan's M1 entry line updated.
+
+### D-129: Legacy sheet direction comes only from the expense/income column
+Status: accepted   Date: 2026-12-20
+Area: import, migration
+Decision: In the legacy data sheet every amount is positive, and the direction of a row (debit or credit) is determined ONLY by its expense/income column: "expense" = debit, "income" = credit. The direction is never inferred from the amount's sign, the category or the description. There is no separate refund marker, so a refund appears in the sheet as an "income" row and migrates as a credit. This supersedes the sentence of D-084 saying that the sheet's refunds are negative amounts on expense rows; the rest of D-084 (what the sheet's totals include) stands.
+Critical question: How does the legacy sheet show whether a row is a debit or a credit, and how does a refund appear?
+Owner's answer: "In the existing transactions sheet all amounts are positive, and whether it is a credit or a debit depends on a column where it says expense or income"; "Not by the category or the description, only by the expense or income column. Mandatory."; then "Yes, add it" to recording this as a new decision (owner chat 2026-12-20, translated).
+Basis: owner, explicit
+Rationale / consequences: `architecture/migration-spec.md` section 2.1 states the rule; the legacy reader of M8 maps direction from that column alone. Section 5's split of a credit row into income or refund by category kind sets only the type and refund indicator, never the direction. FR-MIG-01, FR-MIG-02.

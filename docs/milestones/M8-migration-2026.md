@@ -42,7 +42,7 @@ M8-00..M8-06 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Risks and open questions
 - Risks: R-004, R-013, R-025. ([risk register](../risks.md)).
-- Decided: M8 runs right after M3 (D-122, Q-092); the legacy history is the first real data in the app, and real provider files come only after it is in and checked (D-123, Q-093). M8-00 needs the owner to fill the `[OWNER]` blanks of the migration spec (counts and structure only, never amounts or descriptions).
+- Decided: M8 runs right after M3 (D-122, Q-092); the legacy history is the first real data in the app, and real provider files come only after it is in and checked (D-123, Q-093). M8-00 needs the owner to fill the `[OWNER]` blanks of the migration spec (counts and structure only, never amounts or descriptions). The data sheet's columns and formats arrived on 2026-12-20 ([migration-spec](../architecture/migration-spec.md) section 2.1, fixture `legacy-sheet-real.csv`); the other blanks are still open.
 
 ## Done criteria
 - Every gate case and exit extra named under Acceptance passes in CI; exit rules of [acceptance plan](../qa/acceptance-plan.md) section 1 hold (traceability regenerated, no open D1 or D2 defect, scope re-check recorded, no real data).
@@ -53,3 +53,4 @@ M8-00..M8-06 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Changelog
 - 2026-12-20: Runs right after M3, before M5 and M7; the history is the first real data (D-122, D-123).
+- 2026-12-20: The legacy data sheet's structure recorded (migration-spec section 2.1).
