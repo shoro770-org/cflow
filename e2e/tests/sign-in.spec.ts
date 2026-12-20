@@ -1,5 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "../support/sign-in.js";
+
+// The overview loads its figures after the title shows; compare control lists only once that load has finished.
+async function settled(page: Page): Promise<void> {
+  await expect(
+    page.locator('[data-testid="tile-net"], [data-testid="dashboard-empty"]'),
+  ).not.toHaveCount(0);
+}
 
 test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stranger, sign out", async ({
   page,
@@ -8,6 +15,7 @@ test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stra
   await signInAs(page, "owner");
   await expect(page.getByTestId("overview-title")).toBeVisible();
   await expect(page.getByTestId("user-name")).toHaveText("Owner Display");
+  await settled(page);
   const controls = await page
     .locator("[data-testid]")
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")).sort());
@@ -31,6 +39,7 @@ test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stra
   await signInAs(page, "spouse");
   await expect(page.getByTestId("overview-title")).toBeVisible();
   await expect(page.getByTestId("user-name")).toHaveText("Spouse Display");
+  await settled(page);
   const spouseControls = await page
     .locator("[data-testid]")
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")).sort());
