@@ -100,6 +100,8 @@ Local, CI (including a production-like job with a migration rehearsal) and produ
 | Per-period extra percentage | settings with effective-from periods; charity functions already take a percentage per month |
 | Other languages | i18n keys and direction setting |
 
+State after M1: the server query layer (`apps/server/src/query`: column-registry-driven row, total, group and value queries, and the dashboard aggregates) and `packages/contracts/src/registry` (only the ledger view is registered) are built; the web app has the generic `DataTable` (`apps/web/src/table`, server paging of 50 rows, no virtualization) and the dashboard screens (`apps/web/src/dashboard`). `apps/server` depends on `packages/domain` (`deriveTypeAndRefund`, money). Charts (Recharts) arrive in M5.
+
 ## Changelog
 
 - 2026-12-15: Initial draft (architect).
@@ -108,3 +110,4 @@ Local, CI (including a production-like job with a migration rehearsal) and produ
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-17: Section 10 and the diagram aligned with D-094, D-095 (Chrome only) and D-097 (lighter CI cadence).
 - 2026-12-17: Section 10 and the diagram: "mobile" means Chrome on Android only, iPhone expected to work, not tested (D-104).
+- 2026-12-20: M1 state note (builder, M1 close).
