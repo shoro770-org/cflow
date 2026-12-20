@@ -52,6 +52,8 @@ export const templateSchema = z
       installmentTotal: label.optional(),
       extras: z.record(label).default({}),
     }),
+    /** Expected left-to-right order of the mapped columns (keys of `columns`); defaults to the declared key order. */
+    columnOrder: z.array(label).optional(),
     /** The card digits live in one named preamble line; no other preamble line is ever read. */
     accountFromPreamble: z.object({ line: z.number().int().min(1), pattern: label }).optional(),
   })
@@ -69,7 +71,8 @@ export type ImportTemplate = z.infer<typeof templateSchema>;
 export function validateTemplate(input: unknown): ImportTemplate {
   const parsed = templateSchema.safeParse(input);
   if (!parsed.success) throw new FileError("template_invalid");
-  return parsed.data;
+  const declared = (input as { columns?: Record<string, unknown> }).columns ?? {};
+  return { ...parsed.data, columnOrder: parsed.data.columnOrder ?? Object.keys(declared) };
 }
 
 const blank = (cell: Cell | undefined): boolean =>
@@ -194,6 +197,24 @@ export function mapTable(
   const extraIndex = Object.entries(c.extras).map(
     ([name, wanted]) => [name, columnIndex(header, wanted)] as const,
   );
+  // The header must match the template's expected order; a moved column is a layout change (TC-IMP-081).
+  const labelOf = (key: string): string | undefined =>
+    key === "extras" ? undefined : (c as Record<string, unknown>)[key]?.toString();
+  const ordered = (template.columnOrder ?? Object.keys(c)).flatMap((key) => {
+    if (key === "extras")
+      return extraIndex.map(([name, index]) => [c.extras[name] as string, index] as const);
+    const index = cols[key];
+    const wanted = labelOf(key);
+    return index === undefined || wanted === undefined ? [] : [[wanted, index] as const];
+  });
+  for (let k = 1; k < ordered.length; k += 1) {
+    if (
+      (ordered[k] as readonly [string, number])[1] <
+      (ordered[k - 1] as readonly [string, number])[1]
+    ) {
+      throw new FileError("column_moved", (ordered[k] as readonly [string, number])[0]);
+    }
+  }
   const needed = Math.max(...Object.values(cols), ...extraIndex.map(([, index]) => index)) + 1;
   const presetAccount = preambleAccount(table, headerIndex, template);
 

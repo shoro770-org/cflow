@@ -31,7 +31,8 @@ export type FileErrorCode =
   | "template_invalid"
   | "header_not_found"
   | "column_missing"
-  | "column_repeated";
+  | "column_repeated"
+  | "column_moved";
 
 export class FileError extends Error {
   readonly code: FileErrorCode;

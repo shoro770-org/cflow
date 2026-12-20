@@ -36,9 +36,9 @@ const discount = {
   columns: {
     date: "Date",
     description: "Details",
+    reference: "Reference",
     debit: "Debit",
     credit: "Credit",
-    reference: "Reference",
   },
   accountFromPreamble: { line: 2, pattern: "Account: (\\S+)" },
 };
@@ -51,8 +51,8 @@ const max = {
   columns: {
     date: "Transaction date",
     description: "Business name",
-    amount: "Charge amount",
     account: "Card last four",
+    amount: "Charge amount",
     billingDate: "Billing date",
   },
 };
@@ -79,10 +79,10 @@ const install = {
     date: "PurchaseDate",
     description: "Business",
     amount: "ChargeAmount",
-    account: "CardLabel",
     billingDate: "BillingDate",
     installmentNo: "InstNo",
     installmentTotal: "InstTotal",
+    account: "CardLabel",
   },
 };
 const simple = (dateFormat: string, extra: object = {}) => ({
@@ -407,7 +407,7 @@ describe("import parsing", () => {
     const m3 = await run(fixture("imp-install2-m3"), install);
     expect(m3.rows[0]).toMatchObject({ installmentNo: 3, installmentTotal: 3, billingDate: null });
     const broken = await run(
-      "PurchaseDate,Business,ChargeAmount,CardLabel,BillingDate,InstNo,InstTotal\n01/01/2026,x,1.00,C,,4,3\n01/01/2026,x,1.00,C,32/01/2026,,\n",
+      "PurchaseDate,Business,ChargeAmount,BillingDate,InstNo,InstTotal,CardLabel\n01/01/2026,x,1.00,,4,3,C\n01/01/2026,x,1.00,32/01/2026,,,C\n",
       install,
     );
     expect(broken.errors).toEqual([
@@ -431,12 +431,10 @@ describe("import parsing", () => {
       code: "column_repeated",
       column: "Merchant",
     });
-    // a moved column is still read by its name
-    const moved = await run(
-      "TxnDate,ChargeAmount,Merchant,CardLabel\n05/03/2026,420.50,Alpha Market,C\n",
-      cal,
-    );
-    expect(moved.rows[0]).toMatchObject({ amountMinor: 42050n, description: "Alpha Market" });
+    // a moved column fails the header check, naming the template column; nothing is parsed
+    await expect(
+      run("TxnDate,ChargeAmount,Merchant,CardLabel\n05/03/2026,420.50,Alpha Market,C\n", cal),
+    ).rejects.toMatchObject({ code: "column_moved", column: "ChargeAmount" });
     // extra preamble line: found by marker; a fixed header line then fails before anything is read
     const isrText = fixture("imp-isracard-real").toString();
     expect((await run(`extra line\n${isrText}`, isracard)).rows).toHaveLength(4);
