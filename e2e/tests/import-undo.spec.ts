@@ -28,7 +28,7 @@ test("TC-E2E-005 FR-IMP-13#1 FR-IMP-13#2 FR-IMP-13#6 FR-IMP-13#9 undo an import"
     await b1.click();
     await expect(page.getByTestId("batch-file")).toHaveText("cal-march.csv");
     await page.getByTestId("batch-undo").click();
-    await expect(page.getByTestId("undo-dialog")).toBeVisible();
+    await expect(page.getByRole("dialog", { name: /^Undo import/ })).toBeVisible();
   };
 
   // The dialog lists the rows themselves, not a count: 3 changed by hand, 2 approved, 1 effective date.

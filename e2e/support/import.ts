@@ -14,8 +14,14 @@ export async function chooseFile(page: Page, name: string, buffer: Buffer): Prom
 /** Chooses the Cal provider and the account, the way a person does (no provider is preselected). */
 export async function chooseCal(page: Page, account: string): Promise<void> {
   await page.getByRole("radio", { name: /^Cal\b/ }).check();
-  await page.getByTestId("import-account").click();
-  await page.getByRole("option", { name: account, exact: true }).click();
+  const select = page.getByTestId("import-account");
+  // The dropdown can still be opening when the option is pressed; try again until the account is chosen.
+  await expect(async () => {
+    await select.click();
+    await page.getByRole("option", { name: account, exact: true }).click({ timeout: 2_000 });
+    await expect(select).toHaveValue(account, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(page.getByTestId("import-continue")).toBeEnabled();
 }
 
 /** Expects the three counts of the preview summary. */
