@@ -107,12 +107,9 @@ const templates: Record<string, unknown> = {
   isracard: install,
   max: MAX_TEMPLATE,
   poalim_agudat: calRef,
-  discount,
-  poalei,
-  "isracard-a": isracardA,
-  "max-a": maxA,
-  lv1,
 };
+/** A test may put another template on a real provider code for its own run (the account must match the code). */
+const override: Record<string, unknown> = {};
 
 let db: ThrowawayDb;
 let mock: MockOidc;
@@ -132,7 +129,9 @@ beforeAll(async () => {
       await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Test Expense', 'expense') RETURNING id`
     )[0]?.id ?? "";
-  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: (p) => templates[p] });
+  t = await makeApp(db.sql, mock, {}, undefined, {
+    importTemplates: (p) => override[p] ?? templates[p],
+  });
   owner = await enter();
 });
 afterAll(async () => {
@@ -655,42 +654,47 @@ describe("import commit", { timeout: 120_000 }, () => {
   it("TC-IMP-001 every provider file is accepted as CSV and XLSX with the same counts, rows and IDs", async () => {
     // fixtures/README section 6: 8, 5, 8, 3, 3, 3 rows, 0 unparseable; imp-max-real is the shipped Max layout (3 rows)
     const files = [
-      ["discount", "imp-discount-a", 8],
-      ["poalei", "imp-poalei-a", 5],
-      ["cal", "imp-cal-a", 8],
-      ["isracard-a", "imp-isracard-a", 3],
-      ["max-a", "imp-max-a", 3],
-      ["cal", "imp-cal-b", 3],
-      ["max", "imp-max-real", 3],
+      ["discount", discount, "imp-discount-a", 8],
+      ["poalim_agudat", poalei, "imp-poalei-a", 5],
+      ["cal", cal, "imp-cal-a", 8],
+      ["isracard", isracardA, "imp-isracard-a", 3],
+      ["max", maxA, "imp-max-a", 3],
+      ["cal", cal, "imp-cal-b", 3],
+      ["max", MAX_TEMPLATE, "imp-max-real", 3],
     ] as const;
-    for (const [provider, name, rows] of files) {
-      const account = await newAccount(provider);
-      const csv = fixture(name);
-      const twins = [
-        await xlsxTwin(csv, templates[provider], false),
-        await xlsxTwin(csv, templates[provider], true),
-      ];
-      const fromCsv = await stage(provider, account, csv);
-      expect([fromCsv.preview.counts.new, fromCsv.preview.counts.unparseable], name).toEqual([
-        rows,
-        0,
-      ]);
-      for (const twin of twins) {
-        const fromXlsx = await stageFile(provider, account, twin, "xlsx");
-        // the same counts, dates, amounts and descriptions as the CSV
-        expect(fromXlsx.preview.counts, name).toEqual(fromCsv.preview.counts);
-        expect(fromXlsx.preview.sample, name).toEqual(fromCsv.preview.sample);
+    try {
+      for (const [provider, template, name, rows] of files) {
+        override[provider] = template;
+        const account = await newAccount(provider);
+        const csv = fixture(name);
+        const twins = [await xlsxTwin(csv, template, false), await xlsxTwin(csv, template, true)];
+        const fromCsv = await stage(provider, account, csv);
+        expect([fromCsv.preview.counts.new, fromCsv.preview.counts.unparseable], name).toEqual([
+          rows,
+          0,
+        ]);
+        for (const twin of twins) {
+          const fromXlsx = await stageFile(provider, account, twin, "xlsx");
+          // the same counts, dates, amounts and descriptions as the CSV
+          expect(fromXlsx.preview.counts, name).toEqual(fromCsv.preview.counts);
+          expect(fromXlsx.preview.sample, name).toEqual(fromCsv.preview.sample);
+        }
+        expect((await confirm(fromCsv.token)).statusCode).toBe(200);
+        const ids = await idsOf(account);
+        // the same transaction IDs: after the CSV is stored, every XLSX row is a duplicate of it (S9)
+        for (const twin of twins) {
+          const again = await stageFile(provider, account, twin, "xlsx");
+          expect([again.preview.counts.new, again.preview.counts.duplicate], name).toEqual([
+            0,
+            rows,
+          ]);
+          expect(again.preview.duplicates.map((d) => d.existingId).sort(), name).toEqual(
+            [...ids].sort(),
+          );
+        }
       }
-      expect((await confirm(fromCsv.token)).statusCode).toBe(200);
-      const ids = await idsOf(account);
-      // the same transaction IDs: after the CSV is stored, every XLSX row is a duplicate of it (S9)
-      for (const twin of twins) {
-        const again = await stageFile(provider, account, twin, "xlsx");
-        expect([again.preview.counts.new, again.preview.counts.duplicate], name).toEqual([0, rows]);
-        expect(again.preview.duplicates.map((d) => d.existingId).sort(), name).toEqual(
-          [...ids].sort(),
-        );
-      }
+    } finally {
+      for (const [provider] of files) override[provider] = undefined;
     }
   });
 
@@ -704,13 +708,14 @@ describe("import commit", { timeout: 120_000 }, () => {
       return `${two(Number(d))}/${two(Number(m))}/${y ?? ""},${r.merchant},${debit},${credit}`;
     });
     const csv = ["Date,Description,Debit,Credit", ...lines].join("\n");
-    const account = await newAccount("lv1");
+    override["discount"] = lv1;
+    const account = await newAccount("discount");
     const timed = async <T>(fn: () => Promise<T>): Promise<[T, number]> => {
       const start = performance.now();
       const value = await fn();
       return [value, performance.now() - start];
     };
-    const [first, importMs] = await timed(() => importCsv("lv1", account, csv));
+    const [first, importMs] = await timed(() => importCsv("discount", account, csv));
     expect(importMs).toBeLessThan(30_000);
     expect(first.added).toBe(2_000);
     const sums = await db.sql<{ direction: string; s: string }[]>`
@@ -721,9 +726,10 @@ describe("import commit", { timeout: 120_000 }, () => {
       ["credit", "9719120"],
       ["debit", "48887233"],
     ]);
-    const [again, againMs] = await timed(() => stage("lv1", account, csv));
+    const [again, againMs] = await timed(() => stage("discount", account, csv));
     expect(againMs).toBeLessThan(30_000);
     expect([again.preview.counts.new, again.preview.counts.duplicate]).toEqual([0, 2_000]);
+    override["discount"] = undefined;
   });
 
   it("TC-ID-018 no user action and no reference changes an ID", async () => {
