@@ -13,6 +13,19 @@ import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
 // The rule routes come from apps/server/src/http/app.ts, as in the running app.
 const OWNER = { sub: "sub-owner-302", email: "owner@example.test" };
 const FIXTURES = join(import.meta.dirname, "../../../docs/qa/fixtures");
+// A test-local card template for the imports of TC-RUL-037 row f.
+const CAL_TEMPLATE = {
+  provider: "cal-style",
+  kind: "card",
+  header: { marker: "TxnDate" },
+  dateFormat: "DD/MM/YYYY",
+  columns: {
+    date: "TxnDate",
+    description: "Merchant",
+    amount: "ChargeAmount",
+    account: "CardLabel",
+  },
+};
 
 interface View {
   id: string;
@@ -41,7 +54,7 @@ afterAll(async () => {
 beforeEach(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: () => CAL_TEMPLATE });
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   csrf = (session.json() as { csrfToken: string }).csrfToken;
@@ -402,7 +415,7 @@ describe("rules: storage, order, seeds, switch", () => {
   });
 
   it("TC-RUL-037 FR-RUL-03 the whole-word switch: per rule, from the next run only", async () => {
-    // Rows a to e; row f (stored rows unchanged at the switch, then import and re-apply) needs M3-03 and M3-06.
+    // Rows a to e; row f (import and re-apply) is the next test.
     await loadCore(db.sql);
     await loadRules();
     // Row a: on for the seeds, off for "market"; a new rule starts off.
@@ -460,6 +473,85 @@ describe("rules: storage, order, seeds, switch", () => {
       [{ field: "match_mode", old: "substring", new: "whole_word" }],
       [{ field: "position", old: 15, new: 1 }],
       [{ field: "match_mode", old: "whole_word", new: "substring" }],
+    ]);
+  });
+
+  it("TC-RUL-037 FR-RUL-03 row f: the switch changes no stored row; the next import and a re-apply use it", async () => {
+    await loadCore(db.sql);
+    await loadRules();
+    await db.sql`INSERT INTO account (key, provider_code, display_name) VALUES ('card-f', 'cal', 'card-f')`;
+    const importRows = async (rows: string) => {
+      const send = (url: string, payload: string, type: string) =>
+        t.app.inject({
+          method: "POST",
+          url,
+          headers: { cookie, "x-csrf-token": csrf, "content-type": type },
+          payload,
+        });
+      const csv = `TxnDate,Merchant,ChargeAmount,CardLabel\n${rows}\n`;
+      const staged = await send(
+        "/api/import/preview?provider=cal&account=card-f&ext=csv",
+        csv,
+        "application/octet-stream",
+      );
+      expect(staged.statusCode).toBe(200);
+      const token = (staged.json() as { token: string }).token;
+      const done = await send("/api/import/commit", JSON.stringify({ token }), "application/json");
+      expect(done.statusCode).toBe(200);
+    };
+    const markets = ["Alpha Market", "Orbit Market", "Supermarket Beta"];
+    const stored = (from: string, to: string) =>
+      db.sql<{ id: string; description: string; category: string; source: string }[]>`
+        SELECT t.id, t.description, c.name AS category, t.classification_source AS source
+        FROM transaction t JOIN category c ON c.id = t.category_id
+        WHERE t.original_date BETWEEN ${from} AND ${to} ORDER BY t.description`;
+    const summary = (rows: { description: string; category: string; source: string }[]) =>
+      rows.map((r) => [r.description, r.category, r.source]);
+
+    // The old rows, imported while "market" is a plain substring: all three are Groceries.
+    await importRows(
+      markets.map((d, i) => `0${i + 3}/11/2025,${d},${i + 1}0.00,CARD-A`).join("\n"),
+    );
+    const old = await stored("2025-11-01", "2025-11-30");
+    expect(summary(old)).toEqual(markets.map((d) => [d, "Groceries", "rule"]));
+
+    // The switch changes no stored row.
+    const ledger = () => db.sql`SELECT * FROM transaction ORDER BY id`;
+    const before = await ledger();
+    const market = await byKeyword("market");
+    expect(market.wholeWord).toBe(false);
+    expect((await call("PATCH", `/api/rules/${market.id}`, { wholeWord: true })).statusCode).toBe(
+      200,
+    );
+    expect(await ledger()).toEqual(before);
+
+    // New rows: "Alpha Market" and "Orbit Market" match, "Supermarket Beta" does not.
+    await importRows(
+      markets.map((d, i) => `0${i + 3}/12/2025,${d},${i + 4}0.00,CARD-A`).join("\n"),
+    );
+    expect(summary(await stored("2025-12-01", "2025-12-31"))).toEqual([
+      ["Alpha Market", "Groceries", "rule"],
+      ["Orbit Market", "Groceries", "rule"],
+      ["Supermarket Beta", "Unclassified", "default"],
+    ]);
+
+    // The re-apply to the old unapproved non-manual rows moves "Supermarket Beta" and reports it changed.
+    const scope = { kind: "period", from: "2025-11-01", to: "2025-11-30" };
+    const preview = await call("POST", "/api/rules/reapply/preview", { scope });
+    expect(preview.statusCode).toBe(200);
+    const { willChange } = preview.json() as { willChange: number };
+    const applied = await call("POST", "/api/rules/reapply", {
+      scope,
+      confirm: true,
+      expectedCount: willChange,
+    });
+    expect(applied.statusCode).toBe(200);
+    const beta = old.find((r) => r.description === "Supermarket Beta")?.id;
+    expect(applied.json()).toMatchObject({ changed: 1, changedIds: [beta] });
+    expect(summary(await stored("2025-11-01", "2025-11-30"))).toEqual([
+      ["Alpha Market", "Groceries", "rule"],
+      ["Orbit Market", "Groceries", "rule"],
+      ["Supermarket Beta", "Unclassified", "default"],
     ]);
   });
 
