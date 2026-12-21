@@ -501,9 +501,12 @@ describe("import history and undo", { timeout: 120_000 }, () => {
 
   it("TC-HIST-006 FR-IMP-13 a flag set by a rule at import is not manual work; a manual edit is", async () => {
     // "No unmodified row is listed": a rule's flag copied at import is the rule result, not the user's work.
+    const [tools] = await db.sql<{ id: string }[]>`
+      INSERT INTO category (name, kind, parent_id) VALUES ('Test Tools', 'expense', ${expenseCategory})
+      RETURNING id`;
     const [rule] = await db.sql<{ id: string }[]>`
       INSERT INTO rule (list, position, keyword, keyword_norm, target_category_id, maaser_flag)
-      VALUES ('expense', 3, 'tools', ${normalizeDescription("tools")}, ${expenseCategory}, true)
+      VALUES ('expense', 3, 'tools', ${normalizeDescription("tools")}, ${tools?.id ?? ""}, true)
       RETURNING id`;
     try {
       const account = await newAccount();
@@ -524,7 +527,7 @@ describe("import history and undo", { timeout: 120_000 }, () => {
       expect(edit.statusCode).toBe(200);
       const bulk = await post(owner, "/api/transactions/classification", {
         ids: [await idOf(account, "Beta Fuel", 25000)],
-        categoryId: expenseCategory,
+        categoryId: tools?.id ?? "",
         confirm: true,
       });
       expect(bulk.statusCode).toBe(200);
