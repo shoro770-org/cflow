@@ -771,6 +771,11 @@ describe("import commit", { timeout: 120_000 }, () => {
       [0, 1, 0],
       [0, 1, 0],
     ]);
+    // S10: the other reference is a "possible changed row" note in the report; a row without one gets none.
+    expect([again.report.changedRows, noRef.report.changedRows]).toEqual([
+      [{ line: 2, existingId: before?.id, reason: "reference_differs" }],
+      [],
+    ]);
     const [kept] = await db.sql<
       Record<string, unknown>[]
     >`SELECT * FROM transaction WHERE account_id = (SELECT id FROM account WHERE key = ${account})`;
@@ -782,6 +787,26 @@ describe("import commit", { timeout: 120_000 }, () => {
       maaser_flag: true,
     });
     expect(await idsOf(account)).toEqual(idsBefore);
+    // Another content carrying a stored reference is added, with a note naming the row that holds it; the same
+    // rows in another order are not noted (the references match as a set).
+    const reused = await importCsv(
+      "poalim_agudat",
+      account,
+      `${head}\n06/03/2026,Beta Fuel,200.00,CARD-A,V-1`,
+    );
+    expect([summary(reused), reused.report.changedRows]).toEqual([
+      [1, 0, 0],
+      [{ line: 2, existingId: before?.id, reason: "reference_on_other_row" }],
+    ]);
+    const twins = await newAccount("poalim_agudat");
+    const twin = (ref: string) => `05/03/2026,Alpha Market,420.50,CARD-A,${ref}`;
+    await importCsv("poalim_agudat", twins, `${head}\n${twin("T-1")}\n${twin("T-2")}`);
+    const swapped = await importCsv(
+      "poalim_agudat",
+      twins,
+      `${head}\n${twin("T-2")}\n${twin("T-1")}`,
+    );
+    expect([summary(swapped), swapped.report.changedRows]).toEqual([[0, 2, 0], []]);
   });
 
   it("TC-ID-028 the identical-row group report is shown before the commit", async () => {
