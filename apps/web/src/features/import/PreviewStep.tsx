@@ -161,6 +161,19 @@ export function PreviewStep({
         </Stack>
       ) : null}
 
+      {preview.changedRows.length > 0 ? (
+        <Stack gap={4} data-testid="import-changed-rows">
+          <Text fw={600}>{t("import.preview.changedRows.title")}</Text>
+          <List size="sm">
+            {preview.changedRows.map((row) => (
+              <List.Item key={row.line}>
+                {t(`import.preview.changedRows.${row.reason}`, { line: row.line })}
+              </List.Item>
+            ))}
+          </List>
+        </Stack>
+      ) : null}
+
       <Group justify="space-between">
         <Group gap="xs">
           <Button variant="default" onClick={onCancel} disabled={busy} data-testid="import-cancel">
