@@ -26,6 +26,10 @@ export const ACTIONS = {
     audit:
       "one entry per added row plus one summary entry for the batch, sharing an operation id; ids, line numbers and counts only, never file content or the file name",
   },
+  "migration.load": {
+    audit:
+      "one entry per added row plus one summary entry for the migration batch, sharing an operation id; ids, line numbers and counts only, never sheet content",
+  },
   "import.stage": {
     audit:
       "no audit entry (memory only): a preview stages parsed rows for 15 minutes and writes nothing to the ledger, history or audit",
