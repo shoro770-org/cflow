@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
+import {
+  classify as classifyByRules,
+  deriveTypeAndRefund,
+  type CategoryKind,
+  type ProviderKind,
+} from "@cflow/domain";
 import {
   BULK_CLASSIFY_MAX,
   type ActionName,
@@ -10,6 +15,7 @@ import {
 import { allowApprovedChange } from "../approval/explicit.js";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { loadClassifier } from "../rules/repository.js";
 import { entityHistory } from "../history/index.js";
 
 // Transaction edit (M3-04): category, ma'aser flag and notes of one row, always through the command layer
@@ -164,6 +170,56 @@ export async function classify(
     const reason =
       categoryChanged && row.category_kind !== "unclassified" ? input.reason?.trim() || null : null;
     const entry: AuditDraft = { entityType: "transaction", entityId: row.id, changes, reason };
+    return { result: { changed: true }, audit: [entry] };
+  });
+}
+
+/**
+ * Clears the manual mark of one row (FR-RUL-11#3, D-074): the current rules classify it at once, so it is no
+ * longer protected from rules. An approved row stays approved (a direct edit, D-035) but is refused when the
+ * rules would make it Unclassified (FR-APR-06). A row that is not manual changes nothing.
+ */
+export async function clearManualMark(
+  deps: CommandDeps,
+  actor: Actor,
+  input: { transactionId: string },
+): Promise<{ changed: boolean }> {
+  return run<{ changed: boolean }>(deps, actor, "transaction.clear_manual_mark", async (tx) => {
+    const row = await lockRow(tx, input.transactionId);
+    if (row.classification_source !== "manual") return { result: { changed: false }, audit: [] };
+    const { rules, categories } = await loadClassifier(tx);
+    const c = classifyByRules({
+      direction: row.direction as "debit" | "credit",
+      providerKind: row.provider_kind as ProviderKind,
+      description: row.description,
+      rules,
+      categories,
+    });
+    const becomesUnclassified =
+      c.categoryId === null || categories.get(c.categoryId)?.kind === "unclassified";
+    if (row.approval_state === "approved" && becomesUnclassified)
+      throw new TransactionError("unclassify_approved", "Unapprove the transaction first");
+    const [unclassified] = await tx<{ id: string }[]>`
+      SELECT id FROM category WHERE reserved_key = 'unclassified'`;
+    const categoryId = c.categoryId ?? unclassified?.id ?? "";
+    const changes: { field: string; old: unknown; new: unknown }[] = [
+      { field: "classification_source", old: "manual", new: c.source },
+    ];
+    if (categoryId !== row.category_id)
+      changes.push({ field: "category", old: row.category_id, new: categoryId });
+    if (c.maaserFlag !== row.maaser_flag)
+      changes.push({ field: "maaser_flag", old: row.maaser_flag, new: c.maaserFlag });
+    if (row.approval_state === "approved") await allowApprovedChange(tx);
+    await tx`UPDATE transaction SET category_id = ${categoryId}, maaser_flag = ${c.maaserFlag},
+             type = ${c.type}, is_refund = ${c.isRefund}, classification_source = ${c.source},
+             classified_rule_id = ${c.ruleId}, updated_at = ${deps.now()} WHERE id = ${row.id}`;
+    const entry: AuditDraft = {
+      entityType: "transaction",
+      entityId: row.id,
+      changes,
+      reason: null,
+      details: { ruleId: c.ruleId },
+    };
     return { result: { changed: true }, audit: [entry] };
   });
 }
