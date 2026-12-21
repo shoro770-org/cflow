@@ -7,11 +7,14 @@ import { httpApi, type QueryApi } from "../../../table/api.js";
 import { BatchDrawer } from "./BatchDrawer.js";
 import { UndoDialog } from "./UndoDialog.js";
 import { httpHistoryApi, type BatchDetails, type HistoryApi } from "./api.js";
+import type { ApprovalApi } from "../../approval/api.js";
+import { useApproval } from "../../approval/useApproval.js";
 
 // Import history (route /import/history, FR-IMP-10, FR-IMP-13, docs/ux/screens/import-history-undo.md): the
 // generic table over the registered `history` view, so every field sorts and filters (FR-XC-01), newest first,
 // with the quick views all / active / undone. A row opens its details; an active import can be undone from there.
-// After an undo the list reloads, so the row shows "undone" with its reason, who and when.
+// After an undo the list reloads, so the row shows "undone" with its reason, who and when. An active import can
+// also be approved or unapproved as a whole (FR-APR-02, docs/ux/screens/approval.md section 2).
 type QuickView = "all" | "committed" | "undone";
 
 const NEWEST_FIRST: readonly Sort[] = [{ column: "committed_at", direction: "desc" }];
@@ -20,10 +23,12 @@ export function ImportHistory({
   csrfToken,
   api,
   queryApi = httpApi,
+  approvalApi,
 }: {
   csrfToken: string;
   api?: HistoryApi;
   queryApi?: QueryApi;
+  approvalApi?: ApprovalApi;
 }) {
   const { t } = useTranslation();
   const history = useMemo(() => api ?? httpHistoryApi(csrfToken), [api, csrfToken]);
@@ -32,6 +37,18 @@ export function ImportHistory({
   const [undoing, setUndoing] = useState<BatchDetails | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [removed, setRemoved] = useState<number | null>(null);
+  const approval = useApproval({
+    ...(approvalApi === undefined ? {} : { api: approvalApi }),
+    onChanged: () => setRefresh((n) => n + 1),
+  });
+  const startApproval = (batch: BatchDetails, action: "approve" | "unapprove") => {
+    setOpen(null);
+    approval.start({
+      action,
+      scope: { kind: "batch", batchId: batch.id },
+      scopeLabel: title(batch),
+    });
+  };
   const fixed = useMemo<Filter[]>(
     () => (quick === "all" ? [] : [{ column: "status", op: "in", values: [quick] }]),
     [quick],
@@ -55,6 +72,7 @@ export function ImportHistory({
           {t("import.undo.done", { count: removed })}
         </Alert>
       )}
+      {approval.notice}
       <SegmentedControl
         value={quick}
         onChange={(value) => setQuick(value as QuickView)}
@@ -79,7 +97,9 @@ export function ImportHistory({
         api={history}
         onClose={() => setOpen(null)}
         onUndo={setUndoing}
+        onApproval={startApproval}
       />
+      {approval.dialog}
       {undoing !== null && (
         <UndoDialog
           batchId={undoing.id}

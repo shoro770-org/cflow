@@ -75,8 +75,20 @@ export function FilterPopover({ view, column, current, api, onApply }: Props) {
           onChange={setFlag}
           data={[
             { value: "any", label: t("table.filter.all") },
-            { value: "true", label: t("table.filter.yes") },
-            { value: "false", label: t("table.filter.no") },
+            {
+              value: "true",
+              label:
+                column.valueLabelKey === undefined
+                  ? t("table.filter.yes")
+                  : t(`${column.valueLabelKey}.true`),
+            },
+            {
+              value: "false",
+              label:
+                column.valueLabelKey === undefined
+                  ? t("table.filter.no")
+                  : t(`${column.valueLabelKey}.false`),
+            },
           ]}
         />
       ) : null}

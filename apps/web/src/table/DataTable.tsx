@@ -57,6 +57,10 @@ interface Props {
   refreshKey?: number;
   /** The sort the table opens with (the person can change or clear it), e.g. newest first. */
   defaultSort?: readonly Sort[];
+  /** Row selection for a bulk action (a view whose controls include "select"): the selected row ids, kept by
+   * the screen across pages and filters, and the change handler. Without the handler no selection column shows. */
+  selectedIds?: ReadonlySet<string>;
+  onSelectionChange?: (ids: Set<string>) => void;
 }
 
 interface Loaded {
@@ -79,6 +83,7 @@ function net(totals: TotalsResult): bigint | null {
 
 const NO_FILTERS: readonly Filter[] = [];
 const NO_SORTS: readonly Sort[] = [];
+const NO_SELECTION: ReadonlySet<string> = new Set();
 
 export function DataTable({
   view,
@@ -90,6 +95,8 @@ export function DataTable({
   onRowClick,
   refreshKey = 0,
   defaultSort = NO_SORTS,
+  selectedIds = NO_SELECTION,
+  onSelectionChange,
 }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
@@ -172,7 +179,11 @@ export function DataTable({
   const cell = (col: ColumnDef, row: ViewRow): string => {
     const value = row[col.id];
     if (value === null || value === undefined) return "";
-    if (col.type === "boolean") return value ? t("table.filter.yes") : t("table.filter.no");
+    if (col.type === "boolean") {
+      if (col.valueLabelKey !== undefined)
+        return t(`${col.valueLabelKey}.${value ? "true" : "false"}`);
+      return value ? t("table.filter.yes") : t("table.filter.no");
+    }
     if (col.type === "money") return formatAmount(toMinor(BigInt(String(value))));
     if (col.type === "date") return formatIsoDate(String(value), locale);
     if (col.type === "enum") {
@@ -189,6 +200,22 @@ export function DataTable({
   };
 
   const totalPages = loaded === null ? 1 : pageCount(loaded.rows.count, pageSize);
+  const selectable = onSelectionChange !== undefined && view.controls.includes("select");
+  const pageIds = loaded === null ? [] : loaded.rows.rows.map((row) => String(row["id"]));
+  const toggleRow = (id: string, on: boolean) => {
+    const next = new Set(selectedIds);
+    if (on) next.add(id);
+    else next.delete(id);
+    onSelectionChange?.(next);
+  };
+  const togglePage = (on: boolean) => {
+    const next = new Set(selectedIds);
+    for (const id of pageIds) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
+    onSelectionChange?.(next);
+  };
   const groupable = view.columns.filter(isGroupable);
 
   return (
@@ -304,6 +331,20 @@ export function DataTable({
         <Table highlightOnHover stickyHeader>
           <Table.Thead>
             <Table.Tr>
+              {selectable ? (
+                <Table.Th w={36}>
+                  <Checkbox
+                    aria-label={t("table.select.page")}
+                    checked={pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id))}
+                    indeterminate={
+                      pageIds.some((id) => selectedIds.has(id)) &&
+                      !pageIds.every((id) => selectedIds.has(id))
+                    }
+                    onChange={(event) => togglePage(event.currentTarget.checked)}
+                    data-testid="select-page"
+                  />
+                </Table.Th>
+              ) : null}
               {columns.map((col) => {
                 const sort = sorts.find((s) => s.column === col.id);
                 const active = filters[col.id] !== undefined;
@@ -370,7 +411,7 @@ export function DataTable({
             {loaded === null && !failed
               ? Array.from({ length: 5 }, (_, i) => (
                   <Table.Tr key={i}>
-                    <Table.Td colSpan={columns.length}>
+                    <Table.Td colSpan={columns.length + (selectable ? 1 : 0)}>
                       <Skeleton height={16} />
                     </Table.Td>
                   </Table.Tr>
@@ -384,6 +425,18 @@ export function DataTable({
                   ? {}
                   : { onClick: () => onRowClick(row), style: { cursor: "pointer" } })}
               >
+                {selectable ? (
+                  <Table.Td onClick={(event) => event.stopPropagation()}>
+                    <Checkbox
+                      aria-label={t("table.select.row")}
+                      checked={selectedIds.has(String(row["id"]))}
+                      onChange={(event) =>
+                        toggleRow(String(row["id"]), event.currentTarget.checked)
+                      }
+                      data-testid="select-row"
+                    />
+                  </Table.Td>
+                ) : null}
                 {columns.map((col) => (
                   <Table.Td
                     key={col.id}

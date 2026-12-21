@@ -33,6 +33,8 @@ export const LEDGER_VIEW: ViewDef = {
       labelKey: "col.ledger.approved",
       type: "boolean",
       expr: "t.approval_state = 'approved'",
+      // "✓ approved" or "○ pending" as text, never a bare yes/no (docs/ux/screens/approval.md section 1).
+      valueLabelKey: "approval.state",
       defaultVisible: true,
     }),
     column({

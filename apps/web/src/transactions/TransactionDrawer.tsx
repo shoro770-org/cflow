@@ -21,17 +21,21 @@ import {
   type HistoryEntry,
   type TransactionApi,
 } from "./api.js";
+import { httpApprovalApi, type ApprovalApi } from "../features/approval/api.js";
 
 // Details drawer of one transaction (docs/ux/screens/transactions.md section 5, M3-04): category, ma'aser
 // flag, optional reason and notes, the source of the classification and the history of the row. A change
 // of category or flag makes the row manual; the server owns every rule and the audit entry. The history and
-// the restore of a previous value (M3-09) live in ../history.
+// the restore of a previous value (M3-09) live in ../history. Approve and unapprove of this one row apply at once
+// (level 1, FR-APR-05, docs/ux/screens/approval.md section 2); the same button then offers the opposite, which is
+// the undo. An unclassified row cannot be approved: the button is disabled with the reason shown.
 interface Props {
   row: ViewRow | null;
   onClose: () => void;
   onSaved: () => void;
   api?: TransactionApi;
   categoriesApi?: CategoriesApi;
+  approvalApi?: ApprovalApi;
 }
 
 const ERROR_KEYS: Record<string, string> = {
@@ -46,6 +50,7 @@ export function TransactionDrawer({
   onSaved,
   api = httpTransactionApi,
   categoriesApi = httpCategoriesApi,
+  approvalApi = httpApprovalApi,
 }: Props) {
   const { t } = useTranslation();
   const id = row === null ? null : String(row["id"]);
@@ -57,6 +62,7 @@ export function TransactionDrawer({
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [version, setVersion] = useState(0);
+  const [approved, setApproved] = useState(false);
 
   useEffect(() => {
     void categoriesApi.list().then(setCategories, () => setCategories([]));
@@ -68,6 +74,7 @@ export function TransactionDrawer({
     setNotes(typeof row["notes"] === "string" ? row["notes"] : "");
     setReason("");
     setMessage(null);
+    setApproved(row["approved"] === true);
   }, [row]);
   useEffect(() => {
     if (id === null) return;
@@ -92,7 +99,20 @@ export function TransactionDrawer({
   );
   const current = row === null ? undefined : names.get(String(row["category"]));
   const reasonOffered = current !== undefined && current.kind !== "unclassified";
-  const approved = row !== null && row["approved"] === true;
+  const unclassified = current?.kind === "unclassified";
+  const toggleApproval = async () => {
+    if (id === null) return;
+    const action = approved ? "unapprove" : "approve";
+    try {
+      await approvalApi.apply(action, { kind: "single", id });
+      setApproved(!approved);
+      setMessage({ ok: true, text: t(`approval.single.done.${action}`) });
+      setVersion((n) => n + 1);
+      onSaved();
+    } catch {
+      setMessage({ ok: false, text: t(`approval.single.failed.${action}`) });
+    }
+  };
   const run = async (call: () => Promise<void>) => {
     try {
       await call();
@@ -139,7 +159,26 @@ export function TransactionDrawer({
           <Text dir="auto" fw={700}>
             {String(row["description"] ?? "")}
           </Text>
-          {approved ? <Alert color="yellow">{t("tx.edit.approved")}</Alert> : null}
+          {approved ? (
+            <Alert color="yellow" data-testid="tx-approved">
+              {t("tx.edit.approved")}
+            </Alert>
+          ) : null}
+          <Group gap="sm">
+            <Button
+              variant={approved ? "default" : "light"}
+              disabled={!approved && unclassified}
+              onClick={() => void toggleApproval()}
+              data-testid="tx-approve"
+            >
+              {approved ? t("approval.single.unapprove") : t("approval.single.approve")}
+            </Button>
+            {!approved && unclassified ? (
+              <Text size="sm" c="dimmed" data-testid="tx-approve-reason">
+                {t("approval.single.unclassified")}
+              </Text>
+            ) : null}
+          </Group>
           <Select
             label={t("tx.edit.category")}
             data={options}

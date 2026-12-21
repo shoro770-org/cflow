@@ -23,6 +23,7 @@ import {
   type Staged,
 } from "./api.js";
 import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js";
+import { useApproval } from "../approval/useApproval.js";
 
 type Step = "file" | "preview" | "report";
 
@@ -65,6 +66,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [previewLost, setPreviewLost] = useState(readHeld);
   const picker = useRef<HTMLInputElement>(null);
+  // The report offers to approve the whole import (FR-APR-02, docs/ux/screens/approval.md section 2).
+  const approval = useApproval({ onChanged: () => undefined });
 
   const loadOptions = useCallback(() => {
     setOptionsFailed(false);
@@ -348,7 +351,21 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
               <UnparseableTable rows={result.report.unparseable} />
             </Stack>
           ) : null}
+          {approval.notice}
           <Group gap="sm">
+            <Button
+              variant="light"
+              onClick={() =>
+                approval.start({
+                  action: "approve",
+                  scope: { kind: "batch", batchId: result.batchId },
+                  scopeLabel: file?.name ?? "",
+                })
+              }
+              data-testid="import-approve"
+            >
+              {t("approval.batch.approve")}
+            </Button>
             <Button component={Link} to="/transactions" data-testid="import-view-rows">
               {t("import.report.viewRows")}
             </Button>
@@ -356,6 +373,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
               {t("import.report.another")}
             </Button>
           </Group>
+          {approval.dialog}
         </Stack>
       ) : null}
     </Stack>
