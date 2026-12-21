@@ -22,6 +22,60 @@ export interface PreviewRow {
   amountMinor: string;
   description: string;
 }
+/** A run of a loose key; `changed` marks the characters the other text does not have (ADR 0021 section 4). */
+export interface DiffSegment {
+  text: string;
+  changed: boolean;
+}
+export interface AdoptionPair {
+  line: number;
+  legacyId: string;
+  class: "A" | "B";
+  /** "date differs: sheet used the billing date". */
+  dateDiffers: boolean;
+  direction: "debit" | "credit";
+  amountMinor: string;
+  incoming: {
+    date: string;
+    billingDate: string | null;
+    installmentNo: number | null;
+    installmentTotal: number | null;
+    description: string;
+    normalized: string;
+    diff: DiffSegment[];
+  };
+  legacy: {
+    date: string;
+    description: string;
+    normalized: string;
+    diff: DiffSegment[];
+    category: string;
+    maaserFlag: boolean;
+    notes: string | null;
+    approved: boolean;
+  };
+}
+export interface AdoptionGroup {
+  id: number;
+  ambiguous: boolean;
+  pairs: AdoptionPair[];
+}
+export interface AdoptionPreview {
+  counters: {
+    duplicateById: number;
+    proposedA: number;
+    proposedB: number;
+    ambiguousGroups: number;
+    new: number;
+    legacyUnmatchedInRange: number;
+  };
+  groups: AdoptionGroup[];
+}
+/** The owner's confirmed pair: the file line of the incoming row and the legacy row it adopts. */
+export interface AdoptionChoice {
+  line: number;
+  legacyId: string;
+}
 export interface Preview {
   counts: {
     new: number;
@@ -41,6 +95,7 @@ export interface Preview {
     existingId: string;
     reason: "reference_differs" | "reference_on_other_row";
   }[];
+  adoption: AdoptionPreview;
   warnings: {
     sameDayOtherBatch?: { rows: number; dates: string[] };
     lateArrival?: {
@@ -77,7 +132,7 @@ export class ImportApiError extends Error {
 export interface ImportApi {
   options(): Promise<ImportOptions>;
   stage(input: { file: File; provider: string; account: string }): Promise<Staged>;
-  commit(token: string, fileName: string): Promise<CommitResult>;
+  commit(token: string, fileName: string, adoptions?: AdoptionChoice[]): Promise<CommitResult>;
   cancel(token: string, keepalive?: boolean): Promise<void>;
 }
 
@@ -111,12 +166,12 @@ export function httpImportApi(csrfToken: string): ImportApi {
       if (!response.ok) return fail(response);
       return (await response.json()) as Staged;
     },
-    async commit(token, fileName) {
+    async commit(token, fileName, adoptions = []) {
       const response = await fetch("/api/import/commit", {
         method: "POST",
         credentials: "same-origin",
         headers: { ...headers, "content-type": "application/json" },
-        body: JSON.stringify({ token, fileName }),
+        body: JSON.stringify({ token, fileName, adoptions }),
       });
       if (!response.ok) return fail(response);
       return (await response.json()) as CommitResult;

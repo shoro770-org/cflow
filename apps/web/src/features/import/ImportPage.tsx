@@ -17,6 +17,7 @@ import { Link } from "react-router-dom";
 import {
   httpImportApi,
   ImportApiError,
+  type AdoptionChoice,
   type CommitResult,
   type ImportApi,
   type ImportOptions,
@@ -128,20 +129,21 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
     }
   }
 
-  async function confirm() {
+  async function confirm(adoptions: AdoptionChoice[]) {
     if (staged === null || file === null) return;
     setBusy(true);
     setErrorKey(null);
     try {
-      setResult(await client.commit(staged.token, file.name));
+      setResult(await client.commit(staged.token, file.name, adoptions));
       setStaged(null);
       setStep("report");
       writeHeld(false);
     } catch (error) {
-      if (error instanceof ImportApiError && error.status === 404) {
+      if (error instanceof ImportApiError && (error.status === 404 || error.status === 409)) {
+        // Expired, or the ledger changed since the preview (adoption_changed): the held file is gone either way.
         setStaged(null);
         setStep("file");
-        setErrorKey("import.expired");
+        setErrorKey(error.status === 409 ? "import.adoption.changed" : "import.expired");
         writeHeld(false);
       } else {
         setErrorKey("import.commitFailed");
@@ -321,7 +323,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
         <PreviewStep
           preview={staged.preview}
           busy={busy}
-          onConfirm={() => void confirm()}
+          onConfirm={(adoptions) => void confirm(adoptions)}
           onCancel={() => void discard(false)}
           onBack={() => void discard(true)}
         />

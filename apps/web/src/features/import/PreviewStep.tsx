@@ -1,4 +1,5 @@
 import { Alert, Anchor, Badge, Button, Group, List, Stack, Table, Tabs, Text } from "@mantine/core";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Minor } from "@cflow/domain";
@@ -6,7 +7,13 @@ import { Num } from "../../dashboard/Num.js";
 import { formatAmount, formatIsoDate } from "../../format/index.js";
 import { rangePeriod } from "../../dashboard/period.js";
 import { writeState } from "../../dashboard/screenState.js";
-import type { Preview } from "./api.js";
+import type { AdoptionChoice, Preview } from "./api.js";
+import {
+  AdoptionPanel,
+  NO_DECISIONS,
+  resolveDecisions,
+  type AdoptionDecisions,
+} from "./AdoptionStep.js";
 
 /** The signed amount of a row: a debit shows a minus sign (agorot arrive as a decimal string, never a number). */
 export function signedAmount(amountMinor: string, direction: "debit" | "credit"): string {
@@ -29,13 +36,16 @@ export function PreviewStep({
 }: {
   preview: Preview;
   busy: boolean;
-  onConfirm: () => void;
+  onConfirm: (adoptions: AdoptionChoice[]) => void;
   onCancel: () => void;
   onBack: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const locale = dateLocale(i18n.language);
   const { counts, warnings } = preview;
+  const [decisions, setDecisions] = useState<AdoptionDecisions>(NO_DECISIONS);
+  const { choices, pending, conflict } = resolveDecisions(preview.adoption.groups, decisions);
+  const hasMatches = preview.adoption.groups.length > 0;
   const nothingToAdd = counts.new === 0;
   const unreadable = nothingToAdd && counts.duplicate === 0 && counts.unparseable > 0;
   return (
@@ -92,9 +102,22 @@ export function PreviewStep({
         ) : null}
       </Stack>
 
-      <Tabs defaultValue={counts.new > 0 || counts.unparseable === 0 ? "new" : "unparseable"}>
+      <Tabs
+        defaultValue={
+          hasMatches
+            ? "matches"
+            : counts.new > 0 || counts.unparseable === 0
+              ? "new"
+              : "unparseable"
+        }
+      >
         <Tabs.List>
           <Tabs.Tab value="new">{t("import.tabs.new")}</Tabs.Tab>
+          {hasMatches ? (
+            <Tabs.Tab value="matches" data-testid="import-tab-matches">
+              {t("import.adoption.tab")}
+            </Tabs.Tab>
+          ) : null}
           <Tabs.Tab value="duplicate">{t("import.tabs.duplicate")}</Tabs.Tab>
           <Tabs.Tab value="unparseable">{t("import.tabs.unparseable")}</Tabs.Tab>
         </Tabs.List>
@@ -129,6 +152,16 @@ export function PreviewStep({
             </Table>
           </Stack>
         </Tabs.Panel>
+        {hasMatches ? (
+          <Tabs.Panel value="matches" pt="sm">
+            <AdoptionPanel
+              adoption={preview.adoption}
+              decisions={decisions}
+              onChange={setDecisions}
+              busy={busy}
+            />
+          </Tabs.Panel>
+        ) : null}
         <Tabs.Panel value="duplicate" pt="sm">
           <Stack gap="xs">
             <Text size="sm">{t("import.dup.statement")}</Text>
@@ -187,16 +220,21 @@ export function PreviewStep({
           </Button>
         </Group>
         <Button
-          onClick={onConfirm}
+          onClick={() => onConfirm(choices)}
           loading={busy}
-          disabled={nothingToAdd}
+          disabled={nothingToAdd || pending || conflict}
           data-testid="import-confirm"
         >
           {unreadable
             ? t("import.cannot")
             : nothingToAdd
               ? t("import.confirmDisabledNone")
-              : t("import.confirm", { count: counts.new })}
+              : choices.length > 0
+                ? t("import.confirmWithMatches", {
+                    new: counts.new - choices.length,
+                    matched: choices.length,
+                  })
+                : t("import.confirm", { count: counts.new })}
         </Button>
       </Group>
     </Stack>
