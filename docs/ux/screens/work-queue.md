@@ -41,6 +41,7 @@ A credit row that no rule matched is in the queue with the label "זיכוי · 
 ## 4. Create a rule from a row
 - Per row, a "ליצור כלל" link expands: keyword prefilled from the description (the person edits it down to the useful part), live count "מתאים ל-6 תנועות בתור ו-31 בהיסטוריה", position choice, and a note when the keyword would be shadowed by an earlier rule (UXD-06). Saving creates the rule and classifies this row. Then the dialog offers "לסווג גם את 6 התנועות הדומות בתור" (impact preview level 2): a one-click way to clear many rows with one rule.
 - "bit"/"paybox" rows: a small label "תשלום באפליקציה · מסווג ידנית לפי תכנון" explaining why it is here (D-006), shown once per row group and collapsible. These rows are expected in the queue every month.
+- Position default (D-132): with no position given, the new rule goes right after the system rules of its list, as in the rules screen.
 
 ## 5. Bulk assignment (FR-RUL-06)
 - Select rows (checkbox, Shift range, "בחירת כל התנועות עם תיאור דומה": all rows whose description contains the same text as the focused row, presented as a filter shortcut).
@@ -84,6 +85,7 @@ Focus after assigning moves to the next row's category cell, so the person can c
 - Bulk and single assignment mark rows as manual (FR-RUL-05).
 
 ## Changelog
+- 2026-12-21: Rule from a row: default position right after the system rules (D-132).
 - 2026-12-21: Approve while classifying is remembered per browser (D-133).
 - 2026-12-17: Approve-while-classifying and the flag default decided (D-109).
 - 2026-12-15: Initial draft (UX designer).

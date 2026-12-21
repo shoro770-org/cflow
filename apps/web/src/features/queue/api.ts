@@ -29,6 +29,8 @@ export interface MatchCountQuery {
 export interface QueueApi {
   classifyBulk(request: BulkClassifyRequest): Promise<BulkClassifyResult>;
   createRule(request: RuleCreateRequest): Promise<RuleView>;
+  /** The rules of one list, for the default place of a new rule (D-132). */
+  listRules(list: RuleListName, signal?: AbortSignal): Promise<RuleView[]>;
   matchCount(query: MatchCountQuery, signal?: AbortSignal): Promise<RuleMatchCount>;
 }
 
@@ -58,6 +60,14 @@ async function post<T>(url: string, body: object): Promise<T> {
 export const httpQueueApi: QueueApi = {
   classifyBulk: (request) => post("/api/transactions/classification", request),
   createRule: (request) => post("/api/rules", request),
+  async listRules(list, signal) {
+    const response = await fetch(`/api/rules?list=${list}`, {
+      credentials: "same-origin",
+      ...(signal ? { signal } : {}),
+    });
+    if (!response.ok) throw new QueueApiError("failed");
+    return ((await response.json()) as { rules: RuleView[] }).rules;
+  },
   async matchCount(query, signal) {
     const params = new URLSearchParams({
       list: query.list,

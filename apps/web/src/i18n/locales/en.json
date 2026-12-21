@@ -885,7 +885,7 @@
       },
       "wholeWord": "Whole word only",
       "position": "Position",
-      "positionHint": "Empty puts the rule at the end of the list.",
+      "positionHint": "Empty puts the rule right after the system rules.",
       "count": "Matches {{queue}} transactions in the queue and {{other}} elsewhere",
       "earlier": "Earlier rules would catch some of these first:",
       "earlierRow": "#{{position}} \"{{keyword}}\": {{count}} transactions",

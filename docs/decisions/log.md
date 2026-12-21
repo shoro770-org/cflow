@@ -1130,7 +1130,7 @@ Decision: When a rule is added in the rules screen, the default place is right a
 Critical question: Keep PR 153's default (after the system rules) and update the spec, or move the default to the top as the spec said?
 Owner's answer: "1 to 8 approved" (owner chat 2026-12-21, translated; item 6).
 Basis: owner, explicit
-Rationale / consequences: Updated: `ux/ux-overview.md` (UXD-12), `ux/screens/rules.md`, `ux/information-architecture.md`, `ux/screens/transactions.md`. Classification and matching are unchanged; only the default of the place picker. Follow-up: the "rule from a row" dialog of the work queue (PR 151) still adds a rule at the end of the list when no place is given; aligning it with this default is a small web task.
+Rationale / consequences: Updated: `ux/ux-overview.md` (UXD-12), `ux/screens/rules.md`, `ux/information-architecture.md`, `ux/screens/transactions.md`. Classification and matching are unchanged; only the default of the place picker. The "rule from a row" dialog of the work queue (PR 151) uses the same default since 2026-12-21: an empty position places the rule right after the system rules.
 
 ### D-133: "Approve while classifying" is remembered per browser
 Status: accepted   Date: 2026-12-21

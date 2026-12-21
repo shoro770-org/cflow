@@ -30,6 +30,7 @@ import { ReapplyDialog } from "./ReapplyDialog.js";
 import { RuleDrawer, type CategoryOption, type DrawerMode } from "./RuleDrawer.js";
 import { RuleTester } from "./RuleTester.js";
 import { httpRulesApi, RulesApiError, type RulesApi } from "./api.js";
+import { afterSystemRules } from "./place.js";
 
 // The rules screen "Classification rules" (M3-08b, docs/ux/screens/rules.md, FR-RUL-01..04/09/10, FR-MGT-02):
 // the two ordered lists in tabs, search by keyword or category, sortable columns (a sort or a filter is a view
@@ -142,7 +143,7 @@ export function RulesPage({ api = httpRulesApi, categoriesApi = httpCategoriesAp
     [rules, list],
   );
   const countOf = (name: RuleListName) => (rules ?? []).filter((r) => r.list === name).length;
-  const afterSystem = ofList.reduce((at, r) => (r.system ? r.position + 1 : at), 1);
+  const afterSystem = afterSystemRules(ofList);
 
   const needle = normalizeDescription(search);
   const shown = useMemo(() => {

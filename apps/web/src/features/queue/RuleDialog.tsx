@@ -16,13 +16,15 @@ import { useTranslation } from "react-i18next";
 import type { RuleListName, RuleMatchCount, RuleView } from "@cflow/contracts";
 import type { CategoryItem } from "../../categories/api.js";
 import type { CategoryOption } from "./ClassifyStrip.js";
+import { afterSystemRules } from "../rules/place.js";
 import { QueueApiError, type QueueApi } from "./api.js";
 
 // "Create a rule from this row" (docs/ux/screens/work-queue.md section 4, FR-RUL-07, UXD-06): the keyword starts
 // as the row's description for the person to cut down; the live count says how many rows it would match in the
 // queue and elsewhere, and, when a position is given, which earlier rules would catch some of them first. The list
 // follows the target category (an income category makes an income rule, searched by credits only). Saving creates
-// the rule; the queue screen then classifies this row with the same category and flag.
+// the rule; the queue screen then classifies this row with the same category and flag. An empty position means the
+// default place, right after the system rules of the list (D-132), the same default as the rules screen.
 interface Props {
   rowId: string;
   description: string;
@@ -66,6 +68,19 @@ export function RuleDialog({
   const target = categoryId === null ? undefined : categories.get(categoryId);
   const list: RuleListName = target?.kind === "income" ? "income" : "expense";
   const trimmed = keyword.trim();
+  // The default place of the list, once its rules are loaded; until then (or if they fail) none is sent.
+  const [afterSystem, setAfterSystem] = useState<number | null>(null);
+  const place = position ?? afterSystem;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setAfterSystem(null);
+    api.listRules(list, controller.signal).then(
+      (rules) => setAfterSystem(afterSystemRules(rules)),
+      () => setAfterSystem(null),
+    );
+    return () => controller.abort();
+  }, [api, list]);
 
   // The live count, asked again a moment after the last change (reads only).
   useEffect(() => {
@@ -79,7 +94,7 @@ export function RuleDialog({
             keyword: trimmed,
             wholeWord,
             exceptId: rowId,
-            ...(position === null ? {} : { position }),
+            ...(place === null ? {} : { position: place }),
           },
           controller.signal,
         )
@@ -89,7 +104,7 @@ export function RuleDialog({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [api, list, trimmed, wholeWord, position, rowId]);
+  }, [api, list, trimmed, wholeWord, place, rowId]);
 
   const save = async (confirm: boolean) => {
     if (categoryId === null || trimmed === "") return;
@@ -102,7 +117,7 @@ export function RuleDialog({
         targetCategoryId: categoryId,
         maaserFlag: flag,
         wholeWord,
-        ...(position === null ? {} : { position }),
+        ...(place === null ? {} : { position: place }),
         ...(confirm ? { confirm: true } : {}),
       });
       onCreated(rule);
@@ -154,6 +169,7 @@ export function RuleDialog({
           min={1}
           allowDecimal={false}
           value={position ?? ""}
+          {...(afterSystem === null ? {} : { placeholder: String(afterSystem) })}
           onChange={(value) => setPosition(typeof value === "number" && value >= 1 ? value : null)}
           data-testid="rule-position"
         />
