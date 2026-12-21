@@ -32,7 +32,7 @@ import { isGroupable } from "@cflow/contracts";
 import { toMinor } from "@cflow/domain";
 import { formatAmount, formatIsoDate } from "../format/index.js";
 import { httpApi, type QueryApi } from "./api.js";
-import { describeFilter } from "./chips.js";
+import { describeFilter, enumValueLabel } from "./chips.js";
 import { FilterPopover } from "./FilterPopover.js";
 import { cycleSort, withFilter, type FilterMap } from "./state.js";
 
@@ -177,9 +177,15 @@ export function DataTable({
     if (col.type === "date") return formatIsoDate(String(value), locale);
     if (col.type === "enum") {
       const label = row[`${col.id}__label`];
-      return typeof label === "string" ? label : String(value);
+      return enumValueLabel(col, t, String(value), typeof label === "string" ? label : null);
     }
     return String(value);
+  };
+
+  const groupLabel = (key: string | null, label: string | null | undefined): string => {
+    const col = view.columns.find((c) => c.id === groupBy);
+    if (key === null) return label ?? t("table.empty");
+    return col === undefined ? (label ?? key) : enumValueLabel(col, t, key, label);
   };
 
   const totalPages = loaded === null ? 1 : pageCount(loaded.rows.count, pageSize);
@@ -281,7 +287,7 @@ export function DataTable({
           <Table.Tbody>
             {loaded.groups.groups.map((g) => (
               <Table.Tr key={g.key ?? "(empty)"}>
-                <Table.Td>{g.label ?? g.key ?? t("table.empty")}</Table.Td>
+                <Table.Td>{groupLabel(g.key, g.label)}</Table.Td>
                 <Table.Td>{t("table.rowsCount", { count: g.count })}</Table.Td>
                 <Table.Td>
                   {g.incomeMinor !== undefined && g.expenseMinor !== undefined
