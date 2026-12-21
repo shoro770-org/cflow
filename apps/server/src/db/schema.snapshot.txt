@@ -173,5 +173,6 @@ trigger import_batch.import_batch_guard DELETE
 trigger import_batch.import_batch_guard UPDATE
 trigger rule.rule_guard INSERT
 trigger rule.rule_guard UPDATE
+trigger transaction.transaction_approval_guard UPDATE
 trigger transaction.transaction_guard INSERT
 trigger transaction.transaction_guard UPDATE

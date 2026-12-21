@@ -1,15 +1,17 @@
+import { isRestorableField, type HistoryResponse } from "@cflow/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
-import { classify, history, setNotes, TransactionError } from "./index.js";
+import { classify, history, restore, setNotes, TransactionError } from "./index.js";
 
-// HTTP surface of the transaction edit (M3-04). Thin: validate the shape, call the service, map its errors.
+// HTTP surface of the transaction edit (M3-04) and of the history restore (M3-09). Thin: validate the shape, call the service, map its errors.
 export interface TransactionRouteDeps extends CommandDeps {
   sql: Sql;
 }
 
 const STATUS: Record<string, number> = {
   not_found: 404,
+  entry_not_found: 404,
   category_not_found: 404,
   category_cancelled: 409,
   unclassify_approved: 409,
@@ -79,7 +81,23 @@ export function registerTransactionRoutes(
     },
   );
 
-  app.get<{ Params: { id: string } }>("/api/transactions/:id/history", async (request) => ({
-    entries: await history(sql, request.params.id),
-  }));
+  app.get<{ Params: { id: string } }>(
+    "/api/transactions/:id/history",
+    async (request): Promise<HistoryResponse> => ({
+      entries: await history(sql, request.params.id),
+    }),
+  );
+
+  // FR-HIS-02: restore the previous value of one field of one history entry; a new audited change.
+  app.post<{ Params: { id: string }; Body: { entryId?: unknown; field?: unknown } }>(
+    "/api/transactions/:id/restore",
+    { config: { action: "transaction.restore" } },
+    async (request, reply) => {
+      const { entryId, field } = request.body ?? {};
+      if (typeof entryId !== "string" || !isRestorableField(field)) throw bad();
+      return guarded(request, reply, () =>
+        restore(options, actor(request), { transactionId: request.params.id, entryId, field }),
+      );
+    },
+  );
 }

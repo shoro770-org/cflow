@@ -1,5 +1,6 @@
 import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
-import type { ActionName } from "@cflow/contracts";
+import type { ActionName, HistoryEntry, RestorableField } from "@cflow/contracts";
+import { allowApprovedChange } from "../approval/explicit.js";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 
@@ -14,7 +15,9 @@ export type TransactionErrorCode =
   | "unclassify_approved"
   | "kind_mismatch"
   | "empty_edit"
-  | "notes_too_long";
+  | "notes_too_long"
+  | "entry_not_found"
+  | "not_restorable";
 
 export class TransactionError extends Error {
   constructor(
@@ -47,7 +50,34 @@ interface Row {
   description: string;
 }
 
-async function lockRow(tx: Parameters<Parameters<Sql["begin"]>[1]>[0], id: string): Promise<Row> {
+type Tx = Parameters<Parameters<Sql["begin"]>[1]>[0];
+
+/** The checks every category change passes (FR-CAT-05, FR-APR-06, D-074) and the columns it sets. */
+async function categorySet(
+  tx: Tx,
+  row: Row,
+  categoryId: string,
+): Promise<{ category_id: string; type: string; is_refund: boolean }> {
+  const [cat] = await tx<{ id: string; kind: string; status: string }[]>`
+    SELECT id, kind, status FROM category WHERE id = ${categoryId}`;
+  if (cat === undefined) throw new TransactionError("category_not_found", "Category not found");
+  if (cat.status !== "active")
+    throw new TransactionError("category_cancelled", "The category is cancelled");
+  // FR-APR-06, D-074: an approved row is never edited into "unclassified".
+  if (cat.kind === "unclassified" && row.approval_state === "approved")
+    throw new TransactionError("unclassify_approved", "Unapprove the transaction first");
+  if (cat.kind === "income" && row.direction !== "credit")
+    throw new TransactionError("kind_mismatch", "An income category takes credits only");
+  const derived = deriveTypeAndRefund({
+    direction: row.direction as "debit" | "credit",
+    providerKind: row.provider_kind as ProviderKind,
+    categoryKind: cat.kind as CategoryKind,
+    description: row.description,
+  });
+  return { category_id: cat.id, type: derived.type, is_refund: derived.isRefund };
+}
+
+async function lockRow(tx: Tx, id: string): Promise<Row> {
   const [row] = await tx<Row[]>`
     SELECT t.id, t.direction, t.category_id, c.kind AS category_kind, t.maaser_flag, t.notes,
            t.classification_source, t.approval_state, p.kind AS provider_kind, t.description
@@ -79,26 +109,8 @@ export async function classify(
     let categoryChanged = false;
 
     if (input.categoryId !== undefined && input.categoryId !== row.category_id) {
-      const [cat] = await tx<{ id: string; kind: string; status: string }[]>`
-        SELECT id, kind, status FROM category WHERE id = ${input.categoryId}`;
-      if (cat === undefined) throw new TransactionError("category_not_found", "Category not found");
-      if (cat.status !== "active")
-        throw new TransactionError("category_cancelled", "The category is cancelled");
-      // FR-APR-06, D-074: an approved row is never edited into "unclassified".
-      if (cat.kind === "unclassified" && row.approval_state === "approved")
-        throw new TransactionError("unclassify_approved", "Unapprove the transaction first");
-      if (cat.kind === "income" && row.direction !== "credit")
-        throw new TransactionError("kind_mismatch", "An income category takes credits only");
-      const derived = deriveTypeAndRefund({
-        direction: row.direction as "debit" | "credit",
-        providerKind: row.provider_kind as ProviderKind,
-        categoryKind: cat.kind as CategoryKind,
-        description: row.description,
-      });
-      set.category_id = cat.id;
-      set.type = derived.type;
-      set.is_refund = derived.isRefund;
-      changes.push({ field: "category", old: row.category_id, new: cat.id });
+      Object.assign(set, await categorySet(tx, row, input.categoryId));
+      changes.push({ field: "category", old: row.category_id, new: input.categoryId });
       categoryChanged = true;
     }
     if (input.maaserFlag !== undefined && input.maaserFlag !== row.maaser_flag) {
@@ -113,6 +125,8 @@ export async function classify(
         old: row.classification_source,
         new: "manual",
       });
+    // FR-APR-06, D-035: a direct edit of one approved row is an explicit choice; it stays approved.
+    if (row.approval_state === "approved") await allowApprovedChange(tx);
     await tx`UPDATE transaction SET ${tx(set)}, classification_source = 'manual',
              classified_rule_id = NULL, updated_at = ${deps.now()} WHERE id = ${row.id}`;
     // D-039: no reason is asked when the old category was "unclassified".
@@ -148,14 +162,73 @@ export async function setNotes(
   });
 }
 
-export interface HistoryEntry {
-  id: string;
-  occurredAt: string;
-  actorId: string;
-  actorName: string;
-  action: string;
-  reason: string | null;
-  changes: { field: string; old: unknown; new: unknown; oldLabel?: string; newLabel?: string }[];
+/**
+ * Restore the previous value of one field from one history entry of this row (FR-HIS-02, D-077). The restore is
+ * a new audited change that passes the same checks as a direct edit: a cancelled category or "unclassified" on an
+ * approved row is refused. A category or flag restore makes the row manual, as a direct edit does; a restore to
+ * the current value changes and writes nothing.
+ */
+export async function restore(
+  deps: CommandDeps,
+  actor: Actor,
+  input: { transactionId: string; entryId: string; field: RestorableField },
+): Promise<{ changed: boolean }> {
+  if (!/^[0-9]{1,18}$/.test(input.entryId))
+    throw new TransactionError("entry_not_found", "History entry not found");
+  return run<{ changed: boolean }>(deps, actor, "transaction.restore", async (tx) => {
+    const row = await lockRow(tx, input.transactionId);
+    const [entry] = await tx<{ changes: { field: string; old: unknown; new: unknown }[] | null }[]>`
+      SELECT changes FROM audit_entry
+      WHERE id = ${input.entryId} AND entity_type = 'transaction' AND entity_id = ${row.id}`;
+    if (entry === undefined)
+      throw new TransactionError("entry_not_found", "History entry not found");
+    const change = (entry.changes ?? []).find((c) => c.field === input.field);
+    if (change === undefined)
+      throw new TransactionError("not_restorable", "The entry has no such field");
+    const value = change.old;
+    const changes: { field: string; old: unknown; new: unknown }[] = [];
+    const now = deps.now();
+
+    if (input.field === "notes") {
+      if (value !== null && typeof value !== "string")
+        throw new TransactionError("not_restorable", "The entry has no such field");
+      if (value === row.notes) return { result: { changed: false }, audit: [] };
+      await tx`UPDATE transaction SET notes = ${value}, updated_at = ${now} WHERE id = ${row.id}`;
+      changes.push({ field: "notes", old: row.notes, new: value });
+    } else {
+      let set: Record<string, unknown>;
+      if (input.field === "category") {
+        if (typeof value !== "string")
+          throw new TransactionError("not_restorable", "The entry has no such field");
+        if (value === row.category_id) return { result: { changed: false }, audit: [] };
+        set = await categorySet(tx, row, value);
+        changes.push({ field: "category", old: row.category_id, new: value });
+      } else {
+        if (typeof value !== "boolean")
+          throw new TransactionError("not_restorable", "The entry has no such field");
+        if (value === row.maaser_flag) return { result: { changed: false }, audit: [] };
+        set = { maaser_flag: value };
+        changes.push({ field: "maaser_flag", old: row.maaser_flag, new: value });
+      }
+      if (row.classification_source !== "manual")
+        changes.push({
+          field: "classification_source",
+          old: row.classification_source,
+          new: "manual",
+        });
+      // FR-HIS-02, FR-APR-06: a restore on one approved row is an explicit choice; it stays approved.
+      if (row.approval_state === "approved") await allowApprovedChange(tx);
+      await tx`UPDATE transaction SET ${tx(set)}, classification_source = 'manual',
+               classified_rule_id = NULL, updated_at = ${now} WHERE id = ${row.id}`;
+    }
+    const draft: AuditDraft = {
+      entityType: "transaction",
+      entityId: row.id,
+      changes,
+      details: { restoredFrom: input.entryId },
+    };
+    return { result: { changed: true }, audit: [draft] };
+  });
 }
 
 /** The audited changes of one row in time order (FR-HIS-01); category ids are shown by their current names. */

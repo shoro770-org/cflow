@@ -126,6 +126,39 @@
       "empty": "(empty)",
       "change": "{{field}}: {{from}} → {{to}}",
       "sourceLine": "Classification source: {{source}}"
+    },
+    "history": {
+      "filterAction": "Action",
+      "filterUser": "User",
+      "order": "Order",
+      "all": "All",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "restore": "Restore previous value",
+      "reason": "Reason: {{reason}}",
+      "action": {
+        "other": "Change",
+        "transaction": {
+          "classify": "Category changed",
+          "flag": "Ma'aser flag changed",
+          "note": "Note changed",
+          "set_effective_date": "Effective date changed",
+          "approve": "Approved",
+          "unapprove": "Approval removed",
+          "clear_manual_mark": "Manual mark cleared",
+          "restore": "Previous value restored"
+        },
+        "import": {
+          "commit": "Imported",
+          "undo": "Import undone"
+        },
+        "rule": {
+          "reapply": "Rules re-applied"
+        },
+        "bulk": {
+          "operation": "Bulk change"
+        }
+      }
     }
   },
   "period": {
