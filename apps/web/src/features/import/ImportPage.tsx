@@ -26,6 +26,26 @@ import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js"
 
 type Step = "file" | "preview" | "report";
 
+// Marks, for this browser tab only, that a preview is open. Only the page's own steps (confirm, cancel, back,
+// expiry) and choosing a new file clear it, so after a reload, a closed page or leaving mid-preview the file step
+// can say that the preview was closed and nothing was saved (TC-E2E-002). The mark holds no file data.
+const HELD_KEY = "cflow.import.previewOpen";
+function readHeld(): boolean {
+  try {
+    return window.sessionStorage.getItem(HELD_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+function writeHeld(held: boolean): void {
+  try {
+    if (held) window.sessionStorage.setItem(HELD_KEY, "1");
+    else window.sessionStorage.removeItem(HELD_KEY);
+  } catch {
+    // Storage may be unavailable; the notice is then not shown.
+  }
+}
+
 // Import screen (route /import, docs/ux/screens/import.md): file and provider, preview, report. Nothing is saved
 // before the confirm; leaving the page during the preview discards the held file (FR-IMP-05). Error texts name
 // the problem class only, never the file name or content (FR-IMP-11). The server decides everything.
@@ -43,6 +63,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const [result, setResult] = useState<CommitResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [previewLost, setPreviewLost] = useState(readHeld);
   const picker = useRef<HTMLInputElement>(null);
 
   const loadOptions = useCallback(() => {
@@ -76,6 +97,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
 
   function chooseFiles(files: FileList | readonly File[]) {
     setErrorKey(null);
+    setPreviewLost(false);
+    writeHeld(false);
     setSeveral(files.length > 1);
     setFile(files.length > 1 ? null : (files[0] ?? null));
   }
@@ -92,6 +115,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       const next = await client.stage({ file, provider, account });
       setStaged(next);
       setStep("preview");
+      writeHeld(true);
     } catch (error) {
       setErrorKey(
         error instanceof ImportApiError ? `import.file.${error.code}` : "import.file.network",
@@ -109,11 +133,13 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       setResult(await client.commit(staged.token, file.name));
       setStaged(null);
       setStep("report");
+      writeHeld(false);
     } catch (error) {
       if (error instanceof ImportApiError && error.status === 404) {
         setStaged(null);
         setStep("file");
         setErrorKey("import.expired");
+        writeHeld(false);
       } else {
         setErrorKey("import.commitFailed");
       }
@@ -125,6 +151,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   async function discard(keepFile: boolean) {
     if (staged !== null) await client.cancel(staged.token).catch(() => undefined);
     setStaged(null);
+    writeHeld(false);
     if (!keepFile) setFile(null);
     setStep("file");
   }
@@ -148,6 +175,11 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       {errorKey !== null ? (
         <Alert color="red" data-testid="import-error" role="alert">
           {t(errorKey)}
+        </Alert>
+      ) : null}
+      {previewLost && step === "file" ? (
+        <Alert color="blue" data-testid="import-preview-lost" role="status">
+          {t("import.previewLost")}
         </Alert>
       ) : null}
 

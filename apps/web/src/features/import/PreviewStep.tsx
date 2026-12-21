@@ -1,8 +1,11 @@
-import { Alert, Badge, Button, Group, List, Stack, Table, Tabs, Text } from "@mantine/core";
+import { Alert, Anchor, Badge, Button, Group, List, Stack, Table, Tabs, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import type { Minor } from "@cflow/domain";
 import { Num } from "../../dashboard/Num.js";
 import { formatAmount, formatIsoDate } from "../../format/index.js";
+import { rangePeriod } from "../../dashboard/period.js";
+import { writeState } from "../../dashboard/screenState.js";
 import type { Preview } from "./api.js";
 
 /** The signed amount of a row: a debit shows a minus sign (agorot arrive as a decimal string, never a number). */
@@ -200,6 +203,20 @@ export function PreviewStep({
   );
 }
 
+// The whole ledger: a duplicate's date is not in the preview, so its link filters by ID over every date.
+const ALL_DATES = { from: "1900-01-01", to: "9999-12-31" };
+
+/**
+ * The Transactions screen showing only the existing transaction with this ID (FR-IMP-06, TC-E2E-003). The link
+ * opens a new tab, so following it from the preview does not leave the page and discard the held file.
+ */
+export function existingLink(existingId: string): string {
+  return `/transactions?${writeState({
+    period: rangePeriod(ALL_DATES.from, ALL_DATES.to),
+    filters: { id: { column: "id", op: "contains", value: existingId } },
+  }).toString()}`;
+}
+
 export function DuplicateTable({ duplicates }: { duplicates: Preview["duplicates"] }) {
   const { t } = useTranslation();
   if (duplicates.length === 0) return <Text size="sm">{t("import.none")}</Text>;
@@ -218,7 +235,16 @@ export function DuplicateTable({ duplicates }: { duplicates: Preview["duplicates
               <Num>{d.line}</Num>
             </Table.Td>
             <Table.Td>
-              <Num>{d.existingId}</Num>
+              <Anchor
+                component={Link}
+                to={existingLink(d.existingId)}
+                title={t("import.dup.open")}
+                target="_blank"
+                rel="noopener"
+                data-testid="import-duplicate-link"
+              >
+                <Num>{d.existingId}</Num>
+              </Anchor>
             </Table.Td>
           </Table.Tr>
         ))}

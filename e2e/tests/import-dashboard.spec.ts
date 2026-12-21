@@ -51,10 +51,13 @@ test("TC-E2E-002 FR-IMP-02#1 FR-IMP-05#1 FR-DASH-01#1 FR-DASH-04#1 import a prov
   await expect(page.getByTestId("import-preview")).toBeVisible();
   await expectSummary(page, { new: 17, duplicate: 0, unparseable: 0 });
 
-  // A reload during the preview restarts the import from the file step; nothing was saved.
+  // A reload during the preview restarts the import from the file step with a message; nothing was saved.
   await page.reload();
   await expect(page.getByTestId("import-file-step")).toBeVisible();
   await expect(page.getByTestId("import-preview")).toHaveCount(0);
+  await expect(page.getByTestId("import-preview-lost")).toHaveText(
+    "The preview was closed before you confirmed, so nothing was saved. Choose the file again.",
+  );
 
   await chooseFile(page, "cal-core.csv", file);
   await chooseCal(page, "cal-1");

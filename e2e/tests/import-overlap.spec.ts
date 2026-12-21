@@ -33,8 +33,20 @@ test("TC-E2E-003 FR-IMP-06#1 FR-IMP-06#5 FR-IMP-12#4 re-import an overlapping fi
     const id = (await cells.nth(1).innerText()).trim();
     expect(id).not.toBe("");
     ids.add(id);
+    // The existing ID is a link to that transaction (FR-IMP-06#5).
+    await expect(cells.nth(1).getByRole("link", { name: id })).toBeVisible();
   }
   expect(ids.size).toBe(5);
+
+  // The first duplicate's link opens Transactions in a new tab with that one existing row; the preview stays.
+  const [opened] = await Promise.all([
+    page.context().waitForEvent("page"),
+    duplicates.nth(0).getByRole("link").click(),
+  ]);
+  await expect(opened).toHaveURL(/\/transactions\?/);
+  await expect(opened.getByTestId("table-row")).toHaveCount(1);
+  await opened.close();
+  await expect(page.getByTestId("import-preview")).toBeVisible();
 
   await page.getByTestId("import-confirm").click();
   await expect(page.getByTestId("import-report-counts")).toHaveText(
