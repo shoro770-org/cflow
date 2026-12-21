@@ -56,4 +56,13 @@ test("TC-E2E-018 FR-MIG-01#7 FR-MIG-02#1 migrate the legacy dataset in the wizar
   // Step 4: the reconciliation equals the sheet.
   await expect(page.getByTestId("migration-result")).toContainText("24 transactions added");
   await expect(page.getByTestId("migration-matches")).toContainText("0 differences");
+
+  // Step 5: the compatibility check. The Cal account has a template but no sample was uploaded, so it is
+  // skipped and listed, nothing blocks and the migration can be accepted (TC-MIG-027, screen part).
+  await page.getByTestId("migration-to-compat").click();
+  await expect(page.getByTestId("migration-compat-status")).toHaveText("Not checked");
+  await expect(page.getByTestId("migration-compat-skipped")).toBeVisible();
+  await page.getByTestId("migration-accept").click();
+  await expect(page.getByTestId("migration-accepted")).toBeVisible();
+  await expect(page.getByTestId("migration-accept")).toBeDisabled();
 });

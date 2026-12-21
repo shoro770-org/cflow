@@ -86,7 +86,9 @@ Computed at migration time from the sheet and from the migrated rows, on the ORI
 The report shows both views the sheet may have used (with and without internal transfers) so the owner can match whichever the sheet used.
 
 ## 9. Owner-run compatibility check (FR-MIG-07)
-Before acceptance, for each provider with a real export: the owner uploads a small export for a period the sheet also covers; the dry run (ADR 0021 section 6) reports counts matched by ID, class A, class B, ambiguous, new in the export, missing from the export. Pass means ambiguous = 0 and missing = 0; "pass, adoption needed" is allowed. Only pass/fail and counts are recorded. Providers without samples are skipped and listed (Q-007). Installments are checked explicitly with one month containing an installment deal.
+Before acceptance, for each provider with a real export: the owner uploads a small export for a period the sheet also covers; the dry run (ADR 0021 section 6) reports counts matched by ID, class A, class B, ambiguous, new in the export, missing from the export. Pass means ambiguous = 0 and missing = 0; "pass, adoption needed" is allowed. Only pass/fail and counts are recorded. Providers without samples are skipped and listed (Q-007).
+
+Acceptance gate (M8-07): the owner accepts the migration in the app (`POST /api/migration/accept`). It is refused (409 `compat_check_failed`) while any active account whose provider has a template carries a failed LATEST check; a later passing check replaces a failed one. An account that was never checked has no sample yet: it does not block, and its key is stored in the acceptance record as skipped (TC-MIG-027). Accepting again changes nothing. Installments are checked explicitly with one month containing an installment deal.
 
 ## 10. Re-run, undo, history
 Re-run: same rows give the same IDs and are skipped; a changed sheet adds only rows with new IDs and never updates existing rows (the report counts rows whose attributes differ from the stored ones). The batch appears in the import history as `migration`, shows its counts and report, and can be undone as a whole after a typed confirmation that lists how many rows are approved. Adopted rows (ADR 0021) are not undone with a later file batch.
@@ -104,6 +106,7 @@ Re-run: same rows give the same IDs and are skipped; a changed sheet adds only r
 Owner input still needed: none for the structure. The four former [ASSUMED] items are confirmed (D-130): columns A to I with I the hand-typed notes, no percentage setting in the sheet, the unique id is not kept, amounts without agorot are hand-typed rows (label only). The Q-041 questions are answered (D-084). Decided (no owner question needed): rows dated outside 2026 are reported and not imported (D-011); the migration batch appears in the import history and can be undone as a whole (FR-IMP-10, FR-IMP-13); the legacy "bit"/"paybox" rules are replaced by the whole-word system rule (D-081, D-082); legacy rows of the dropped provider are migrated as history (D-083). Q-058 is answered by sections 2, 10 and these decisions.
 
 ## Changelog
+- 2026-12-21: Acceptance gate of the compatibility check (M8-07).
 - 2026-12-21: The four [ASSUMED] items confirmed by the owner (D-130): data tab columns A to I with I the hand-typed notes, no stored percentage, unique id not kept, amounts without agorot are a hand-typed label only.
 - 2026-12-16: Initial skeleton (architect), from QA finding QR-26 and the coordinator's request.
 - 2026-12-17: Zero-amount legacy rows are stored like any row (D-088).

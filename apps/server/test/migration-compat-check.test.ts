@@ -238,4 +238,62 @@ describe("TC-MIG-027 owner-run compatibility check", { timeout: 120_000 }, () =>
     });
     expect(signedOut.statusCode).toBe(401);
   });
+
+  it("TC-MIG-027 f: acceptance is refused while a latest check fails, then recorded once with the skipped accounts named", async () => {
+    const gate = () =>
+      t.app.inject({
+        method: "GET",
+        url: "/api/migration/acceptance",
+        headers: { cookie: owner.cookie },
+      });
+    const accept = (
+      headers: Record<string, string> = { cookie: owner.cookie, "x-csrf-token": owner.csrf },
+    ) => t.app.inject({ method: "POST", url: "/api/migration/accept", headers });
+    type Gate = {
+      canAccept: boolean;
+      accepted: { acceptedAt: string } | null;
+      blocking: { key: string }[];
+      unchecked: { key: string }[];
+    };
+
+    // Case c left its account with a failed latest check; the account of case e was never checked.
+    const before = (await gate()).json<Gate>();
+    expect(before.canAccept).toBe(false);
+    expect(before.blocking.map((a) => a.key)).toEqual(["acct-3"]);
+    expect(before.unchecked.map((a) => a.key)).toEqual(["acct-5"]);
+    const refused = await accept();
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json<{ error: { code: string } }>().error.code).toBe("compat_check_failed");
+    expect(await db.sql`SELECT 1 FROM migration_acceptance`).toHaveLength(0);
+
+    // A later passing check replaces the failed one: only the latest counts.
+    t.clock.now = new Date(t.clock.now.getTime() + 60_000);
+    const fixed = await check(
+      "cal",
+      "acct-3",
+      file(
+        ["05/03/2026", "Alpha Market", "500.00"],
+        ["29/03/2026", "Gamma Pharmacy", "60.00"],
+        ["12/03/2026", "Parking Iota", "40.00"],
+      ),
+    );
+    expect(fixed.json<{ passed: boolean }>().passed).toBe(true);
+    expect((await gate()).json<Gate>()).toMatchObject({ canAccept: true, blocking: [] });
+
+    const ok = await accept();
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json<Gate>().accepted).not.toBeNull();
+    const again = await accept();
+    expect(again.statusCode).toBe(200);
+    const records = await db.sql<{ skipped: string[] }[]>`
+      SELECT skipped_accounts AS skipped FROM migration_acceptance`;
+    expect(records).toEqual([{ skipped: ["acct-5"] }]);
+    const audit = await db.sql<{ details: unknown }[]>`
+      SELECT details FROM audit_entry WHERE action = 'migration.accept'`;
+    expect(audit).toHaveLength(1);
+    expect(JSON.stringify(audit[0]?.details)).not.toMatch(/Alpha|500/);
+
+    const signedOut = await accept({});
+    expect(signedOut.statusCode).toBe(401);
+  });
 });

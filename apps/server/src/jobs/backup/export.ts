@@ -170,6 +170,11 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
     orderBy: "checked_at, id",
   },
   {
+    name: "migration_acceptance",
+    columns: ["id", "batch_id", "accepted_by", "accepted_at", "skipped_accounts"],
+    orderBy: "accepted_at, id",
+  },
+  {
     name: "setting",
     columns: ["key", "value"],
     json: ["value"],

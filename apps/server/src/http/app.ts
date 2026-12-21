@@ -18,6 +18,7 @@ import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
 import { registerRuleRoutes } from "../rules/routes.js";
 import { registerReapplyRoutes } from "../rules/reapply-routes.js";
+import { registerAcceptanceRoutes } from "../migration/acceptance.js";
 import { registerCompatibilityRoutes } from "../migration/compat-check.js";
 import { registerMigrationHistoryRoutes } from "../migration/history-routes.js";
 import { registerMigrationRulesRoutes } from "../migration/rules-routes.js";
@@ -204,6 +205,14 @@ export async function buildApp({
       now,
       templates: stored,
       ...(importLimits === undefined ? {} : { limits: importLimits }),
+      fail: (reply, status, code, requestId) =>
+        reply.status(status).send(errorBodyFor(code, requestId)),
+    });
+    registerAcceptanceRoutes(app, {
+      sql: db,
+      policy,
+      now,
+      templates: stored,
       fail: (reply, status, code, requestId) =>
         reply.status(status).send(errorBodyFor(code, requestId)),
     });

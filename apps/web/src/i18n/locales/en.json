@@ -1157,7 +1157,8 @@
       "intro": "Explanation",
       "rules": "Rules and categories",
       "transactions": "Transactions",
-      "reconciliation": "Amount comparison"
+      "reconciliation": "Amount comparison",
+      "compat": "Compatibility check"
     },
     "intro": {
       "what": "Migrating from the sheet: classification rules, category mapping and the 2026 transactions with their classification, flag and notes.",
@@ -1279,6 +1280,23 @@
       "migration_blocked": "The rules and mapping have problems that must be fixed first. Nothing was written.",
       "account_unusable": "A mapped account does not exist and no details were given to create it.",
       "provider_unknown": "The provider of a new account does not exist."
+    },
+    "toCompat": "To the compatibility check",
+    "compat": {
+      "intro": "Upload a small real export per account for a period the sheet also covers. This is a dry run: nothing is written and the file is not kept. Only pass or fail and counts are recorded.",
+      "none": "No account has a provider template yet, so there is nothing to check.",
+      "file": "Export file",
+      "run": "Run the check",
+      "passed": "Passed",
+      "failed": "A match is needed",
+      "notChecked": "Not checked",
+      "adoptionNeeded": "Passed. Some rows match only in the looser comparison; the adoption step in the first import preview handles them.",
+      "counts": "By identifier: {{byId}}. Loose match only: {{loose}}. Ambiguous groups: {{ambiguous}}. New in the export: {{fresh}}. Missing from the export: {{missing}}.",
+      "skipped": "Not checked yet (no sample, skipped and listed in the record): {{names}}.",
+      "blocking": "Acceptance is blocked until the latest check passes for: {{names}}.",
+      "blocked": "The migration cannot be accepted while a latest check fails.",
+      "accepted": "The migration was accepted.",
+      "accept": "Accept the migration"
     }
   }
 }
