@@ -27,7 +27,18 @@ export interface ExistingState {
     list: RuleListName;
     keywordNorm: string;
     targetName: string;
+    /** The reserved key of the target category, when it is a reserved one. */
+    targetReservedKey?: string | null;
     maaserFlag: boolean;
+  }[];
+  /**
+   * Rules an earlier run created, from the audit trail (list, place in the legacy list, normalized keyword).
+   * A later run skips them even when the user has edited or deleted the rule since (FR-MIG-05).
+   */
+  readonly migratedRules?: readonly {
+    list: RuleListName;
+    sourcePosition: number;
+    keywordNorm: string;
   }[];
 }
 
@@ -62,7 +73,7 @@ export type PlanIssueCode =
   | "sub_in_two_parents"
   | "sub_kind_conflict"
   | "parent_kind_conflict"
-  | "reserved_parent_full";
+  | "charity_rule_flagged";
 
 export interface PlanIssue {
   readonly code: PlanIssueCode;
@@ -78,6 +89,8 @@ export interface PlannedRule {
   readonly category: string;
   readonly maaserFlag: boolean;
   readonly sourcePosition: number;
+  /** Set when the target is a reserved category (unclassified, internal transfer, charity). */
+  readonly targetReservedKey: string | null;
 }
 
 export interface RulesPlan {
@@ -159,18 +172,46 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
   }
 
   // ---- the kind of each sub of the mapping ----
+  // Evidence first: the list of the rules that target it, then how the data sheet uses it. A sub without
+  // evidence follows its parent's other subs; with none at all it is an expense.
   const incomeTargets = new Set(income.kept.map((r) => lower(r.category)));
   const expenseTargets = new Set(expense.kept.map((r) => lower(r.category)));
-  const kindOfSub = (name: string): "income" | "expense" | "conflict" => {
+  const useByName = new Map<string, SheetCategoryUse>();
+  for (const [name, use] of input.sheetUse ?? []) useByName.set(lower(name), use);
+  type Evidence = "income" | "expense" | "conflict" | "unknown";
+  const evidenceOf = (name: string): Evidence => {
     const asIncome = incomeTargets.has(lower(name));
-    if (asIncome && expenseTargets.has(lower(name))) return "conflict";
+    const asExpense = expenseTargets.has(lower(name));
+    if (asIncome && asExpense) return "conflict";
     if (asIncome) return "income";
-    const use = input.sheetUse?.get(name);
-    return use !== undefined && use.debit === 0 && use.credit > 0 ? "income" : "expense";
+    if (asExpense) return "expense";
+    const use = useByName.get(lower(name));
+    if (use === undefined) return "unknown";
+    if (use.debit > 0) return "expense";
+    return use.credit > 0 ? "income" : "unknown";
+  };
+  const evidenceKinds = new Map<string, Set<"income" | "expense">>();
+  for (const row of input.mapping) {
+    if (reservedKeyOfSheetName(row.sub) !== null) continue;
+    const evidence = evidenceOf(row.sub);
+    if (evidence === "income" || evidence === "expense") {
+      const kinds = evidenceKinds.get(lower(row.parent)) ?? new Set();
+      kinds.add(evidence);
+      evidenceKinds.set(lower(row.parent), kinds);
+    }
+  }
+  const kindOfSub = (name: string, parent: string): "income" | "expense" | "conflict" => {
+    const evidence = evidenceOf(name);
+    if (evidence !== "unknown") return evidence;
+    const siblings = evidenceKinds.get(lower(parent));
+    return siblings?.size === 1 ? ([...siblings][0] as "income" | "expense") : "expense";
   };
 
   const activeSubs = existing.categories.filter((c) => c.parentId !== null);
   const activeParents = existing.categories.filter((c) => c.parentId === null);
+  // A parent that holds a reserved sub (the charity parent) takes no further sub categories: a sheet sub that
+  // the mapping puts under it IS that reserved category, so its rules target it.
+  const reservedAlias = new Map<string, string>();
   const createSubs: { name: string; parent: string; kind: "income" | "expense" }[] = [];
   const parentKinds = new Map<string, Set<"income" | "expense">>();
   let subsAlreadyPresent = 0;
@@ -180,6 +221,20 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
     if (reportedSubs.has(lower(row.sub))) continue;
     reportedSubs.add(lower(row.sub));
     if (parentOfSub.get(lower(row.sub)) !== row.parent) continue;
+    const reservedParent = activeParents.find(
+      (p) =>
+        lower(p.name) === lower(row.parent) &&
+        p.reservedKey === null &&
+        activeSubs.some((s) => s.parentId === p.id && s.reservedKey !== null),
+    );
+    const reservedSub =
+      reservedParent === undefined
+        ? undefined
+        : activeSubs.find((s) => s.parentId === reservedParent.id && s.reservedKey !== null);
+    if (reservedSub?.reservedKey != null) {
+      reservedAlias.set(lower(row.sub), reservedSub.reservedKey);
+      continue;
+    }
     const found = activeSubs.filter((c) => lower(c.name) === lower(row.sub));
     if (found.length > 1) {
       issues.push({ code: "category_ambiguous", name: row.sub });
@@ -189,19 +244,9 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
       subsAlreadyPresent += 1;
       continue;
     }
-    const kind = kindOfSub(row.sub);
+    const kind = kindOfSub(row.sub, row.parent);
     if (kind === "conflict") {
       issues.push({ code: "sub_kind_conflict", name: row.sub });
-      continue;
-    }
-    // A reserved parent (for example the charity parent) takes no further sub categories.
-    const reservedParent = activeParents.find(
-      (p) =>
-        lower(p.name) === lower(row.parent) &&
-        activeSubs.some((s) => s.parentId === p.id && s.reservedKey !== null),
-    );
-    if (reservedParent !== undefined) {
-      issues.push({ code: "reserved_parent_full", name: row.sub });
       continue;
     }
     createSubs.push({ name: row.sub, parent: row.parent, kind });
@@ -228,8 +273,10 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
 
   // ---- the rules: every target must be a reserved category, an existing sub or a sub the plan creates ----
   const planned = new Set(createSubs.map((s) => lower(s.name)));
+  const reservedKeyOf = (name: string): string | null =>
+    reservedKeyOfSheetName(name) ?? reservedAlias.get(lower(name)) ?? null;
   const resolvable = (name: string): boolean => {
-    if (reservedKeyOfSheetName(name) !== null) return true;
+    if (reservedKeyOf(name) !== null) return true;
     if (planned.has(lower(name))) return true;
     const found = activeSubs.filter((c) => lower(c.name) === lower(name));
     return found.length === 1;
@@ -252,14 +299,32 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
         });
         continue;
       }
+      const targetReservedKey = reservedKeyOf(row.category);
+      if (targetReservedKey === "charity" && row.maaserFlag) {
+        issues.push({
+          code: "charity_rule_flagged",
+          name: row.category,
+          list,
+          position: row.position,
+        });
+        continue;
+      }
       const norm = normalizeDescription(row.keyword);
-      const present = existing.rules.some(
-        (r) =>
-          r.list === list &&
-          r.keywordNorm === norm &&
-          lower(r.targetName) === lower(row.category) &&
-          r.maaserFlag === row.maaserFlag,
+      const migratedBefore = (existing.migratedRules ?? []).some(
+        (m) => m.list === list && m.sourcePosition === row.position && m.keywordNorm === norm,
       );
+      const present =
+        migratedBefore ||
+        existing.rules.some(
+          (r) =>
+            r.list === list &&
+            r.keywordNorm === norm &&
+            (targetReservedKey !== null
+              ? (r.targetReservedKey ?? null) === targetReservedKey
+              : (r.targetReservedKey ?? null) === null &&
+                lower(r.targetName) === lower(row.category)) &&
+            r.maaserFlag === row.maaserFlag,
+        );
       if (present) {
         alreadyPresent += 1;
         continue;
@@ -270,6 +335,7 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
         category: row.category,
         maaserFlag: row.maaserFlag,
         sourcePosition: row.position,
+        targetReservedKey,
       });
     }
   }

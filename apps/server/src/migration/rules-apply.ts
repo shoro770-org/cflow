@@ -1,9 +1,9 @@
+import { normalizeDescription } from "@cflow/domain/identity";
 import { run, type Actor, type AuditDraft, type CommandDeps, type Tx } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 import { insertRule, lockList } from "../rules/repository.js";
 import {
   planRulesMigration,
-  reservedKeyOfSheetName,
   type ExistingState,
   type RulesPlan,
   type RulesPlanInput,
@@ -30,12 +30,20 @@ export async function loadExistingState(q: Q): Promise<ExistingState> {
       keywordNorm: string;
       isSystem: boolean;
       targetName: string;
+      targetReservedKey: string | null;
       maaserFlag: boolean;
     }[]
   >`SELECT r.list, r.keyword_norm AS "keywordNorm", r.is_system AS "isSystem",
-           c.name AS "targetName", r.maaser_flag AS "maaserFlag"
+           c.name AS "targetName", c.reserved_key AS "targetReservedKey", r.maaser_flag AS "maaserFlag"
     FROM rule r JOIN category c ON c.id = r.target_category_id`;
+  const migrated = await q<
+    { list: "expense" | "income"; sourcePosition: number; keywordNorm: string }[]
+  >`SELECT details->>'list' AS list, (details->>'sourcePosition')::int AS "sourcePosition",
+           details->>'sourceKeyword' AS "keywordNorm"
+    FROM audit_entry
+    WHERE entity_type = 'rule' AND details->>'migration' = 'true' AND details ? 'sourceKeyword'`;
   return {
+    migratedRules: migrated,
     categories,
     systemRules: rules.filter((r) => r.isSystem),
     rules: rules.filter((r) => !r.isSystem),
@@ -105,8 +113,7 @@ export function applyRulesMigration(
       { id: string; name: string; reservedKey: string | null; parentId: string | null }[]
     >`SELECT id, name, reserved_key AS "reservedKey", parent_id AS "parentId"
       FROM category WHERE status = 'active'`;
-    const targetId = (name: string): string => {
-      const reserved = reservedKeyOfSheetName(name);
+    const targetId = (name: string, reserved: string | null): string => {
       const found =
         reserved !== null
           ? targets.find((t) => t.reservedKey === reserved)
@@ -125,7 +132,7 @@ export function applyRulesMigration(
           position,
           keyword: rule.keyword,
           wholeWord: false,
-          targetCategoryId: targetId(rule.category),
+          targetCategoryId: targetId(rule.category, rule.targetReservedKey),
           maaserFlag: rule.maaserFlag,
           at: deps.now(),
           by: actor.userId,
@@ -139,7 +146,12 @@ export function applyRulesMigration(
             { field: "target_category_id", old: null, new: row.target_category_id },
             { field: "maaser_flag", old: null, new: row.maaser_flag },
           ],
-          details: { migration: true, sourcePosition: rule.sourcePosition },
+          details: {
+            migration: true,
+            list,
+            sourcePosition: rule.sourcePosition,
+            sourceKeyword: normalizeDescription(rule.keyword),
+          },
         });
       }
     }
