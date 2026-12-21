@@ -1,5 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
-import type { ActionName, HistoryEntry, RestorableField } from "@cflow/contracts";
+import {
+  BULK_CLASSIFY_MAX,
+  type ActionName,
+  type BulkClassifyResult,
+  type HistoryEntry,
+  type RestorableField,
+} from "@cflow/contracts";
 import { allowApprovedChange } from "../approval/explicit.js";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
@@ -17,7 +24,9 @@ export type TransactionErrorCode =
   | "empty_edit"
   | "notes_too_long"
   | "entry_not_found"
-  | "not_restorable";
+  | "not_restorable"
+  | "invalid_selection"
+  | "confirmation_required";
 
 export class TransactionError extends Error {
   constructor(
@@ -52,17 +61,38 @@ interface Row {
 
 type Tx = Parameters<Parameters<Sql["begin"]>[1]>[0];
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+interface Target {
+  id: string;
+  kind: string;
+}
+
+/** The target category of a change: it must exist and be active (FR-CAT-05). */
+async function targetOf(tx: Tx, categoryId: string): Promise<Target> {
+  if (!UUID.test(categoryId))
+    throw new TransactionError("category_not_found", "Category not found");
+  const [cat] = await tx<{ id: string; kind: string; status: string }[]>`
+    SELECT id, kind, status FROM category WHERE id = ${categoryId}`;
+  if (cat === undefined) throw new TransactionError("category_not_found", "Category not found");
+  if (cat.status !== "active")
+    throw new TransactionError("category_cancelled", "The category is cancelled");
+  return { id: cat.id, kind: cat.kind };
+}
+
 /** The checks every category change passes (FR-CAT-05, FR-APR-06, D-074) and the columns it sets. */
 async function categorySet(
   tx: Tx,
   row: Row,
   categoryId: string,
 ): Promise<{ category_id: string; type: string; is_refund: boolean }> {
-  const [cat] = await tx<{ id: string; kind: string; status: string }[]>`
-    SELECT id, kind, status FROM category WHERE id = ${categoryId}`;
-  if (cat === undefined) throw new TransactionError("category_not_found", "Category not found");
-  if (cat.status !== "active")
-    throw new TransactionError("category_cancelled", "The category is cancelled");
+  return columnsFor(row, await targetOf(tx, categoryId));
+}
+
+function columnsFor(
+  row: Row,
+  cat: Target,
+): { category_id: string; type: string; is_refund: boolean } {
   // FR-APR-06, D-074: an approved row is never edited into "unclassified".
   if (cat.kind === "unclassified" && row.approval_state === "approved")
     throw new TransactionError("unclassify_approved", "Unapprove the transaction first");
@@ -134,6 +164,118 @@ export async function classify(
       categoryChanged && row.category_kind !== "unclassified" ? input.reason?.trim() || null : null;
     const entry: AuditDraft = { entityType: "transaction", entityId: row.id, changes, reason };
     return { result: { changed: true }, audit: [entry] };
+  });
+}
+
+export interface ClassifyBulkInput {
+  ids: readonly string[];
+  categoryId: string;
+  maaserFlag?: boolean;
+  reason?: string;
+  confirm?: boolean;
+}
+
+/**
+ * Bulk category assignment (M3-05, FR-RUL-06): one category, and optionally one flag, for selected rows, all in
+ * one database transaction. Each changed row becomes manual, as a single edit does (FR-RUL-05/11). Approved rows
+ * are skipped and listed, never changed (FR-APR-06: changing approved rows is an explicit path of its own). A row
+ * that would break a check (an income category on a debit) refuses the whole assignment, so nothing is half
+ * done. Audit: one entry per changed row plus one summary entry sharing an operation id (ADR 0009); a reason is
+ * kept only for rows whose previous category was not "unclassified" (D-039).
+ */
+export async function classifyBulk(
+  deps: CommandDeps,
+  actor: Actor,
+  input: ClassifyBulkInput,
+): Promise<BulkClassifyResult> {
+  const ids = [...new Set(input.ids)];
+  if (ids.length === 0 || ids.length > BULK_CLASSIFY_MAX || ids.some((id) => id === ""))
+    throw new TransactionError("invalid_selection", "Invalid selection");
+  if (ids.length > 1 && input.confirm !== true)
+    throw new TransactionError(
+      "confirmation_required",
+      "A bulk assignment needs explicit confirmation",
+    );
+  return run<BulkClassifyResult>(deps, actor, "transaction.classify", async (tx) => {
+    const rows = await tx<Row[]>`
+      SELECT t.id, t.direction, t.category_id, c.kind AS category_kind, t.maaser_flag, t.notes,
+             t.classification_source, t.approval_state, p.kind AS provider_kind, t.description
+      FROM transaction t
+      JOIN category c ON c.id = t.category_id
+      JOIN account a ON a.id = t.account_id
+      JOIN provider p ON p.code = a.provider_code
+      WHERE t.id IN ${tx(ids)} ORDER BY t.id FOR UPDATE OF t`;
+    if (rows.length !== ids.length)
+      throw new TransactionError("not_found", "Transaction not found");
+    const target = await targetOf(tx, input.categoryId);
+    const reason = input.reason?.trim() || null;
+    const now = deps.now();
+    const operationId = randomUUID();
+    const audit: AuditDraft[] = [];
+    const changedIds: string[] = [];
+    const skippedApprovedIds: string[] = [];
+    let unchanged = 0;
+
+    for (const row of rows) {
+      if (row.approval_state === "approved") {
+        skippedApprovedIds.push(row.id);
+        continue;
+      }
+      const changes: { field: string; old: unknown; new: unknown }[] = [];
+      const set: Record<string, unknown> = {};
+      const categoryChanged = target.id !== row.category_id;
+      if (categoryChanged) {
+        Object.assign(set, columnsFor(row, target));
+        changes.push({ field: "category", old: row.category_id, new: target.id });
+      }
+      if (input.maaserFlag !== undefined && input.maaserFlag !== row.maaser_flag) {
+        set["maaser_flag"] = input.maaserFlag;
+        changes.push({ field: "maaser_flag", old: row.maaser_flag, new: input.maaserFlag });
+      }
+      if (changes.length === 0) {
+        unchanged += 1;
+        continue;
+      }
+      if (row.classification_source !== "manual")
+        changes.push({
+          field: "classification_source",
+          old: row.classification_source,
+          new: "manual",
+        });
+      await tx`UPDATE transaction SET ${tx(set)}, classification_source = 'manual',
+               classified_rule_id = NULL, updated_at = ${now} WHERE id = ${row.id}`;
+      changedIds.push(row.id);
+      audit.push({
+        entityType: "transaction",
+        entityId: row.id,
+        changes,
+        reason: categoryChanged && row.category_kind !== "unclassified" ? reason : null,
+        operationId,
+      });
+    }
+    const result: BulkClassifyResult = {
+      changed: changedIds.length,
+      unchanged,
+      skippedApproved: skippedApprovedIds.length,
+      changedIds,
+      skippedApprovedIds,
+      operationId: changedIds.length === 0 ? null : operationId,
+    };
+    if (changedIds.length === 0) return { result, audit: [] };
+    audit.push({
+      entityType: "classification",
+      entityId: operationId,
+      operationId,
+      details: {
+        categoryId: target.id,
+        ...(input.maaserFlag === undefined ? {} : { maaserFlag: input.maaserFlag }),
+        selected: ids.length,
+        changed: changedIds.length,
+        unchanged,
+        skippedApproved: skippedApprovedIds.length,
+      },
+    });
+    return { result, audit };
   });
 }
 

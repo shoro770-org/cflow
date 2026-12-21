@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
+import { RULE_KEYWORD_MAX } from "@cflow/contracts";
 import type { RuleList } from "@cflow/domain";
 import type { CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
@@ -11,6 +12,7 @@ import {
   updateRuleFields,
   type RuleFilter,
 } from "./index.js";
+import { matchCount } from "./match-count.js";
 
 // HTTP surface of the rules service (M3-02; the screen is M3-08). Thin: validate the shape, call the service,
 // map its errors. Every mutation carries the action `rule.change`.
@@ -75,6 +77,23 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
       return { rules: await listRules(sql, filter) };
     },
   );
+
+  // FR-RUL-07, UXD-06: the live count of rows a candidate keyword would match (reads only).
+  app.get<{
+    Querystring: { list?: string; keyword?: string; wholeWord?: string; exceptId?: string };
+  }>("/api/rules/match-count", async (request) => {
+    const { list, keyword, wholeWord, exceptId } = request.query;
+    if (!isList(list) || typeof keyword !== "string" || keyword.length > RULE_KEYWORD_MAX)
+      throw bad();
+    if (wholeWord !== undefined && wholeWord !== "true" && wholeWord !== "false") throw bad();
+    if (exceptId !== undefined && typeof exceptId !== "string") throw bad();
+    return matchCount(sql, {
+      list,
+      keyword,
+      wholeWord: wholeWord === "true",
+      ...(exceptId === undefined || exceptId === "" ? {} : { exceptId }),
+    });
+  });
 
   app.post<{ Body: Record<string, unknown> | undefined }>(
     "/api/rules",
