@@ -110,7 +110,7 @@ const LEGACY: Legacy[] = [
 ];
 
 describe("TC-MIG-027 owner-run compatibility check", { timeout: 120_000 }, () => {
-  it("a: rows equal by ID pass, the extra export row is reported as new, nothing is written", async () => {
+  it("TC-MIG-027 a: rows equal by ID pass, the extra export row is reported as new, nothing is written", async () => {
     const account = await accountWithLegacy(LEGACY);
     const before = await ledgerState(account);
     const res = await check(

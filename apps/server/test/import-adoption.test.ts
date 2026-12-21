@@ -167,7 +167,7 @@ const rowsOf = (account: string) =>
     WHERE a.key = ${account} ORDER BY t.original_date, t.description`;
 
 describe("TC-MIG-029 adoption step in the import preview", { timeout: 120_000 }, () => {
-  it("a: the preview proposes the two reworded rows with their differing fields and writes nothing", async () => {
+  it("TC-MIG-029 a: the preview proposes the two reworded rows with their differing fields and writes nothing", async () => {
     const account = await accountWithLegacy("cal", ADOPTION_LEGACY);
     const before = await rowsOf(account);
     const staged = await stage("cal", account, ADOPTION_FILE);
