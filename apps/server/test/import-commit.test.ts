@@ -9,8 +9,8 @@ import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
 
 // Commit of a staged preview (M2-05, FR-IMP-06/08/10, ADR 0017 stage 6, ADR 0013). Synthetic fixtures only;
-// the templates below are test-local except Max, which is the shipped one. Classification arrives with M3:
-// every imported row is stored unclassified, flag 0, source "default".
+// the templates below are test-local except Max, which is the shipped one. No user rule exists in this file, so
+// every imported row is stored unclassified, flag 0, source "default" (classification: import-classify.test.ts).
 
 const OWNER = { sub: "sub-owner-205", email: "owner@example.test" };
 const DESC_CANARY = "CANARY-DESC-5K77";
