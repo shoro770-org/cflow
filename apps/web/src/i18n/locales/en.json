@@ -726,7 +726,59 @@
         "reference_differs": "Line {{line}}: already imported, but the reference number differs from the stored one",
         "reference_on_other_row": "Line {{line}}: the reference number is already stored on another transaction"
       }
-    }
+    },
+    "adoption": {
+      "tab": "Matches to history",
+      "intro": "These rows are not duplicates by identifier, but each looks like a history row that no provider row has matched yet. Confirming a match keeps the history row (category, flag, notes, approval) and gives it the identifier and text of the provider row; the provider row is not added again. Rejecting adds the provider row as a new transaction.",
+      "chips": {
+        "duplicateById": "Duplicates by identifier {{count}}",
+        "proposedA": "Suggested matches, same text {{count}}",
+        "proposedB": "Suggested matches, one text contains the other {{count}}",
+        "ambiguous": "Unclear groups {{count}}",
+        "new": "New {{count}}",
+        "unmatched": "History rows in this file's dates with no match {{count}}"
+      },
+      "confirmAll": "Confirm all clear matches",
+      "rejectAll": "Reject all",
+      "confirmGroup": "Confirm",
+      "rejectGroup": "Reject",
+      "decided": {
+        "confirmed": "Confirmed",
+        "rejected": "Rejected"
+      },
+      "ambiguousTitle": "Unclear group: choose a history row for each file row, or none",
+      "ambiguousWarn": "More than one history row fits. Nothing here is confirmed by \"confirm all\".",
+      "none": "None, add as a new transaction",
+      "conflict": "The same history row is chosen for more than one file row.",
+      "pending": "Decide every suggested match before importing.",
+      "class": {
+        "A": "Same text",
+        "B": "One text contains the other"
+      },
+      "dateDiffers": "Date differs: the sheet used the billing date",
+      "installment": "Installment {{no}} of {{total}}",
+      "side": {
+        "legacy": "History row",
+        "incoming": "File row"
+      },
+      "field": {
+        "date": "Date",
+        "billing": "Billing date",
+        "amount": "Amount",
+        "description": "Description",
+        "normalized": "Normalized text",
+        "category": "Category",
+        "flag": "Flag",
+        "notes": "Notes",
+        "approval": "Approval"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "approved": "Approved",
+      "unapproved": "Not approved",
+      "changed": "The ledger changed since the preview, so nothing was saved. Choose the file again."
+    },
+    "confirmWithMatches": "Import {{new}} new and match {{matched}} history rows"
   },
   "confirm": {
     "cancel": "Cancel"
