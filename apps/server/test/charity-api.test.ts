@@ -7,6 +7,7 @@ import {
 } from "@cflow/domain";
 import type { CharityDrill, CharityResponse } from "@cflow/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { allowApprovedChange } from "../src/approval/index.js";
 import { loadSyntheticSeed } from "../src/db/seed/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
@@ -46,7 +47,11 @@ describe("charity API", () => {
     const seed = generateSeedRows(5000);
     const incomeIndexes = seed.filter((r) => r.group === "income").map((r) => r.index);
     const flagged = new Set(incomeIndexes.filter((_, n) => n % 5 < 2));
-    await db.sql`UPDATE transaction SET maaser_flag = true WHERE id = ANY(${[...flagged].map((i) => `seed-${i}`)})`;
+    // Some seeded rows are approved: the fixture opens the approval guard for this setup step only.
+    await db.sql.begin(async (tx) => {
+      await allowApprovedChange(tx);
+      await tx`UPDATE transaction SET maaser_flag = true WHERE id = ANY(${[...flagged].map((i) => `seed-${i}`)})`;
+    });
     // The extra percentage and the opening balance are configuration values (read-only here).
     await db.sql`UPDATE setting SET value = '1234'::jsonb WHERE key = 'extra_percentage_hundredths'`;
     await db.sql`UPDATE setting SET value = '-12345'::jsonb WHERE key = 'opening_charity_balance_minor'`;

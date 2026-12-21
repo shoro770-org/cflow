@@ -1,5 +1,6 @@
 import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
 import type { ActionName, HistoryEntry, RestorableField } from "@cflow/contracts";
+import { allowApprovedChange } from "../approval/explicit.js";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 
@@ -124,6 +125,8 @@ export async function classify(
         old: row.classification_source,
         new: "manual",
       });
+    // FR-APR-06, D-035: a direct edit of one approved row is an explicit choice; it stays approved.
+    if (row.approval_state === "approved") await allowApprovedChange(tx);
     await tx`UPDATE transaction SET ${tx(set)}, classification_source = 'manual',
              classified_rule_id = NULL, updated_at = ${deps.now()} WHERE id = ${row.id}`;
     // D-039: no reason is asked when the old category was "unclassified".
@@ -213,6 +216,8 @@ export async function restore(
           old: row.classification_source,
           new: "manual",
         });
+      // FR-HIS-02, FR-APR-06: a restore on one approved row is an explicit choice; it stays approved.
+      if (row.approval_state === "approved") await allowApprovedChange(tx);
       await tx`UPDATE transaction SET ${tx(set)}, classification_source = 'manual',
                classified_rule_id = NULL, updated_at = ${now} WHERE id = ${row.id}`;
     }
