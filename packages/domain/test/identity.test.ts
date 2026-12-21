@@ -135,6 +135,16 @@ describe("TC-ID-020 fixed-ID golden vectors", () => {
   it("TC-ID-020 n6 Alpha Market and Alpha Markets differ", () => {
     expect(normalizeDescription("Alpha Market")).not.toBe(normalizeDescription("Alpha Markets"));
   });
+
+  // Found by the M2 mutation check: no golden vector carried a noisy extra value (ADR 0013: values are
+  // normalized like descriptions).
+  it("TC-ID-020 x1 an identity extra value is normalized like a description", () => {
+    const withExtra = (value: string) => idBase({ ...base, extras: [["installment", value]] });
+    for (const noisy of [" 2/12 ", "2/12\u200f", "\u00a02/12\t"])
+      expect(withExtra(noisy)).toBe(withExtra("2/12"));
+    expect(withExtra("2/12")).not.toBe(idBase(base));
+    expect(withExtra("2/12")).not.toBe(withExtra("3/12"));
+  });
 });
 
 const descriptionArb = fc

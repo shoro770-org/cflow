@@ -48,6 +48,9 @@ Expect: the implementation reproduces every listed ID exactly, and each row belo
 | n5 | "  Alpha \t\u00a0 market  "; "ALPHA MARKET" | "alpha market" |
 | n6 | "Alpha Market" vs "Alpha Markets" | different |
 | n7 | the ID builder, the search and the rule matcher | call the same normalization function, with a fixed version frozen with the ID version |
+| x1 | an identity extra `installment=2/12` vs the same value with outer spaces, an invisible mark or a no-break space; vs no extra; vs `3/12` | equal; different; different |
+
+Mutation check, M2 (2026-12-21): 19 one-line mutants of `packages/domain/src/identity` and `money` (drop direction, account, provider, occurrence or extras; amount as a decimal; raw description; another separator; a 31-character hash; each normalization step removed; extras not normalized; occurrences from 0; 3-decimal amounts accepted) were run against this case. All were killed except "extras not normalized", which survived and became row x1; "occurrences from 0" is killed by TC-ID-021.
 
 **TC-ID-021** ID properties (property tests)  
 Pri: P0 | Level: U | Req: FR-IMP-12#2, FR-IMP-12#3, FR-IMP-12#11 | Data: generated rows with random identical groups and random dates (fast-check, at least 1,000 cases per run, recorded seed)  
