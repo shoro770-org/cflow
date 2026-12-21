@@ -60,9 +60,7 @@ Fields:
 | מילת מפתח | text, `dir="auto"` | required, non-empty after trim ("יש להזין מילת מפתח."); an exact duplicate of an existing keyword in the same list is blocked with "כבר קיים כלל עם אותה מילה (#37)" and a link to it (**Proposal**, UXD-16; migration removes exact duplicates, so new ones should not appear) |
 | קטגוריה | combobox "אב › תת"; **active** categories of the right kind only (cancelled categories are not offered, ADR 0018) | required |
 | דגל מעשר | switch with text `מסומן` / `לא מסומן`; the helper text: "הדגל נקבע לכל כלל בנפרד. כללים באותה קטגוריה יכולים להיות שונים." (FR-CHR-07, never auto-set from the category) | - |
-| מיקום | "בראש הרשימה" / "אחרי כלל..." (picker) / number | default: UXD-12: ask with a preview, default top of the list |
-
-Position default changed by D-132: a new rule goes right after the system rules ("bit", "paybox") of its list, not the top as the table row says; top, end and a number stay offered.
+| מיקום | "בראש הרשימה" / "אחרי כלל..." (picker) / number | UXD-12: ask with a preview; default: right after the system rules ("bit", "paybox") of its list (D-132); top, end and a number stay offered |
 
 Live feedback panel while typing the keyword: "מתאים ל-14 תנועות: 9 לא מסווגות, 4 מסווגות אחרת, 1 מאושרת." and a **shadow warning** when an earlier rule catches the same text. Save is allowed regardless.
 

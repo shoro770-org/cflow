@@ -77,8 +77,7 @@ Tabs:
    - "מקור הסיווג" panel: "לפי כלל #42 (מילת מפתח ׳קפה׳)" with link and "למה לא כלל אחר?" (shows other matching rules greyed with their positions, uses the rule tester) / "סיווג ידני על ידי <user>, 03.12" / "מועבר מהגיליון".
    - A banner if approved: "תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת." (FR-APR-06).
    - Optional field "סיבה (רשות)" appears only when the previous category was an automatic category other than "לא מסווג" and the user changes the category (FR-RUL-11, D-039). Hidden when the current category is "לא מסווג".
-   - "ליצור כלל מהתיקון" expander: keyword (prefilled, editable), position (before/after a chosen rule, default: top of the matching list; UXD-12), live count of other matching transactions (FR-RUL-07).
-     - Position default changed by D-132: right after the system rules of the matching list, not the top.
+   - "ליצור כלל מהתיקון" expander: keyword (prefilled, editable), position (before/after a chosen rule, default: right after the system rules of the matching list; UXD-12, D-132), live count of other matching transactions (FR-RUL-07).
    - "להחזיר לסיווג אוטומטי" (only when manual): clears the manual mark; the row follows the rules again; audited.
    - Internal-transfer and charity categories show a short explanation line.
 2. **תאריכים** (Dates)

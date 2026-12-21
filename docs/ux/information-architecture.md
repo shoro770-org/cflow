@@ -154,8 +154,7 @@ PRD: FR-MIG-01..05, FR-MIG-07, FR-APR-07, FR-DATE-05, D-048.
 ### J-G Teaching the system (rules)
 
 1. **Manage > כללי סיווג** (or from a transaction: "ליצור כלל"). The list shows rule order, keyword, category, flag, "affects N transactions".
-2. Add a rule: keyword (live count "מתאים ל-14 תנועות. 9 מהן לא מסווגות"), category, flag, position (default: top of its list? UXD-12: asked with a preview, default top).
-   - Position default changed by D-132: right after the system rules of the list, not the top.
+2. Add a rule: keyword (live count "מתאים ל-14 תנועות. 9 מהן לא מסווגות"), category, flag, position (UXD-12: asked with a preview; default right after the system rules of its list, D-132).
 3. A shadow warning if an earlier rule already catches the keyword ("כלל #12 ‘shop’ תופס אותו קודם").
 4. Save → "להחיל על תנועות קיימות?" → impact preview limited to unapproved, non-manual transactions by default; the tick "לכלול גם מאושרות" appears only when it matters and changes the preview.
 
