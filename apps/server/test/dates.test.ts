@@ -63,9 +63,21 @@ async function inZone(zone: string): Promise<Zoned> {
   const t = await makeApp(sql, mock, {}, undefined, {
     importTemplates: (p) => (p === "cal" ? cal : undefined),
   });
-  const cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
-  const info = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
-  return { t, sql, cookie, csrf: (info.json() as { csrfToken: string }).csrfToken };
+  const z: Zoned = { t, sql, cookie: "", csrf: "" };
+  await signInAt(z, t.clock.now.toISOString());
+  return z;
+}
+
+/** Moves the server clock and signs in again there, so the session is fresh at that time. */
+async function signInAt(z: Zoned, clock: string) {
+  z.t.clock.now = new Date(clock);
+  z.cookie = `__Host-session=${(await signIn(z.t, mock, OWNER)).sessionToken ?? ""}`;
+  const info = await z.t.app.inject({
+    method: "GET",
+    url: "/api/session",
+    headers: { cookie: z.cookie },
+  });
+  z.csrf = (info.json() as { csrfToken: string }).csrfToken;
 }
 
 async function close(z: Zoned) {
@@ -179,6 +191,7 @@ describe("TC-DATE-029 calendar dates in every time zone", () => {
   it("TC-DATE-029 FR-DATE-01#7 imports near midnight and audit times do not move with the zone", async () => {
     for (const zone of ZONES) {
       const z = await inZone(zone);
+      await signInAt(z, "2026-03-31T23:30:00Z");
       // A file row dated 31/03/2026 stores 2026-03-31 whether the server clock is just before or just after
       // midnight UTC.
       for (const [clock, merchant] of [
@@ -194,7 +207,7 @@ describe("TC-DATE-029 calendar dates in every time zone", () => {
         expect(viaApi?.["date"], `${zone} ${clock}`).toBe("2026-03-31");
       }
       // Audit times are instants in UTC ("Z"), whatever the zone of the process or the database session.
-      z.t.clock.now = new Date("2026-12-31T23:59:00Z");
+      await signInAt(z, "2026-12-31T23:59:00Z");
       const note = await send(z, "PATCH", "/api/transactions/disc-main:C27/notes", {
         notes: `zone ${zone}`,
       });
