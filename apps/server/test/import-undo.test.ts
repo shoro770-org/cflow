@@ -439,10 +439,11 @@ describe("import history and undo", { timeout: 120_000 }, () => {
     const rows = await db.sql<Record<string, unknown>[]>`
       SELECT approval_state, classification_source, maaser_flag, notes, effective_date FROM transaction WHERE import_batch_id = ${b3.batchId}`;
     expect(rows).toHaveLength(8);
+    // No manual work: the import classifies by rule or not at all ("bit transfer Lambda" meets a seeded rule).
     for (const r of rows) {
       expect(r).toEqual({
         approval_state: "unapproved",
-        classification_source: "default",
+        classification_source: expect.stringMatching(/^(rule|default)$/),
         maaser_flag: false,
         notes: null,
         effective_date: null,
