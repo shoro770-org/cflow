@@ -18,3 +18,14 @@ export function describeFilter(view: ViewDef, t: TFunction, filter: Filter): str
       return `${label}: ${t("table.empty")}`;
   }
 }
+
+/** The text of one enum value: the catalog label when the column names one, else the server label, else the code. */
+export function enumValueLabel(
+  col: ColumnDef,
+  t: TFunction,
+  value: string,
+  serverLabel: string | null | undefined,
+): string {
+  if (col.valueLabelKey !== undefined) return t(`${col.valueLabelKey}.${value}`);
+  return serverLabel ?? value;
+}

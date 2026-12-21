@@ -33,7 +33,8 @@
     "notFound": "Page not found."
   },
   "view": {
-    "ledger": "Transactions"
+    "ledger": "Transactions",
+    "history": "Import history"
   },
   "col": {
     "ledger": {
@@ -56,6 +57,25 @@
       "import": "Import",
       "running_balance": "Running balance",
       "id": "Transaction ID"
+    },
+    "history": {
+      "committed_date": "Import date",
+      "committed_at": "Import time (UTC)",
+      "status": "Status",
+      "provider": "Provider",
+      "file_name": "File",
+      "committed_by": "Imported by",
+      "rows_added": "Added",
+      "rows_duplicate": "Skipped (duplicates)",
+      "rows_unparseable": "Unreadable",
+      "date_min": "File from",
+      "date_max": "File to",
+      "undone_date": "Undo date",
+      "undo_reason": "Undo reason",
+      "export_at": "Export date",
+      "undone_at": "Undo time (UTC)",
+      "undone_by": "Undone by",
+      "batch": "Import id"
     }
   },
   "table": {
@@ -624,6 +644,73 @@
       "installment_invalid": "Installment details are invalid",
       "charge_currency_not_shekel": "Charge currency is not the shekel",
       "text_after_data": "Unexpected text after the data rows"
+    },
+    "areaTabs": {
+      "new": "New import",
+      "history": "Import history"
+    },
+    "history": {
+      "title": "Import history",
+      "retry": "Try again",
+      "loadFailed": "The import details could not be loaded.",
+      "details": "Import details",
+      "utc": "{{date}}, {{time}} (UTC)",
+      "range": "{{from}} to {{to}}",
+      "rowsRemoved": "The transactions were removed by the undo",
+      "transactions": "See the transactions",
+      "undo": "Undo import",
+      "quick": {
+        "all": "All",
+        "active": "Active",
+        "undone": "Undone"
+      },
+      "status": {
+        "committed": "Completed",
+        "undone": "Undone"
+      },
+      "field": {
+        "provider": "Provider",
+        "file": "File",
+        "status": "Status",
+        "committedAt": "Import time",
+        "committedBy": "Imported by",
+        "range": "Range in file",
+        "exportAt": "Export date",
+        "added": "Added",
+        "duplicate": "Skipped (duplicates)",
+        "unparseable": "Unreadable",
+        "undoneAt": "Undo time",
+        "undoneBy": "Undone by",
+        "undoReason": "Undo reason"
+      }
+    },
+    "undo": {
+      "title": "Undo import: {{title}}",
+      "loadFailed": "The warning could not be loaded. Nothing was undone.",
+      "stale": "The import's transactions changed while this window was open. This is the updated list; please confirm again.",
+      "failed": "The undo did not complete. No transactions were deleted.",
+      "alreadyUndone": "This import was already undone.",
+      "effect": "All {{count}} transactions of this import will be deleted.",
+      "noRows": "This import added no transactions. Undo only marks it as undone.",
+      "consequence": "This does not change transactions from other imports. After the undo you can import the right file and its transactions count as new.",
+      "nothingChanged": "No transaction of this import was changed by hand or approved.",
+      "modified": "Changed by hand ({{count}})",
+      "approved": "Approved ({{count}})",
+      "effectiveDated": "With an effective date ({{count}})",
+      "laterBatches": "{{count}} of these transactions were skipped as duplicates by later imports and will not come back by themselves.",
+      "reason": "Reason for the undo (optional)",
+      "reasonPlaceholder": "For example: a file of another month",
+      "tick": "I understand these transactions will be deleted and cannot be restored",
+      "cancel": "No, go back",
+      "confirm": "Undo import and delete {{count}} transactions",
+      "confirmEmpty": "Undo import",
+      "done": "The import was undone. {{count}} transactions removed.",
+      "col": {
+        "date": "Date",
+        "description": "Description",
+        "amount": "Amount",
+        "effectiveDate": "Effective date"
+      }
     }
   },
   "confirm": {

@@ -17,10 +17,10 @@ export function ImportTabs() {
       >
         <Tabs.List>
           <Tabs.Tab value="new" data-testid="import-tab-new">
-            {t("import.tabs.new")}
+            {t("import.areaTabs.new")}
           </Tabs.Tab>
           <Tabs.Tab value="history" data-testid="import-tab-history">
-            {t("import.tabs.history")}
+            {t("import.areaTabs.history")}
           </Tabs.Tab>
         </Tabs.List>
       </Tabs>
