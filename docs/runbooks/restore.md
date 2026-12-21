@@ -12,7 +12,7 @@ How to restore cflow from an off-site backup (the off-site backup is deferred, D
 
 ## Steps
 1. Create the empty database; set `DATABASE_URL` to it (placeholders only in this file; the owner enters the real value).
-2. Run: `pnpm --filter @cflow/server restore -- <file> --identity-file <identity file>`. The command applies all migrations (one transaction), checks the manifest (format, checksums, row counts), refuses a database that already holds data, restores users and the audit trail, and prints the row counts per table.
+2. Run: `pnpm --filter @cflow/server restore -- <file> --identity-file <identity file>`. The command applies all migrations (one transaction), checks the manifest (format version 2, checksums, columns, row counts), refuses a database that holds any user, ledger row or audit entry, replaces the rows the migrations seed (providers, reserved categories, system rules, default settings) with the copy's rows, restores every table of the copy in one database transaction, and prints the row counts per table.
 3. Point the application's `DATABASE_URL` at the restored database and start it. The two household users sign in with Google as before (their identity keys were restored).
 4. Compare the printed counts with the manifest counts of the backup (`manifest.json` inside the ZIP).
 
@@ -20,8 +20,11 @@ How to restore cflow from an off-site backup (the off-site backup is deferred, D
 Run the steps above into a throwaway database, time them, record the result and the counts with `recordGate` (counts and result only; see `docs/operations/runbook.md` section 5), then delete the throwaway project. Repeat at M9 and every 6 months. Not yet done: the first drill with the real bucket and a throwaway Neon project needs the owner's accounts.
 
 ## Scope of the full copy
-At milestone F0 the copy holds users and the audit trail. Ledger, rules, categories, settings and import history join the export registry (`apps/server/src/jobs/backup/export.ts`) with the milestone that creates them; adding a table without adding it to the registry is a defect the restore case TC-BAK-002 is extended to catch.
+The copy (format version 2) holds every table with data: users, providers, accounts, categories, import history, rules, transactions, settings, gate records and the audit trail. Not in it: sessions, backup runs and the migration log, and never any uploaded file (files are not stored, TC-IMP-050). The registry is `EXPORT_TABLES` in `apps/server/src/jobs/backup/export.ts`; the restore drill TC-BAK-002 fails when a table or column is neither in the registry nor in `NOT_EXPORTED`, and compares a populated database with its restored copy table by table. A version 1 copy (users and audit only, from before the ledger existed) is not restored.
+
+During the restore transaction only, the guard triggers that check a change (categories, rules, transactions) are switched off, because they would refuse history that was valid when written, for example a row that still points at a category cancelled later; constraints and foreign keys stay on, the guards are back on when the transaction ends, and the restore checks that each reserved category exists. This needs the database user that owns the tables, which is the user that ran the migrations in step 2.
 
 ## Changelog
+- 2026-12-21: the copy holds the whole ledger (format version 2); restore replaces seeded rows; the drill compares every table.
 - 2026-12-20: Off-site backup deferred (D-114); this runbook becomes usable for off-site copies when layer 2 exists, which is required before the first real file.
 - 2026-12-17: First draft (builder, F-08).

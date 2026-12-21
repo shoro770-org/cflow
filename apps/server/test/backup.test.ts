@@ -4,7 +4,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config/index.js";
 import { GateError, recordGate, requireGates } from "../src/gates/index.js";
 import { decryptBackup } from "../src/jobs/backup/encrypt.js";
-import { restoreFullCopy } from "../src/jobs/backup/export.js";
+import { loadSyntheticSeed } from "../src/db/seed/index.js";
+import { EXPORT_TABLES, NOT_EXPORTED, restoreFullCopy } from "../src/jobs/backup/export.js";
 import type { ObjectStore } from "../src/jobs/backup/storage.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
@@ -71,6 +72,67 @@ async function enter(t: TestApp, identity: { sub: string; email: string; name?: 
   return { cookie: `__Host-session=${result.sessionToken ?? ""}` };
 }
 
+/** Every exported table as JSON text per row, in the registry's order. */
+async function snapshot(sql: ThrowawayDb["sql"]): Promise<Record<string, string[]>> {
+  const out: Record<string, string[]> = {};
+  for (const table of EXPORT_TABLES) {
+    const rows = await sql.unsafe<{ j: string }[]>(
+      `SELECT to_jsonb(x)::text AS j FROM "${table.name}" x ORDER BY ${table.orderBy}`,
+    );
+    out[table.name] = rows.map((row) => row.j);
+  }
+  return out;
+}
+
+/** Synthetic history that touches every table and the hard cases of a restore (invented data only). */
+async function populate(sql: ThrowawayDb["sql"], owner: string, now: Date) {
+  await loadSyntheticSeed(sql, 300);
+  // Edited seed rows: a renamed reserved category and provider, changed settings.
+  await sql`UPDATE category SET name = 'Not sorted yet' WHERE reserved_key = 'unclassified'`;
+  await sql`UPDATE provider SET name_he = 'Cal renamed' WHERE code = 'cal'`;
+  await sql`UPDATE setting SET value = '500'::jsonb WHERE key = 'extra_percentage_hundredths'`;
+  await sql`UPDATE setting SET value = '"en"'::jsonb WHERE key = 'ui_language'`;
+  await sql`UPDATE setting SET value = '"12345"'::jsonb WHERE key = 'opening_charity_balance_minor'`;
+  await sql`UPDATE account SET opening_balance_minor = 150075, source_identifiers = ARRAY['CARD, "A"', 'B']
+    WHERE key = (SELECT min(key) FROM account)`;
+  // A sub category cancelled with a replacement while its rows still point at it (ADR 0018).
+  await sql`UPDATE category c SET status = 'cancelled', cancelled_at = ${now}, cancelled_by = ${owner},
+      cancel_reason = 'merged', replacement_id = (
+        SELECT r.id FROM category r WHERE r.kind = c.kind AND r.parent_id IS NOT NULL AND r.reserved_key IS NULL
+          AND r.id <> c.id AND r.status = 'active' ORDER BY r.name LIMIT 1)
+    WHERE c.id = (SELECT category_id FROM transaction t JOIN category k ON k.id = t.category_id
+      WHERE k.kind = 'expense' AND k.reserved_key IS NULL AND t.direction = 'debit' ORDER BY t.id LIMIT 1)`;
+  // User rules after the system rules, one with the ma'aser flag.
+  await sql`INSERT INTO rule (list, position, keyword, keyword_norm, target_category_id, maaser_flag, created_by)
+    SELECT 'expense', 3, 'Alpha, "Market"', 'alpha, "market"', id, true, ${owner} FROM category
+    WHERE kind = 'expense' AND status = 'active' AND parent_id IS NOT NULL AND reserved_key IS NULL
+    ORDER BY name LIMIT 1`;
+  // A file batch with exact JSON numbers in its history rows, and an undone batch.
+  const [batch] = await sql<{ id: string }[]>`
+    INSERT INTO import_batch (kind, provider_code, file_name, committed_by, rows_added, file_date_min,
+      file_date_max, export_local_at, first_row, last_row, report, template_snapshot)
+    VALUES ('file', 'cal', 'synthetic-file.csv', ${owner}, 1, '2026-02-01', '2026-02-28', '2026-03-01 08:30:00',
+      '{"description":"Line one\\nline, \\"two\\"","amountMinor":"1250","raw":12345678901234567890}'::jsonb,
+      '{"description":"Plain Shop","amountMinor":"300"}'::jsonb, '{"warnings":[]}'::jsonb, '{"columns":4}'::jsonb)
+    RETURNING id`;
+  await sql`INSERT INTO import_batch (kind, status, provider_code, committed_by, undone_at, undone_by, undo_reason)
+    VALUES ('file', 'undone', 'max', ${owner}, ${now}, ${owner}, 'wrong file')`;
+  // A row with every optional field: effective date by the user, installments, notes with quotes and a line
+  // break, a provider reference, the rule that classified it, approval by the owner.
+  await sql`INSERT INTO transaction (id, content_key, occurrence, identity_status, import_batch_id, account_id,
+      original_date, billing_date, installment_no, installment_total, effective_date, effective_date_source,
+      effective_date_reason, direction, amount_minor, type, description, description_norm, provider_ref, id_extras,
+      category_id, maaser_flag, classification_source, classified_rule_id, notes, approval_state, approved_at,
+      approved_by)
+    SELECT 'drill-1', 'drill-1', 2, 'legacy', ${batch?.id ?? ""}, a.id, '2026-02-10', '2026-03-02', 2, 3,
+      '2026-01-31', 'user', 'moved to January', 'debit', 9999999999, 'expense', 'Alpha, "Market"',
+      'alpha, "market"', 'REF-1', 'x1', r.target_category_id, true, 'rule', r.id, 'line 1\nline, "2"',
+      'approved', ${now}, ${owner}
+    FROM account a, rule r WHERE NOT r.is_system ORDER BY a.key LIMIT 1`;
+  await sql`INSERT INTO gate_record (name, recorded_at, passed, detail)
+    VALUES ('restore_drill', ${now}, true, '{"counts":{"transaction":301}}'::jsonb)`;
+}
+
 describe("backups", () => {
   it("TC-BAK-001 NFR-BAK-01 NFR-BAK-01#4 an encrypted off-site copy exists for each day and a missed one is flagged", async () => {
     const db = await freshDb();
@@ -85,11 +147,9 @@ describe("backups", () => {
     expect(new Set(keys.map((key) => key.slice(6, 16))).size).toBe(3);
     expect(keys.every((key) => key.endsWith(".zip.age"))).toBe(true);
     const plain = await decryptBackup(objects.get(keys[0] ?? "") ?? new Uint8Array(), identity);
-    expect(Object.keys(unzipSync(plain)).sort()).toEqual([
-      "app_user.csv",
-      "audit_entry.csv",
-      "manifest.json",
-    ]);
+    expect(Object.keys(unzipSync(plain)).sort()).toEqual(
+      [...EXPORT_TABLES.map((table) => `${table.name}.csv`), "manifest.json"].sort(),
+    );
     // The trigger needs the token: a wrong or missing token starts nothing.
     expect((await trigger(t, "wrong".repeat(10))).statusCode).toBe(401);
     expect((await t.app.inject({ method: "POST", url: "/jobs/backup" })).statusCode).toBe(401);
@@ -106,23 +166,32 @@ describe("backups", () => {
     await t.app.close();
   });
 
-  it("TC-BAK-002 NFR-BAK-01#1 a restore recovers users, history and audit into a clean environment", async () => {
+  it("TC-BAK-002 NFR-BAK-01#1 a restore drill brings back every table of a populated ledger into a clean environment", async () => {
     const source = await freshDb();
     const { t, objects, identity } = await setup(source);
-    // Real activity: two users sign in and out (audit entries), one extra audit row with JSON values.
-    const owner = await enter(t, OWNER);
+    await enter(t, OWNER);
     await enter(t, SPOUSE);
-    await source.sql`INSERT INTO audit_entry (occurred_at, actor_user_id, action, entity_type, entity_id, changes, reason, details)
-      SELECT ${t.clock.now}, id, 'setting.change', 'setting', 'extra_percent', '[{"field":"extra","old":10,"new":5}]'::jsonb, '', '{"n":1}'::jsonb FROM app_user WHERE email = ${OWNER.email}`;
-    expect(owner.cookie).toContain("__Host-session");
+    const owner =
+      (await source.sql<{ id: string }[]>`SELECT id FROM app_user WHERE email = ${OWNER.email}`)[0]
+        ?.id ?? "";
+    await populate(source.sql, owner, t.clock.now);
+    // Every table and column of the schema is either in the export registry or named as not exported.
+    const schema = await source.sql<{ table_name: string; column_name: string }[]>`
+      SELECT c.table_name, c.column_name FROM information_schema.columns c
+      JOIN information_schema.tables t USING (table_schema, table_name)
+      WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE'`;
+    const registry = new Map(EXPORT_TABLES.map((table) => [table.name, [...table.columns].sort()]));
+    const tableNames = [...new Set(schema.map((row) => row.table_name))].sort();
+    expect(tableNames).toEqual([...registry.keys(), ...NOT_EXPORTED].sort());
+    for (const [name, columns] of registry) {
+      const actual = schema.filter((row) => row.table_name === name).map((row) => row.column_name);
+      expect(actual.sort(), name).toEqual(columns);
+    }
+    const before = await snapshot(source.sql);
+    for (const table of EXPORT_TABLES)
+      expect(before[table.name]?.length, table.name).toBeGreaterThan(0);
     await trigger(t);
     const artifact = [...objects.values()][0] ?? new Uint8Array();
-    const rows = (sql: typeof source.sql) =>
-      Promise.all([
-        sql`SELECT id, email, google_sub, display_name, role, active FROM app_user ORDER BY email`,
-        sql`SELECT id::text, actor_user_id, action, entity_type, entity_id, changes, reason, details FROM audit_entry ORDER BY id`,
-      ]);
-    const before = await rows(source.sql);
     await t.app.close();
     // Destroy the store and restore into a clean, migrated database, timing the drill.
     await source.drop();
@@ -130,20 +199,38 @@ describe("backups", () => {
     const target = await freshDb();
     const started = performance.now();
     const counts = await restoreFullCopy(target.sql, await decryptBackup(artifact, identity));
-    const elapsedMs = performance.now() - started;
-    expect(elapsedMs).toBeGreaterThan(0);
-    expect(counts).toEqual({ app_user: 2, audit_entry: 3 });
-    const after = await rows(target.sql);
-    expect(after).toEqual(before);
-    // The restored users can sign in (their identity keys came back) and new audit entries continue the sequence.
+    expect(performance.now() - started).toBeGreaterThan(0);
+    expect(counts).toEqual(
+      Object.fromEntries(EXPORT_TABLES.map((table) => [table.name, before[table.name]?.length])),
+    );
+    // Table by table, every row and every value is the same, including the ids of the seeded rows.
+    const after = await snapshot(target.sql);
+    for (const table of EXPORT_TABLES)
+      expect(after[table.name], table.name).toEqual(before[table.name]);
+    // The guards are back on: a cancelled category takes no new row, the audit trail stays append-only.
+    const disabled = await target.sql`
+      SELECT tgname FROM pg_trigger WHERE NOT tgisinternal AND tgenabled <> 'O'`;
+    expect(disabled).toEqual([]);
+    await expect(
+      target.sql`INSERT INTO transaction (id, content_key, import_batch_id, account_id, original_date, direction,
+        amount_minor, type, description, description_norm, category_id, classification_source)
+        SELECT 'drill-new', 'drill-new', b.id, a.id, '2026-03-01', 'debit', 100, 'expense', 'x', 'x', c.id, 'manual'
+        FROM import_batch b, account a, category c
+        WHERE b.status = 'committed' AND c.status = 'cancelled' LIMIT 1`,
+    ).rejects.toThrow(/cancelled category/);
+    // The restored users can sign in and new audit entries continue the sequence.
     const t2 = await makeApp(target.sql, mock);
     const again = await signIn(t2, mock, OWNER);
     expect(again.location).toBe("/");
-    expect((await target.sql`SELECT count(*)::int AS n FROM audit_entry`)[0]?.n).toBe(4);
-    // A restore into a database that already holds data is refused.
+    expect((await target.sql`SELECT count(*)::int AS n FROM audit_entry`)[0]?.n).toBe(
+      (before["audit_entry"]?.length ?? 0) + 1,
+    );
+    // A restore into a database that already holds data is refused and changes nothing.
+    const held = await snapshot(target.sql);
     await expect(
       restoreFullCopy(target.sql, await decryptBackup(artifact, identity)),
     ).rejects.toThrow(/not empty/);
+    expect(await snapshot(target.sql)).toEqual(held);
     await t2.app.close();
   });
 
