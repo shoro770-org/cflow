@@ -45,6 +45,10 @@ export const ACTIONS = {
   "transaction.approve": { audit: "one entry: approval state change" },
   "transaction.unapprove": { audit: "one entry: approval state change" },
   "transaction.clear_manual_mark": { audit: "one entry: previous and new mark" },
+  "transaction.restore": {
+    audit:
+      "one entry: the restored field with its previous and new value and the entry it came from; a restore to the current value writes nothing",
+  },
   "rule.change": { audit: "one entry: previous and new rule values" },
   "rule.reapply": {
     audit: "one entry per changed row plus one summary entry with an operation id",

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { deriveTypeAndRefund, type ProviderKind } from "@cflow/domain";
+import { classify, type ProviderKind } from "@cflow/domain";
 import { normalizeDescription } from "@cflow/domain/identity";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { loadClassifier } from "../rules/repository.js";
 import { identifyRows } from "./staging/identify.js";
 import { sqlLedgerReader } from "./staging/ledger-reader.js";
 import { buildPreview, type Preview } from "./staging/preview.js";
@@ -46,8 +47,10 @@ function rowSnapshot(row: ParsedRow) {
 
 /**
  * Commit of a staged import (ADR 0017 stage 6, FR-IMP-06/08/10): one database transaction under a per-provider
- * advisory lock. The duplicates are decided again under the lock, only new rows are inserted, every new row is
- * stored unclassified with flag 0 (classification arrives with M3), and an existing row is never touched.
+ * advisory lock. The duplicates are decided again under the lock, only new rows are inserted and classified
+ * (M3-03, FR-IMP-07/14): the rules and category states are read inside the same transaction, the engine's first
+ * match sets category, flag, source "rule" and the rule id; no match stores Unclassified, flag 0, source "default".
+ * An existing row is never touched, so a duplicate is never classified again (FR-RUL-05).
  */
 export async function commitImport(
   deps: CommandDeps,
@@ -67,6 +70,7 @@ export async function commitImport(
     if (account === undefined) throw new CommitRefusedError("unknown_account");
     const [unclassified] = await tx<{ id: string }[]>`
       SELECT id FROM category WHERE reserved_key = 'unclassified'`;
+    const { rules, categories } = await loadClassifier(tx);
 
     // The same read-only computation as the preview, now under the lock.
     const preview = await buildPreview(staged, sqlLedgerReader(tx as unknown as Sql));
@@ -102,14 +106,20 @@ export async function commitImport(
       RETURNING id`;
     const batchId = batch?.id ?? "";
 
-    for (let from = 0; from < fresh.length; from += INSERT_CHUNK) {
-      const rows = fresh.slice(from, from + INSERT_CHUNK).map((r) => {
-        const { type, isRefund } = deriveTypeAndRefund({
-          direction: r.row.direction,
-          providerKind: account.kind,
-          categoryKind: "unclassified",
-          description: r.row.description,
-        });
+    // Only the new rows are classified (FR-IMP-07#2); one rule snapshot serves the whole batch.
+    const classified = fresh.map((r) => ({
+      r,
+      c: classify({
+        direction: r.row.direction,
+        providerKind: account.kind,
+        description: r.row.description,
+        rules,
+        categories,
+      }),
+    }));
+
+    for (let from = 0; from < classified.length; from += INSERT_CHUNK) {
+      const rows = classified.slice(from, from + INSERT_CHUNK).map(({ r, c }) => {
         return {
           id: r.id,
           content_key: r.contentKey,
@@ -122,15 +132,16 @@ export async function commitImport(
           installment_total: r.row.installmentTotal,
           direction: r.row.direction,
           amount_minor: r.row.amountMinor.toString(),
-          type,
-          is_refund: isRefund,
+          type: c.type,
+          is_refund: c.isRefund,
           description: r.row.description,
           description_norm: normalizeDescription(r.row.description),
           provider_ref: r.row.reference,
           id_extras: r.idExtras,
-          category_id: unclassified?.id ?? "",
-          maaser_flag: false,
-          classification_source: "default",
+          category_id: c.categoryId ?? unclassified?.id ?? "",
+          maaser_flag: c.maaserFlag,
+          classification_source: c.source,
+          classified_rule_id: c.ruleId,
         };
       });
       await tx`INSERT INTO transaction ${tx(rows)}`;
@@ -138,11 +149,12 @@ export async function commitImport(
 
     // One entry per added row plus one summary with the operation id (Action catalog); ids and counts only.
     const operationId = randomUUID();
-    const audit: AuditDraft[] = fresh.map((r) => ({
+    // The rule id records which rule classified the row (null: no rule matched).
+    const audit: AuditDraft[] = classified.map(({ r, c }) => ({
       entityType: "transaction",
       entityId: r.id,
       operationId,
-      details: { importBatchId: batchId, line: r.row.line },
+      details: { importBatchId: batchId, line: r.row.line, ruleId: c.ruleId },
     }));
     audit.push({
       entityType: "import_batch",
