@@ -2,7 +2,15 @@ import { isRestorableField, type HistoryResponse } from "@cflow/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
-import { classify, classifyBulk, history, restore, setNotes, TransactionError } from "./index.js";
+import {
+  classify,
+  classifyBulk,
+  clearManualMark,
+  history,
+  restore,
+  setNotes,
+  TransactionError,
+} from "./index.js";
 
 // HTTP surface of the transaction edit (M3-04), the bulk assignment of the work queue (M3-05) and the history
 // restore (M3-09). Thin: validate the shape, call the service, map its errors.
@@ -113,6 +121,16 @@ export function registerTransactionRoutes(
         setNotes(options, actor(request), { transactionId: request.params.id, notes }),
       );
     },
+  );
+
+  // FR-RUL-11#3: the current rules classify the row at once; refused for an approved row that would become unclassified.
+  app.post<{ Params: { id: string } }>(
+    "/api/transactions/:id/clear-manual-mark",
+    { config: { action: "transaction.clear_manual_mark" } },
+    async (request, reply) =>
+      guarded(request, reply, () =>
+        clearManualMark(options, actor(request), { transactionId: request.params.id }),
+      ),
   );
 
   app.get<{ Params: { id: string } }>(

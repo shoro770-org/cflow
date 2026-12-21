@@ -1,5 +1,5 @@
 # M2 Import one provider
-Status: draft
+Status: closed
 Date: 2026-12-17
 Owner: software architect
 
@@ -55,7 +55,28 @@ M2-01..M2-08 in the [build plan](../architecture/build-plan.md) (each task: depe
 - Outcome notes below filled and the overview and ADRs updated.
 
 ## Outcome notes
-(Filled after the milestone: what shipped, what diverged, follow-ups.)
+Closed 2026-12-21 (close-out by a builder thread; the coordinator reports to the owner). Tasks M2-01..M2-08 are merged to main: PRs 98 (identity module), 99 (parsing engine), 100 (Max template), 101 (staging and preview), 105 (commit), 109 (import UI), 116 (history and undo, server), 134 and 137 (history and undo UI, strings), 136 (acceptance tests), 140, 142, 143 (S10 note, remaining acceptance tests, mutation check of TC-ID-020), 144 and 146 (journeys TC-E2E-002..005 and the screen gaps they found).
+
+What shipped:
+- Pure identity module (ID v1) and its vectors (M2-01); parsing engine with encoding, size and signature checks and template mapping to `ParsedRow` (M2-02); the Max template with schema validation, currency and unknown-type rules (M2-03).
+- In-memory staging with a 15-minute TTL, the preview (new, duplicate, unparseable, identical-row groups, warnings, "rows that may have changed" note) and the residue and log scans (M2-04, PRs 140 and 143).
+- Commit under a per-provider advisory lock with batch metadata and audit (M2-05); import history, batch details and undo with its warning (M2-07a, M2-07b); the import screens and journeys (M2-06, PRs 144 and 146).
+- Acceptance tests S1..S10 and the exit extras: file-residue and log scans, the 2,000-row import, the mutation check of TC-ID-020, the backup row of TC-IMP-050 (M2-08, PRs 136, 142).
+
+Gate cases: every case of the M2 table that is V1 and unconditional has an automated test listed in `scripts/select-tests/automated-cases.txt`. Not automated, by design: TC-IMP-039 (NON-V1, D-066), TC-IMP-012 (waits for QR-12), TC-IMP-004 (covered by the journeys TC-E2E-003..005), and TC-IMP-066, 070, 071, 075, 078 (M7, other providers).
+
+What diverged (no business rule changed): none beyond the follow-ups below; the classification parts of TC-IMP-021, 025 and 007 were completed at M3 as planned.
+
+Exit rules (acceptance plan section 1): traceability regenerated (191 cases, 342 ACs; the matrix also picked up TC-MONEY-007 and the Req change of TC-E2E-012 and 020 that earlier PRs did not regenerate); no open D1 or D2 defect known; no real data in the repository (G0 scan clean in CI); overview refreshed.
+
+Scope re-check (R-009, exit (f)), M2 close: shipped scope equals the Scope section above. Nothing was added beyond it; the other providers stay in M7, automatic bank pull stays deferred (ADR 0005). R-009 stays accepted-by-owner; the next re-check is the M3 close below.
+
+Open at close, accepted by the close-out: the exploratory session before close (D-099, 60 minutes) has not run. The owner will run real-data checks after M8 (D-123), which is the first time real provider files exist; the session is folded into those checks and must happen before the first real Max file is imported. The owner is asked to confirm this in the pull request.
+
+Follow-ups:
+- Real provider files only after the M8 history is in and checked (D-123); real file formats for Cal, Discount, Poalei and Isracard come with M7.
+- QR-12 (foreign currency, European numbers, wrong provider) decides TC-IMP-012.
 
 ## Changelog
 - 2026-12-20: First provider decided (D-121); real provider files wait for the M8 history (D-123).
+- 2026-12-21: Closed (M2 close-out); Outcome notes written, scope re-check recorded.

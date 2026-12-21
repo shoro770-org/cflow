@@ -278,6 +278,27 @@ describe("re-apply rules", () => {
     expect(after.get(w.ids.get("C29") ?? "")?.category_id).toBe(unclassified?.id);
   });
 
+  it("TC-APR-007 (re-apply part): with include approved, an approved row the rules would make Unclassified is skipped, never changed or failed", async () => {
+    const w = await world((db) => loadCore(db.sql));
+    // C06 is rule-classified; an approved row whose description now hits the system rule "bit" (Unclassified).
+    await w.db
+      .sql`UPDATE transaction SET description = 'bit payment Xy', approval_state = 'approved',
+                   approved_at = now() WHERE id = ${w.ids.get("C06") ?? ""}`;
+    const before = (await snapshot(w)).get(w.ids.get("C06") ?? "");
+    const scope: ReapplyScope = { kind: "selection", ids: [w.ids.get("C06") ?? ""] };
+    const p = await previewReapply(w.deps, w.actor, scope, true);
+    expect([p.willChange, p.skippedApproved]).toEqual([0, 1]);
+    const r = await applyReapply(w.deps, w.actor, {
+      scope,
+      includeApproved: true,
+      confirm: true,
+      expectedCount: 0,
+      expectedApprovedCount: 0,
+    });
+    expect([r.changed, r.skippedApproved]).toEqual([0, 1]);
+    expect((await snapshot(w)).get(w.ids.get("C06") ?? "")).toEqual(before);
+  });
+
   it("TC-APR-010 (re-apply part): include approved previews P3 and P1 before and after, a cancel changes nothing, the confirm changes exactly those and P1 stays approved", async () => {
     const w = await aprWorld();
     const scope: ReapplyScope = { kind: "all" };

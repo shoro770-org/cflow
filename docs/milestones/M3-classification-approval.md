@@ -1,5 +1,5 @@
 # M3 Classification and approval
-Status: draft
+Status: closed
 Date: 2026-12-17
 Owner: software architect
 
@@ -52,4 +52,37 @@ M3-01..M3-09 in the [build plan](../architecture/build-plan.md) (each task: depe
 - Outcome notes below filled and the overview and ADRs updated.
 
 ## Outcome notes
-(Filled after the milestone: what shipped, what diverged, follow-ups.)
+Closed 2026-12-21 (close-out by a builder thread; the coordinator reports to the owner). Tasks M3-01..M3-09 are merged to main: PRs 123 (classification engine), 129 (rules and the D-118 refusal), 132 (classify on import), 119 and 122 (transaction edit and drawer), 139 and 151 (work queue server and screen), 135 and 138 (re-apply), 131 and 150 (approval server and web), 141 and 153 (rule-order preview and rules screen), 130 and 152 (history, restore, rule and category history), 133 (route wiring, TC-MONEY-007), 147, 149, 156 (follow-ups, TC-E2E-019, D-132).
+
+What shipped:
+- Pure classification engine with the system rules, kinds and refund derivation (M3-01); two ordered rule lists with CRUD and move in one transaction, seeded payment-app rules, the charity-category refusal (M3-02); classification of new rows on import (M3-03).
+- Transaction edit with manual provenance, optional reason, notes and row history (M3-04); the details drawer; clearing the manual mark (added in this close-out, see below).
+- Work queue: server side, bulk assignment, rule match count, the screen with classify strip, undo, bulk, rule from a row, keyboard (M3-05).
+- Re-apply with preview that equals the result, protected manual and approved rows, and the explicit "include approved" option (M3-06).
+- Approval by single row, selection, period and import batch, with the database guard and the web screens (M3-07).
+- Rules screen: order, sort as a view, tags, tester, history, re-apply (M3-08); history view and restore of one previous value (M3-09).
+- Journeys TC-E2E-006, 007, 008 and 019 run in CI.
+
+Close-out changes (this PR, found by the gate check):
+- Clearing the manual mark (FR-RUL-11#3) had an action name but no code. Added `POST /api/transactions/:id/clear-manual-mark` and its service; TC-RUL-031 now has a test. An approved row is refused when the rules would make it Unclassified.
+- The re-apply with "include approved" did not recognise a rule whose target is an Unclassified category (the seeded "bit" rule) as "would become Unclassified" for an approved row, so such a row would have hit the database guard instead of being skipped. Fixed; covered by a new test under TC-APR-007.
+- TC-APR-015 got its test (category, flag and notes of an approved row; the Unclassified refusal and the success after unapproving). The effective-date step of that case needs M5-01 and is tested there.
+- TC-RUL-015 and TC-CHR-030 already had tests but were missing from `automated-cases.txt`; added with TC-RUL-031 and TC-APR-015.
+
+Gate cases: every case of the M3 table that is V1 and unconditional now has an automated test listed in `automated-cases.txt`. Not automated, by design: TC-APR-022 (NON-V1, D-066), TC-RUL-014 (waits for QR-19), TC-RUL-028 (covered by the journeys), TC-RUL-038 (exercised at M8). The exit extra (TC-APR-007: no automatic process changes an approved row, including the direct-request bypass of TC-EXT-001) passes.
+
+What diverged (no business rule changed): the leftovers below were named in PRs 150, 151 and 153 and are not needed by any gate case; the owner can promote any of them.
+
+Exit rules (acceptance plan section 1): traceability regenerated (see M2); no open D1 or D2 defect known; no real data; overview refreshed (clearing the manual mark, re-apply skip).
+
+Scope re-check (R-009, exit (f)), M3 close: shipped scope equals the Scope section above, plus the clear-manual-mark path that FR-RUL-11#3 already required. No new feature, screen or requirement entered V1. R-009 stays accepted-by-owner; the next re-check is the M8 close.
+
+Open at close, accepted by the close-out: the exploratory session before close (D-099, 60 minutes) has not run; it is folded into the owner's real-data checks after M8, as for M2, and must happen before the first real classified data is relied on. The owner is asked to confirm this in the pull request.
+
+Follow-ups, all moved to Later (decision by the close-out, one line: they are conveniences, none gates M8 or any V1 acceptance case):
+- Rules and categories screens: restore of a previous value and the history panels (the server endpoints exist, PR 152).
+- Work queue: the `?` shortcut help, "classify similar" after creating a rule, recent chips, big-queue banner, "approve the month" when the queue is empty, bulk undo.
+- Approval: key A shortcut, who and when approved, link skipped rows to the queue, "approve the month" in the overview.
+- Re-apply dialog screen and its error-code strings; "show transactions" after an import opens the current month (imported rows are often hidden).
+- QA: TC-PERF-002 uses a bank file; check whether refunds are counted as expense in the totals.
+- 2026-12-21: Closed (M3 close-out); Outcome notes written, scope re-check recorded.
