@@ -147,7 +147,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the warning states how many of the batch's rows were also present in later files (skipped there as duplicates).
   - AC: the warning lists individually the rows of the batch that have an effective-date override.
   - AC: any batch can be undone at any time; a batch that is already undone cannot be undone again (D-075).
-- **FR-IMP-14 Classifying credits: income or refund.** A credit line (a bank credit or a card credit) is income or a refund according to the KIND of the category it lands in, not according to text matching (D-043, which supersedes D-023). A credit is matched against the rules first, the income list and then the expense list (D-074), and a matching rule wins. The kind of the matched category decides the type: an income-side category makes it income; an expense-side category makes it a refund (negative expense, net expense, never income). A credit that matches no rule is "unclassified"; the wording "זיכוי" stays only as a provisional hint for how an unclassified credit is counted until it is classified.
+- **FR-IMP-14 Classifying credits: income or refund.** A credit line (a bank credit or a card credit) is income or a refund according to the KIND of the category it lands in, not according to text matching (D-043, which supersedes D-023). A credit is matched against the rules first, the income list and then the expense list (D-074), and a matching rule wins. The kind of the matched category decides the type: an income-side category makes it income; an expense-side category makes it a refund (negative expense, net expense, never income). A credit that matches no rule is "unclassified"; the wording `spec.prd.credit_refund_wording` (“Credit (refund wording)”) stays only as a provisional hint for how an unclassified credit is counted until it is classified.
 
   Decision table:
 
@@ -155,19 +155,19 @@ Acceptance criteria are written as testable statements. All data in examples is 
   |---|-----------|--------|
   | 1 | The credit matches a rule whose category is income-side | Income, in that category |
   | 2 | The credit matches a rule whose category is expense-side | Refund (negative expense) in that category |
-  | 3 | The credit matches no rule and a bank credit's description contains "זיכוי" | "unclassified", counted provisionally as a refund |
-  | 4 | The credit matches no rule and a bank credit's description has no "זיכוי" (for example a plain "זכות") | "unclassified", counted provisionally as income |
+  | 3 | The credit matches no rule and a bank credit's description contains `spec.prd.credit_refund_wording` (“Credit (refund wording)”) | "unclassified", counted provisionally as a refund |
+  | 4 | The credit matches no rule and a bank credit's description has no `spec.prd.credit_refund_wording` (“Credit (refund wording)”) (for example a plain `spec.prd.credit` (“Credit”)) | "unclassified", counted provisionally as income |
   | 5 | A card credit matches no rule | "unclassified", counted provisionally as a refund (card credits are refunds, D-018) |
   | 6 | The user classifies or reclassifies a credit manually | The kind of the chosen category decides income or refund; there is no separate switch |
-  | 7 | The credit matches a rule and its description also contains "זיכוי" | The rule wins; the wording is ignored |
+  | 7 | The credit matches a rule and its description also contains `spec.prd.credit_refund_wording` (“Credit (refund wording)”) | The rule wins; the wording is ignored |
 
   - AC (row 1): a credit matching a rule into an income-side category is stored as income (type income, no refund indicator).
   - AC (row 2): a credit matching a rule into an expense-side category is stored as a refund (type expense, refund indicator set) and reduces that category's expense total, not income.
-  - AC (row 3): a bank credit with "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as a refund, and carries a visible "unclassified" badge.
-  - AC (row 4): a bank credit without "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as income, and carries the "unclassified" badge.
+  - AC (row 3): a bank credit with `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is stored as "unclassified", is counted provisionally as a refund, and carries a visible "unclassified" badge.
+  - AC (row 4): a bank credit without `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is stored as "unclassified", is counted provisionally as income, and carries the "unclassified" badge.
   - AC (row 5): a card credit with no rule match is stored as "unclassified" and counted provisionally as a refund.
   - AC (row 6): when the user assigns a category to an unclassified or already classified credit, the type becomes income or refund by the kind of that category, and the screen shows the resulting type next to the category picker.
-  - AC (row 7): a credit that matches an income rule and contains "זיכוי" is stored as income.
+  - AC (row 7): a credit that matches an income rule and contains `spec.prd.credit_refund_wording` (“Credit (refund wording)”) is stored as income.
   - AC: once a credit is classified, its provisional treatment ends; the type always follows the kind of its category.
 - **FR-IMP-15 File handling.** Provider files are handled by fixed rules (D-073).
   - AC: a file of at least 10 MB and at least 20,000 rows is accepted; a file above the limits is rejected with a clear message and no side effect.
@@ -281,7 +281,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: a manual override is never overwritten by a later import, rule edit, re-apply or any other automatic process (FR-RUL-05).
   - AC: the user can clear the manual mark of a transaction; its classification then follows the current rules again (and the clearing is audited).
   - AC: an override of an approved transaction follows FR-APR-06.
-  - AC: when the user overrides an automatic category, a reason field is offered; it is optional (רשות) and the override can be saved without it.
+  - AC: when the user overrides an automatic category, a reason field is offered; it is optional (`spec.prd.optional` (“optional”)) and the override can be saved without it.
   - AC: the reason field is offered whenever the previous category is anything other than "unclassified" (assigned by a rule, set manually, or migrated); no reason is asked for when the previous category is "unclassified": assigning a category to an unclassified transaction needs no explanation and shows no reason field.
   - AC: a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classification history.
   - AC: clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is audited (D-074).
@@ -529,7 +529,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 | BR-21 | Every transaction ID comes from a fixed deterministic algorithm over the transaction's own attributes; identical rows are told apart by an occurrence number; IDs never depend on import order or file name; the provider reference is optional. | Identical real transactions exist; duplicates must be recognized reliably on re-import. | D-020, D-049 |
 | BR-22 | Undo of an import removes the whole batch after a warning that lists the manually modified rows individually and an explicit confirmation; the batch is marked "undone". | A wrong file makes everything in it wrong; manual work must never be lost silently. | D-021 |
 | BR-23 | Opening balances default to zero; an optional manual opening balance per bank account and card, and an optional opening charity balance. | Not relevant for V1; needed later for the cash-flow forecast. | D-022 |
-| BR-24 | A credit is income or a refund by the kind of the category it lands in: a matching rule wins; income-side makes income, expense-side makes a refund; an unmatched credit is "unclassified" and the wording "זיכוי" (or a card credit) only makes it count provisionally as a refund until classified. Applies to new imports going forward; migrated history is not reclassified. | Keeps net expense correct, e.g. for fee refunds, without text-matching surprises. | D-043 (supersedes D-023) |
+| BR-24 | A credit is income or a refund by the kind of the category it lands in: a matching rule wins; income-side makes income, expense-side makes a refund; an unmatched credit is "unclassified" and the wording `spec.prd.credit_refund_wording` (“Credit (refund wording)”) (or a card credit) only makes it count provisionally as a refund until classified. Applies to new imports going forward; migrated history is not reclassified. | Keeps net expense correct, e.g. for fee refunds, without text-matching surprises. | D-043 (supersedes D-023) |
 | BR-25 | A transaction keeps its original date; an optional effective (cash-flow) date overrides it only in views using the effective-date basis. ID and dedupe always use the original date. | Cash flow needs sensible dates (for example salary on the 31st counted next month) without breaking identity. | D-026 |
 | BR-26 | Approved transactions are not changed by rule, category, flag or settings changes unless the user explicitly chooses to, with a preview. | Protects reviewed history. | D-027 |
 | BR-27 | A transaction matching no rule is "unclassified" automatically; no guessing at this stage; the user can override any automatic category; AI suggestions are Later. | Predictable classification; AI planned as a later driver. | D-028, D-024 |

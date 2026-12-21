@@ -1149,3 +1149,12 @@ Critical question: Where to run the M4 exploratory session, given there is no st
 Owner's answer: "1 to 8 approved" (owner chat 2026-12-21, translated; item 8).
 Basis: owner, explicit
 Rationale / consequences: `qa/acceptance-plan.md` section 3 and `milestones/M4-charity.md` record where it runs. The session must happen before the first real data enters production (D-123); after that, a session needs another place.
+
+### D-135: Docs hold translation keys plus English, never Hebrew UI text
+Status: accepted   Date: 2026-12-21
+Area: docs, ux, i18n
+Decision: Docs do not contain Hebrew screen text. A label or message is written as its translation key plus the English meaning. The Hebrew text lives only in the locale files: `he.json` for keys the app uses, and `he.spec.json` (with `en.spec.json`) for keys that exist only in a screen spec until the screen is built. Rules: `guidelines/english-only.md` section 5.
+Critical question: Keep Hebrew labels in the UX docs (each edit needing the `hebrew-approved` label), or move all Hebrew to the locale files?
+Owner's answer: "switch to keys" (owner chat 2026-12-21 09:43 UTC, translated).
+Basis: owner, explicit
+Rationale / consequences: One place for Hebrew wording, no per-PR approval for doc edits, and the docs are readable in English. `docs/ux/**`, the PRD and the traceability file were converted in one PR; the glossary, test cases, fixtures and style mockups stay exempt (D-087, D-103, D-105). PR 157 (D-132 wording) is folded into this change.

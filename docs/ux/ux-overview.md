@@ -36,20 +36,20 @@ Each principle is written so a reviewer can tell whether a screen obeys it.
 ### P1 Always show the next step
 - The Overview opens with a "month routine" strip: imported up to which date per account, how many to classify, how many to approve, charity remaining. Each item is a link into the right screen.
 - Every empty state says what to do next, with a button.
-- A finished list is a success state, not a blank page ("אין מה לסווג" plus a link to approve the month).
+- A finished list is a success state, not a blank page (`spec.queue.nothing_to_classify` (“Nothing to classify”) plus a link to approve the month).
 
 ### P2 One screen, one job
 - Each screen has exactly one primary action, drawn as the only filled button. Everything else is secondary or a text link.
 - No screen needs more than 3 filter controls visible by default. More are one click away (FR-XC-01 still holds: every field is filterable, see P6).
 
 ### P3 Show the effect before it happens, and say how big it is
-- Any action that touches more than one transaction opens the same **impact preview**: "N will change, M will be skipped (and why)", an expandable before/after list, then a button that repeats the size ("להחיל על 14 תנועות").
+- Any action that touches more than one transaction opens the same **impact preview**: "N will change, M will be skipped (and why)", an expandable before/after list, then a button that repeats the size (`spec.global.apply_to_14_transactions` (“Apply to 14 transactions”)).
 - Used by: re-apply rules, re-parent category (all transactions, D-045), include-approved (re-apply rules), approve many, undo import, change extra percentage, migration. (FR-MGT-06, FR-RUL-10, FR-APR-02/04, FR-IMP-13, FR-APR-09.)
 - The count in the preview equals the count applied (an acceptance criterion in several FRs). The UI computes both from one source.
 
 ### P4 Mistakes are cheap to undo, and the severity of the confirmation matches the damage
 Three levels, applied consistently (details in [global-patterns.md](screens/global-patterns.md)):
-1. **Instant, with "undo" toast**: a single transaction edit (category, flag, notes, effective date, approve/unapprove). No dialog. The toast offers "ביטול פעולה" for 10 seconds, using the previous value the audit trail already keeps (NFR-AUD-01). **Proposal** (needs the "restore previous value" action to exist).
+1. **Instant, with "undo" toast**: a single transaction edit (category, flag, notes, effective date, approve/unapprove). No dialog. The toast offers `queue.undo` (“Undo”) for 10 seconds, using the previous value the audit trail already keeps (NFR-AUD-01). **Proposal** (needs the "restore previous value" action to exist).
 2. **Impact preview + one confirm**: multi-row changes.
 3. **Impact preview + explicit tick-box + red button**: destructive and wide: undo import, include approved in a rule re-apply (category deletion is limited to never-used categories, D-056) transactions, change extra percentage across past periods.
 
@@ -61,7 +61,7 @@ Three levels, applied consistently (details in [global-patterns.md](screens/glob
 
 ### P6 Every field filterable and sortable, without clutter (FR-XC-01)
 - Every column header is a button: click sorts (ascending, descending, none), a small funnel opens a filter popover suited to the type (text contains, number range, date range with date basis, value list including "empty", yes/no).
-- Active filters appear as removable chips under the header, plus one "נקה הכול" link. Totals always follow the filtered rows (FR-XC-02) and say so ("סה״כ לפי הסינון").
+- Active filters appear as removable chips under the header, plus one `table.clearAll` (“Clear all”) link. Totals always follow the filtered rows (FR-XC-02) and say so (`spec.global.total_for_the_filter` (“Total for the filter”)).
 - The same component is used in every table, so people learn it once. The exceptions are action buttons and checkboxes (listed in each screen spec).
 
 ### P7 Calm, not alarming
@@ -72,8 +72,8 @@ Three levels, applied consistently (details in [global-patterns.md](screens/glob
 The work queue, the transaction list and the rules list are fully operable by keyboard (§4.4). Everything else is at least reachable and operable with Tab, Enter, Space, Esc.
 
 ### P9 Do not make people think about the model
-- Say "תנועה" (transaction), "קטגוריה", "כלל", not "record", "entity", "batch ID". The word "אצווה" is never shown; use "ייבוא" (an import) and "הקובץ מ-12.11".
-- Technical identifiers (transaction ID, batch reference) are shown only in the details drawer under "פרטים טכניים", copyable.
+- Say `spec.uxo.transaction` (“Transaction”) (transaction), `col.ledger.category` (“Category”), `spec.uxo.rule` (“Rule”), not "record", "entity", "batch ID". The word `spec.uxo.batch` (“Batch”) is never shown; use `nav.import` (“Import”) (an import) and "`spec.uxo.the_file_from_12` (“The file from 12”).11".
+- Technical identifiers (transaction ID, batch reference) are shown only in the details drawer under `spec.transactions.technical_details` (“Technical details”), copyable.
 
 ### P10 Personality-ready, neutral now
 See §7.
@@ -82,20 +82,20 @@ See §7.
 
 Applies to Hebrew first; the English version follows the same rules.
 
-1. **Plain and short.** Sentences a person can read at a glance. No finance jargon where a normal word exists ("נותר לתרומה", not "יתרת התחייבות").
-2. **Gender-neutral Hebrew (important).** The two users may be of different genders and the product speaks to both. Never address a person with gendered second-person verbs or pronouns ("אתה", "את", "בחר", "בחרי"). Use:
-   - infinitives for buttons and commands: "לייבא קובץ", "לאשר", "לשמור";
-   - nouns for labels: "ביטול", "אישור", "שמירה";
-   - impersonal forms for guidance: "אפשר לבחור", "כדאי לבדוק", "נא לבחור ספק";
-   - plural or collective for help text when unavoidable ("מומלץ לוודא").
-3. **Say what happened and what is next.** "נוספו 212 תנועות. נשארו 14 לסיווג." not "הפעולה הושלמה".
-4. **Errors**: what happened, in plain words, then what to do, never blame, never codes in the main text. "הקובץ לא נקרא כי חסרה עמודת תאריך. אפשר לבחור ספק אחר או לבדוק את התבנית." Technical detail goes under an expandable "פרטים".
-5. **Confirmations name the effect and its size**, and the button repeats the verb: "למחוק 3 כללים", not "אישור".
+1. **Plain and short.** Sentences a person can read at a glance. No finance jargon where a normal word exists (`charity.toDonate` (“Remaining to donate”), not `spec.uxo.commitment_balance` (“Commitment balance”)).
+2. **Gender-neutral Hebrew (important).** The two users may be of different genders and the product speaks to both. Never address a person with gendered second-person verbs or pronouns (`spec.uxo.you_masculine` (“you (masculine)”), `spec.uxo.you_feminine` (“you (feminine)”), `spec.uxo.choose_masculine_imperative` (“choose (masculine imperative)”), `spec.uxo.choose_feminine_imperative` (“choose (feminine imperative)”)). Use:
+   - infinitives for buttons and commands: `spec.cash-flow.import_a_file` (“Import a file”), `approval.single.approve` (“Approve”), `spec.uxo.save` (“Save”);
+   - nouns for labels: `settings.charity.cancel` (“Cancel”), `col.ledger.approved` (“Approved”), `tx.edit.save` (“Save”);
+   - impersonal forms for guidance: `spec.uxo.you_can_choose` (“You can choose”), `spec.uxo.check_it` (“Check it”), `spec.import.choose_a_provider` (“Choose a provider”);
+   - plural or collective for help text when unavoidable (`spec.uxo.make_sure` (“Make sure”)).
+3. **Say what happened and what is next.** "`spec.uxo.212_transactions_were_added_14_are` (“212 transactions were added. 14 are left to classify”)." not `spec.uxo.the_action_was_completed` (“The action was completed”).
+4. **Errors**: what happened, in plain words, then what to do, never blame, never codes in the main text. "`spec.uxo.the_file_was_not_read_because` (“The file was not read because a date column is missing. You can choose another provider or check the template”)." Technical detail goes under an expandable `queue.details` (“Details”).
+5. **Confirmations name the effect and its size**, and the button repeats the verb: `spec.global.delete_3_rules` (“Delete 3 rules”), not `col.ledger.approved` (“Approved”).
 6. **No exclamation marks, no emoji, no jokes, no cheerfulness** in V1 copy. Neutral and kind. (Personality arrives later via the reserved slots, §7.)
-7. **Numbers carry their unit** the first time on a screen (₪, %, "תנועות").
-8. **Consistent verbs**: ייבוא (import), סיווג (classify), אישור (approve), ביטול אישור (unapprove), ביטול ייבוא (undo import), החלה (apply). The same word for the same thing everywhere, matching the glossary.
-9. **Optional fields are labelled "רשות"** (reshut, as in the PRD), never "optional" asterisks or red stars. Required fields have no special mark except the Save button staying disabled with a reason on hover/focus.
-10. **Do not expose the rule engine's vocabulary**: "first match wins" is explained once in plain words: "הכלל הראשון ברשימה שמתאים הוא זה שקובע. לכן הסדר חשוב."
+7. **Numbers carry their unit** the first time on a screen (₪, %, `nav.transactions` (“Transactions”)).
+8. **Consistent verbs**: `nav.import` (“Import”) (import), `spec.ia.classification` (“Classification”) (classify), `col.ledger.approved` (“Approved”) (approve), `approval.single.unapprove` (“Remove approval”) (unapprove), `import.history.undo` (“Undo import”) (undo import), `table.filter.apply` (“Apply”) (apply). The same word for the same thing everywhere, matching the glossary.
+9. **Optional fields are labelled `spec.prd.optional` (“optional”)** (reshut, as in the PRD), never "optional" asterisks or red stars. Required fields have no special mark except the Save button staying disabled with a reason on hover/focus.
+10. **Do not expose the rule engine's vocabulary**: "first match wins" is explained once in plain words: "`spec.uxo.the_first_matching_rule_in_the` (“The first matching rule in the list decides. So order matters”)."
 
 All visible strings come from a translatable catalogue (FR-SET-01). Copy in these docs is the proposed Hebrew with an English gloss; the final catalogue is a build task.
 
@@ -104,11 +104,11 @@ All visible strings come from a translatable catalogue (FR-SET-01). Copy in thes
 Target: WCAG 2.2 AA for everything, AAA for body text contrast where cheap. Household of two, but one of them may have weaker eyesight or color perception; and it is the right thing to do.
 
 ### 4.1 Never color alone (FR-DASH-09, FR-DATE-02)
-- Approval: label "מאושר" + check icon vs "ממתין" + empty-circle icon. Color is a third cue.
-- Effective-date override: the effective date has the text marker "אפקטיבי" and a distinct icon (calendar with arrow); the original date has the text "מקורי" when both show.
-- Income vs expense: sign (+ / −) and the column or label; refund has the chip "החזר".
-- Charity: "נותר" vs "שולם ביתר" is text; progress bars carry the number.
-- Charts: values on hover **and focus**, direct labels, and a "הצגה כטבלה" toggle on every chart (FR-DASH-09). Series differ by pattern/marker and position as well as color (see [visual-direction.md](visual-direction.md)).
+- Approval: label `spec.ia.approved` (“Approved”) + check icon vs `spec.approval.pending` (“Pending”) + empty-circle icon. Color is a third cue.
+- Effective-date override: the effective date has the text marker `spec.ia.effective` (“Effective”) and a distinct icon (calendar with arrow); the original date has the text `spec.ia.original` (“Original”) when both show.
+- Income vs expense: sign (+ / −) and the column or label; refund has the chip `charity.refund` (“refund”).
+- Charity: `spec.uxo.remaining` (“Remaining”) vs `charity.overpaid` (“Overpaid”) is text; progress bars carry the number.
+- Charts: values on hover **and focus**, direct labels, and a `spec.uxo.show_as_a_table` (“Show as a table”) toggle on every chart (FR-DASH-09). Series differ by pattern/marker and position as well as color (see [visual-direction.md](visual-direction.md)).
 - Status chips (undone, manual, migrated, unapproved) always contain text.
 - Form errors: icon + text message under the field + the field border; the error summary is announced.
 
@@ -120,7 +120,7 @@ Target: WCAG 2.2 AA for everything, AAA for body text contrast where cheap. Hous
 
 ### 4.3 Structure for assistive technology
 - Real headings in order, landmarks (navigation, main), a "skip to content" link first in tab order.
-- Tables are real tables with header cells, sortable headers expose `aria-sort`, filter chips are a labelled list, row selection announces counts ("נבחרו 5 תנועות").
+- Tables are real tables with header cells, sortable headers expose `aria-sort`, filter chips are a labelled list, row selection announces counts (`spec.transactions.5_transactions_selected` (“5 transactions selected”)).
 - Dialogs trap focus, return focus to the trigger, close on Esc (except while a destructive request is running), and have an accessible name stating the action and its size.
 - Toasts use polite live regions; errors use assertive live regions only when they block work.
 - Language attribute and direction attribute are set from the setting on the root element and on any embedded text of another language (descriptions in Latin letters).
@@ -145,12 +145,12 @@ Target: WCAG 2.2 AA for everything, AAA for body text contrast where cheap. Hous
 | back/forward arrows, chevrons, "next/previous", breadcrumb separators, expand/collapse carets, undo/redo arrows, list-indent, progress and stepper direction, "send/export" arrows with a direction | check marks, clock, search (magnifier), plus/minus, warning triangle, info "i", calendar, trash, funnel (filter), lock, logos, play, currency symbols, **numerals and charts' value ordering** |
 
 ### 5.3 Mixed Hebrew, Latin and numbers
-- Free text from providers (descriptions, notes, rule keywords) is rendered inside an element with `dir="auto"` (or a bidirectional isolate), so a description like `קפה PAYBOX 4412` or `AMZ Mktp IL` keeps its own order and does not scramble neighbouring cells.
+- Free text from providers (descriptions, notes, rule keywords) is rendered inside an element with `dir="auto"` (or a bidirectional isolate), so a description like `{spec.ia.coffee} Coffee PAYBOX 4412` or `AMZ Mktp IL` keeps its own order and does not scramble neighbouring cells.
 - Numbers, amounts, dates, percentages and IDs are always isolated left-to-right (`dir="ltr"` isolate) inside RTL text, so "−1,250.00 ₪" never flips its sign or digits.
 - Currency, dates and numbers are formatted by the platform's locale formatter for the current language, never by hand-built strings (FR-SET-03): Hebrew locale puts the shekel sign after the number; dates read day.month.year; thousands separator comma, decimal point. Digits are Western digits in V1.
 - **Amounts are exact, never rounded (D-044, D-053, NFR-MONEY-01).** Display convention (decided, option A): as many decimals as needed, at least 2 and at most 6, no trailing zeros beyond 2. Transaction amounts always show 2 decimals; a non-zero fraction is never hidden; totals, balances and charity figures show their exact value under the same rule. Never round, truncate or "approximate", and never show a total that is a sum of rounded parts. Fixed-width (tabular) figures, aligned on the decimal point; amount columns aligned to the end side. A provider file amount with more than two decimals is rejected (reason `amount_precision`) and listed as unparseable in the import preview; the UI never rounds it. The extra percentage accepts at most two decimals (D-054). Percentage labels (shares, progress) are display-only ratios, never inputs to any calculation, with exact figures beside them.
 - Truncation: single-line ellipsis at the end of the text in its own direction; the full text in a tooltip and in the details drawer; never truncate numbers or dates.
-- Search and filter text boxes use `dir="auto"` so typing Latin letters in a Hebrew UI works; the keyword field of a rule shows its trailing/leading spaces visibly (a small "·" marker) because spaces change matching. **Proposal**: trim on save and tell the user ("הרווחים בקצה המילה הוסרו").
+- Search and filter text boxes use `dir="auto"` so typing Latin letters in a Hebrew UI works; the keyword field of a rule shows its trailing/leading spaces visibly (a small "·" marker) because spaces change matching. **Proposal**: trim on save and tell the user (`spec.uxo.the_spaces_at_the_edge_of` (“The spaces at the edge of the word were removed”)).
 - Sorting text uses the locale's collation (Hebrew letters sort in alphabet order; Latin after/before consistently, one rule for the whole app).
 - Category names and rule keywords may be Hebrew, Latin or mixed; never assume the first letter is Hebrew (for example for avatar initials or alphabet jump).
 
@@ -161,7 +161,7 @@ Target: WCAG 2.2 AA for everything, AAA for body text contrast where cheap. Hous
 - A direction switch to LTR mirrors all of this. See [visual-direction.md](visual-direction.md) §7.
 
 ### 5.5 Dates and the date basis
-- Period selector shows month names in Hebrew, Gregorian ("דצמבר 2026"). The Hebrew calendar is not used (charity year is the Gregorian year, FR-CHR-08).
+- Period selector shows month names in Hebrew, Gregorian ("`spec.dashboard.december` (“December”) 2026"). The Hebrew calendar is not used (charity year is the Gregorian year, FR-CHR-08).
 - Dates in lists: `15.12.2026` (locale), year omitted only in a heading where the period is already stated.
 - A transaction with an effective date shows two dates on two lines (original and effective) with the labels of §4.1.
 
@@ -172,7 +172,7 @@ Hebrew is short, English is 20 to 40% longer; all buttons, chips and column head
 
 - Desktop-sized first: design width 1280 to 1920 px; usable at 1024 px. No mobile layout in V1 (NFR-USE-01), but components should reflow gracefully, since a narrow window must never break.
 - App frame: a persistent navigation column (right in RTL), a page header with the page title, the period and date-basis controls where relevant, then content on a 12-column grid with a maximum content width of about 1440 px.
-- Density switch "תצוגה צפופה" in tables (comfortable 44 px rows, dense 32 px rows), remembered in the browser.
+- Density switch `spec.uxo.compact_view` (“Compact view”) in tables (comfortable 44 px rows, dense 32 px rows), remembered in the browser.
 - Whitespace separates groups; lines and boxes are used sparingly.
 
 ## 7. Making room for personality later (no mascot designed now)
@@ -184,7 +184,7 @@ The owner plans a humorous character later (PRD 3.2). V1 does not design it and 
    | Slot key | Where | V1 content | Later |
    |---|---|---|---|
    | `slot.empty.*` | empty states (no data yet, no results, nothing to classify, no imports) | one neutral line + the next-step button, a neutral line illustration area (200 x 140) | the character in a pose, a one-liner |
-   | `slot.loading.*` | page and long-task loading (import parsing, preview, reconciliation) | skeletons + "רגע, טוען..." | character animation, rotating one-liners |
+   | `slot.loading.*` | page and long-task loading (import parsing, preview, reconciliation) | skeletons + "`spec.uxo.one_moment_loading` (“One moment, loading”)..." | character animation, rotating one-liners |
    | `slot.success.*` | after import, after the last unclassified item, after approving a month, after migration reconciliation with zero differences | a static check icon and one factual sentence | celebration, joke |
    | `slot.tip.*` | a "tip of the day"/hint rail at the bottom of the Overview and on first visit to a screen | hidden in V1 (no tips) | character tips; tips can point at features |
    | `slot.error.*` | 404, server error, offline, session expired, import failed | neutral message + actions | apologetic character |

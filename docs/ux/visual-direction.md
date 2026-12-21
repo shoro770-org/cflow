@@ -63,7 +63,7 @@ Money roles:
 ```
 amount.income   = color.positive   always with "+" sign
 amount.expense  = color.text-primary   always with "−" sign; NOT red
-amount.refund   = color.positive   with "+" and the chip "החזר"
+amount.refund   = color.positive   with "+" and the chip "{charity.refund} refund"
 amount.neutral  = color.text-secondary  (zero, transfers)
 ```
 
@@ -113,7 +113,7 @@ Specific assignments (the stable mapping, so color follows meaning):
 - Income = `color.positive` (a green), Expenses = slot 2 amber, Net line = `color.text-primary` with markers. Required = slot 1 teal, Donated = slot 2 amber, Running balance = text-primary line with circle markers.
 - Single-hue ranked bars (expenses by category): slot 1 teal, all bars the same color.
 - Context, "Other", gridlines: `color.border` / `color.text-muted`; never a series color.
-- Beyond 6 entities a chart folds the rest into "אחרות". Categories are never encoded by color alone in charts with more than 3 entries; they are labelled on the axis.
+- Beyond 6 entities a chart folds the rest into `spec.dashboard.other` (“Other”). Categories are never encoded by color alone in charts with more than 3 entries; they are labelled on the axis.
 
 Validation results (computed): light and dark sets pass lightness band, chroma floor, normal-vision separation and contrast vs surface (>= 3:1). Color-vision-deficiency separation between adjacent slots: worst case about 15 (protan/deutan) and about 9 (tritan) on the light set, which is why pairs also carry a second cue (pattern, marker, position, label). Re-run the validation when any chart color changes.
 
@@ -163,9 +163,9 @@ Motion: `motion.fast = 120ms`, `motion.base = 200ms`, easing standard ease-out; 
 ## 5. Components in brief
 
 - **Buttons**: primary (accent fill), secondary (outline, accent text), tertiary (text), destructive (danger-fill, used only at level 3 of [confirmation levels](screens/global-patterns.md)); one primary per screen. Disabled buttons stay readable (contrast >= 3:1) and are paired with a visible reason.
-- **Chips**: pill, 28 px, always text; filter chips with a remove "×" that has a label; status chips with icon + text (`מאושר`, `ממתין`, `בוטל`, `ידני`, `מועבר`).
+- **Chips**: pill, 28 px, always text; filter chips with a remove "×" that has a label; status chips with icon + text (`spec.ia.approved` (“Approved”), `spec.approval.pending` (“Pending”), `import.history.status.undone` (“Undone”), `tx.edit.source_value.manual` (“Manual”), `tx.edit.source_value.migrated` (“Migrated”)).
 - **Tables**: no vertical lines; hairline row separators; header on `surface-sunken`; sticky header; amounts tabular, end-aligned; selected row `accent-subtle` plus a 2 px edge bar on the start side (text and checkbox also show selection).
-- **Inputs**: 40 px, `border-strong`, 8 px radius; error = danger border + icon + message below; optional marker as a text "(רשות)" suffix in muted color.
+- **Inputs**: 40 px, `border-strong`, 8 px radius; error = danger border + icon + message below; optional marker as a text "(`spec.prd.optional` (“optional”))" suffix in muted color.
 - **Cards**: surface, shadow.1, radius.lg, padding space.5; card title text.h3.
 - **Dialogs**: radius.lg, shadow.3; title is the action; level 3 dialogs use a 4 px danger-colored top rule plus an icon (not only color).
 - **Toast**: surface-raised, shadow.2, start-aligned icon, optional action link.
@@ -184,11 +184,11 @@ General (follows the general rules in [ux-overview §4/§5.4](ux-overview.md)):
 - Thin marks, 2 px lines, bar corner radius 4 px on the data end, 2 px gap between adjacent fills; recessive grid (`border`, dashed 1 px), no chart borders, no 3D, no dual axes.
 - **Axes in RTL**: time axis runs right to left; value axis on the right; tick labels `text.caption`, numbers LTR-isolated; zero baseline drawn heavier than grid. In LTR everything mirrors.
 - **Labels**: direct labels on bars (value at the end), line end labels; legends only when two or more series, always with swatch + text and the same shape as the mark (hatch or marker). Text never uses series color; it uses text roles.
-- **Hover and focus**: crosshair + tooltip with all values of the category at that point, same on keyboard focus; tooltip includes the date basis when relevant ("לפי תאריך מקורי").
-- **Table view**: each chart has a "טבלה" toggle (FR-DASH-09 AC) with the same numbers (and the same formatting).
-- **Empty / loading / error**: skeleton of axes, "אין נתונים לתקופה", retry.
-- **Negative stack**: below-zero values (running balance when overpaid) sit under a clearly labelled zero line with the text "שולם ביתר".
-- **Ranked bars** (expenses by category): start-side labels (right in RTL), end-side values; top 10 plus "אחרות".
+- **Hover and focus**: crosshair + tooltip with all values of the category at that point, same on keyboard focus; tooltip includes the date basis when relevant (`approval.dialog.byOriginal` (“By original date”)).
+- **Table view**: each chart has a `spec.dashboard.table` (“Table”) toggle (FR-DASH-09 AC) with the same numbers (and the same formatting).
+- **Empty / loading / error**: skeleton of axes, `spec.dashboard.no_data_for_the_period` (“No data for the period”), retry.
+- **Negative stack**: below-zero values (running balance when overpaid) sit under a clearly labelled zero line with the text `charity.overpaid` (“Overpaid”).
+- **Ranked bars** (expenses by category): start-side labels (right in RTL), end-side values; top 10 plus `spec.dashboard.other` (“Other”).
 - Reduced motion: no entry animation.
 
 ## 8. Visual rules for money (consistency)
