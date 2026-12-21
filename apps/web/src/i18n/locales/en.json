@@ -15,6 +15,7 @@
     "signOut": "Sign out",
     "transactions": "Transactions",
     "categories": "Categories",
+    "rules": "Classification rules",
     "access": "Users and full copy",
     "templates": "Provider templates",
     "charity": "Charity",
@@ -899,6 +900,200 @@
         "cancelled": "The category is cancelled.",
         "position": "The position is outside the list.",
         "failed": "The rule could not be created."
+      }
+    }
+  },
+  "rules": {
+    "title": "Classification rules",
+    "search": "Search keyword or category",
+    "new": "+ New rule",
+    "loading": "Loading...",
+    "loadFailed": "Could not load the rules.",
+    "retry": "Try again",
+    "pending": "...",
+    "cancel": "Cancel",
+    "tab": {
+      "expense": "Expenses",
+      "income": "Income",
+      "withCount": "{{list}} · {{count}}"
+    },
+    "explainer": "The first rule in the list that matches a transaction's description decides its category. That is why the order matters. A transaction that matches no rule stays unclassified. Income rules and expense rules are separate lists, and a rule matches only within its own list.",
+    "explainerShow": "How do rules work?",
+    "hint": "↑↓ move · Enter edit · Alt+↑↓ change order · Delete delete · N new rule · / search · T check a description",
+    "stateFilter": {
+      "label": "State",
+      "all": "Every state",
+      "system": "System rules",
+      "shadowed": "Shadowed",
+      "nothing": "Matches nothing"
+    },
+    "viewOnly": {
+      "sorted": "Temporary sort. The real order is the # column.",
+      "filtered": "Filtered view. The order can be changed only on the full list.",
+      "back": "Back to the rule order"
+    },
+    "col": {
+      "handle": "Drag to reorder",
+      "position": "#",
+      "keyword": "Keyword",
+      "category": "Category",
+      "flag": "Ma'aser flag",
+      "affects": "Affects",
+      "state": "State",
+      "actions": "Actions"
+    },
+    "flag": {
+      "on": "Flagged",
+      "off": "Not flagged"
+    },
+    "tag": {
+      "system": "System rule",
+      "wholeWord": "Whole word",
+      "shadowed": "Shadowed by #{{position}}",
+      "nothing": "Matches nothing"
+    },
+    "menu": {
+      "open": "Rule actions",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "up": "Move up",
+      "down": "Move down",
+      "move": "Move to position...",
+      "delete": "Delete"
+    },
+    "empty": "There are no rules yet. You can create a new rule.",
+    "noResults": "No rules match.",
+    "clearSearch": "Clear the search",
+    "footer": "Saved changes do not change existing transactions until you apply them.",
+    "reapplyOpen": "Apply rules to transactions...",
+    "notice": {
+      "saved": "The rule was saved. Apply it to existing transactions?",
+      "apply": "Apply...",
+      "notNow": "Not now",
+      "ordered": "The order was saved. Existing transactions change only when you apply the rules.",
+      "deleted": "The rule was deleted. Existing transactions did not change.",
+      "applied": "The rules were applied."
+    },
+    "error": {
+      "keyword": "Enter a keyword.",
+      "charityFlag": "A charity category cannot take the ma'aser flag.",
+      "cancelled": "The category is cancelled.",
+      "category": "The category was not found.",
+      "target": "This category does not fit this list.",
+      "position": "The position is not valid.",
+      "notFound": "The rule no longer exists.",
+      "failed": "The change was not saved. The order is unchanged."
+    },
+    "moveDialog": {
+      "title": "Move \"{{keyword}}\"",
+      "position": "New position (1 to {{last}})",
+      "apply": "Move"
+    },
+    "systemMove": {
+      "title": "Change the place of a system rule?",
+      "effect": "Moving \"{{keyword}}\" from #{{from}} to #{{to}} changes the place of a system rule. The payment-app rules sit first on purpose, so payment-app transactions stay unclassified and are classified by hand. They match whole words only.",
+      "confirm": "Move the rule"
+    },
+    "delete": {
+      "title": "Delete the rule?",
+      "effect": "Delete rule #{{position}} \"{{keyword}}\"? It affects {{count}} transactions. The transactions will not change, but their future classification will be different.",
+      "system": "This is a system rule: it marks payment-app transactions as unclassified on purpose, so they are classified by hand.",
+      "confirm": "Delete"
+    },
+    "tester": {
+      "label": "Check a description",
+      "none": "No match. The transaction will be unclassified.",
+      "first": "First match: #{{position}} \"{{keyword}}\" → {{category}} · {{flag}}",
+      "others": "Also matching (not chosen): {{list}}"
+    },
+    "drawer": {
+      "newTitle": "New rule",
+      "editTitle": "Edit rule",
+      "list": {
+        "expense": "Expense rules list",
+        "income": "Income rules list (credits only)"
+      },
+      "keyword": "Keyword",
+      "category": "Category",
+      "flagHint": "The flag is set for each rule separately. Rules of the same category can differ.",
+      "wholeWord": "Whole word only",
+      "place": "Place in the list",
+      "placeAfterSystem": "First, after the system rules",
+      "placeTop": "Top of the list",
+      "placeEnd": "End of the list",
+      "placeNumber": "At position...",
+      "position": "Position",
+      "count": "Matches {{total}} transactions: {{queue}} unclassified, {{other}} others.",
+      "earlier": "Earlier rules catch some of these first:",
+      "earlierRow": "{{list}} #{{position}} \"{{keyword}}\": {{count}} transactions",
+      "duplicate": "A rule with the same keyword already exists (#{{position}}).",
+      "openDuplicate": "Open it",
+      "confirmSystem": "This place moves a system rule down. Save again to confirm.",
+      "save": "Save",
+      "saveConfirmed": "Confirm and save"
+    },
+    "history": {
+      "title": "Rule history",
+      "none": "No changes recorded.",
+      "failed": "Could not load the history.",
+      "head": "{{kind}} · {{actor}} · {{when}}",
+      "kind": {
+        "created": "Rule added",
+        "deleted": "Rule deleted",
+        "moved": "Order changed",
+        "edited": "Rule edited"
+      },
+      "change": "{{field}}: {{old}} → {{new}}",
+      "field": {
+        "keyword": "Keyword",
+        "target_category_id": "Category",
+        "maaser_flag": "Ma'aser flag",
+        "match_mode": "Matching",
+        "position": "Position",
+        "list": "List",
+        "is_system": "System rule"
+      },
+      "mode": {
+        "substring": "Anywhere in the text",
+        "whole_word": "Whole word"
+      },
+      "empty": "(empty)",
+      "yes": "Yes",
+      "no": "No",
+      "reason": "Reason: {{reason}}"
+    },
+    "reapply": {
+      "title": "Apply the rules to transactions",
+      "scope": "Which transactions?",
+      "scopeUnclassified": "Transactions that are not classified",
+      "scopePeriod": "Transactions in a period (by original date)",
+      "scopeAll": "All transactions",
+      "from": "From",
+      "to": "To",
+      "manualNote": "Transactions classified by hand are always skipped. Approved transactions are skipped unless you include them.",
+      "showPreview": "Show what will change",
+      "counts": "Will change {{change}} · unchanged {{unchanged}} · skipped: manual {{manual}}, approved {{approved}}",
+      "nothing": "No transaction will change.",
+      "col": {
+        "date": "Date",
+        "description": "Description",
+        "amount": "Amount",
+        "before": "Now",
+        "after": "After"
+      },
+      "classification": "{{category}} · {{flag}}",
+      "credit": "{{amount}} (credit)",
+      "staysApproved": "(stays approved)",
+      "more": "And {{count}} more transactions.",
+      "includeApproved": "Include approved transactions too ({{count}} would change)",
+      "approvedNote": "{{count}} approved transactions will change. They stay approved, and the change is recorded with its previous and new value.",
+      "back": "Back",
+      "confirm": "Apply to {{count}} transactions",
+      "result": "Changed {{changed}} · unchanged {{unchanged}} · skipped {{skipped}} (manual {{manual}}, approved {{approved}})",
+      "close": "Close",
+      "error": {
+        "failed": "The rules were not applied. Nothing changed.",
+        "stale": "The transactions changed since the preview. Here is the new preview; nothing was applied."
       }
     }
   }
