@@ -711,6 +711,13 @@
         "amount": "Amount",
         "effectiveDate": "Effective date"
       }
+    },
+    "preview": {
+      "changedRows": {
+        "title": "Rows that may have changed",
+        "reference_differs": "Line {{line}}: already imported, but the reference number differs from the stored one",
+        "reference_on_other_row": "Line {{line}}: the reference number is already stored on another transaction"
+      }
     }
   },
   "confirm": {

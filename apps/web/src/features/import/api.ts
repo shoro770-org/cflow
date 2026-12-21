@@ -35,6 +35,12 @@ export interface Preview {
   unparseable: { line: number; code: string }[];
   zeroAmountLines: number[];
   groups: (PreviewRow & { inFile: number; inLedger: number; toAdd: number })[];
+  /** "Possible changed row" notes (ADR 0013 reference check, S10): line numbers and IDs only, never the reference. */
+  changedRows: {
+    line: number;
+    existingId: string;
+    reason: "reference_differs" | "reference_on_other_row";
+  }[];
   warnings: {
     sameDayOtherBatch?: { rows: number; dates: string[] };
     lateArrival?: {
