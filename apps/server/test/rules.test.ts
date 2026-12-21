@@ -2,9 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { classify, type Direction } from "@cflow/domain";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { allowEverything } from "../src/command/index.js";
 import { loadClassifier } from "../src/rules/index.js";
-import { registerRuleRoutes } from "../src/rules/routes.js";
 import { loadCore } from "./support/ds-core.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
@@ -12,7 +10,7 @@ import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
 
 // M3-02: rules storage, order, seeds, switch and the D-118 refusal, over HTTP. Synthetic data only: the rule
 // set is docs/qa/fixtures/ds-rules.csv and the ledger is DS-CORE. Expected values come from the case tables.
-// The rule routes are registered here until apps/server/src/http/app.ts takes them (after PR 116 merges).
+// The rule routes come from apps/server/src/http/app.ts, as in the running app.
 const OWNER = { sub: "sub-owner-302", email: "owner@example.test" };
 const FIXTURES = join(import.meta.dirname, "../../../docs/qa/fixtures");
 
@@ -43,9 +41,7 @@ afterAll(async () => {
 beforeEach(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
-  t = await makeApp(db.sql, mock, {}, (app) =>
-    registerRuleRoutes(app, { sql: db.sql, policy: allowEverything, now: () => t.clock.now }),
-  );
+  t = await makeApp(db.sql, mock);
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   csrf = (session.json() as { csrfToken: string }).csrfToken;

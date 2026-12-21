@@ -138,4 +138,86 @@ describe("category routes", () => {
     const done = await call("POST", `/api/categories/${fuel}/reactivate`, { confirm: true });
     expect(done.statusCode).toBe(200);
   });
+  it("TC-CAT-010 TC-CAT-017 rule part with the stored rules: cancel retargets, restore moves back", async () => {
+    // The category routes reach the rule table through the app's rule store (ADR 0018 section 4).
+    const home = await create({ name: "Home", kind: "expense" });
+    const gas = await create({ name: "Gas", parentId: home });
+    const power = await create({ name: "Power", parentId: home });
+    const added = await call("POST", "/api/rules", {
+      list: "expense",
+      keyword: "gas company",
+      targetCategoryId: gas,
+    });
+    expect(added.statusCode).toBe(200);
+    const ruleId = (added.json() as { id: string }).id;
+    const targetOf = async () =>
+      (
+        (await call("GET", "/api/rules?list=expense")).json() as {
+          rules: { id: string; targetCategoryId: string }[];
+        }
+      ).rules.find((r) => r.id === ruleId)?.targetCategoryId;
+    const listed = (await call("GET", "/api/categories")).json() as {
+      categories: { id: string; rules: number }[];
+    };
+    expect(listed.categories.find((c) => c.id === gas)?.rules).toBe(1);
+    const preview = (
+      await call("GET", `/api/categories/preview?op=cancel&id=${gas}&target=${power}`)
+    ).json() as { rules: { id: string }[] };
+    expect(preview.rules).toEqual([{ id: ruleId }]);
+    // A category with a rule counts as used and is not deleted.
+    expect((await call("DELETE", `/api/categories/${gas}`, { confirm: true })).statusCode).toBe(
+      409,
+    );
+
+    const cancelled = await call("POST", `/api/categories/${gas}/cancel`, {
+      replacementId: power,
+      confirm: true,
+    });
+    expect(cancelled.json()).toEqual({ rowsAffected: 0, rulesRetargeted: 1 });
+    expect(await targetOf()).toBe(power);
+    const entries = await db.sql<{ changes: unknown }[]>`
+      SELECT changes FROM audit_entry WHERE entity_type = 'rule' AND entity_id = ${ruleId}
+      AND action = 'category.change' ORDER BY id`;
+    expect(entries.map((e) => e.changes)).toEqual([
+      [{ field: "target_category_id", old: gas, new: power }],
+    ]);
+
+    const restored = await call("POST", `/api/categories/${gas}/reactivate`, {
+      confirm: true,
+      restoreRules: true,
+    });
+    expect(restored.json()).toMatchObject({ rulesRestored: 1 });
+    expect(await targetOf()).toBe(gas);
+  });
+
+  it("TC-CHR-031 D-118 a cancel cannot move a flagged rule onto a charity category", async () => {
+    const learning = await create({ name: "Learning", kind: "expense" });
+    const courses = await create({ name: "Courses", parentId: learning });
+    // The service gives a reserved parent no other sub; a sibling of the charity sub can still arrive with the
+    // migrated data (M8), so it is inserted directly here.
+    const [gift] = await db.sql<{ id: string }[]>`
+      INSERT INTO category (name, kind, parent_id)
+      SELECT 'Gifts', kind, parent_id FROM category WHERE reserved_key = 'charity' RETURNING id`;
+    const gifts = gift?.id ?? "";
+    const added = await call("POST", "/api/rules", {
+      list: "expense",
+      keyword: "study hall",
+      targetCategoryId: courses,
+      maaserFlag: true,
+    });
+    expect(added.statusCode).toBe(200);
+    const ruleId = (added.json() as { id: string }).id;
+
+    const refused = await call("POST", `/api/categories/${courses}/cancel`, {
+      replacementId: gifts,
+      confirm: true,
+    });
+    expect(refused.statusCode).toBe(400);
+    expect(refused.json()).toMatchObject({ error: { code: "charity_flag" } });
+    // Nothing changed: the category stays active and the rule keeps its target.
+    const [state] = await db.sql<{ status: string; target: string }[]>`
+      SELECT c.status, r.target_category_id AS target FROM category c, rule r
+      WHERE c.id = ${courses} AND r.id = ${ruleId}`;
+    expect([state?.status, state?.target]).toEqual(["active", courses]);
+  });
 });
