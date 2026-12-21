@@ -62,6 +62,8 @@ Fields:
 | דגל מעשר | switch with text `מסומן` / `לא מסומן`; the helper text: "הדגל נקבע לכל כלל בנפרד. כללים באותה קטגוריה יכולים להיות שונים." (FR-CHR-07, never auto-set from the category) | - |
 | מיקום | "בראש הרשימה" / "אחרי כלל..." (picker) / number | default: UXD-12: ask with a preview, default top of the list |
 
+Position default changed by D-132: a new rule goes right after the system rules ("bit", "paybox") of its list, not the top as the table row says; top, end and a number stay offered.
+
 Live feedback panel while typing the keyword: "מתאים ל-14 תנועות: 9 לא מסווגות, 4 מסווגות אחרת, 1 מאושרת." and a **shadow warning** when an earlier rule catches the same text. Save is allowed regardless.
 
 Save → toast "הכלל נשמר" and a follow-up bar "להחיל על תנועות קיימות?" ([להחיל...] / [לא עכשיו]).
@@ -93,3 +95,4 @@ Level 2: "למחוק את הכלל #42 ׳קפה׳? הוא משפיע על 31 ת�
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-21: Position default: right after the system rules (D-132).

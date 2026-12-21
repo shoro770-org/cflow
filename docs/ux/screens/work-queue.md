@@ -36,7 +36,7 @@ A credit row that no rule matched is in the queue with the label "זיכוי · 
 - Header toggle "לאשר גם כשמסווגים" (default **on**). When on, assigning a category also approves the transaction (the person has just reviewed it). The toast says "סווג ואושר".
 - Rationale: in the monthly routine the person looks at each row once; asking twice (classify, then approve) doubles the clicks. Approval remains a separate state and is audited separately.
 - When off, rows are only classified and appear later in "ממתינות לאישור".
-- The setting is remembered per user. Decided (D-109): on by default, with the switch; the toast says "classified and approved" so it is never hidden.
+- The setting is remembered per browser (D-133): another browser, or a browser whose data was cleared, starts with it on. Decided (D-109): on by default, with the switch; the toast says "classified and approved" so it is never hidden.
 
 ## 4. Create a rule from a row
 - Per row, a "ליצור כלל" link expands: keyword prefilled from the description (the person edits it down to the useful part), live count "מתאים ל-6 תנועות בתור ו-31 בהיסטוריה", position choice, and a note when the keyword would be shadowed by an earlier rule (UXD-06). Saving creates the rule and classifies this row. Then the dialog offers "לסווג גם את 6 התנועות הדומות בתור" (impact preview level 2): a one-click way to clear many rows with one rule.
@@ -84,6 +84,7 @@ Focus after assigning moves to the next row's category cell, so the person can c
 - Bulk and single assignment mark rows as manual (FR-RUL-05).
 
 ## Changelog
+- 2026-12-21: Approve while classifying is remembered per browser (D-133).
 - 2026-12-17: Approve-while-classifying and the flag default decided (D-109).
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).

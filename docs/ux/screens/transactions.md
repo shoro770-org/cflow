@@ -78,6 +78,7 @@ Tabs:
    - A banner if approved: "תנועה מאושרת. השינוי יתועד והיא תישאר מאושרת." (FR-APR-06).
    - Optional field "סיבה (רשות)" appears only when the previous category was an automatic category other than "לא מסווג" and the user changes the category (FR-RUL-11, D-039). Hidden when the current category is "לא מסווג".
    - "ליצור כלל מהתיקון" expander: keyword (prefilled, editable), position (before/after a chosen rule, default: top of the matching list; UXD-12), live count of other matching transactions (FR-RUL-07).
+     - Position default changed by D-132: right after the system rules of the matching list, not the top.
    - "להחזיר לסיווג אוטומטי" (only when manual): clears the manual mark; the row follows the rules again; audited.
    - Internal-transfer and charity categories show a short explanation line.
 2. **תאריכים** (Dates)
@@ -118,3 +119,4 @@ Every column above carries its filter and sort. The hidden computed column "ית
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-21: Rule from a fix: default position right after the system rules (D-132).
