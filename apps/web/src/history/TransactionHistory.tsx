@@ -102,8 +102,10 @@ export function TransactionHistory({ entries, current, onRestore }: Props) {
             {formatIsoDate(entry.occurredAt.slice(0, 10), i18n.language === "en" ? "en" : "he-IL")}{" "}
             {t("tx.edit.by")} {entry.actorName}
           </Text>
+          {/* The source and the approval state have no line of their own: the action title already says
+              "approved" or "approval removed", and neither field has a label in the catalog. */}
           {entry.changes
-            .filter((c) => c.field !== "classification_source")
+            .filter((c) => c.field !== "classification_source" && c.field !== "approval_state")
             .map((c) => (
               <Group key={c.field} gap="xs" wrap="nowrap">
                 <Text size="sm" dir="auto">

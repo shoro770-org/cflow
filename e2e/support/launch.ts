@@ -7,6 +7,8 @@ import { startMockOidc } from "../../apps/server/test/support/mock-oidc.js";
 import { loadCore } from "../../apps/server/test/support/ds-core.js";
 import { createThrowawayDb } from "../../apps/server/test/support/test-db.js";
 import type { Sql } from "../../apps/server/src/db/client.js";
+import { applyApproval } from "../../apps/server/src/approval/index.js";
+import { allowEverything } from "../../apps/server/src/command/index.js";
 import { addCalAccount, CAL_TEMPLATE, importFixture, loadRules, scenarioU1 } from "./ledgers.js";
 
 const APP_PORT = 4180;
@@ -46,6 +48,24 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
   { port: 4187, setup: (sql) => scenarioU1(sql, "cal-u1") }, // TC-E2E-005: scenario U1
   // TC-E2E-008: DS-CORE on its own, so approving March leaves the shared ledger of the other specs unapproved.
   { port: 4188, setup: ledger(["ds-core-ledger.csv"]) },
+  // TC-E2E-019: DS-CORE with January approved by the spouse (an approval in C02's history by another user).
+  {
+    port: 4189,
+    setup: async (sql) => {
+      await loadCore(sql, ["ds-core-ledger.csv"]);
+      const [spouse] = await sql<{ id: string }[]>`
+        SELECT id FROM app_user WHERE email = 'spouse@example.test'`;
+      await applyApproval(
+        { sql, policy: allowEverything, now: () => new Date() },
+        { userId: spouse?.id ?? "" },
+        {
+          action: "approve",
+          scope: { kind: "period", from: "2026-01-01", to: "2026-01-31" },
+          confirm: true,
+        },
+      );
+    },
+  },
 ];
 
 const mock = await startMockOidc("e2e-client", MOCK_PORT);
