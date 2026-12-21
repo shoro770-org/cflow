@@ -24,6 +24,30 @@ export interface LedgerReader {
   latestDate(accountKey: string): Promise<string | null>;
   /** Months (YYYY-MM) of the account that hold at least one approved transaction. */
   approvedMonths(accountKey: string): Promise<Set<string>>;
+  /**
+   * The `legacy` rows of the account with one of these amounts on one of these dates (ADR 0021 section 1), in
+   * migration order (batch commit time, then ID). Rows of undone batches do not exist (invariant 8).
+   */
+  legacyCandidates(
+    accountKey: string,
+    amountsMinor: readonly string[],
+    dates: readonly string[],
+  ): Promise<LegacyRowView[]>;
+  /** The IDs of the `legacy` rows of the account dated within [from, to] (the "left unmatched" counter). */
+  legacyIdsInRange(accountKey: string, from: string, to: string): Promise<string[]>;
+}
+
+/** A migrated row that no provider row has matched or adopted yet (identity_status `legacy`), as the adoption step reads it. */
+export interface LegacyRowView {
+  readonly id: string;
+  readonly originalDate: string;
+  readonly direction: "debit" | "credit";
+  readonly amountMinor: bigint;
+  readonly description: string;
+  readonly categoryName: string;
+  readonly maaserFlag: boolean;
+  readonly notes: string | null;
+  readonly approved: boolean;
 }
 
 export function sqlLedgerReader(sql: Sql): LedgerReader {
@@ -88,6 +112,51 @@ export function sqlLedgerReader(sql: Sql): LedgerReader {
         FROM transaction t JOIN account a ON a.id = t.account_id
         WHERE a.key = ${accountKey} AND t.approval_state = 'approved'`;
       return new Set(rows.map((r) => r.m));
+    },
+    async legacyCandidates(accountKey, amountsMinor, dates) {
+      if (amountsMinor.length === 0 || dates.length === 0) return [];
+      const rows = await sql<
+        {
+          id: string;
+          d: string;
+          direction: "debit" | "credit";
+          amount: string;
+          description: string;
+          category: string;
+          flag: boolean;
+          notes: string | null;
+          approved: boolean;
+        }[]
+      >`
+        SELECT t.id, t.original_date::text AS d, t.direction, t.amount_minor::text AS amount, t.description,
+          c.name AS category, t.maaser_flag AS flag, t.notes, t.approval_state = 'approved' AS approved
+        FROM transaction t
+        JOIN account a ON a.id = t.account_id
+        JOIN category c ON c.id = t.category_id
+        JOIN import_batch b ON b.id = t.import_batch_id
+        WHERE a.key = ${accountKey} AND t.identity_status = 'legacy'
+          AND t.amount_minor = ANY(${amountsMinor as string[]}::bigint[])
+          AND t.original_date = ANY(${dates as string[]}::date[])
+        ORDER BY b.committed_at, t.created_at, t.id`;
+      return rows.map((r) => ({
+        id: r.id,
+        originalDate: r.d,
+        direction: r.direction,
+        amountMinor: BigInt(r.amount),
+        description: r.description,
+        categoryName: r.category,
+        maaserFlag: r.flag,
+        notes: r.notes,
+        approved: r.approved,
+      }));
+    },
+    async legacyIdsInRange(accountKey, from, to) {
+      const rows = await sql<{ id: string }[]>`
+        SELECT t.id FROM transaction t JOIN account a ON a.id = t.account_id
+        WHERE a.key = ${accountKey} AND t.identity_status = 'legacy'
+          AND t.original_date BETWEEN ${from}::date AND ${to}::date
+        ORDER BY t.id`;
+      return rows.map((r) => r.id);
     },
   };
 }
