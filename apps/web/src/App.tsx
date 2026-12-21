@@ -22,6 +22,7 @@ import { ImportPage } from "./features/import/ImportPage.js";
 import { ImportTabs } from "./features/import/ImportTabs.js";
 import { ImportHistory } from "./features/import/history/ImportHistory.js";
 import { Shell } from "./shell/Shell.js";
+import { QueuePage } from "./features/queue/QueuePage.js";
 
 // Font stack from the visual direction (docs/ux/visual-direction.md); Heebo is self-hosted (D-107).
 const THEME = {
@@ -118,6 +119,7 @@ export function App({ signedIn }: { signedIn?: boolean }) {
               >
                 <Route index element={<Dashboard />} />
                 <Route path="transactions" element={<Transactions />} />
+                <Route path="queue" element={<QueuePage />} />
                 <Route path="charity" element={<Charity />} />
                 <Route path="categories" element={<Categories />} />
                 <Route path="templates" element={<Templates />} />

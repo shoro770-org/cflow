@@ -181,7 +181,7 @@ export function Dashboard({
                   component={Link}
                   size="sm"
                   data-testid="unclassified-link"
-                  to={to([inList("parent_category", [unclassifiedId])], { periodOnly: true })}
+                  to={linkTo("/queue", { period: state.period, filters: {} }, [])}
                 >
                   {t("dash.toClassify")}
                 </Anchor>

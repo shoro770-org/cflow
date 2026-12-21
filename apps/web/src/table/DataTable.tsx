@@ -16,7 +16,7 @@ import {
   Text,
   UnstyledButton,
 } from "@mantine/core";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   ColumnDef,
@@ -61,6 +61,13 @@ interface Props {
    * the screen across pages and filters, and the change handler. Without the handler no selection column shows. */
   selectedIds?: ReadonlySet<string>;
   onSelectionChange?: (ids: Set<string>) => void;
+  /** The row a keyboard-driven screen has focused (the work queue); it is marked and can show a detail line. */
+  focusedId?: string | null;
+  /** The rows of the shown page, in order, and the filtered count, each time they load (the work queue moves its
+   * focus over them and shows the count). */
+  onRowsLoaded?: (rows: ViewRow[], count: number) => void;
+  /** A full-width line under a row (the classify strip of the focused queue row); null shows none. */
+  renderRowDetail?: (row: ViewRow) => ReactNode;
 }
 
 interface Loaded {
@@ -97,6 +104,9 @@ export function DataTable({
   defaultSort = NO_SORTS,
   selectedIds = NO_SELECTION,
   onSelectionChange,
+  focusedId = null,
+  onRowsLoaded,
+  renderRowDetail,
 }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
@@ -117,6 +127,10 @@ export function DataTable({
   const [retry, setRetry] = useState(0);
   const [openFilter, setOpenFilter] = useState<string | null>(null);
   const latest = useRef(0);
+  const rowsLoaded = useRef(onRowsLoaded);
+  useEffect(() => {
+    rowsLoaded.current = onRowsLoaded;
+  }, [onRowsLoaded]);
 
   const userFilters = useMemo(() => Object.values(filters), [filters]);
   const filterList = useMemo(() => [...fixedFilters, ...userFilters], [fixedFilters, userFilters]);
@@ -149,6 +163,7 @@ export function DataTable({
         ]);
         if (ticket !== latest.current) return;
         setLoaded({ rows, totals, all: (all ?? totals).count, groups });
+        rowsLoaded.current?.(rows.rows, rows.count);
       } catch {
         if (ticket === latest.current && !signal.aborted) setFailed(true);
       }
@@ -417,37 +432,54 @@ export function DataTable({
                   </Table.Tr>
                 ))
               : null}
-            {loaded?.rows.rows.map((row, index) => (
-              <Table.Tr
-                key={String(row["id"] ?? index)}
-                data-testid="table-row"
-                {...(onRowClick === undefined
-                  ? {}
-                  : { onClick: () => onRowClick(row), style: { cursor: "pointer" } })}
-              >
-                {selectable ? (
-                  <Table.Td onClick={(event) => event.stopPropagation()}>
-                    <Checkbox
-                      aria-label={t("table.select.row")}
-                      checked={selectedIds.has(String(row["id"]))}
-                      onChange={(event) =>
-                        toggleRow(String(row["id"]), event.currentTarget.checked)
-                      }
-                      data-testid="select-row"
-                    />
-                  </Table.Td>
-                ) : null}
-                {columns.map((col) => (
-                  <Table.Td
-                    key={col.id}
-                    ta={col.type === "money" || col.type === "number" ? "end" : "start"}
-                    dir={col.type === "text" ? "auto" : undefined}
+            {loaded?.rows.rows.map((row, index) => {
+              const focused = focusedId !== null && String(row["id"]) === focusedId;
+              const detail = focused ? renderRowDetail?.(row) : null;
+              return (
+                <Fragment key={String(row["id"] ?? index)}>
+                  <Table.Tr
+                    data-testid="table-row"
+                    {...(focused
+                      ? {
+                          "data-focused": "true",
+                          "aria-current": "true",
+                          bg: "var(--mantine-color-blue-light)",
+                        }
+                      : {})}
+                    {...(onRowClick === undefined
+                      ? {}
+                      : { onClick: () => onRowClick(row), style: { cursor: "pointer" } })}
                   >
-                    {cell(col, row)}
-                  </Table.Td>
-                ))}
-              </Table.Tr>
-            ))}
+                    {selectable ? (
+                      <Table.Td onClick={(event) => event.stopPropagation()}>
+                        <Checkbox
+                          aria-label={t("table.select.row")}
+                          checked={selectedIds.has(String(row["id"]))}
+                          onChange={(event) =>
+                            toggleRow(String(row["id"]), event.currentTarget.checked)
+                          }
+                          data-testid="select-row"
+                        />
+                      </Table.Td>
+                    ) : null}
+                    {columns.map((col) => (
+                      <Table.Td
+                        key={col.id}
+                        ta={col.type === "money" || col.type === "number" ? "end" : "start"}
+                        dir={col.type === "text" ? "auto" : undefined}
+                      >
+                        {cell(col, row)}
+                      </Table.Td>
+                    ))}
+                  </Table.Tr>
+                  {detail === null || detail === undefined ? null : (
+                    <Table.Tr data-testid="table-row-detail">
+                      <Table.Td colSpan={columns.length + (selectable ? 1 : 0)}>{detail}</Table.Td>
+                    </Table.Tr>
+                  )}
+                </Fragment>
+              );
+            })}
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>

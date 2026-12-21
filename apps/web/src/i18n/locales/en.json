@@ -19,7 +19,8 @@
     "templates": "Provider templates",
     "charity": "Charity",
     "import": "Import",
-    "settings": "Settings"
+    "settings": "Settings",
+    "queue": "To classify"
   },
   "overview": {
     "title": "Overview",
@@ -818,6 +819,87 @@
     "batch": {
       "approve": "Approve the import",
       "unapprove": "Remove approval for the import"
+    }
+  },
+  "queue": {
+    "title": "To classify",
+    "count": "{{count}} transactions",
+    "approveWhileClassifying": "Approve while classifying",
+    "period": "Period: {{from}} to {{to}}",
+    "allPeriods": "Show every period",
+    "hint": "↑↓ move · C category · F flag · S skip · R rule · Space select · Enter details · Ctrl+Z undo",
+    "progress": "Left {{remaining}} · classified now {{done}} · skipped {{skipped}}",
+    "category": "Category",
+    "categoryPlaceholder": "Type to search",
+    "flag": {
+      "on": "Ma'aser flag: flagged",
+      "off": "Ma'aser flag: not flagged",
+      "preset": "Same as last time in this category"
+    },
+    "assign": "Classify",
+    "details": "Details",
+    "credit": {
+      "label": "Credit · counts for now as a refund or income",
+      "income": "Will be recorded as income",
+      "refund": "Will be recorded as a refund"
+    },
+    "done": {
+      "classified": "Classified as \"{{category}}\".",
+      "approved": "Classified as \"{{category}}\" and approved.",
+      "approveFailed": "The approval did not complete; the transaction is classified and still pending."
+    },
+    "undo": "Undo",
+    "undone": "The classification was undone.",
+    "undoFailed": "The undo did not complete.",
+    "dismiss": "Close",
+    "error": {
+      "failed": "Could not classify. The transaction is still in the list."
+    },
+    "empty": {
+      "title": "✓ Nothing to classify",
+      "body": "Every transaction is classified.",
+      "session": "{{count}} transactions classified in this visit.",
+      "back": "Back to the overview"
+    },
+    "bulk": {
+      "selected": "{{count}} selected",
+      "open": "Classify {{count}} transactions",
+      "clear": "Clear selection",
+      "title": "Classify {{count}} transactions",
+      "will": "{{count}} transactions will get this category and flag.",
+      "confirm": "Classify {{count}}",
+      "cancel": "Cancel",
+      "done": "{{count}} transactions classified.",
+      "doneApproved": "{{count}} transactions classified and approved.",
+      "skippedApproved": "{{count}} approved transactions were skipped."
+    },
+    "rule": {
+      "open": "Create a rule",
+      "title": "Create a rule from this transaction",
+      "keyword": "Keyword",
+      "keywordHint": "Keep only the part that identifies the merchant.",
+      "list": {
+        "income": "Income rules (credits only)",
+        "expense": "Expense rules"
+      },
+      "wholeWord": "Whole word only",
+      "position": "Position",
+      "positionHint": "Empty puts the rule at the end of the list.",
+      "count": "Matches {{queue}} transactions in the queue and {{other}} elsewhere",
+      "earlier": "Earlier rules would catch some of these first:",
+      "earlierRow": "#{{position}} \"{{keyword}}\": {{count}} transactions",
+      "confirmSystem": "This position moves a system rule down. Save again to confirm.",
+      "cancel": "Cancel",
+      "save": "Create rule and classify",
+      "saveConfirmed": "Confirm and create",
+      "done": "Rule \"{{keyword}}\" created.",
+      "error": {
+        "keyword": "The keyword is not valid.",
+        "charityFlag": "A charity category cannot take the ma'aser flag.",
+        "cancelled": "The category is cancelled.",
+        "position": "The position is outside the list.",
+        "failed": "The rule could not be created."
+      }
     }
   }
 }
