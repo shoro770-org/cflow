@@ -33,6 +33,7 @@ export const HISTORY_VIEW: ViewDef = {
       labelKey: "col.history.status",
       type: "enum",
       expr: "b.status",
+      valueLabelKey: "import.history.status",
       defaultVisible: true,
     }),
     column({

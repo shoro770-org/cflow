@@ -1,9 +1,11 @@
 import type { RowErrorCode } from "../types.js";
 import type { LedgerReader } from "./ledger-reader.js";
-import { identifyRows } from "./identify.js";
+import { identifyRows, type IdentifiedRow } from "./identify.js";
 import type { StagedImport } from "./store.js";
 
 const SAMPLE_SIZE = 10;
+
+export type ChangedRowReason = "reference_differs" | "reference_on_other_row";
 
 export interface PreviewRow {
   readonly line: number;
@@ -38,6 +40,18 @@ export interface Preview {
     readonly inFile: number;
     readonly inLedger: number;
     readonly toAdd: number;
+  }[];
+  /**
+   * "Possible changed row" notes (ADR 0013 reference_mode `check`, scenario S10): the row is still decided by its
+   * ID alone; the note only tells the user that the provider's reference disagrees with what is stored.
+   * `reference_differs`: a duplicate whose reference is not the one stored for that content.
+   * `reference_on_other_row`: a new row whose reference is already stored on another row of the account.
+   * Line numbers and IDs only; the reference value itself never leaves the server.
+   */
+  readonly changedRows: readonly {
+    readonly line: number;
+    readonly existingId: string;
+    readonly reason: ChangedRowReason;
   }[];
   readonly warnings: {
     /** New rows on dates that already hold rows of the account (descriptions may differ between exports). */
@@ -119,6 +133,8 @@ export async function buildPreview(staged: StagedImport, ledger: LedgerReader): 
     }
   }
 
+  const changedRows = await findChangedRows(identified, existing, accountKey, ledger);
+
   const zeroAmountLines = parsed.rows
     .filter((r) => r.notes.includes("zero_amount"))
     .map((r) => r.line);
@@ -144,6 +160,53 @@ export async function buildPreview(staged: StagedImport, ledger: LedgerReader): 
     unparseable: parsed.errors.map((e) => ({ line: e.line, code: e.code })),
     zeroAmountLines,
     groups,
+    changedRows,
     warnings,
   };
+}
+
+/**
+ * The reference check of ADR 0013 (reference_mode `check`, the V1 default when the template maps a reference
+ * column). Rows without a reference are never noted. Within one content group the file's references are matched
+ * against the stored ones as a set, so identical rows that only arrive in another order are not noted.
+ */
+async function findChangedRows(
+  identified: readonly IdentifiedRow[],
+  existing: ReadonlySet<string>,
+  accountKey: string,
+  ledger: LedgerReader,
+): Promise<Preview["changedRows"]> {
+  const withRef = identified.filter((r) => r.row.reference !== null && r.row.reference !== "");
+  if (withRef.length === 0) return [];
+  const stored = await ledger.storedReferences([...new Set(withRef.map((r) => r.contentKey))]);
+  const fileRefs = new Map<string, Set<string>>();
+  for (const r of withRef) {
+    fileRefs.set(
+      r.contentKey,
+      (fileRefs.get(r.contentKey) ?? new Set<string>()).add(r.row.reference ?? ""),
+    );
+  }
+  const fresh = withRef.filter((r) => !existing.has(r.id));
+  const holders = await ledger.referenceHolders(accountKey, [
+    ...new Set(fresh.map((r) => r.row.reference ?? "")),
+  ]);
+
+  const notes: { line: number; existingId: string; reason: ChangedRowReason }[] = [];
+  for (const r of withRef) {
+    const ref = r.row.reference ?? "";
+    if (existing.has(r.id)) {
+      const storedRefs = stored.get(r.contentKey) ?? [];
+      // A stored row without a reference says nothing; one whose reference another file row carries is matched.
+      const unmatched = storedRefs.filter((s) => !(fileRefs.get(r.contentKey)?.has(s) ?? false));
+      if (!storedRefs.includes(ref) && unmatched.length > 0) {
+        notes.push({ line: r.row.line, existingId: r.id, reason: "reference_differs" });
+      }
+    } else {
+      const other = (holders.get(ref) ?? []).find((h) => h.contentKey !== r.contentKey);
+      if (other !== undefined) {
+        notes.push({ line: r.row.line, existingId: other.id, reason: "reference_on_other_row" });
+      }
+    }
+  }
+  return notes.sort((a, b) => a.line - b.line);
 }

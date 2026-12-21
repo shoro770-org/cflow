@@ -4,18 +4,54 @@ import { join } from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import ts from "typescript";
+import { VIEWS } from "@cflow/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { App } from "../src/App.js";
+import en from "../src/i18n/locales/en.json";
+import he from "../src/i18n/locales/he.json";
 
 const SRC = join(import.meta.dirname, "../src");
 const USER_VISIBLE_ATTRIBUTES = new Set(["title", "placeholder", "aria-label", "alt", "label"]);
 
-function* sourceFiles(dir: string): Generator<string> {
+function* sourceFiles(dir: string, extensions: readonly string[] = [".tsx"]): Generator<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) yield* sourceFiles(path);
-    else if (path.endsWith(".tsx")) yield path;
+    if (statSync(path).isDirectory()) yield* sourceFiles(path, extensions);
+    else if (extensions.some((ext) => path.endsWith(ext))) yield path;
   }
+}
+
+// A catalog flattened to its dotted key paths; objects are kept too, so a dynamic key's prefix can be checked.
+function catalogPaths(catalog: object, prefix = ""): Map<string, "leaf" | "object"> {
+  const paths = new Map<string, "leaf" | "object">();
+  for (const [key, value] of Object.entries(catalog)) {
+    const path = `${prefix}${key}`;
+    if (typeof value === "object" && value !== null) {
+      paths.set(path, "object");
+      for (const [inner, kind] of catalogPaths(value as object, `${path}.`)) paths.set(inner, kind);
+    } else paths.set(path, "leaf");
+  }
+  return paths;
+}
+
+// The keys the front end asks for: literal t("a.b") calls, the prefixes of t(`a.b.${x}`) calls, and the registry.
+function usedKeys(): { leaves: Set<string>; prefixes: Set<string> } {
+  const leaves = new Set<string>();
+  const prefixes = new Set<string>();
+  for (const file of sourceFiles(SRC, [".ts", ".tsx"])) {
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(/\bt\(\s*"([a-zA-Z][\w]*(?:\.[\w]+)+)"/g)) leaves.add(m[1] ?? "");
+    for (const m of text.matchAll(/\bt\(\s*`([a-zA-Z][\w]*(?:\.[\w]+)*)\.\$\{/g))
+      prefixes.add(m[1] ?? "");
+  }
+  for (const view of VIEWS) {
+    leaves.add(view.labelKey);
+    for (const col of view.columns) {
+      leaves.add(col.labelKey);
+      if (col.valueLabelKey !== undefined) prefixes.add(col.valueLabelKey);
+    }
+  }
+  return { leaves, prefixes };
 }
 
 // Step 1: literal user-visible strings in JSX (text children and text attributes) outside the catalog.
@@ -120,5 +156,25 @@ describe("translatable text", () => {
       }
       document.body.innerHTML = "";
     }
+  });
+
+  it("TC-SET-001 FR-SET-01#1 every key the front end asks for exists in both catalogs", () => {
+    const { leaves, prefixes } = usedKeys();
+    expect(leaves.size).toBeGreaterThan(50);
+    for (const [name, catalog] of [
+      ["he", he],
+      ["en", en],
+    ] as const) {
+      const paths = catalogPaths(catalog);
+      expect(
+        [...leaves].filter((key) => paths.get(key) !== "leaf"),
+        name,
+      ).toEqual([]);
+      expect(
+        [...prefixes].filter((key) => paths.get(key) !== "object"),
+        name,
+      ).toEqual([]);
+    }
+    expect([...catalogPaths(en).keys()].sort()).toEqual([...catalogPaths(he).keys()].sort());
   });
 });

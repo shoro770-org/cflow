@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ColumnDef, ColumnValue, Filter } from "@cflow/contracts";
 import { minorToDecimalString, toMinor } from "@cflow/domain";
 import type { QueryApi } from "./api.js";
+import { enumValueLabel } from "./chips.js";
 import { rangeFilter } from "./state.js";
 
 // The filter control of one column; the control follows only the column type (global-patterns section 1).
@@ -86,7 +87,7 @@ export function FilterPopover({ view, column, current, api, onApply }: Props) {
               key={option.value ?? "(empty)"}
               checked={chosen.includes(option.value)}
               onChange={(event) => toggle(option.value, event.currentTarget.checked)}
-              label={`${option.value === null ? t("table.empty") : (option.label ?? option.value)} (${option.count})`}
+              label={`${option.value === null ? t("table.empty") : enumValueLabel(column, t, option.value, option.label)} (${option.count})`}
             />
           ))}
         </Stack>
