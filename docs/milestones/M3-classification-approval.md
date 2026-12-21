@@ -67,7 +67,7 @@ Close-out changes (this PR, found by the gate check):
 - Clearing the manual mark (FR-RUL-11#3) had an action name but no code. Added `POST /api/transactions/:id/clear-manual-mark` and its service; TC-RUL-031 now has a test. An approved row is refused when the rules would make it Unclassified.
 - The re-apply with "include approved" did not recognise a rule whose target is an Unclassified category (the seeded "bit" rule) as "would become Unclassified" for an approved row, so such a row would have hit the database guard instead of being skipped. Fixed; covered by a new test under TC-APR-007.
 - TC-APR-015 got its test (category, flag and notes of an approved row; the Unclassified refusal and the success after unapproving). The effective-date step of that case needs M5-01 and is tested there.
-- TC-RUL-015 and TC-CHR-030 already had tests but were missing from `automated-cases.txt`; added with TC-RUL-031 and TC-APR-015.
+- TC-CHR-030 had no test (earlier notes said it did; only comments mentioned it); it now has one on DS-CHR-A and DS-CORE (rows a to e). TC-RUL-015 had tests but was missing from `automated-cases.txt`. All four cases are now listed with TC-RUL-031 and TC-APR-015.
 
 Gate cases: every case of the M3 table that is V1 and unconditional now has an automated test listed in `automated-cases.txt`. Not automated, by design: TC-APR-022 (NON-V1, D-066), TC-RUL-014 (waits for QR-19), TC-RUL-028 (covered by the journeys), TC-RUL-038 (exercised at M8). The exit extra (TC-APR-007: no automatic process changes an approved row, including the direct-request bypass of TC-EXT-001) passes.
 
