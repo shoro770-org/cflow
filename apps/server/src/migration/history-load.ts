@@ -33,6 +33,12 @@ export interface HistoryLoadInput {
   /** Source label (the whole text of the source column) to account; every imported label must be mapped. */
   readonly accounts: Readonly<Record<string, AccountMapping>>;
   readonly fileName?: string | null;
+  /**
+   * Sheet category name to the name of an active sub category, for sheet names the ledger holds under another
+   * name (the sheet's charity category is the reserved charity category). Applied to the row and to the
+   * reconciliation alike, so the report compares like with like.
+   */
+  readonly categoryAliases?: Readonly<Record<string, string>>;
 }
 
 export type HistoryErrorCode =
@@ -225,10 +231,15 @@ export async function loadLegacyHistory(
       category: CategoryRow;
     }
     const placed: Placed[] = [];
+    const nameOf = (row: LegacyRow): string | null =>
+      row.categoryName === null
+        ? null
+        : (input.categoryAliases?.[row.categoryName] ?? row.categoryName);
     const resolveCategory = (row: LegacyRow): CategoryRow | undefined => {
-      if (row.categoryName === null || row.categoryName === SHEET_UNCLASSIFIED) return unclassified;
-      if (row.categoryName === SHEET_INTERNAL_TRANSFER) return transfer;
-      return byName.get(row.categoryName);
+      const name = nameOf(row);
+      if (name === null || name === SHEET_UNCLASSIFIED) return unclassified;
+      if (name === SHEET_INTERNAL_TRANSFER) return transfer;
+      return byName.get(name);
     };
     for (const row of read.rows) {
       const account = accounts.get(row.source);
@@ -372,7 +383,7 @@ export async function loadLegacyHistory(
         direction: row.direction,
         amountMinor: row.amountMinor,
         description: row.description,
-        category: reserved ?? row.categoryName ?? "",
+        category: reserved ?? nameOf(row) ?? "",
         reserved,
         kind: category?.kind ?? null,
         maaserFlag: row.maaserFlag,
