@@ -78,6 +78,8 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
       await loadRules(sql);
     },
   },
+  // TC-E2E-018: an empty ledger; the journey migrates the invented legacy sheet through the wizard.
+  { port: 4192, setup: async () => undefined },
 ];
 
 const mock = await startMockOidc("e2e-client", MOCK_PORT);
