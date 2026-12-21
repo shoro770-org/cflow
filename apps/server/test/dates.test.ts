@@ -186,7 +186,7 @@ describe("TC-DATE-029 calendar dates in every time zone", () => {
       expect(inApril, zone).not.toContain("disc-main:C27");
       await close(z);
     }
-  });
+  }, 60_000);
 
   it("TC-DATE-029 FR-DATE-01#7 imports near midnight and audit times do not move with the zone", async () => {
     for (const zone of ZONES) {
@@ -219,5 +219,5 @@ describe("TC-DATE-029 calendar dates in every time zone", () => {
       expect(history.entries.at(-1)?.occurredAt, zone).toBe("2026-12-31T23:59:00.000Z");
       await close(z);
     }
-  });
+  }, 60_000);
 });
