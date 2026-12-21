@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { performance } from "node:perf_hooks";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { generateSeedRows } from "@cflow/domain";
+import ExcelJS from "exceljs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAX_TEMPLATE, type CommitResult } from "../src/import/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
@@ -50,12 +53,63 @@ const install = {
     account: "CardLabel",
   },
 };
+// Test-local templates for the invented layouts of fixtures/README section 6 (TC-IMP-001).
+const discount = {
+  provider: "discount-style",
+  kind: "bank",
+  header: { line: 4, marker: "Date" },
+  dateFormat: "MM/DD/YYYY",
+  columns: {
+    date: "Date",
+    description: "Details",
+    reference: "Reference",
+    debit: "Debit",
+    credit: "Credit",
+  },
+};
+const poalei = {
+  provider: "poalei-style",
+  kind: "bank",
+  header: { marker: "Date" },
+  dateFormat: "DD/MM/YYYY",
+  columns: {
+    date: "Date",
+    description: "Description",
+    reference: "Ref",
+    debit: "Debit",
+    credit: "Credit",
+  },
+};
+const isracardA = {
+  provider: "isracard-a-style",
+  kind: "card",
+  header: { marker: "Business" },
+  dateFormat: "DD/MM/YYYY",
+  columns: { date: "Date", description: "Business", amount: "ChargeAmount", account: "CardLabel" },
+};
+const maxA = {
+  provider: "max-a-style",
+  kind: "card",
+  header: { marker: "ProviderCategory" },
+  dateFormat: "DD/MM/YYYY",
+  columns: { date: "Date", description: "Merchant", amount: "Amount", account: "CardLabel" },
+};
+// A bank-style layout for the generated DS-LV1 file of TC-PERF-002.
+const lv1 = {
+  provider: "lv1-style",
+  kind: "bank",
+  header: { marker: "Date" },
+  dateFormat: "DD/MM/YYYY",
+  columns: { date: "Date", description: "Description", debit: "Debit", credit: "Credit" },
+};
 const templates: Record<string, unknown> = {
   cal,
   isracard: install,
   max: MAX_TEMPLATE,
   poalim_agudat: calRef,
 };
+/** A test may put another template on a real provider code for its own run (the account must match the code). */
+const override: Record<string, unknown> = {};
 
 let db: ThrowawayDb;
 let mock: MockOidc;
@@ -75,7 +129,9 @@ beforeAll(async () => {
       await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Test Expense', 'expense') RETURNING id`
     )[0]?.id ?? "";
-  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: (p) => templates[p] });
+  t = await makeApp(db.sql, mock, {}, undefined, {
+    importTemplates: (p) => override[p] ?? templates[p],
+  });
   owner = await enter();
 });
 afterAll(async () => {
@@ -98,7 +154,7 @@ async function newAccount(provider: string): Promise<string> {
   return key;
 }
 
-const send = (url: string, body: string | object, json: boolean) =>
+const send = (url: string, body: string | Buffer | object, json: boolean) =>
   t.app.inject({
     method: "POST",
     url,
@@ -107,22 +163,33 @@ const send = (url: string, body: string | object, json: boolean) =>
       "x-csrf-token": owner.csrf,
       "content-type": json ? "application/json" : "application/octet-stream",
     },
-    payload: typeof body === "string" ? body : JSON.stringify(body),
+    payload: typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body),
   });
 
 interface Staged {
   token: string;
-  preview: { counts: { new: number; duplicate: number } };
+  preview: {
+    counts: { new: number; duplicate: number; unparseable: number };
+    sample: unknown[];
+    duplicates: { line: number; existingId: string }[];
+  };
 }
-const stage = async (provider: string, account: string, csv: string) => {
+const stageFile = async (
+  provider: string,
+  account: string,
+  bytes: string | Buffer,
+  ext: string,
+) => {
   const res = await send(
-    `/api/import/preview?provider=${provider}&account=${account}&ext=csv`,
-    csv,
+    `/api/import/preview?provider=${provider}&account=${account}&ext=${ext}`,
+    bytes,
     false,
   );
   expect(res.statusCode).toBe(200);
   return res.json<Staged>();
 };
+const stage = (provider: string, account: string, csv: string) =>
+  stageFile(provider, account, csv, "csv");
 const confirm = (token: string, fileName?: string) =>
   send("/api/import/commit", { token, ...(fileName === undefined ? {} : { fileName }) }, true);
 
@@ -165,6 +232,98 @@ const totalOf = async (account: string): Promise<bigint> =>
     )[0]?.s ?? "0",
   );
 const summary = (r: CommitResult) => [r.added, r.duplicate, r.unparseable];
+
+/** Splits a fixture CSV into cells (quoted cells may hold commas). */
+function csvRows(text: string): string[][] {
+  return text
+    .replace(/\r/g, "")
+    .trimEnd()
+    .split("\n")
+    .map((line) => {
+      const cells: string[] = [];
+      let cell = "";
+      let quoted = false;
+      for (const ch of line) {
+        if (ch === '"') quoted = !quoted;
+        else if (ch === "," && !quoted) {
+          cells.push(cell);
+          cell = "";
+        } else cell += ch;
+      }
+      cells.push(cell);
+      return cells;
+    });
+}
+function dateCell(text: string, format: string): Date | undefined {
+  const sep = format.includes("/") ? "/" : "-";
+  const parts = text.split(sep);
+  if (parts.length !== 3 || !parts.every((p) => /^\d+$/.test(p))) return undefined;
+  const at = (token: string) => Number(parts[format.split(sep).indexOf(token)]);
+  return new Date(Date.UTC(at("YYYY"), at("MM") - 1, at("DD")));
+}
+/**
+ * The XLSX twin of a fixture CSV (DS-GEN item 1): the same rows as text cells, or with true date and number
+ * cells in the template's date and amount columns. Empty CSV cells stay empty.
+ */
+async function xlsxTwin(csv: string, template: unknown, typed: boolean): Promise<Buffer> {
+  const tpl = template as {
+    dateFormat: string;
+    billingDateFormat?: string;
+    columns: Record<string, unknown>;
+  };
+  const rows = csvRows(csv);
+  const headerAt = rows.findIndex((r) => r.includes(String(tpl.columns["date"])));
+  const header = rows[headerAt] ?? [];
+  const col = (key: string) => header.indexOf(String(tpl.columns[key]));
+  const dates = new Map([
+    [col("date"), tpl.dateFormat],
+    [col("billingDate"), tpl.billingDateFormat ?? tpl.dateFormat],
+  ]);
+  const amounts = new Set(["amount", "debit", "credit"].map(col));
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet("Sheet1");
+  rows.forEach((row, r) => {
+    sheet.addRow(
+      row.map((cell, c) => {
+        if (cell === "") return null;
+        if (!typed || r <= headerAt) return cell;
+        const format = dates.get(c);
+        if (format !== undefined) return dateCell(cell, format) ?? cell;
+        if (amounts.has(c) && /^-?[\d,]+(\.\d+)?$/.test(cell))
+          return Number(cell.replaceAll(",", ""));
+        return cell;
+      }),
+    );
+  });
+  return Buffer.from(await book.xlsx.writeBuffer());
+}
+
+/** Undo of one batch with the confirmation its warning asks for (FR-IMP-13). */
+async function undoBatch(batchId: string): Promise<void> {
+  const res = await t.app.inject({
+    method: "GET",
+    url: `/api/import/history/${batchId}/undo-preview`,
+    headers: { cookie: owner.cookie },
+  });
+  expect(res.statusCode).toBe(200);
+  const p = res.json<{
+    preview: {
+      rowCount: number;
+      modified: unknown[];
+      approved: unknown[];
+      effectiveDated: unknown[];
+    };
+  }>().preview;
+  const confirm = {
+    rows: p.rowCount,
+    modified: p.modified.length,
+    approved: p.approved.length,
+    effectiveDated: p.effectiveDated.length,
+  };
+  expect((await send(`/api/import/history/${batchId}/undo`, { confirm }, true)).statusCode).toBe(
+    200,
+  );
+}
 
 describe("import commit", { timeout: 120_000 }, () => {
   it("TC-IMP-016 dedupe scenarios: added and skipped counts", async () => {
@@ -479,6 +638,100 @@ describe("import commit", { timeout: 120_000 }, () => {
     const p = await newAccount("cal");
     await importFixture("cal", p, "imp-cal-a");
     expect(summary(await importFixture("cal", p, "imp-variants-cal"))).toEqual([0, 1, 0]);
+    // l (S7): ident-2, undo, ident-2 adds 3 with the same three IDs; an unrelated undo changes nothing
+    const l = await newAccount("cal");
+    const lBatch = (await importFixture("cal", l, "imp-ident-2")).batchId;
+    const lIds = await idsOf(l);
+    const other = await newAccount("cal");
+    await undoBatch((await importFixture("cal", other, "imp-cal-a")).batchId);
+    expect(await idsOf(l)).toEqual(lIds);
+    await undoBatch(lBatch);
+    expect(await countOf(l)).toBe(0);
+    expect(summary(await importFixture("cal", l, "imp-ident-2"))).toEqual([3, 0, 0]);
+    expect(await idsOf(l)).toEqual(lIds);
+  });
+
+  it("TC-IMP-001 every provider file is accepted as CSV and XLSX with the same counts, rows and IDs", async () => {
+    // fixtures/README section 6: 8, 5, 8, 3, 3, 3 rows, 0 unparseable; imp-max-real is the shipped Max layout (3 rows)
+    const files = [
+      ["discount", discount, "imp-discount-a", 8],
+      ["poalim_agudat", poalei, "imp-poalei-a", 5],
+      ["cal", cal, "imp-cal-a", 8],
+      ["isracard", isracardA, "imp-isracard-a", 3],
+      ["max", maxA, "imp-max-a", 3],
+      ["cal", cal, "imp-cal-b", 3],
+      ["max", MAX_TEMPLATE, "imp-max-real", 3],
+    ] as const;
+    try {
+      for (const [provider, template, name, rows] of files) {
+        override[provider] = template;
+        const account = await newAccount(provider);
+        const csv = fixture(name);
+        const twins = [await xlsxTwin(csv, template, false), await xlsxTwin(csv, template, true)];
+        const fromCsv = await stage(provider, account, csv);
+        expect([fromCsv.preview.counts.new, fromCsv.preview.counts.unparseable], name).toEqual([
+          rows,
+          0,
+        ]);
+        for (const twin of twins) {
+          const fromXlsx = await stageFile(provider, account, twin, "xlsx");
+          // the same counts, dates, amounts and descriptions as the CSV
+          expect(fromXlsx.preview.counts, name).toEqual(fromCsv.preview.counts);
+          expect(fromXlsx.preview.sample, name).toEqual(fromCsv.preview.sample);
+        }
+        expect((await confirm(fromCsv.token)).statusCode).toBe(200);
+        const ids = await idsOf(account);
+        // the same transaction IDs: after the CSV is stored, every XLSX row is a duplicate of it (S9)
+        for (const twin of twins) {
+          const again = await stageFile(provider, account, twin, "xlsx");
+          expect([again.preview.counts.new, again.preview.counts.duplicate], name).toEqual([
+            0,
+            rows,
+          ]);
+          expect(again.preview.duplicates.map((d) => d.existingId).sort(), name).toEqual(
+            [...ids].sort(),
+          );
+        }
+      }
+    } finally {
+      for (const [provider] of files) override[provider] = undefined;
+    }
+  });
+
+  it("TC-PERF-002 a 2,000-row file imports, and re-imports as duplicates, in under 30 seconds", async () => {
+    const two = (n: number) => String(n).padStart(2, "0");
+    const lines = generateSeedRows(2_000).map((r) => {
+      const [y, m, d] = r.date.split("-");
+      const minor = BigInt(r.amountMinor);
+      const amount = `${minor / 100n}.${String(minor % 100n).padStart(2, "0")}`;
+      const [debit, credit] = r.direction === "debit" ? [amount, ""] : ["", amount];
+      return `${two(Number(d))}/${two(Number(m))}/${y ?? ""},${r.merchant},${debit},${credit}`;
+    });
+    const csv = ["Date,Description,Debit,Credit", ...lines].join("\n");
+    override["discount"] = lv1;
+    const account = await newAccount("discount");
+    const timed = async <T>(fn: () => Promise<T>): Promise<[T, number]> => {
+      const start = performance.now();
+      const value = await fn();
+      return [value, performance.now() - start];
+    };
+    const [first, importMs] = await timed(() => importCsv("discount", account, csv));
+    expect(importMs).toBeLessThan(30_000);
+    expect(first.added).toBe(2_000);
+    const sums = await db.sql<{ direction: string; s: string }[]>`
+      SELECT t.direction, sum(t.amount_minor) AS s FROM transaction t JOIN account a ON a.id = t.account_id
+      WHERE a.key = ${account} GROUP BY 1 ORDER BY 1`;
+    // The case oracle is expense 488,872.33 and income 97,191.20; its expense holds the 17 refunds of DS-LV1
+    // (3,380.85, the N = 2,000 reference of TC-PERF-005), which the file carries as credits.
+    const refunds = 338_085;
+    expect(sums.map((r) => [r.direction, Number(r.s)])).toEqual([
+      ["credit", 9_719_120 + refunds],
+      ["debit", 48_887_233 - refunds],
+    ]);
+    const [again, againMs] = await timed(() => stage("discount", account, csv));
+    expect(againMs).toBeLessThan(30_000);
+    expect([again.preview.counts.new, again.preview.counts.duplicate]).toEqual([0, 2_000]);
+    override["discount"] = undefined;
   });
 
   it("TC-ID-018 no user action and no reference changes an ID", async () => {
