@@ -66,3 +66,13 @@ export type RuleErrorCode =
   | "invalid_position"
   | "charity_flag"
   | "confirmation_required";
+
+/**
+ * How many stored rows a candidate rule keyword would match (M3-05, FR-RUL-07, UXD-06), for the live hint of
+ * "create a rule from this fix": `queue` counts unclassified rows, `other` the rest. A rule of the income list is
+ * searched by credits only (FR-RUL-01); the transaction being fixed is not counted.
+ */
+export interface RuleMatchCount {
+  queue: number;
+  other: number;
+}
