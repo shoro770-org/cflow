@@ -37,7 +37,12 @@ afterAll(async () => {
   await mock?.close();
 });
 
-const call = (as: "owner" | "spouse", method: "GET" | "PATCH", url: string, payload?: object) =>
+const call = (
+  as: "owner" | "spouse",
+  method: "GET" | "PATCH" | "POST",
+  url: string,
+  payload?: object,
+) =>
   t.app.inject({
     method,
     url,
@@ -158,5 +163,134 @@ describe("transaction edit", () => {
     });
     expect(body.entries[1]?.changes).toEqual([{ field: "maaser_flag", old: false, new: true }]);
     expect(body.entries[2]?.changes).toEqual([{ field: "notes", old: null, new: "check" }]);
+  });
+  it("TC-AUD-011 rows a to d: a restore sets one field to an earlier value as a new audited change, with the same checks", async () => {
+    type Entry = {
+      id: string;
+      action: string;
+      actorName: string;
+      changes: { field: string; old: unknown; new: unknown }[];
+    };
+    const entries = async (key: string) =>
+      (
+        (await call("owner", "GET", `/api/transactions/${idOf(key)}/history`)).json() as {
+          entries: Entry[];
+        }
+      ).entries;
+    const entryWith = async (key: string, field: string, old: unknown) =>
+      (await entries(key)).find((e) => e.changes.some((c) => c.field === field && c.old === old))
+        ?.id ?? "";
+    const restore = (key: string, entryId: string, field: string) =>
+      call("spouse", "POST", `/api/transactions/${idOf(key)}/restore`, { entryId, field });
+    const groceries = await categoryId("Groceries");
+    const eating = await categoryId("Eating out");
+    const pharmacy = await categoryId("Pharmacy");
+    const unclassified = await categoryId("Unclassified");
+
+    // Row a: C02 changed Groceries -> Eating out and its flag 0 -> 1; restore the category, then the flag.
+    await classify("owner", "C02", { categoryId: eating });
+    await classify("owner", "C02", { maaserFlag: true });
+    expect(await rowOf("C02")).toMatchObject({ category_id: eating, maaser_flag: true });
+    const before = await entries("C02");
+    t.clock.now = new Date("2026-03-01T08:20:00Z");
+    const restored = await restore(
+      "C02",
+      await entryWith("C02", "category", groceries),
+      "category",
+    );
+    expect(restored.statusCode).toBe(200);
+    expect(await rowOf("C02")).toMatchObject({ category_id: groceries, maaser_flag: true });
+    const after = await entries("C02");
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.length).toBe(before.length + 1);
+    expect(after.at(-1)).toMatchObject({
+      action: "transaction.restore",
+      actorName: SPOUSE.email,
+      changes: [{ field: "category", old: eating, new: groceries }],
+    });
+    expect(
+      (await restore("C02", await entryWith("C02", "maaser_flag", false), "maaser_flag"))
+        .statusCode,
+    ).toBe(200);
+    expect(await rowOf("C02")).toMatchObject({ category_id: groceries, maaser_flag: false });
+    // A restore to the current value does nothing and writes nothing.
+    const count = (await entries("C02")).length;
+    const again = await restore("C02", await entryWith("C02", "category", groceries), "category");
+    expect(again.json()).toEqual({ changed: false });
+    expect((await entries("C02")).length).toBe(count);
+
+    // Row b: the approved C27 restores its earlier category and note, stays approved, one entry each.
+    const salary = await categoryId("Salary");
+    const rent = await categoryId("Rent income");
+    await classify("owner", "C27", { categoryId: rent });
+    await call("owner", "PATCH", `/api/transactions/${idOf("C27")}/notes`, { notes: "first" });
+    await call("owner", "PATCH", `/api/transactions/${idOf("C27")}/notes`, { notes: "second" });
+    await db.sql`UPDATE transaction SET approval_state = 'approved', approved_at = now()
+                 WHERE id = ${ids.get("C27") ?? ""}`;
+    const c27 = (await entries("C27")).length;
+    expect(
+      (await restore("C27", await entryWith("C27", "category", salary), "category")).statusCode,
+    ).toBe(200);
+    expect(
+      (await restore("C27", await entryWith("C27", "notes", "first"), "notes")).statusCode,
+    ).toBe(200);
+    expect(await rowOf("C27")).toMatchObject({
+      category_id: salary,
+      notes: "first",
+      approval_state: "approved",
+    });
+    expect((await entries("C27")).length).toBe(c27 + 2);
+
+    // Row c: an approved row that was "Unclassified" before cannot be restored into it.
+    await classify("owner", "C12", { categoryId: unclassified });
+    await classify("owner", "C12", { categoryId: pharmacy });
+    await db.sql`UPDATE transaction SET approval_state = 'approved', approved_at = now()
+                 WHERE id = ${ids.get("C12") ?? ""}`;
+    const c12 = (await entries("C12")).length;
+    const refused = await restore(
+      "C12",
+      await entryWith("C12", "category", unclassified),
+      "category",
+    );
+    expect(refused.statusCode).toBe(409);
+    expect((refused.json() as { error: { code: string } }).error.code).toBe("unclassify_approved");
+    expect(await rowOf("C12")).toMatchObject({ category_id: pharmacy, approval_state: "approved" });
+    expect((await entries("C12")).length).toBe(c12);
+
+    // Row d: Groceries is cancelled (replaced by Eating out); restoring it on C02 is refused, a note restore is not.
+    await classify("owner", "C02", { categoryId: eating });
+    await call("owner", "PATCH", `/api/transactions/${idOf("C02")}/notes`, { notes: "one" });
+    await call("owner", "PATCH", `/api/transactions/${idOf("C02")}/notes`, { notes: "two" });
+    await db.sql`UPDATE category SET status = 'cancelled', replacement_id = ${eating}, cancelled_at = now()
+                 WHERE id = ${groceries}`;
+    const c02 = (await entries("C02")).length;
+    const cancelled = await restore(
+      "C02",
+      await entryWith("C02", "category", groceries),
+      "category",
+    );
+    expect(cancelled.statusCode).toBe(409);
+    expect((cancelled.json() as { error: { code: string } }).error.code).toBe("category_cancelled");
+    expect((await rowOf("C02"))?.category_id).toBe(eating);
+    expect((await entries("C02")).length).toBe(c02);
+    expect((await restore("C02", await entryWith("C02", "notes", "one"), "notes")).statusCode).toBe(
+      200,
+    );
+    expect((await rowOf("C02"))?.notes).toBe("one");
+    // After reactivation the category restore succeeds.
+    await db.sql`UPDATE category SET status = 'active', replacement_id = NULL, cancelled_at = NULL
+                 WHERE id = ${groceries}`;
+    expect(
+      (await restore("C02", await entryWith("C02", "category", groceries), "category")).statusCode,
+    ).toBe(200);
+    expect((await rowOf("C02"))?.category_id).toBe(groceries);
+
+    // An entry of another row, or a field the entry does not hold, is refused without an entry.
+    const foreign = await entryWith("C27", "category", salary);
+    expect((await restore("C02", foreign, "category")).statusCode).toBe(404);
+    expect(
+      (await restore("C02", await entryWith("C02", "notes", "one"), "category")).statusCode,
+    ).toBe(400);
+    expect((await restore("C02", "1", "classification_source")).statusCode).toBe(400);
   });
 });

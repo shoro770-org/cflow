@@ -12,9 +12,9 @@ import {
 } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ViewRow } from "@cflow/contracts";
+import type { RestorableField, ViewRow } from "@cflow/contracts";
 import { httpCategoriesApi, type CategoriesApi, type CategoryItem } from "../categories/api.js";
-import { formatIsoDate } from "../format/index.js";
+import { TransactionHistory } from "../history/TransactionHistory.js";
 import {
   httpTransactionApi,
   TransactionApiError,
@@ -24,7 +24,8 @@ import {
 
 // Details drawer of one transaction (docs/ux/screens/transactions.md section 5, M3-04): category, ma'aser
 // flag, optional reason and notes, the source of the classification and the history of the row. A change
-// of category or flag makes the row manual; the server owns every rule and the audit entry.
+// of category or flag makes the row manual; the server owns every rule and the audit entry. The history and
+// the restore of a previous value (M3-09) live in ../history.
 interface Props {
   row: ViewRow | null;
   onClose: () => void;
@@ -46,7 +47,7 @@ export function TransactionDrawer({
   api = httpTransactionApi,
   categoriesApi = httpCategoriesApi,
 }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const id = row === null ? null : String(row["id"]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [category, setCategory] = useState<string | null>(null);
@@ -92,15 +93,6 @@ export function TransactionDrawer({
   const current = row === null ? undefined : names.get(String(row["category"]));
   const reasonOffered = current !== undefined && current.kind !== "unclassified";
   const approved = row !== null && row["approved"] === true;
-  const label = (c: HistoryEntry["changes"][number], side: "old" | "new"): string => {
-    const value = c[side];
-    const text = side === "old" ? c.oldLabel : c.newLabel;
-    if (text !== undefined) return text;
-    if (c.field === "maaser_flag") return value ? t("table.filter.yes") : t("table.filter.no");
-    if (c.field === "classification_source") return t(`tx.edit.source_value.${String(value)}`);
-    return value === null || value === "" ? t("tx.edit.empty") : String(value);
-  };
-
   const run = async (call: () => Promise<void>) => {
     try {
       await call();
@@ -111,6 +103,17 @@ export function TransactionDrawer({
       const key = error instanceof TransactionApiError ? ERROR_KEYS[error.code] : undefined;
       setMessage({ ok: false, text: t(key ?? "tx.edit.failed") });
     }
+  };
+  // FR-HIS-02: the restored value goes back into the form, so a later save starts from it.
+  const restore = (entry: HistoryEntry, field: RestorableField) => {
+    if (id === null) return;
+    const change = entry.changes.find((c) => c.field === field);
+    return run(async () => {
+      await api.restore(id, entry.id, field);
+      if (field === "category" && typeof change?.old === "string") setCategory(change.old);
+      if (field === "maaser_flag") setFlag(change?.old === true);
+      if (field === "notes") setNotes(typeof change?.old === "string" ? change.old : "");
+    });
   };
   const saveClassification = () => {
     if (id === null || row === null) return;
@@ -183,35 +186,15 @@ export function TransactionDrawer({
               {message.text}
             </Text>
           )}
-          <Text fw={700}>{t("tx.edit.history")}</Text>
-          {entries.length === 0 ? <Text c="dimmed">{t("tx.edit.noHistory")}</Text> : null}
-          {entries.map((entry) => (
-            <Stack key={entry.id} gap={2} data-testid="tx-history-entry">
-              <Text size="sm">
-                {formatIsoDate(
-                  entry.occurredAt.slice(0, 10),
-                  i18n.language === "en" ? "en" : "he-IL",
-                )}{" "}
-                {t("tx.edit.by")} {entry.actorName}
-              </Text>
-              {entry.changes
-                .filter((c) => c.field !== "classification_source")
-                .map((c) => (
-                  <Text size="sm" key={c.field} dir="auto">
-                    {t("tx.edit.change", {
-                      field: t(`tx.edit.field.${c.field}`),
-                      from: label(c, "old"),
-                      to: label(c, "new"),
-                    })}
-                  </Text>
-                ))}
-              {entry.reason === null ? null : (
-                <Text size="sm" c="dimmed" dir="auto">
-                  {entry.reason}
-                </Text>
-              )}
-            </Stack>
-          ))}
+          <TransactionHistory
+            entries={entries}
+            current={{
+              category: String(row["category"] ?? ""),
+              maaser_flag: row["flag"] === true,
+              notes: typeof row["notes"] === "string" ? row["notes"] : null,
+            }}
+            onRestore={(entry, field) => void restore(entry, field)}
+          />
         </Stack>
       )}
     </Drawer>

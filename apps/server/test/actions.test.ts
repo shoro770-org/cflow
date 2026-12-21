@@ -320,6 +320,31 @@ describe("action catalog, command layer and audit", () => {
     ]);
     expect(entries[0]?.changes[0]).toEqual({ field: "category", old: groceries, new: eatingOut });
     expect(entries[1]?.changes[0]).toEqual({ field: "category", old: eatingOut, new: pharmacy });
+    // M3-09: a restore of the earlier category is one `transaction.restore` entry with the real actor; a
+    // repeated restore to the current value leaves nothing.
+    const [restoreFrom] = (
+      await db.sql<{ id: string }[]>`SELECT id::text FROM audit_entry
+        WHERE entity_id = ${ids.get("C02") ?? ""} AND action = 'transaction.classify' ORDER BY id DESC LIMIT 1`
+    ).map((r) => r.id);
+    const restoreOnce = async () =>
+      (
+        await t.app.inject({
+          method: "POST",
+          url: `/api/transactions/${c02}/restore`,
+          headers: {
+            ...sessionHeaders(owner.token, owner.csrf),
+            origin: "http://app.example.test",
+          },
+          payload: { entryId: restoreFrom ?? "", field: "category" },
+        })
+      ).statusCode;
+    const beforeRestore = (await auditRows()).length;
+    expect(await restoreOnce()).toBe(200);
+    expect(await restoreOnce()).toBe(200);
+    const restoreRows = (await auditRows()).slice(beforeRestore);
+    expect(restoreRows.map((r) => [r.action, r.entity_type, r.actor_user_id])).toEqual([
+      ["transaction.restore", "transaction", idOf(OWNER.email)],
+    ]);
 
     // M3-02: rule changes (add, edit, move, delete), owner then spouse, each one `rule.change` entry with the
     // real actor and the previous and new values; a repeated value and a refused change leave nothing.
