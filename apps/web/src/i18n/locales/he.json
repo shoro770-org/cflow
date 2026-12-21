@@ -126,6 +126,39 @@
       "empty": "(ריק)",
       "change": "{{field}}: {{from}} → {{to}}",
       "sourceLine": "מקור הסיווג: {{source}}"
+    },
+    "history": {
+      "filterAction": "פעולה",
+      "filterUser": "משתמש",
+      "order": "סדר",
+      "all": "הכול",
+      "newest": "החדש קודם",
+      "oldest": "הישן קודם",
+      "restore": "להחזיר ערך קודם",
+      "reason": "סיבה: {{reason}}",
+      "action": {
+        "other": "שינוי",
+        "transaction": {
+          "classify": "הקטגוריה שונתה",
+          "flag": "דגל המעשר שונה",
+          "note": "ההערה שונתה",
+          "set_effective_date": "התאריך האפקטיבי שונה",
+          "approve": "אושרה",
+          "unapprove": "האישור הוסר",
+          "clear_manual_mark": "הסימון הידני נוקה",
+          "restore": "ערך קודם הוחזר"
+        },
+        "import": {
+          "commit": "יובאה",
+          "undo": "הייבוא בוטל"
+        },
+        "rule": {
+          "reapply": "הכללים הוחלו מחדש"
+        },
+        "bulk": {
+          "operation": "שינוי מרוכז"
+        }
+      }
     }
   },
   "period": {

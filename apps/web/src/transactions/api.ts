@@ -1,20 +1,8 @@
-// Client of the transaction edit endpoints (M3-04). The screen talks to this interface only.
-export interface HistoryChange {
-  field: string;
-  old: unknown;
-  new: unknown;
-  oldLabel?: string;
-  newLabel?: string;
-}
-export interface HistoryEntry {
-  id: string;
-  occurredAt: string;
-  actorName: string;
-  action: string;
-  reason: string | null;
-  changes: HistoryChange[];
-}
+import type { HistoryEntry, RestorableField, RestoreResponse } from "@cflow/contracts";
 
+// Client of the transaction edit, history and restore endpoints (M3-04, M3-09). The screen talks to this
+// interface only.
+export type { HistoryChange, HistoryEntry } from "@cflow/contracts";
 export class TransactionApiError extends Error {
   constructor(readonly code: string) {
     super(code);
@@ -28,6 +16,7 @@ export interface TransactionApi {
   ): Promise<void>;
   setNotes(id: string, notes: string): Promise<void>;
   history(id: string, signal?: AbortSignal): Promise<HistoryEntry[]>;
+  restore(id: string, entryId: string, field: RestorableField): Promise<RestoreResponse>;
 }
 
 async function csrf(): Promise<string> {
@@ -36,14 +25,14 @@ async function csrf(): Promise<string> {
   return ((await response.json()) as { csrfToken: string }).csrfToken;
 }
 
-async function patch(url: string, body: object): Promise<void> {
+async function send(method: "PATCH" | "POST", url: string, body: object): Promise<Response> {
   const response = await fetch(url, {
-    method: "PATCH",
+    method,
     credentials: "same-origin",
     headers: { "content-type": "application/json", "x-csrf-token": await csrf() },
     body: JSON.stringify(body),
   });
-  if (response.ok) return;
+  if (response.ok) return response;
   let code = "failed";
   try {
     code = ((await response.json()) as { error?: { code?: string } }).error?.code ?? code;
@@ -51,6 +40,10 @@ async function patch(url: string, body: object): Promise<void> {
     // keep the generic code
   }
   throw new TransactionApiError(code);
+}
+
+async function patch(url: string, body: object): Promise<void> {
+  await send("PATCH", url, body);
 }
 
 const base = (id: string) => `/api/transactions/${encodeURIComponent(id)}`;
@@ -65,5 +58,9 @@ export const httpTransactionApi: TransactionApi = {
     });
     if (!response.ok) throw new Error(`request failed: ${response.status}`);
     return ((await response.json()) as { entries: HistoryEntry[] }).entries;
+  },
+  async restore(id, entryId, field) {
+    const response = await send("POST", `${base(id)}/restore`, { entryId, field });
+    return (await response.json()) as RestoreResponse;
   },
 };
