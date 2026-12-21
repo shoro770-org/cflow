@@ -55,6 +55,8 @@ interface Props {
   onRowClick?: (row: ViewRow) => void;
   /** Change it to reload the rows and totals after an edit made outside the table. */
   refreshKey?: number;
+  /** The sort the table opens with (the person can change or clear it), e.g. newest first. */
+  defaultSort?: readonly Sort[];
 }
 
 interface Loaded {
@@ -76,6 +78,7 @@ function net(totals: TotalsResult): bigint | null {
 }
 
 const NO_FILTERS: readonly Filter[] = [];
+const NO_SORTS: readonly Sort[] = [];
 
 export function DataTable({
   view,
@@ -86,6 +89,7 @@ export function DataTable({
   onFiltersChange,
   onRowClick,
   refreshKey = 0,
+  defaultSort = NO_SORTS,
 }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
@@ -95,7 +99,7 @@ export function DataTable({
     setLocal(next);
     onFiltersChange?.(next);
   };
-  const [sorts, setSorts] = useState<Sort[]>([]);
+  const [sorts, setSorts] = useState<Sort[]>(() => [...defaultSort]);
   const [groupBy, setGroupBy] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(
