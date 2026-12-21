@@ -5,6 +5,13 @@ import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/i
 import { identifyRows } from "../import/staging/identify.js";
 import type { ParsedRow } from "../import/types.js";
 import type { LegacyRow, LegacySheetRead } from "./legacy-reader.js";
+import {
+  reconcile,
+  type ReconciliationReport,
+  type ReservedCategory,
+  type SourceRow,
+  type StoredRow,
+} from "./reconciliation.js";
 import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
 // M8-03: loads the rows of a legacy sheet read by M8-01 as ONE `migration` batch (migration-spec sections 3, 4,
@@ -42,6 +49,8 @@ export interface HistoryLoadReport {
   readonly approved: number;
   readonly unapproved: number;
   readonly zeroAmount: number;
+  /** The sheet against the stored rows, by category and month on the original-date basis (M8-04). */
+  readonly reconciliation: ReconciliationReport;
 }
 
 export interface HistoryLoadResult {
@@ -90,6 +99,56 @@ async function loadCategories(tx: Tx): Promise<{
 }
 
 type Tx = Parameters<Parameters<CommandDeps["sql"]["begin"]>[1]>[0];
+
+/** The reserved category a sheet row names (an empty category cell means unclassified), else null. */
+function reservedOf(row: LegacyRow): ReservedCategory {
+  if (row.categoryName === null || row.categoryName === SHEET_UNCLASSIFIED) return "unclassified";
+  return row.categoryName === SHEET_INTERNAL_TRANSFER ? "internal_transfer" : null;
+}
+
+/** The stored rows under the given ids, in the shape the reconciliation compares. */
+async function loadStoredRows(tx: Tx, ids: readonly string[]): Promise<Map<string, StoredRow>> {
+  const stored = new Map<string, StoredRow>();
+  for (let from = 0; from < ids.length; from += INSERT_CHUNK) {
+    const rows = await tx<
+      {
+        id: string;
+        original_date: string;
+        direction: "debit" | "credit";
+        amount_minor: string;
+        description: string;
+        maaser_flag: boolean;
+        is_refund: boolean;
+        name: string;
+        kind: CategoryKind;
+        reserved_key: string | null;
+      }[]
+    >`
+      SELECT t.id, to_char(t.original_date, 'YYYY-MM-DD') AS original_date, t.direction,
+        t.amount_minor::text AS amount_minor, t.description, t.maaser_flag, t.is_refund,
+        c.name, c.kind, c.reserved_key
+      FROM transaction t JOIN category c ON c.id = t.category_id
+      WHERE t.id = ANY(${ids.slice(from, from + INSERT_CHUNK)})`;
+    for (const r of rows) {
+      const reserved: ReservedCategory =
+        r.reserved_key === "unclassified" || r.reserved_key === "internal_transfer"
+          ? r.reserved_key
+          : null;
+      stored.set(r.id, {
+        originalDate: r.original_date,
+        direction: r.direction,
+        amountMinor: BigInt(r.amount_minor),
+        description: r.description,
+        category: reserved ?? r.name,
+        reserved,
+        kind: r.kind,
+        maaserFlag: r.maaser_flag,
+        isRefund: r.is_refund,
+      });
+    }
+  }
+  return stored;
+}
 
 /** The identity view of a legacy row: the same shape the import pipeline identifies (ADR 0013). */
 function asParsed(row: LegacyRow): ParsedRow {
@@ -166,17 +225,18 @@ export async function loadLegacyHistory(
       category: CategoryRow;
     }
     const placed: Placed[] = [];
+    const resolveCategory = (row: LegacyRow): CategoryRow | undefined => {
+      if (row.categoryName === null || row.categoryName === SHEET_UNCLASSIFIED) return unclassified;
+      if (row.categoryName === SHEET_INTERNAL_TRANSFER) return transfer;
+      return byName.get(row.categoryName);
+    };
     for (const row of read.rows) {
       const account = accounts.get(row.source);
       if (account === undefined) {
         unparseable.push({ line: row.line, code: "account_unmapped" satisfies HistoryErrorCode });
         continue;
       }
-      let category: CategoryRow | undefined;
-      if (row.categoryName === null || row.categoryName === SHEET_UNCLASSIFIED)
-        category = unclassified;
-      else if (row.categoryName === SHEET_INTERNAL_TRANSFER) category = transfer;
-      else category = byName.get(row.categoryName);
+      const category = resolveCategory(row);
       if (category === undefined) {
         unparseable.push({ line: row.line, code: "category_unknown" satisfies HistoryErrorCode });
         continue;
@@ -227,7 +287,7 @@ export async function loadLegacyHistory(
       perAccount.set(p.account.key, entry);
     }
     const isApproved = (p: Placed): boolean => p.category.kind !== "unclassified";
-    const report: HistoryLoadReport = {
+    const baseReport = {
       rowsRead: read.rowsRead,
       outsideYear: read.outsideYear,
       skippedLines: read.skippedLines.length,
@@ -244,7 +304,7 @@ export async function loadLegacyHistory(
         rows_duplicate, rows_unparseable, file_date_min, file_date_max, report)
       VALUES ('migration', NULL, ${input.fileName ?? null}, ${deps.now()}, ${actor.userId}, ${fresh.length},
         ${duplicate}, ${unparseable.length}, ${dates[0] ?? null}, ${dates[dates.length - 1] ?? null},
-        ${tx.json(report as never)})
+        ${tx.json(baseReport as never)})
       RETURNING id`;
     const batchId = batch?.id ?? "";
 
@@ -286,6 +346,42 @@ export async function loadLegacyHistory(
       });
       await tx`INSERT INTO transaction ${tx(rows)}`;
     }
+
+    // M8-04: compare the sheet with what is stored under the same ids now (new rows and re-run rows alike).
+    const stored = await loadStoredRows(
+      tx,
+      placed.map((p) => (identified.get(p) as { id: string }).id),
+    );
+    const placedOf = new Map(placed.map((p) => [p.row.line, p]));
+    const source: SourceRow[] = read.rows.map((row) => {
+      const p = placedOf.get(row.line);
+      const category = p?.category ?? resolveCategory(row);
+      const reserved = reservedOf(row);
+      const derived =
+        p === undefined
+          ? undefined
+          : deriveTypeAndRefund({
+              direction: row.direction,
+              providerKind: p.account.kind,
+              categoryKind: p.category.kind,
+              description: row.description,
+            });
+      return {
+        id: p === undefined ? null : (identified.get(p) as { id: string }).id,
+        originalDate: row.originalDate,
+        direction: row.direction,
+        amountMinor: row.amountMinor,
+        description: row.description,
+        category: reserved ?? row.categoryName ?? "",
+        reserved,
+        kind: category?.kind ?? null,
+        maaserFlag: row.maaserFlag,
+        isRefund: derived?.isRefund ?? false,
+      };
+    });
+    const reconciliation = reconcile(source, stored);
+    const report: HistoryLoadReport = { ...baseReport, reconciliation };
+    await tx`UPDATE import_batch SET report = ${tx.json(report as never)} WHERE id = ${batchId}`;
 
     const operationId = randomUUID();
     const audit: AuditDraft[] = fresh.map((p) => ({
