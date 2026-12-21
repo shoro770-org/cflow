@@ -185,7 +185,8 @@ async function plan(tx: Tx, rows: readonly ScopeRow[]): Promise<Plan> {
     const same = next.categoryId === row.category_id && next.maaserFlag === row.maaser_flag;
     if (row.approval_state === "approved") {
       if (same) out.approvedSame += 1;
-      else if (c.categoryId === null) out.approvedBlocked += 1;
+      else if (c.categoryId === null || categories.get(c.categoryId)?.kind === "unclassified")
+        out.approvedBlocked += 1;
       else out.approvedChange.push({ row, next });
     } else if (same) out.unchanged += 1;
     else out.change.push({ row, next });

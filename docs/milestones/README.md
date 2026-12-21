@@ -32,3 +32,4 @@ Critical path: F0, M1, M2, M3, M8, then M5 and M7; M6 runs alongside (M4 branche
 ## Changelog
 - 2026-12-17: Created (architect): ten slice files from the accepted build plan.
 - 2026-12-20: Order changed by the owner: M8 runs right after M3, before M5 and M7 (D-122, D-123); first provider decided (D-121).
+- 2026-12-21: M2 and M3 closed (Outcome notes in their files).

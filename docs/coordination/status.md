@@ -39,8 +39,8 @@ Order and dependencies: `docs/milestones/README.md`. Owner-decided order: F0, M1
 |-----------|--------|-----------|------|
 | F0 Foundation | **Closed** 2026-12-20 (with waivers) | 69-80, 83, 86 (and harness 85, 87, 90, 121) | Restore drill TC-BAK-002 on Neon and TC-HOST-002 terms re-read: owner, before data that exists nowhere else (D-116). Off-site backup deferred (D-114); the daily "Backup trigger" workflow fails every day on purpose (no `APP_URL`/`BACKUP_TRIGGER_TOKEN` secrets). Production runs with `ALLOW_RELEASE_WITHOUT_BACKUP=true`. |
 | M1 Ledger and dashboard core | **Closed** 2026-12-20 | 88, 89, 92-97 | Nothing blocking. |
-| M2 Import one provider (Max) | **All tasks merged, not formally closed** | 98-101, 105, 109 (M2-06 UI), 116 (M2-07a), 134 + 137 (M2-07b), 136 (M2-08), 140, 142, 143, 144, 146 | Close-out (section 3). Milestone file `M2-import-one-provider.md` still `Status: draft`, Outcome notes empty. |
-| M3 Classification and approval | **All tasks merged, not formally closed** | 119, 122, 123, 129, 130-133, 135, 138, 139, 141, 147, 149-153, 156 | Close-out plus small leftovers (section 3). Milestone file still `draft`, Outcome notes empty. |
+| M2 Import one provider (Max) | **Closed** 2026-12-21 (close-out PR) | 98-101, 105, 109 (M2-06 UI), 116 (M2-07a), 134 + 137 (M2-07b), 136 (M2-08), 140, 142, 143, 144, 146 | Exploratory session (D-099) still to run; folded into the owner's real-data checks after M8, before the first real Max file. |
+| M3 Classification and approval | **Closed** 2026-12-21 (close-out PR) | 119, 122, 123, 129, 130-133, 135, 138, 139, 141, 147, 149-153, 156 | Exploratory session (D-099) as for M2. Leftovers of section 3.2 moved to Later. |
 | M4 Charity | **Closed** 2026-12-20 | 107, 108, 112, 113, 118, 120 | 60-minute exploratory session by the owner (D-134: in production, invented file, undo the import afterwards). Coordinator still owes the invented file. Must happen before real data enters production. |
 | M6 Management and settings | **Closed with gaps** 2026-12-20 (file still says `draft` on purpose) | 103, 104, 110, 111, 114, 115, 117 | Acceptance gaps listed in `M6-management-settings.md` Outcome notes (no template save, categories extras, TC-E2E-020 needs a clock, TC-E2E-016 not automated). Owner or QA moves it to accepted. |
 | M8 Migration of 2026 | **In progress, nothing built** | 126 (legacy structure, fixtures), 128 (M8-00 spec), 155 (D-130 confirms the 4 assumptions) | M8-00 is done. M8-01..M8-06 not started (section 4.3). |
@@ -52,7 +52,9 @@ MVP scope reminder (D-112): F0, M1 to M4, part of M6 and M7, and a light M9.
 
 ---
 
-## 3. M2 and M3: what is left to close them
+## 3. M2 and M3: close-out (done)
+
+Both milestones were closed on 2026-12-21: gate cases have tests, Outcome notes and the R-009 re-check are written, traceability is regenerated. What the close-out found and fixed is in the Outcome notes of `M3-classification-approval.md`. The text below is the earlier plan, kept for the record.
 
 ### 3.1 Close-out thread (interrupted)
 - Thread: "Close M2 and M3 and update status.md" (thread id `cmsg_01U93wMhp9YUbVujMsiHqo9vSPZDXYgsjSqwYt9q67EHe2`), paused, waiting for the owner.
@@ -176,7 +178,7 @@ Read first: `CLAUDE.md` (repo root), `docs/README.md` (index), `docs/CONVENTIONS
 
 1. Ask the owner which work restarts and in what order (section 6, item 1). Propose this list.
 2. Record the translation-keys decision in the decision log (with the owner's wording) when that job resumes.
-3. **M2 + M3 close-out** (one thread): re-run the done-criteria check from scratch (the earlier partial results are in 3.1), add TC-RUL-031 and TC-APR-015 tests, add TC-RUL-015 and TC-CHR-030 to `automated-cases.txt`, regenerate traceability, write Outcome notes and Changelog in both milestone files, record the R-009 scope re-check, and **update this file** to the new state. Agree with the owner which M3 leftovers (3.2) are in or Later.
+3. ~~**M2 + M3 close-out** (one thread)~~ done 2026-12-21 (see section 3): re-run the done-criteria check from scratch (the earlier partial results are in 3.1), add TC-RUL-031 and TC-APR-015 tests, add TC-RUL-015 and TC-CHR-030 to `automated-cases.txt`, regenerate traceability, write Outcome notes and Changelog in both milestone files, record the R-009 scope re-check, and **update this file** to the new state. Agree with the owner which M3 leftovers (3.2) are in or Later.
 4. **PR 157 / translation keys:** either the owner labels and merges 157 now (fastest), or the keys job runs (big: ~700 lines) and 157 is closed. Run it in a separate thread that owns `docs/ux/**` and the locale files, so it does not collide with code threads.
 5. **M8**, starting with the M8-01 reader slice (4.3) on invented fixtures only; then M8-02, M8-03, M8-04 (0.00 reconciliation), M8-05, M8-06. Owner runs the real migration in the app.
 6. Owner-only gates in parallel: M4 exploratory session (coordinator prepares the invented file first), Neon restore drill (before data that exists nowhere else).
@@ -193,3 +195,4 @@ Read first: `CLAUDE.md` (repo root), `docs/README.md` (index), `docs/CONVENTIONS
 - 2026-12-17: First version (coordinator session-status file).
 - 2026-12-20: Rewritten to the state of that day (M2-06, M2-07a, M3-02 active).
 - 2026-12-21: Replaced by the full handoff (milestone status, exact stop points, open decisions, rules, resume order), at the owner's request.
+- 2026-12-21: M2 and M3 marked closed by the close-out PR (exploratory sessions deferred to the owner's real-data checks after M8; M3 leftovers moved to Later).
