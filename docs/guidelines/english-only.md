@@ -75,7 +75,16 @@ Ways to allow Hebrew, from narrowest to widest:
 | A whole file or folder is legitimately Hebrew | Add `exempt <glob>` to `scripts/english-only.config` and record a decision |
 | Stop enforcing (not recommended) | Remove "English-only check" from the required checks in the branch rule; the comment on PRs stays as a warning |
 
-## 5. Limits
+## 5. Hebrew UI text in docs: write the key plus the English (D-135)
+
+Docs never contain the Hebrew text of a screen label, message or button. Write the translation key in code format and the English meaning next to it: `` `nav.rules` (“Classification rules”) ``. Inside a code block or ASCII layout write `{nav.rules} Classification rules`. In an HTML wireframe the text node is `<span data-i18n="nav.rules">Classification rules</span>`; attribute values hold the English only.
+
+- The Hebrew text lives only in the Hebrew locale files: `apps/web/src/i18n/locales/he.json` for keys the app uses, and `he.spec.json` (same folder, with `en.spec.json` for the English) for keys that exist only in a screen spec so far. The spec files are not loaded by the app. When a screen is built, the builder moves the keys it uses into `he.json` and `en.json` (the key may be renamed; update the doc then).
+- A new label in a spec: pick a key (`<area>.<name>`, English), add it with its Hebrew and English values to `he.spec.json` and `en.spec.json`, and use `` `key` (“English”) `` in the doc. Reuse an existing key when the Hebrew is already in `he.json`.
+- Keys stay English. If a label is gendered or has plural forms, say so in the English text.
+- Hebrew still allowed in docs: the glossary and the allowlist (section 2), and the exempt paths in section 1 (including the style mockups).
+
+## 6. Limits
 
 - Only Hebrew letters are detected, not other languages.
 - Hebrew that already existed before this check (for example in `docs/ux/`) is reported only when a change adds lines containing it.
@@ -83,6 +92,7 @@ Ways to allow Hebrew, from narrowest to widest:
 - "Translation keys are English" is a convention for now; the check does not read translation files.
 
 ## Changelog
+- 2026-12-21: Hebrew UI text in docs is written as key plus English; Hebrew only in the locale files (D-135). Existing Hebrew in `docs/ux/**`, the PRD and traceability replaced.
 - 2026-12-17: Style mockups path exempt (D-105).
 - 2026-12-17: Test cases and test data paths exempt (D-103).
 - 2026-12-17: First version (D-087).

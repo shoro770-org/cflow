@@ -6,6 +6,8 @@ Owner: UX designer
 
 Index of the UX design for V1 (all drafts; the PRD stays the source of truth).
 
+Screen text is written as a translation key plus the English meaning, for example `nav.rules` (“Classification rules”); the Hebrew text lives only in the locale files (`apps/web/src/i18n/locales/he.json`, `he.spec.json`). Rules: `../guidelines/english-only.md` section 5 (D-135).
+
 | Doc | Purpose |
 |---|---|
 | [ux-overview.md](ux-overview.md) | Users and jobs, design principles as rules, tone of voice, accessibility, RTL rules, personality slots, key UX decisions (UXD-nn) |

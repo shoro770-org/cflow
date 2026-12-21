@@ -102,11 +102,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-E2E-006, TC-IMP-040, TC-MIG-001, TC-RUL-014 |
 | FR-IMP-14#1 | a credit matching a rule into an income-side category is stored as income (type income, no refund indicator). | F | TC-IMP-040 |
 | FR-IMP-14#2 | a credit matching a rule into an expense-side category is stored as a refund (type expense, refund indicato... | F | TC-IMP-040 |
-| FR-IMP-14#3 | a bank credit with "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-IMP-040, TC-RUL-014 |
-| FR-IMP-14#4 | a bank credit without "זיכוי" and no rule match is stored as "unclassified", is counted provisionally as in... | F | TC-IMP-040 |
+| FR-IMP-14#3 | a bank credit with `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-IMP-040, TC-RUL-014 |
+| FR-IMP-14#4 | a bank credit without `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is stored as "unclassified", is counted provisionally as in... | F | TC-IMP-040 |
 | FR-IMP-14#5 | a card credit with no rule match is stored as "unclassified" and counted provisionally as a refund. | F | TC-IMP-040 |
 | FR-IMP-14#6 | when the user assigns a category to an unclassified or already classified credit, the type becomes income o... | F | TC-E2E-006 |
-| FR-IMP-14#7 | a credit that matches an income rule and contains "זיכוי" is stored as income. | F | TC-IMP-040 |
+| FR-IMP-14#7 | a credit that matches an income rule and contains `spec.prd.credit_refund_wording` (“Credit (refund wording)”) is stored as income. | F | TC-IMP-040 |
 | FR-IMP-14#8 | once a credit is classified, its provisional treatment ends; the type always follows the kind of its category. | F | TC-IMP-040 |
 | **FR-IMP-15** | File handling | F | TC-IMP-003, TC-IMP-008, TC-IMP-012, TC-IMP-015, TC-IMP-030, TC-IMP-050, TC-IMP-078, TC-IMP-081 |
 | FR-IMP-15#1 | a file of at least 10 MB and at least 20,000 rows is accepted; a file above the limits is rejected with a c... | F | TC-IMP-003 |
@@ -214,7 +214,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-RUL-11#2 | a manual override is never overwritten by a later import, rule edit, re-apply or any other automatic proces... | F | TC-RUL-015 |
 | FR-RUL-11#3 | the user can clear the manual mark of a transaction; its classification then follows the current rules agai... | F | TC-HIST-006, TC-RUL-031 |
 | FR-RUL-11#4 | an override of an approved transaction follows FR-APR-06. | F | TC-APR-015, TC-RUL-015 |
-| FR-RUL-11#5 | when the user overrides an automatic category, a reason field is offered; it is optional (רשות) and the ove... | F | TC-E2E-006 |
+| FR-RUL-11#5 | when the user overrides an automatic category, a reason field is offered; it is optional (`spec.prd.optional` (“optional”)) and the ove... | F | TC-E2E-006 |
 | FR-RUL-11#6 | the reason field is offered whenever the previous category is anything other than "unclassified" (assigned... | F | TC-E2E-006, TC-RUL-018 |
 | FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-E2E-006 |
 | FR-RUL-11#8 | clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is au... | F | TC-RUL-031 |

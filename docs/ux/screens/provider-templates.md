@@ -4,7 +4,7 @@ Status: draft
 Date: 2026-12-15
 Owner: UX designer
 
-Hebrew name: **תבניות ספקים** (under ניהול). Wireframe: none in V1 (low priority; rarely used).
+Hebrew name: **`nav.templates` (“Provider templates”)** (under `spec.ia.manage` (“Manage”)). Wireframe: none in V1 (low priority; rarely used).
 
 **Purpose.** View and edit how each provider's file columns map to the unified transaction format, so a changed export format can be fixed without a developer.
 
