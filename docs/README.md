@@ -37,7 +37,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `operations/cost-tracking.md` | How token and cost use is recorded per task (usage ledger, script, rules) | draft | 2026-12-20 |
 | `runbooks/restore.md` | Restore from an off-site backup and the restore drill | draft | 2026-12-17 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`), index with dependency order in `milestones/README.md` | draft | 2026-12-17 |
-| `coordination/status.md` | Coordinator's live task/session status (edited only by the coordinator), for resuming in new sessions | accepted | 2026-12-17 |
+| `coordination/status.md` | Coordinator's live status and handoff: milestone status, stop points, open decisions, resume order (edited only by the coordinator) | accepted | 2026-12-21 |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |
 | `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-17 |
 | `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN); three open (Q-091..Q-093) | draft | 2026-12-17 |
