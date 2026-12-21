@@ -194,23 +194,25 @@ function sampleFilter(
 }
 
 const CORE = readCore();
+const LEDGER = getView("ledger") as ViewDef;
 
 describe("TC-XC-001 column registry: every column of every view sorts and filters", () => {
   it("TC-XC-001 row a: every view is in the registry and every column has a type with a filter and a sort", () => {
-    expect(VIEWS.map((v) => v.id)).toContain("ledger");
+    expect(VIEWS.map((v) => v.id)).toEqual(expect.arrayContaining(["ledger", "history"]));
     for (const view of VIEWS) {
       expect(() => validateView(view)).not.toThrow();
-      expect([...view.controls].sort()).toEqual(["actions", "select"]);
       for (const col of view.columns) {
         expect(["text", "number", "money", "date", "enum", "boolean"]).toContain(col.type);
-        expect(ORACLES[col.id], `oracle for ${col.id}`).toBeDefined();
       }
     }
+    // The ledger oracles (DS-CORE) cover the ledger view only; the history view is checked in import-undo.test.ts.
+    expect([...LEDGER.controls].sort()).toEqual(["actions", "select"]);
+    for (const col of LEDGER.columns) expect(ORACLES[col.id], `oracle for ${col.id}`).toBeDefined();
   });
 
   // Generated: one test per (view, column) from the registry. An enum is filtered and sorted by its stored id
   // and label; the oracle works on labels and the fixture, so the id mapping goes through /values.
-  for (const view of VIEWS) {
+  for (const view of [LEDGER]) {
     for (const col of view.columns) {
       it(`TC-XC-001 rows b d ${view.id}.${col.id}: sorts both ways and filters like the oracle`, async () => {
         for (const direction of ["asc", "desc"] as const) {

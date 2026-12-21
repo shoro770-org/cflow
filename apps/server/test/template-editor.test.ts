@@ -68,7 +68,9 @@ type Preview = {
   rowCount: number;
 };
 
-describe("template editor", () => {
+// Each template test parses the sample in a fresh worker thread (ADR 0006), which boots with the tsx
+// loader and slows down when CI runs the import files in parallel; same limit as the import files.
+describe("template editor", { timeout: 120_000 }, () => {
   it("TC-IMP-057 template changes: next preview only, validated, nothing stored", async () => {
     const auditBefore = await auditCount();
 
