@@ -10,6 +10,7 @@ import {
 import { allowApprovedChange } from "../approval/explicit.js";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { entityHistory } from "../history/index.js";
 
 // Transaction edit (M3-04): category, ma'aser flag and notes of one row, always through the command layer
 // (authorize, change and audit in one database transaction). A change of category or flag stores the row as
@@ -374,52 +375,6 @@ export async function restore(
 }
 
 /** The audited changes of one row in time order (FR-HIS-01); category ids are shown by their current names. */
-export async function history(sql: Sql, transactionId: string): Promise<HistoryEntry[]> {
-  const rows = await sql<
-    {
-      id: string;
-      occurred_at: Date;
-      actor_user_id: string;
-      actor_name: string | null;
-      action: string;
-      reason: string | null;
-      changes: { field: string; old: unknown; new: unknown }[];
-    }[]
-  >`
-    SELECT e.id::text, e.occurred_at, e.actor_user_id, coalesce(u.display_name, u.email) AS actor_name,
-           e.action, e.reason, e.changes
-    FROM audit_entry e LEFT JOIN app_user u ON u.id = e.actor_user_id
-    WHERE e.entity_type = 'transaction' AND e.entity_id = ${transactionId}
-    ORDER BY e.occurred_at, e.id`;
-  const ids = new Set<string>();
-  for (const r of rows)
-    for (const c of r.changes)
-      if (c.field === "category")
-        for (const v of [c.old, c.new]) if (typeof v === "string") ids.add(v);
-  const names = new Map<string, string>();
-  if (ids.size > 0) {
-    const cats = await sql<{ id: string; label: string }[]>`
-      SELECT c.id, CASE WHEN p.name IS NULL THEN c.name ELSE p.name || ' > ' || c.name END AS label
-      FROM category c LEFT JOIN category p ON p.id = c.parent_id WHERE c.id IN ${sql([...ids])}`;
-    for (const c of cats) names.set(c.id, c.label);
-  }
-  const label = (v: unknown): string | undefined =>
-    typeof v === "string" ? names.get(v) : undefined;
-  return rows.map((r) => ({
-    id: r.id,
-    occurredAt: r.occurred_at.toISOString(),
-    actorId: r.actor_user_id,
-    actorName: r.actor_name ?? "",
-    action: r.action,
-    reason: r.reason,
-    changes: r.changes.map((c) =>
-      c.field === "category"
-        ? {
-            ...c,
-            ...(label(c.old) === undefined ? {} : { oldLabel: label(c.old) as string }),
-            ...(label(c.new) === undefined ? {} : { newLabel: label(c.new) as string }),
-          }
-        : c,
-    ),
-  }));
+export function history(sql: Sql, transactionId: string): Promise<HistoryEntry[]> {
+  return entityHistory(sql, "transaction", transactionId);
 }
