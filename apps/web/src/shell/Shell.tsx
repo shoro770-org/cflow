@@ -1,8 +1,9 @@
-import { AppShell, Burger, Button, Group, NavLink, Text, Title } from "@mantine/core";
+import { AppShell, Badge, Burger, Button, Group, NavLink, Text, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import type { Language } from "../i18n/index.js";
+import { useQueueCount } from "../features/queue/useQueueCount.js";
 
 export function Shell({
   onSwitchLanguage,
@@ -17,6 +18,7 @@ export function Shell({
   const next: Language = i18n.language === "en" ? "he" : "en";
   const [navOpen, { toggle, close }] = useDisclosure(false);
   const { pathname } = useLocation();
+  const queueCount = useQueueCount(pathname);
   return (
     <AppShell
       header={{ height: 56 }}
@@ -70,6 +72,21 @@ export function Shell({
           active={pathname.startsWith("/transactions")}
           data-testid="nav-transactions"
           onClick={close}
+        />
+        <NavLink
+          component={Link}
+          to="/queue"
+          label={t("nav.queue")}
+          active={pathname.startsWith("/queue")}
+          data-testid="nav-queue"
+          onClick={close}
+          rightSection={
+            queueCount === null || queueCount === 0 ? null : (
+              <Badge size="sm" variant="filled" data-testid="nav-queue-count">
+                {queueCount}
+              </Badge>
+            )
+          }
         />
         <NavLink
           component={Link}

@@ -51,10 +51,11 @@ test("TC-E2E-010 FR-DASH-02 FR-DASH-03#1 FR-DASH-08#1 FR-XC-01#2 FR-XC-02#2 dash
   await expect(page.getByTestId("basis-matrix")).toHaveText("Date basis: original date");
   await expect(page.getByTestId("matrix-expense")).toContainText("500.00");
 
-  // Open the unclassified rows (the link ignores the filters: 2 rows, 227.00) and come back: the filters stay.
+  // Open the unclassified rows in the work queue (the link ignores the filters: 2 rows, 227.00) and come back:
+  // the filters stay.
   await expect(page.getByTestId("tile-unclassified-value")).toContainText("227.00");
   await page.getByTestId("unclassified-link").click();
-  await expect(page.getByTestId("transactions-title")).toBeVisible();
+  await expect(page.getByTestId("queue-title")).toBeVisible();
   await expect(page.getByTestId("date-basis")).toHaveText("Date basis: original date");
   await expect(page.getByTestId("table-row")).toHaveCount(2);
   await page.goBack();

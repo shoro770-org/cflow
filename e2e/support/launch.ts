@@ -66,6 +66,8 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
       );
     },
   },
+  // TC-E2E-006: DS-CORE on its own, so classifying from the work queue leaves the shared ledger unchanged.
+  { port: 4190, setup: ledger(["ds-core-ledger.csv"]) },
 ];
 
 const mock = await startMockOidc("e2e-client", MOCK_PORT);
