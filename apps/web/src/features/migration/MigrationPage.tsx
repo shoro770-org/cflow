@@ -20,7 +20,10 @@ import { formatAmount } from "../../format/index.js";
 import {
   httpMigrationApi,
   MigrationApiError,
+  type Acceptance,
   type AccountChoice,
+  type CompatChecks,
+  type CompatResult,
   type HistoryPreview,
   type HistoryResult,
   type MigrationApi,
@@ -179,6 +182,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
         <Stepper.Step label={t("migration.steps.rules")} />
         <Stepper.Step label={t("migration.steps.transactions")} />
         <Stepper.Step label={t("migration.steps.reconciliation")} />
+        <Stepper.Step label={t("migration.steps.compat")} />
       </Stepper>
       {errorKey !== null ? (
         <Alert color="red" role="alert" data-testid="migration-error">
@@ -386,6 +390,9 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             <Button variant="default" onClick={() => setStep(0)}>
               {t("migration.back")}
             </Button>
+            <Button onClick={() => setStep(4)} data-testid="migration-to-compat">
+              {t("migration.toCompat")}
+            </Button>
             <Button component={Link} to="/queue" variant="light">
               {t("migration.toQueue")}
             </Button>
@@ -395,6 +402,151 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
           </Group>
         </Stack>
       ) : null}
+      {step === 4 ? <CompatStep client={client} onBack={() => setStep(3)} /> : null}
+    </Stack>
+  );
+}
+
+// Step 5: the owner-run compatibility check per account (FR-MIG-07) and the acceptance gate. The export is
+// sent for a dry run and never stored; only pass/fail and counts come back and are kept.
+function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => void }) {
+  const { t } = useTranslation();
+  const [checks, setChecks] = useState<CompatChecks | null>(null);
+  const [gate, setGate] = useState<Acceptance | null>(null);
+  const [files, setFiles] = useState<Record<string, File | null>>({});
+  const [results, setResults] = useState<Record<string, CompatResult>>({});
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const reload = async () => {
+    setChecks(await client.compatChecks());
+    setGate(await client.acceptance());
+  };
+  useEffect(() => {
+    reload().catch(() => setFailed("migration.error.failed"));
+  }, [client]);
+
+  const work = async (job: () => Promise<void>) => {
+    setBusy(true);
+    setFailed(null);
+    try {
+      await job();
+      await reload();
+    } catch (caught) {
+      setFailed(
+        caught instanceof MigrationApiError && caught.code === "compat_check_failed"
+          ? "migration.compat.blocked"
+          : "migration.error.failed",
+      );
+      await reload().catch(() => undefined);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const accounts = (checks?.providers ?? []).flatMap((p) =>
+    p.accounts.map((a) => ({ provider: p.code, ...a })),
+  );
+  const countsText = (c: CompatResult["counts"]) =>
+    t("migration.compat.counts", {
+      byId: c.matchedById,
+      loose: c.looseA + c.looseB,
+      ambiguous: c.ambiguousGroups,
+      fresh: c.newInExport,
+      missing: c.missingFromExport,
+    });
+
+  return (
+    <Stack gap="sm" data-testid="migration-compat-step">
+      <Text size="sm">{t("migration.compat.intro")}</Text>
+      {failed !== null ? (
+        <Alert color="red" role="alert" data-testid="migration-compat-error">
+          {t(failed)}
+        </Alert>
+      ) : null}
+      {checks !== null && accounts.length === 0 ? <Text>{t("migration.compat.none")}</Text> : null}
+      {accounts.map((a) => {
+        const result = results[a.key];
+        const latest = a.latest;
+        return (
+          <Stack gap={4} key={a.key} data-testid="migration-compat-account">
+            <Group>
+              <Text fw={600}>{a.displayName}</Text>
+              <Badge
+                color={latest === null ? "gray" : latest.passed ? "green" : "red"}
+                data-testid="migration-compat-status"
+              >
+                {t(
+                  latest === null
+                    ? "migration.compat.notChecked"
+                    : latest.passed
+                      ? "migration.compat.passed"
+                      : "migration.compat.failed",
+                )}
+              </Badge>
+            </Group>
+            {latest !== null ? <Text size="sm">{countsText(latest.counts)}</Text> : null}
+            {result?.adoptionNeeded === true ? (
+              <Text size="sm">{t("migration.compat.adoptionNeeded")}</Text>
+            ) : null}
+            <Group align="flex-end">
+              <FileInput
+                label={t("migration.compat.file")}
+                value={files[a.key] ?? null}
+                onChange={(file) => setFiles({ ...files, [a.key]: file })}
+                accept=".csv,.xlsx"
+                data-testid="migration-compat-file"
+              />
+              <Button
+                disabled={(files[a.key] ?? null) === null || busy}
+                loading={busy}
+                onClick={() =>
+                  void work(async () => {
+                    const file = files[a.key];
+                    if (file === null || file === undefined) return;
+                    const next = await client.compatCheck(a.provider, a.key, file);
+                    setResults({ ...results, [a.key]: next });
+                  })
+                }
+                data-testid="migration-compat-run"
+              >
+                {t("migration.compat.run")}
+              </Button>
+            </Group>
+          </Stack>
+        );
+      })}
+      {gate !== null && gate.unchecked.length > 0 ? (
+        <Text size="sm" data-testid="migration-compat-skipped">
+          {t("migration.compat.skipped", {
+            names: gate.unchecked.map((u) => u.displayName).join(", "),
+          })}
+        </Text>
+      ) : null}
+      {gate !== null && gate.blocking.length > 0 ? (
+        <Alert color="yellow" data-testid="migration-compat-blocking">
+          {t("migration.compat.blocking", {
+            names: gate.blocking.map((u) => u.displayName).join(", "),
+          })}
+        </Alert>
+      ) : null}
+      {gate?.accepted != null ? (
+        <Alert color="green" data-testid="migration-accepted">
+          {t("migration.compat.accepted")}
+        </Alert>
+      ) : null}
+      <Group>
+        <Button variant="default" onClick={onBack}>
+          {t("migration.back")}
+        </Button>
+        <Button
+          disabled={gate === null || !gate.canAccept || gate.accepted !== null || busy}
+          onClick={() => void work(async () => void (await client.accept()))}
+          data-testid="migration-accept"
+        >
+          {t("migration.compat.accept")}
+        </Button>
+      </Group>
     </Stack>
   );
 }

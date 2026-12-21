@@ -95,6 +95,34 @@ export interface MigrationStatus {
   } | null;
 }
 
+export interface CompatCounts {
+  matchedById: number;
+  looseA: number;
+  looseB: number;
+  ambiguousGroups: number;
+  newInExport: number;
+  missingFromExport: number;
+}
+export interface CompatAccount {
+  key: string;
+  displayName: string;
+  latest: { passed: boolean; counts: CompatCounts; checkedAt: string } | null;
+}
+export interface CompatChecks {
+  providers: { code: string; kind: "bank" | "card"; accounts: CompatAccount[] }[];
+}
+export interface CompatResult {
+  passed: boolean;
+  adoptionNeeded: boolean;
+  counts: CompatCounts;
+}
+export interface Acceptance {
+  accepted: { acceptedAt: string } | null;
+  blocking: { key: string; displayName: string }[];
+  unchecked: { key: string; displayName: string }[];
+  canAccept: boolean;
+}
+
 export interface RulesFiles {
   expenseRules: File;
   incomeRules: File;
@@ -117,6 +145,10 @@ export interface MigrationApi {
   options(): Promise<MigrationOptions>;
   status(): Promise<MigrationStatus>;
   rules(mode: "preview" | "apply", files: RulesFiles): Promise<RulesPlanSummary>;
+  compatChecks(): Promise<CompatChecks>;
+  compatCheck(provider: string, account: string, file: File): Promise<CompatResult>;
+  acceptance(): Promise<Acceptance>;
+  accept(): Promise<Acceptance>;
   historyPreview(sheet: File): Promise<HistoryPreview>;
   historyLoad(input: {
     sheet: File;
@@ -174,6 +206,20 @@ export function httpMigrationApi(csrfToken: string): MigrationApi {
       };
       return (await post(`/api/migration/rules/${mode}`, body)) as RulesPlanSummary;
     },
+    compatChecks: async () => (await get("/api/migration/compat-checks")) as CompatChecks,
+    async compatCheck(provider, account, file) {
+      const query = new URLSearchParams({ provider, account, ext: extensionOf(file.name) });
+      const response = await fetch(`/api/migration/compat-check?${query.toString()}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "x-csrf-token": csrfToken, "content-type": "application/octet-stream" },
+        body: await file.arrayBuffer(),
+      });
+      if (!response.ok) return fail(response);
+      return (await response.json()) as CompatResult;
+    },
+    acceptance: async () => (await get("/api/migration/acceptance")) as Acceptance,
+    accept: async () => (await post("/api/migration/accept", {})) as Acceptance,
     async historyPreview(sheet) {
       return (await post("/api/migration/history/preview", {
         dataSheet: await encode(sheet),
