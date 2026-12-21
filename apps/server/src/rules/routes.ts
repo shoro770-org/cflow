@@ -13,6 +13,7 @@ import {
   type RuleFilter,
 } from "./index.js";
 import { matchCount } from "./match-count.js";
+import { orderPreview } from "./order-preview.js";
 
 // HTTP surface of the rules service (M3-02; the screen is M3-08). Thin: validate the shape, call the service,
 // map its errors. Every mutation carries the action `rule.change`.
@@ -78,20 +79,36 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
     },
   );
 
-  // FR-RUL-07, UXD-06: the live count of rows a candidate keyword would match (reads only).
+  // M3-08, UXD-06: the rule-order preview of the list (shadowed-by, affects, matching); reads only.
+  app.get<{ Querystring: { list?: string } }>("/api/rules/order", async (request) => {
+    const { list } = request.query;
+    if (list !== undefined && !isList(list)) throw bad();
+    return { rules: await orderPreview(sql, list) };
+  });
+
+  // FR-RUL-07, UXD-06: the live count of rows a candidate keyword would match (reads only); with a position, the
+  // earlier rules that would catch some of them first (M3-08).
   app.get<{
-    Querystring: { list?: string; keyword?: string; wholeWord?: string; exceptId?: string };
+    Querystring: {
+      list?: string;
+      keyword?: string;
+      wholeWord?: string;
+      exceptId?: string;
+      position?: string;
+    };
   }>("/api/rules/match-count", async (request) => {
-    const { list, keyword, wholeWord, exceptId } = request.query;
+    const { list, keyword, wholeWord, exceptId, position } = request.query;
     if (!isList(list) || typeof keyword !== "string" || keyword.length > RULE_KEYWORD_MAX)
       throw bad();
     if (wholeWord !== undefined && wholeWord !== "true" && wholeWord !== "false") throw bad();
     if (exceptId !== undefined && typeof exceptId !== "string") throw bad();
+    if (position !== undefined && !/^[1-9][0-9]{0,5}$/.test(position)) throw bad();
     return matchCount(sql, {
       list,
       keyword,
       wholeWord: wholeWord === "true",
       ...(exceptId === undefined || exceptId === "" ? {} : { exceptId }),
+      ...(position === undefined ? {} : { position: Number(position) }),
     });
   });
 

@@ -75,4 +75,41 @@ export type RuleErrorCode =
 export interface RuleMatchCount {
   queue: number;
   other: number;
+  /**
+   * Only when the request names the candidate's position (M3-08, UXD-06): the existing rules that would win first
+   * for some of those rows, each with how many rows it takes; in search order (income list first, then position).
+   * Empty when no earlier rule catches any of them.
+   */
+  earlier?: RuleEarlierMatch[];
+}
+
+/** An existing rule that would catch rows before a candidate rule (the shadow warning of UXD-06). */
+export interface RuleEarlierMatch {
+  ruleId: string;
+  list: RuleListName;
+  position: number;
+  keyword: string;
+  rows: number;
+}
+
+/**
+ * The rule-order preview of one rule (M3-08, UXD-06, R-003), for the rules list: an informational computation
+ * that never changes behavior.
+ */
+export interface RuleOrderInfo {
+  ruleId: string;
+  /**
+   * The earliest rule of the same list that catches every description this rule could match, so this rule can
+   * never be the first match (the "shadowed by #N" tag); null when none does.
+   */
+  shadowedBy: { ruleId: string; position: number; keyword: string } | null;
+  /** Stored rows this rule classified and that still carry its classification (the "affects" column). */
+  affects: number;
+  /** Stored rows whose description this rule's keyword matches, ignoring order; 0 is the "matches nothing" tag. */
+  matching: number;
+}
+
+export interface RuleOrderResponse {
+  /** In list order (income, then expense) and position order. */
+  rules: RuleOrderInfo[];
 }
