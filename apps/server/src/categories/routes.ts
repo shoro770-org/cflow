@@ -1,6 +1,8 @@
+import type { HistoryResponse } from "@cflow/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { entityHistory } from "../history/index.js";
 import {
   CategoryError,
   cancel,
@@ -169,6 +171,14 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
         throw bad();
       });
     },
+  );
+
+  // FR-HIS-01: the change history of one category, oldest first; it stays readable after the category is deleted.
+  app.get<{ Params: { id: string } }>(
+    "/api/categories/:id/history",
+    async (request): Promise<HistoryResponse> => ({
+      entries: await entityHistory(sql, "category", request.params.id),
+    }),
   );
 
   app.post<{ Body: { name?: unknown; kind?: unknown; parentId?: unknown; reason?: unknown } }>(

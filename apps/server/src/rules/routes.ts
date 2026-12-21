@@ -1,8 +1,9 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { RULE_KEYWORD_MAX } from "@cflow/contracts";
+import { RULE_KEYWORD_MAX, type HistoryResponse } from "@cflow/contracts";
 import type { RuleList } from "@cflow/domain";
 import type { CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { entityHistory } from "../history/index.js";
 import {
   createRule,
   deleteRuleById,
@@ -111,6 +112,14 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
       ...(position === undefined ? {} : { position: Number(position) }),
     });
   });
+
+  // FR-HIS-01: the change history of one rule, oldest first; it stays readable after the rule is deleted.
+  app.get<{ Params: { id: string } }>(
+    "/api/rules/:id/history",
+    async (request): Promise<HistoryResponse> => ({
+      entries: await entityHistory(sql, "rule", request.params.id),
+    }),
+  );
 
   app.post<{ Body: Record<string, unknown> | undefined }>(
     "/api/rules",
