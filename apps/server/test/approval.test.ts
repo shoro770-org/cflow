@@ -6,7 +6,6 @@ import {
   previewApprovedChanges,
   resolveIncludeApproved,
 } from "../src/approval/index.js";
-import { registerApprovalRoutes } from "../src/approval/routes.js";
 import { allowEverything } from "../src/command/index.js";
 import { deleteRuleById } from "../src/rules/index.js";
 import { loadCore } from "./support/ds-core.js";
@@ -47,9 +46,7 @@ beforeAll(async () => {
   // DS-APR: P1 and P2 are approved as seeded.
   await db.sql`UPDATE transaction SET approval_state = 'approved', approved_at = now()
                WHERE id IN ${db.sql(ids("P1", "P2"))}`;
-  t = await makeApp(db.sql, mock, {}, (app) =>
-    registerApprovalRoutes(app, { sql: db.sql, policy: allowEverything, now: () => t.clock.now }),
-  );
+  t = await makeApp(db.sql, mock);
   const cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   headers = {

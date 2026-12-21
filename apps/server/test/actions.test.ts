@@ -1,8 +1,7 @@
 import { ACTION_NAMES, ACTIONS, type ActionName } from "@cflow/contracts";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { allowEverything, NotPermittedError, run, type Policy } from "../src/command/index.js";
-import { registerRuleRoutes } from "../src/rules/routes.js";
+import { NotPermittedError, run, type Policy } from "../src/command/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
@@ -210,10 +209,7 @@ describe("action catalog, command layer and audit", () => {
   it("TC-AUD-014 NFR-AUD-01 every action of the registry leaves one correct audit entry", async () => {
     // A registry action without an audit expectation fails.
     for (const name of ACTION_NAMES) expect(ACTIONS[name].audit.length, name).toBeGreaterThan(10);
-    // The rule routes join the app in apps/server/src/http/app.ts after PR 116; until then they are added here.
-    const t: TestApp = await makeApp(db.sql, mock, {}, (app: FastifyInstance) =>
-      registerRuleRoutes(app, { sql: db.sql, policy: allowEverything, now: () => t.clock.now }),
-    );
+    const t: TestApp = await makeApp(db.sql, mock);
     const users = await db.sql<{ id: string; email: string }[]>`SELECT id, email FROM app_user`;
     const idOf = (email: string) => users.find((u) => u.email === email)?.id ?? "";
     // The actions that exist in F0 (sign-in and sign-out), as the owner and then as the spouse.

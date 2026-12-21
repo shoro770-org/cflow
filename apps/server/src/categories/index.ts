@@ -17,7 +17,8 @@ export type CategoryErrorCode =
   | "not_cancelled"
   | "already_cancelled"
   | "used"
-  | "name_clash";
+  | "name_clash"
+  | "charity_flag";
 
 export class CategoryError extends Error {
   constructor(
