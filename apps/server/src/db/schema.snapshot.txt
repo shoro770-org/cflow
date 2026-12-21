@@ -74,6 +74,12 @@ import_batch.template_snapshot jsonb
 import_batch.undo_reason text
 import_batch.undone_at timestamp with time zone
 import_batch.undone_by uuid
+migration_check.account_id uuid not null
+migration_check.checked_at timestamp with time zone not null
+migration_check.checked_by uuid not null
+migration_check.counts jsonb not null
+migration_check.id uuid not null
+migration_check.passed boolean not null
 provider.code text not null
 provider.history_only boolean not null
 provider.kind text not null
@@ -149,6 +155,8 @@ index category.category_reserved_key_key
 index gate_record.gate_record_pkey
 index import_batch.import_batch_pkey
 index import_batch.import_batch_provider_idx
+index migration_check.migration_check_account_idx
+index migration_check.migration_check_pkey
 index provider.provider_pkey
 index rule.rule_list_position_key
 index rule.rule_pkey

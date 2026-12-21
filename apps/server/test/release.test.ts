@@ -70,6 +70,7 @@ describe("release", () => {
       "0004_ledger_core",
       "0005_rules",
       "0006_approval",
+      "0007_migration_check",
     ]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);
