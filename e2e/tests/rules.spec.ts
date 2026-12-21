@@ -19,6 +19,12 @@ test.use({
 const ruleRow = (page: Page, keyword: string): Locator =>
   page.locator(`[data-testid="rule-row"][data-rule-keyword="${keyword}"]`);
 
+// A closed row menu stays mounted while its exit transition runs, so opening the next one at once would show two
+// copies of each item. Wait until the previous menu is gone before opening another.
+const menuClosed = async (page: Page): Promise<void> => {
+  await expect(page.getByTestId("rule-menu-move")).toHaveCount(0);
+};
+
 test("TC-E2E-007 FR-RUL-03#1 FR-RUL-03#2 FR-RUL-10#1 FR-XC-01#6 FR-MGT-05 create and reorder a rule; re-apply with preview", async ({
   page,
 }) => {
@@ -43,6 +49,7 @@ test("TC-E2E-007 FR-RUL-03#1 FR-RUL-03#2 FR-RUL-10#1 FR-XC-01#6 FR-MGT-05 create
   await expect(page.getByTestId("rule-menu-move")).toBeDisabled();
   await expect(page.getByTestId("rule-menu-up")).toBeDisabled();
   await page.keyboard.press("Escape");
+  await menuClosed(page);
 
   // Clearing the sort brings the real order back and the moves with it.
   await page.getByTestId("rules-back").click();
@@ -68,6 +75,7 @@ test("TC-E2E-007 FR-RUL-03#1 FR-RUL-03#2 FR-RUL-10#1 FR-XC-01#6 FR-MGT-05 create
   await expect(ruleRow(page, "paybox").getByTestId("rule-position")).toHaveText("1");
 
   // Retarget "market" to Home/Maintenance; saving changes no transaction yet.
+  await menuClosed(page);
   await market.getByTestId("rule-menu").click();
   await page.getByTestId("rule-menu-edit").click();
   const drawer = page.getByRole("dialog", { name: "Edit rule" });

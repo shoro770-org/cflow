@@ -212,7 +212,7 @@ The owner plans a humorous character later (PRD 3.2). V1 does not design it and 
 | UXD-09 | **Gender-neutral Hebrew** (infinitives, nouns, impersonal forms) across the UI. | Two users, possibly different genders; Hebrew imperatives are gendered. |
 | UXD-10 | **Personality slots** reserved with stable keys; V1 copy neutral. | Later mascot with no redesign (§7). |
 | UXD-11 | **Charts run right to left** in Hebrew (time axis, value axis on the right), mirrored in LTR. | Reads in the same direction as the adjacent table (UX decision, 2026-12-16; was Q-UX-06). |
-| UXD-12 | **A new rule asks where to go with a preview**, default top of its list. | Order is meaning; the preview shows what it would change (was Q-UX-07). |
+| UXD-12 | **A new rule asks where to go with a preview**, default right after the system rules ("bit", "paybox") of its list (D-132; was the top of the list). | Order is meaning; the preview shows what it would change (was Q-UX-07). A new rule does not win over the payment-app rules unless it is moved above them on purpose. |
 | UXD-13 | **User display names come from the Google account** (D-051), editable in the profile, shown as initial circle plus text. | No separate profile setup (was Q-UX-08). |
 | UXD-14 | **One file per import in V1**; a multi-file queue is the first post-V1 improvement. | Keeps the preview clear (was Q-UX-10). |
 | UXD-15 | **Migration saves once at the end of the previews** (the owner-run checks stay separate steps). | Easier to explain and re-run (was Q-UX-11). |
@@ -225,3 +225,4 @@ The owner plans a humorous character later (PRD 3.2). V1 does not design it and 
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-21: UXD-12: a new rule's default place is right after the system rules (D-132).

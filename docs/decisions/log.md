@@ -1104,3 +1104,48 @@ Critical question: How does the legacy sheet show whether a row is a debit or a 
 Owner's answer: "In the existing transactions sheet all amounts are positive, and whether it is a credit or a debit depends on a column where it says expense or income"; "Not by the category or the description, only by the expense or income column. Mandatory."; then "Yes, add it" to recording this as a new decision (owner chat 2026-12-20, translated).
 Basis: owner, explicit
 Rationale / consequences: `architecture/migration-spec.md` section 2.1 states the rule; the legacy reader of M8 maps direction from that column alone. Section 5's split of a credit row into income or refund by category kind sets only the type and refund indicator, never the direction. FR-MIG-01, FR-MIG-02.
+
+### D-130: The four migration-spec assumptions confirmed (sheet columns A to I, no stored percentage, unique id not kept, whole amounts are a label)
+Status: accepted   Date: 2026-12-21
+Area: migration
+Decision: (1) The legacy data tab has columns A to I: the eight columns the legacy code writes (A to H) and column I, "notes", typed by hand; I is imported into the app's `notes` field. No other columns, formulas or rows outside A to I are expected. (2) No extra percentage is stored anywhere in the sheet; the owner sets the extra percentage once in the app's settings before comparing the charity figures. (3) The legacy unique id is not kept: it is not migrated to any field, `notes` included. If it is wanted later, a re-run does not add it to rows that already exist; the whole migration batch has to be undone and run again. (4) An amount shown without agorot marks a row typed by hand. This is a label in the migration report only: the amount is read the same way, so no number changes.
+Critical question: The four items marked [ASSUMED, owner to confirm] in `architecture/migration-spec.md` (M8-00).
+Owner's answer: "1 to 8 approved" (owner chat 2026-12-21, translated, answering the coordinator's numbered list of eight decisions with a recommendation each; items 1 to 4 are this entry).
+Basis: owner, explicit
+Rationale / consequences: `architecture/migration-spec.md` sections 2, 2.1 and 12 no longer carry [ASSUMED] marks. The M8 legacy reader expects nine columns; the owner's sample of 2026-12-20 and the fixture `qa/fixtures/legacy-sheet-real.csv` already have the notes column. FR-MIG-01, FR-MIG-02.
+
+### D-131: Restore switches off only the guard triggers, for the restore transaction only
+Status: accepted   Date: 2026-12-21
+Area: operations, backup
+Decision: During a restore (PR 145) the guard triggers that check changes to categories, rules and transactions are off for the restore transaction only; constraints and foreign keys stay on, and the guards are back on when the transaction ends. The behaviour was checked by hand on PostgreSQL 16 with a non-superuser owner, not on Neon. The real restore drill into a throwaway Neon project (D-116) is done by the owner and must pass before the app holds data that exists nowhere else.
+Critical question: Keep the guard triggers off during restore only, with constraints and foreign keys on?
+Owner's answer: "1 to 8 approved" (owner chat 2026-12-21, translated; item 5).
+Basis: owner, explicit
+Rationale / consequences: `runbooks/restore.md` states the behaviour and the open drill. The drill stays an owner-input gate (D-116); no code change.
+
+### D-132: A new rule's default place is right after the system rules
+Status: accepted   Date: 2026-12-21
+Area: rules, ux
+Decision: When a rule is added in the rules screen, the default place is right after the "bit" and "paybox" system rules of its list (as built in PR 153), not the top of the list. The other places stay offered (top, end, a number). A new rule therefore does not win over the payment-app rules unless the owner moves it above them and confirms the level 2 dialog for moving a system rule. This changes the default of UXD-12; the rest of UXD-12 (ask where, with a preview) stands.
+Critical question: Keep PR 153's default (after the system rules) and update the spec, or move the default to the top as the spec said?
+Owner's answer: "1 to 8 approved" (owner chat 2026-12-21, translated; item 6).
+Basis: owner, explicit
+Rationale / consequences: Updated: `ux/ux-overview.md` (UXD-12), `ux/screens/rules.md`, `ux/information-architecture.md`, `ux/screens/transactions.md`. Classification and matching are unchanged; only the default of the place picker. Follow-up: the "rule from a row" dialog of the work queue (PR 151) still adds a rule at the end of the list when no place is given; aligning it with this default is a small web task.
+
+### D-133: "Approve while classifying" is remembered per browser
+Status: accepted   Date: 2026-12-21
+Area: ux, classification workflow
+Decision: The work queue switch "approve while classifying" (D-109) is kept in the browser (local storage, PR 151), not on the server. In another browser, or after the browser's data is cleared, it is back to its default, on. Revisit if the household uses several browsers and the reset gets in the way.
+Critical question: Keep the switch in the browser, or store it per user on the server as the UX file said?
+Owner's answer: "1 to 8 approved" (owner chat 2026-12-21, translated; item 7).
+Basis: owner, explicit
+Rationale / consequences: `ux/screens/work-queue.md` section 3 updated. No code change.
+
+### D-134: The M4 exploratory session runs in production, on an invented file, before real data
+Status: accepted   Date: 2026-12-21
+Area: qa, charity
+Decision: The 60-minute M4 exploratory session (D-099, acceptance plan section 3) runs in production while production holds no real data, because V1 has no staging copy (D-060). It uses an invented file that the coordinator prepares, and the import of that file is undone at the end of the session. The audit trail and import history keep a record of the session. The owner runs it and notes the findings in a few lines; the coordinator turns them into cases or defects.
+Critical question: Where to run the M4 exploratory session, given there is no staging copy?
+Owner's answer: "1 to 8 approved" (owner chat 2026-12-21, translated; item 8).
+Basis: owner, explicit
+Rationale / consequences: `qa/acceptance-plan.md` section 3 and `milestones/M4-charity.md` record where it runs. The session must happen before the first real data enters production (D-123); after that, a session needs another place.

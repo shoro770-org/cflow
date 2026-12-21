@@ -178,7 +178,7 @@ Exit: section 6 sign-off.
 | M1 | (no session, D-099) Break totals: odd periods, empty months, huge amounts, refund-only categories, sorting and filtering combinations. |
 | M2 | Break the import: odd files, back/forward/reload during preview, two browsers, interrupted network, double clicks. |
 | M3 | Break classification: rules that shadow each other, edits during a re-apply, approvals mixed with manual rows, credits of every kind. |
-| M4 | Break the charity numbers: months with unusual flags, refunds across months, overpayments, opening balance changes, values with many decimals (nothing may be rounded). |
+| M4 | Break the charity numbers: months with unusual flags, refunds across months, overpayments, opening balance changes, values with many decimals (nothing may be rounded). Where: production while it holds no real data, on an invented file the coordinator prepares, with that import undone at the end (D-134). |
 | M5 | (no session, D-099) Break the dates: year ends, overrides across years, bases switched mid-task, charity next to the cash-flow view. |
 | M6 | (no session, D-099) Break settings and categories: rename, re-parent, delete in use with approved rows, language and direction mid-task. |
 | M7 | Per provider: real-layout oddities (blank lines, totals rows, notes columns, installments). |
@@ -249,3 +249,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-17: Platform wording: supported mobile is Chrome on Android only, iPhone expected to work, not tested (D-104).
 - 2026-12-20: QR-11 decided (refuse the flag on charity rows, D-118); M1 and M4 entry lines updated.
 - 2026-12-20: Owner decisions D-121 to D-128: M2 provider is Max; real provider files after the M8 history; QR-21 and QR-22 decided as built; TC-CHR-030/031 gate at M3 and TC-CHR-021 at M6; M6 gaps split between now and the final acceptance.
+- 2026-12-21: M4 charter: the session runs in production on an invented file before real data, import undone afterwards (D-134).

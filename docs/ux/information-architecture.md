@@ -155,6 +155,7 @@ PRD: FR-MIG-01..05, FR-MIG-07, FR-APR-07, FR-DATE-05, D-048.
 
 1. **Manage > כללי סיווג** (or from a transaction: "ליצור כלל"). The list shows rule order, keyword, category, flag, "affects N transactions".
 2. Add a rule: keyword (live count "מתאים ל-14 תנועות. 9 מהן לא מסווגות"), category, flag, position (default: top of its list? UXD-12: asked with a preview, default top).
+   - Position default changed by D-132: right after the system rules of the list, not the top.
 3. A shadow warning if an earlier rule already catches the keyword ("כלל #12 ‘shop’ תופס אותו קודם").
 4. Save → "להחיל על תנועות קיימות?" → impact preview limited to unapproved, non-manual transactions by default; the tick "לכלול גם מאושרות" appears only when it matters and changes the preview.
 
@@ -182,6 +183,7 @@ PRD: FR-RUL-01..03, FR-RUL-07, FR-RUL-09/10, FR-APR-03/04.
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (migration compatibility step, category lifecycle).
+- 2026-12-21: Add a rule: default position right after the system rules (D-132).
 
 ## Alignment note (2026-12-16)
 Aligned with the owner decisions of PRD PR #2: D-043 (credit type follows the category kind), D-044 (no rounding), D-045 (re-parent applies to all, no split parents), D-046 and D-056 (category cancel with replacement, delete only if never used, rename always allowed), D-047 (card date is the purchase date), D-048/D-049 (migration rows, owner-run ID check, reference not in the ID). Installments are decided (D-059, ADR 0019).
