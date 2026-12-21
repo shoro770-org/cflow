@@ -112,3 +112,4 @@ Owner input still needed: none for the structure. The four former [ASSUMED] item
 - 2026-12-20: Section 2.1: the owner confirmed the direction column and gave the form of a filled unique id.
 - 2026-12-20: Section 2.1: mandatory direction rule (only the expense/income column); refunds are "income" rows with no separate marker; D-129 supersedes the refund wording of D-084 (owner answers).
 - 2026-12-20: M8-00: the [OWNER] blanks filled from the legacy code (structure only): one data tab with labels in row 1, the Settings tab's content, the unique id's use, card and installment dates, numeric amounts, row types; the remaining defaults are marked [ASSUMED, owner to confirm].
+- 2026-12-21: M8-04: the reconciliation compares the sheet with the rows stored under the same ids (section 8 points 1 to 4 and the re-run count of section 10); amounts are exact minor-unit strings; a sheet row with no stored counterpart is reported as a difference.
