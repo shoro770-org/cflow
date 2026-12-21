@@ -69,6 +69,7 @@ describe("release", () => {
       "0003_backup_gates",
       "0004_ledger_core",
       "0005_rules",
+      "0006_approval",
     ]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);

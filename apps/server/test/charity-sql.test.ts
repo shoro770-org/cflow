@@ -7,6 +7,7 @@ import {
   type CharityRow,
 } from "@cflow/domain";
 import { afterAll, describe, expect, it } from "vitest";
+import { allowApprovedChange } from "../src/approval/index.js";
 import { loadSyntheticSeed } from "../src/db/seed/index.js";
 import { queryCharityMonths, queryCharityYears } from "../src/query/index.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
@@ -66,7 +67,11 @@ describe("charity SQL aggregates", () => {
     const seed = generateSeedRows(5000);
     const incomeIndexes = seed.filter((r) => r.group === "income").map((r) => r.index);
     const flagged = new Set(incomeIndexes.filter((_, n) => n % 5 < 2));
-    await lv1.sql`UPDATE transaction SET maaser_flag = true WHERE id = ANY(${[...flagged].map((i) => `seed-${i}`)})`;
+    // Some seeded rows are approved: the fixture opens the approval guard for this setup step only.
+    await lv1.sql.begin(async (tx) => {
+      await allowApprovedChange(tx);
+      await tx`UPDATE transaction SET maaser_flag = true WHERE id = ANY(${[...flagged].map((i) => `seed-${i}`)})`;
+    });
     const lvRows: CharityRow[] = seed.map((r) => ({
       date: r.date,
       type: r.group === "income" ? "income" : "expense",

@@ -4,3 +4,4 @@ export * from "./registry/index.js";
 export * from "./dashboard.js";
 export * from "./charity.js";
 export * from "./rules.js";
+export * from "./approval.js";
