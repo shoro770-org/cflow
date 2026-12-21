@@ -13,7 +13,6 @@ import {
   updateRuleFields,
 } from "../src/rules/index.js";
 import { applyReapply, previewReapply, ReapplyError } from "../src/rules/reapply.js";
-import { registerReapplyRoutes } from "../src/rules/reapply-routes.js";
 import { loadCore } from "./support/ds-core.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
@@ -160,9 +159,8 @@ describe("re-apply rules", () => {
 
   it("TC-RUL-024 row a and TC-APR-007 (re-apply part): DS-APR preview equals the result; manual and approved rows are skipped and counted once", async () => {
     const w = await aprWorld();
-    t = await makeApp(w.db.sql, mock, {}, (app) =>
-      registerReapplyRoutes(app, { ...w.deps, now: () => t.clock.now }),
-    );
+    // The app registers the re-apply routes itself (same database, open policy and the harness clock).
+    t = await makeApp(w.db.sql, mock);
     const cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
     const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
     const headers = {
