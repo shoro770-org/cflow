@@ -1,5 +1,6 @@
 import type { RowErrorCode } from "../types.js";
 import type { LedgerReader } from "./ledger-reader.js";
+import { computeAdoption, type AdoptionPlan, type AdoptionPreview } from "./adoption.js";
 import { identifyRows, type IdentifiedRow } from "./identify.js";
 import type { StagedImport } from "./store.js";
 
@@ -53,6 +54,11 @@ export interface Preview {
     readonly existingId: string;
     readonly reason: ChangedRowReason;
   }[];
+  /**
+   * The adoption step (ADR 0021): proposed pairs of an incoming row with an unmatched legacy row, side by side.
+   * The counts in `counts` are unchanged; a proposed pair is still counted in `counts.new` until it is confirmed.
+   */
+  readonly adoption: AdoptionPreview;
   readonly warnings: {
     /** New rows on dates that already hold rows of the account (descriptions may differ between exports). */
     readonly sameDayOtherBatch?: { readonly rows: number; readonly dates: readonly string[] };
@@ -71,6 +77,14 @@ export interface Preview {
  * nothing; the commit (M2-05) recomputes under the advisory lock.
  */
 export async function buildPreview(staged: StagedImport, ledger: LedgerReader): Promise<Preview> {
+  return (await buildPreviewWithPlan(staged, ledger)).preview;
+}
+
+/** The preview plus the adoption plan (pairs by file line and legacy ID) that the commit validates choices against. */
+export async function buildPreviewWithPlan(
+  staged: StagedImport,
+  ledger: LedgerReader,
+): Promise<{ preview: Preview; plan: AdoptionPlan }> {
   const { provider, accountKey, parsed } = staged;
   const identified = identifyRows(parsed.rows, provider, accountKey);
   const existing = await ledger.existingIds(identified.map((r) => r.id));
@@ -135,10 +149,17 @@ export async function buildPreview(staged: StagedImport, ledger: LedgerReader): 
 
   const changedRows = await findChangedRows(identified, existing, accountKey, ledger);
 
+  const adoption = await computeAdoption({
+    accountKey,
+    identified,
+    existing,
+    ledger,
+  });
+
   const zeroAmountLines = parsed.rows
     .filter((r) => r.notes.includes("zero_amount"))
     .map((r) => r.line);
-  return {
+  const preview: Preview = {
     counts: {
       new: fresh.length,
       duplicate: identified.length - fresh.length,
@@ -161,8 +182,10 @@ export async function buildPreview(staged: StagedImport, ledger: LedgerReader): 
     zeroAmountLines,
     groups,
     changedRows,
+    adoption: adoption.preview,
     warnings,
   };
+  return { preview, plan: adoption.plan };
 }
 
 /**

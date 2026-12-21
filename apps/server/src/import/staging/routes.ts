@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Sql } from "../../db/client.js";
 import { allowEverything, type Policy } from "../../command/index.js";
-import { CommitRefusedError, commitImport } from "../commit.js";
+import { CommitRefusedError, commitImport, type AdoptionChoice } from "../commit.js";
 import { parseUpload } from "../parse-upload.js";
 import { DEFAULT_LIMITS, FileError, type ImportLimits } from "../types.js";
 import { sqlLedgerReader, type LedgerReader } from "./ledger-reader.js";
@@ -28,6 +28,27 @@ const validFileName = (name: string): boolean =>
   name.length >= 1 && name.length <= 255 && ![...name].some((c) => c < " " || c === "\u007f");
 const EXTENSION = /^[a-z0-9]{1,5}$/;
 const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
+const LEGACY_ID = /^t1_[0-9a-f]{32}$/;
+
+/** The owner's confirmed adoption pairs from the commit body, or null when the shape is wrong. */
+function adoptionChoices(value: unknown): AdoptionChoice[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 100_000) return null;
+  const out: AdoptionChoice[] = [];
+  for (const item of value as unknown[]) {
+    const { line, legacyId } = (item ?? {}) as { line?: unknown; legacyId?: unknown };
+    if (
+      typeof line !== "number" ||
+      !Number.isInteger(line) ||
+      typeof legacyId !== "string" ||
+      !LEGACY_ID.test(legacyId)
+    ) {
+      return null;
+    }
+    out.push({ line, legacyId });
+  }
+  return out;
+}
 
 /** Purge sweep period; expired entries are also dropped on every access. */
 const SWEEP_MS = 60 * 1000;
@@ -117,14 +138,16 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
       },
     );
 
-    scope.post<{ Body: { token?: unknown; fileName?: unknown } | null }>(
+    scope.post<{ Body: { token?: unknown; fileName?: unknown; adoptions?: unknown } | null }>(
       "/api/import/commit",
       { config: { action: "import.commit" } },
       async (request, reply) => {
         const session = request.session;
         if (session === null) return fail(reply, 401, "unauthenticated", request.id);
         const { token, fileName } = request.body ?? {};
+        const adoptions = adoptionChoices(request.body?.adoptions);
         if (
+          adoptions === null ||
           typeof token !== "string" ||
           !TOKEN.test(token) ||
           (fileName !== undefined &&
@@ -142,9 +165,15 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
             { userId: session.userId },
             staged,
             { fileName: fileName ?? null, templateSnapshot: templates(staged.provider) },
+            adoptions,
           );
           return result;
         } catch (error) {
+          if (error instanceof CommitRefusedError && error.code === "adoption_changed") {
+            // The ledger changed since the preview: nothing was written; the staged file is gone, so the
+            // owner uploads it again and reviews the new proposals.
+            return fail(reply, 409, "adoption_changed", request.id);
+          }
           if (error instanceof CommitRefusedError) {
             return fail(reply, 400, "invalid_request", request.id);
           }
