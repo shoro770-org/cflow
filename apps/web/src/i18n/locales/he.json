@@ -711,6 +711,13 @@
         "amount": "סכום",
         "effectiveDate": "תאריך השפעה"
       }
+    },
+    "preview": {
+      "changedRows": {
+        "title": "שורות שאולי השתנו",
+        "reference_differs": "שורה {{line}}: כבר יובאה, אבל מספר האסמכתא שונה מהשמור",
+        "reference_on_other_row": "שורה {{line}}: מספר האסמכתא כבר שמור על עסקה אחרת"
+      }
     }
   },
   "confirm": {
