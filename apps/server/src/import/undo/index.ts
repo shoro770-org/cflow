@@ -7,11 +7,12 @@ import type { Sql } from "../../db/client.js";
 // removed row plus one summary entry. The batch row stays in the history as "undone".
 
 /**
- * Interim definition of "manually modified" (M3 refines it when classification and rules exist): the row's
- * classification source is manual, or its maaser flag is set, or it has a note. Cleared marks are therefore
- * not listed (the stored row no longer carries the mark).
+ * "Manually modified" (FR-IMP-13: category, flag or notes changed by the user): the row's classification source
+ * is manual, or it has a note. Every manual category or flag change (a direct edit, a bulk assignment, a restore)
+ * marks the row manual, so a flag that a rule set at import is not manual work. Cleared marks are not listed
+ * (the stored row no longer carries the mark).
  */
-const MODIFIED = "(t.classification_source = 'manual' OR t.maaser_flag OR t.notes IS NOT NULL)";
+const MODIFIED = "(t.classification_source = 'manual' OR t.notes IS NOT NULL)";
 
 export interface UndoRow {
   readonly id: string;
@@ -29,7 +30,7 @@ export interface UndoPreview {
   readonly status: "committed" | "undone";
   /** Rows that will be removed (all rows of the batch). */
   readonly rowCount: number;
-  /** Manually modified rows (category set by hand, flag set, or a note). */
+  /** Manually modified rows (category or flag changed by hand, or a note). */
   readonly modified: readonly UndoRow[];
   /** Approved rows; approved rows are removed too. */
   readonly approved: readonly UndoRow[];

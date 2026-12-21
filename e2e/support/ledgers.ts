@@ -124,7 +124,8 @@ export async function scenarioU1(sql: Sql, accountKey: string): Promise<void> {
   await sql`UPDATE transaction SET category_id = ${groceries}, classification_source = 'manual'
     WHERE id = ${await row("Mystery Kiosk Kappa", 7700)}`;
   await sql`UPDATE transaction SET notes = 'keep' WHERE id = ${await row("Zeta Tools", 12000)}`;
-  await sql`UPDATE transaction SET maaser_flag = true WHERE id = ${await row("Gamma Pharmacy", 8500)}`;
+  await sql`UPDATE transaction SET maaser_flag = true, classification_source = 'manual'
+    WHERE id = ${await row("Gamma Pharmacy", 8500)}`;
   for (const [description, amount] of [
     ["Alpha Market", 42050],
     ["Beta Fuel", 25000],

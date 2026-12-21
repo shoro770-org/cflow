@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { HISTORY_VIEW, type RowsResult, type TotalsResult } from "@cflow/contracts";
+import { normalizeDescription } from "@cflow/domain/identity";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CommitResult, UndoPreview } from "../src/import/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
@@ -9,7 +10,7 @@ import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
 
 // History and undo of import batches (M2-07a, FR-IMP-10, FR-IMP-13, D-075). Server side only: the warning,
 // the confirmation, the removal, the history record and the audit. The manual work of the common scenario U1
-// is written with SQL, as the classification and approval actions arrive with M3. Synthetic fixtures only.
+// is written with SQL (a manual flag also marks the row manual, as the M3 edit does). Synthetic fixtures only.
 
 const OWNER = { sub: "sub-owner-207", email: "owner@example.test" };
 const SPOUSE = { sub: "sub-spouse-207", email: "spouse@example.test" };
@@ -172,7 +173,8 @@ async function scenarioU1(fileA = "cal-march.csv") {
   await db.sql`UPDATE transaction SET category_id = ${expenseCategory}, classification_source = 'manual'
     WHERE id = ${await idOf(account, "Mystery Kiosk Kappa", 7700)}`;
   await db.sql`UPDATE transaction SET notes = 'keep' WHERE id = ${await idOf(account, "Zeta Tools", 12000)}`;
-  await db.sql`UPDATE transaction SET maaser_flag = true WHERE id = ${await idOf(account, "Gamma Pharmacy", 8500)}`;
+  await db.sql`UPDATE transaction SET maaser_flag = true, classification_source = 'manual'
+    WHERE id = ${await idOf(account, "Gamma Pharmacy", 8500)}`;
   for (const [description, amount] of [
     ["Alpha Market", 42050],
     ["Beta Fuel", 25000],
@@ -495,6 +497,48 @@ describe("import history and undo", { timeout: 120_000 }, () => {
     await db.sql`UPDATE transaction SET classification_source = 'default'
       WHERE id = ${await idOf((await db.sql<{ key: string }[]>`SELECT a.key FROM account a JOIN transaction t ON t.account_id = a.id WHERE t.import_batch_id = ${b1.batchId} LIMIT 1`)[0]?.key ?? "", "Mystery Kiosk Kappa", 7700)}`;
     expect((await previewOf(b1.batchId)).modified).toHaveLength(2);
+  });
+
+  it("TC-HIST-006 FR-IMP-13 a flag set by a rule at import is not manual work; a manual edit is", async () => {
+    // "No unmodified row is listed": a rule's flag copied at import is the rule result, not the user's work.
+    const [tools] = await db.sql<{ id: string }[]>`
+      INSERT INTO category (name, kind, parent_id) VALUES ('Test Tools', 'expense', ${expenseCategory})
+      RETURNING id`;
+    const [rule] = await db.sql<{ id: string }[]>`
+      INSERT INTO rule (list, position, keyword, keyword_norm, target_category_id, maaser_flag)
+      VALUES ('expense', 3, 'tools', ${normalizeDescription("tools")}, ${tools?.id ?? ""}, true)
+      RETURNING id`;
+    try {
+      const account = await newAccount();
+      const batch = await importCsv(account, "imp-cal-a");
+      const zeta = await idOf(account, "Zeta Tools", 12000);
+      const [stored] = await db.sql<{ maaser_flag: boolean; classification_source: string }[]>`
+        SELECT maaser_flag, classification_source FROM transaction WHERE id = ${zeta}`;
+      expect(stored).toEqual({ maaser_flag: true, classification_source: "rule" });
+      expect((await previewOf(batch.batchId)).modified).toEqual([]);
+
+      // A direct flag edit and a bulk assignment are manual work and are listed.
+      const edit = await t.app.inject({
+        method: "PATCH",
+        url: `/api/transactions/${await idOf(account, "Gamma Pharmacy", 8500)}/classification`,
+        headers: { cookie: owner.cookie, "x-csrf-token": owner.csrf },
+        payload: { maaserFlag: true },
+      });
+      expect(edit.statusCode).toBe(200);
+      const bulk = await post(owner, "/api/transactions/classification", {
+        ids: [await idOf(account, "Beta Fuel", 25000)],
+        categoryId: tools?.id ?? "",
+        confirm: true,
+      });
+      expect(bulk.statusCode).toBe(200);
+      const modified = (await previewOf(batch.batchId)).modified;
+      expect(modified.map((r) => `${r.description} ${r.amountMinor}`).sort()).toEqual([
+        "Beta Fuel 25000",
+        "Gamma Pharmacy 8500",
+      ]);
+    } finally {
+      await db.sql`DELETE FROM rule WHERE id = ${rule?.id ?? ""}`;
+    }
   });
 
   it("TC-HIST-019 the file name never leaks into logs, errors or the audit trail", async () => {
