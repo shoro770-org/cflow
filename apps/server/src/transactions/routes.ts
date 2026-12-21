@@ -2,9 +2,10 @@ import { isRestorableField, type HistoryResponse } from "@cflow/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
-import { classify, history, restore, setNotes, TransactionError } from "./index.js";
+import { classify, classifyBulk, history, restore, setNotes, TransactionError } from "./index.js";
 
-// HTTP surface of the transaction edit (M3-04) and of the history restore (M3-09). Thin: validate the shape, call the service, map its errors.
+// HTTP surface of the transaction edit (M3-04), the bulk assignment of the work queue (M3-05) and the history
+// restore (M3-09). Thin: validate the shape, call the service, map its errors.
 export interface TransactionRouteDeps extends CommandDeps {
   sql: Sql;
 }
@@ -16,6 +17,7 @@ const STATUS: Record<string, number> = {
   category_cancelled: 409,
   unclassify_approved: 409,
   kind_mismatch: 409,
+  confirmation_required: 409,
 };
 
 function fail(reply: FastifyReply, requestId: string, error: TransactionError) {
@@ -64,6 +66,38 @@ export function registerTransactionRoutes(
           ...(categoryId === undefined ? {} : { categoryId }),
           ...(maaserFlag === undefined ? {} : { maaserFlag }),
           ...(reason === undefined ? {} : { reason }),
+        }),
+      );
+    },
+  );
+
+  // FR-RUL-06: one category (and optionally one flag) for selected rows; approved rows are skipped and listed.
+  app.post<{
+    Body: {
+      ids?: unknown;
+      categoryId?: unknown;
+      maaserFlag?: unknown;
+      reason?: unknown;
+      confirm?: unknown;
+    };
+  }>(
+    "/api/transactions/classification",
+    { config: { action: "transaction.classify" } },
+    async (request, reply) => {
+      const { ids, categoryId, maaserFlag, reason, confirm } = request.body ?? {};
+      if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === "string"))
+        throw bad();
+      if (typeof categoryId !== "string") throw bad();
+      if (maaserFlag !== undefined && typeof maaserFlag !== "boolean") throw bad();
+      if (reason !== undefined && typeof reason !== "string") throw bad();
+      if (confirm !== undefined && typeof confirm !== "boolean") throw bad();
+      return guarded(request, reply, () =>
+        classifyBulk(options, actor(request), {
+          ids,
+          categoryId,
+          ...(maaserFlag === undefined ? {} : { maaserFlag }),
+          ...(reason === undefined ? {} : { reason }),
+          ...(confirm === undefined ? {} : { confirm }),
         }),
       );
     },

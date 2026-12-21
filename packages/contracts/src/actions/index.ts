@@ -35,7 +35,8 @@ export const ACTIONS = {
   },
   "import.undo": { audit: "one entry per removed row plus one summary entry with an operation id" },
   "transaction.classify": {
-    audit: "one entry: previous and new category, actor, reason when given",
+    audit:
+      "one entry: previous and new category, actor, reason when given; a bulk assignment writes one entry per changed row plus one summary entry with an operation id",
   },
   "transaction.flag": { audit: "one entry: previous and new flag" },
   "transaction.note": { audit: "one entry: previous and new note" },
