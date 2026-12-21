@@ -698,7 +698,8 @@ describe("import commit", { timeout: 120_000 }, () => {
     const two = (n: number) => String(n).padStart(2, "0");
     const lines = generateSeedRows(2_000).map((r) => {
       const [y, m, d] = r.date.split("-");
-      const amount = (Number(r.amountMinor) / 100).toFixed(2);
+      const minor = BigInt(r.amountMinor);
+      const amount = `${minor / 100n}.${String(minor % 100n).padStart(2, "0")}`;
       const [debit, credit] = r.direction === "debit" ? [amount, ""] : ["", amount];
       return `${two(Number(d))}/${two(Number(m))}/${y ?? ""},${r.merchant},${debit},${credit}`;
     });
