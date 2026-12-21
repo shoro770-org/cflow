@@ -24,7 +24,7 @@ export const ACTIONS = {
   },
   "import.commit": {
     audit:
-      "one entry per added row plus one summary entry for the batch, sharing an operation id; ids, line numbers and counts only, never file content or the file name; a confirmed adoption of a legacy row (ADR 0021) adds one `rekey` entry (old id, new id, the legacy text replaced, class), and a legacy row matched by ID adds one identity-status entry",
+      "one entry per added row plus one summary entry for the batch, sharing an operation id; ids, line numbers and counts only, never file content or the file name",
   },
   "migration.load": {
     audit:
