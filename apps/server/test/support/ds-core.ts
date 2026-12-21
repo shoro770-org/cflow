@@ -82,10 +82,14 @@ const PROVIDER_CODE: Record<string, string> = {
   Poalei: "poalim_agudat",
 };
 
-/** Loads DS-CORE into a migrated database; returns the transaction id of each fixture key (C01 ...). */
+/**
+ * Loads DS-CORE into a migrated database; returns the transaction id of each fixture key (C01 ...). `keep` leaves
+ * rows out (TC-E2E-002 seeds DS-CORE without the rows it then imports).
+ */
 export async function loadCore(
   sql: Sql,
   file: string | readonly string[] = "ds-core-ledger.csv",
+  keep: (row: CoreRow) => boolean = () => true,
 ): Promise<Map<string, string>> {
   const [batch] = await sql<{ id: string }[]>`
     INSERT INTO import_batch (kind, file_name) VALUES ('migration', ${[file].flat().join("+")}) RETURNING id`;
@@ -111,7 +115,7 @@ export async function loadCore(
     return id;
   }
 
-  for (const row of readCore(file)) {
+  for (const row of readCore(file).filter(keep)) {
     let accountId = accounts.get(row.account);
     if (accountId === undefined) {
       const [account] = await sql<{ id: string }[]>`
