@@ -8,6 +8,7 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 
 | # | Idea | Added |
 |---|------|-------|
+| 16 | TOP PRIORITY (#1 in importance). We had a critical failure in how we worked, especially in long "build to the end" tasks. Learn from it, draw conclusions and embed them so it does not happen again. In addition, build an alert mechanism that warns when (a) the context bloats, (b) too many tokens are read somewhere, or (c) a thread runs past a set amount of work time, which can signal bloat, and likewise for how long coordinators run. | 2026-12-21 |
 | 3 | HOOKS: on every PR, surface the critical items (security, infrastructure changes, communication with third parties) so the owner knows where to focus. If nothing critical is found and the PR is a small technical change, say so explicitly. | 2026-12-16 |
 | 5 | In the context of agent management: define which test cases get written and run, and when (at which stage/trigger), according to what was discussed in the podcast. Status: mostly done (lean-testing, test selection ADR 0020); the podcast check (#6) remains. | 2026-12-17 |
 | 6 | Go through the podcast and write down all the important points from it. | 2026-12-17 |
