@@ -41,3 +41,31 @@ export interface RestoreRequest {
 export interface RestoreResponse {
   changed: boolean;
 }
+
+/** The most rows one bulk category assignment takes (the same bound as a bulk approval). */
+export const BULK_CLASSIFY_MAX = 10_000;
+
+/**
+ * Bulk category assignment (M3-05, FR-RUL-06): one category, and optionally one flag, for selected rows. Every
+ * changed row becomes manual; a reason is kept only for rows whose previous category was not "unclassified"
+ * (D-039). Approved rows are skipped and listed (a change to approved rows is the explicit path of FR-APR-06).
+ */
+export interface BulkClassifyRequest {
+  ids: string[];
+  categoryId: string;
+  maaserFlag?: boolean;
+  reason?: string;
+  /** Required when more than one row is selected. */
+  confirm?: boolean;
+}
+
+export interface BulkClassifyResult {
+  changed: number;
+  /** Rows that already had this category (and flag). */
+  unchanged: number;
+  skippedApproved: number;
+  changedIds: string[];
+  skippedApprovedIds: string[];
+  /** Groups the per-row audit entries and the summary entry; null when nothing changed. */
+  operationId: string | null;
+}
