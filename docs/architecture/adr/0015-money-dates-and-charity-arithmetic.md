@@ -40,7 +40,7 @@ Exact values need up to 6 decimals in shekels. Three options; **recommended A**:
 Rules for any option: a non-zero hidden fraction is always visibly marked, never silently dropped; transaction amounts (always at most 2 decimals) always show 2 decimals; charts show exact values on hover or focus and in the text equivalent (FR-DASH-09); CSV and the full-copy export always carry the exact decimal string.
 
 ### 4. Dates
-Transaction dates are calendar dates without time zone. The "date used" is `original_date` or `coalesce(effective_date, original_date)`; charity periods and the migration reconciliation always use `original_date` (D-041, FR-DATE-06); installments see ADR 0019. Presentation uses `Intl` with the Hebrew locale and Gregorian calendar.
+Transaction dates are calendar dates without time zone. The "date used" is `original_date` or `coalesce(effective_date, original_date)`; charity periods and the migration reconciliation always use `original_date` (D-041, FR-DATE-06); installments see ADR 0019. Presentation uses `Intl` with the Hebrew locale and Gregorian calendar. Time zones: the default "current month" and "current year" on the screens follow the device's local time zone; event times (audit entries, import history) are `timestamptz` and the API returns them in UTC with a `Z` suffix (TC-DATE-029).
 
 ### 5. Effect on UX and tests
 - UX: every money cell uses one shared formatter (option A/B/C); aligned decimals; unit tests per format; Q-039 decides.

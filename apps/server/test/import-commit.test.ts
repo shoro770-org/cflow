@@ -5,8 +5,10 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { generateSeedRows } from "@cflow/domain";
 import ExcelJS from "exceljs";
+import { strFromU8, unzipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAX_TEMPLATE, type CommitResult } from "../src/import/index.js";
+import { EXPORT_TABLES, exportFullCopy } from "../src/jobs/backup/export.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
@@ -540,6 +542,20 @@ describe("import commit", { timeout: 120_000 }, () => {
     expect(await countOf(account)).toBe(rowsBefore);
     // a used token cannot be confirmed twice
     expect((await confirm(ok.token)).statusCode).toBe(404);
+    // backup after the runs above: the full copy (the content of the daily encrypted copy) holds one CSV per
+    // registered table and the manifest, no file blob, and the canaries only in transaction and history data
+    const backup = unzipSync(await exportFullCopy(db.sql, t.clock.now));
+    expect(Object.keys(backup).sort()).toEqual(
+      [...EXPORT_TABLES.map((table) => `${table.name}.csv`), "manifest.json"].sort(),
+    );
+    for (const [entry, bytes] of Object.entries(backup)) {
+      const text = strFromU8(bytes);
+      if (entry !== "transaction.csv" && entry !== "import_batch.csv") {
+        expect(text, entry).not.toContain(DESC_CANARY);
+        expect(text, entry).not.toContain(NAME_CANARY);
+      }
+      if (entry === "transaction.csv") expect(text).not.toContain(NAME_CANARY);
+    }
     owner = await enter();
   });
 
