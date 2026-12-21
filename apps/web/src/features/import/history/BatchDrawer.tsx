@@ -16,11 +16,14 @@ export function BatchDrawer({
   api,
   onClose,
   onUndo,
+  onApproval,
 }: {
   row: ViewRow | null;
   api: HistoryApi;
   onClose: () => void;
   onUndo: (batch: BatchDetails) => void;
+  /** Approve or unapprove the whole import (shown for an active import). */
+  onApproval?: (batch: BatchDetails, action: "approve" | "unapprove") => void;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
@@ -133,6 +136,24 @@ export function BatchDrawer({
                   {t("import.history.transactions")}
                 </Button>
               )
+            )}
+            {details.status === "committed" && onApproval !== undefined && (
+              <>
+                <Button
+                  variant="light"
+                  onClick={() => onApproval(details, "approve")}
+                  data-testid="batch-approve"
+                >
+                  {t("approval.batch.approve")}
+                </Button>
+                <Button
+                  variant="subtle"
+                  onClick={() => onApproval(details, "unapprove")}
+                  data-testid="batch-unapprove"
+                >
+                  {t("approval.batch.unapprove")}
+                </Button>
+              </>
             )}
             {details.status === "committed" && (
               <Button

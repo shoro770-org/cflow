@@ -13,6 +13,8 @@ export function describeFilter(view: ViewDef, t: TFunction, filter: Filter): str
     case "in":
       return `${label}: ${t("table.chip.selected", { count: filter.values.length })}`;
     case "is":
+      if (col?.valueLabelKey !== undefined)
+        return `${label}: ${t(`${col.valueLabelKey}.${filter.value ? "true" : "false"}`)}`;
       return `${label}: ${filter.value ? t("table.filter.yes") : t("table.filter.no")}`;
     case "is_empty":
       return `${label}: ${t("table.empty")}`;

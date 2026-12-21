@@ -28,7 +28,8 @@ export interface ColumnDef {
   /** Enum columns: SQL expression of the display label; the value stays the stable id or code. */
   readonly labelExpr?: string;
   /** Enum columns with a fixed set of codes: i18n key prefix of the value labels (`<prefix>.<value>`). It wins over
-   *  labelExpr, so the label follows the interface language. */
+   *  labelExpr, so the label follows the interface language. Boolean columns: the prefix of `<prefix>.true` and
+   *  `<prefix>.false`, the value as text instead of yes/no. */
   readonly valueLabelKey?: string;
   /** True for derived values (signed effect, running balance); they are still filterable and sortable. */
   readonly computed?: boolean;

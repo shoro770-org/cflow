@@ -44,6 +44,8 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
   },
   { port: 4186, setup: (sql) => addCalAccount(sql, "cal-bad") }, // TC-E2E-004: an empty ledger
   { port: 4187, setup: (sql) => scenarioU1(sql, "cal-u1") }, // TC-E2E-005: scenario U1
+  // TC-E2E-008: DS-CORE on its own, so approving March leaves the shared ledger of the other specs unapproved.
+  { port: 4188, setup: ledger(["ds-core-ledger.csv"]) },
 ];
 
 const mock = await startMockOidc("e2e-client", MOCK_PORT);

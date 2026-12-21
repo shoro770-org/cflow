@@ -108,6 +108,10 @@
       "invalid": "Enter a valid value.",
       "open": "Filter",
       "active": "filtered"
+    },
+    "select": {
+      "row": "Select the row",
+      "page": "Select every row on the page"
     }
   },
   "tx": {
@@ -724,5 +728,96 @@
   },
   "confirm": {
     "cancel": "Cancel"
+  },
+  "approval": {
+    "state": {
+      "true": "✓ Approved",
+      "false": "○ Pending"
+    },
+    "dialog": {
+      "title": {
+        "approve": "Approve transactions: {{scope}}",
+        "unapprove": "Remove approval: {{scope}}"
+      },
+      "byOriginal": "By original date",
+      "will": {
+        "approve": "{{count}} will be approved",
+        "unapprove": "{{count}} will lose their approval"
+      },
+      "skipped": "{{count}} will be skipped (unclassified)",
+      "already": {
+        "approve": "{{count}} already approved (not shown)",
+        "unapprove": "{{count}} already pending (not shown)"
+      },
+      "consequence": {
+        "approve": "After approval, rule and category changes will not change them.",
+        "unapprove": "Afterwards, rule and settings changes can change them."
+      },
+      "nothingReason": {
+        "approve": "No classified transaction in this range is waiting for approval.",
+        "unapprove": "No transaction in this range is approved."
+      },
+      "nothing": {
+        "approve": "Nothing to approve",
+        "unapprove": "No approval to remove"
+      },
+      "confirm": {
+        "approve": "Approve {{count}} transactions",
+        "unapprove": "Remove approval from {{count}} transactions"
+      },
+      "stale": "The transactions changed while this window was open. The numbers are updated; you can confirm again.",
+      "failed": {
+        "approve": "The approval did not complete. No transaction was approved.",
+        "unapprove": "Removing the approval did not complete. No transaction changed."
+      },
+      "loadFailed": "The details of this action could not be loaded.",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "col": {
+        "date": "Date",
+        "description": "Description",
+        "amount": "Amount"
+      }
+    },
+    "result": {
+      "approved": "{{count}} transactions approved.",
+      "approvedSkipped": "{{count}} transactions approved. {{skipped}} skipped (unclassified).",
+      "unapproved": "Approval removed from {{count}} transactions.",
+      "nothing": "No transaction changed.",
+      "undo": "Undo",
+      "undone": "The action was undone.",
+      "undoFailed": "The undo failed. No transaction changed.",
+      "dismiss": "Close the message"
+    },
+    "single": {
+      "approve": "Approve",
+      "unapprove": "Remove approval",
+      "unclassified": "Unclassified: it can be approved after it is classified.",
+      "done": {
+        "approve": "The transaction is approved.",
+        "unapprove": "The approval was removed."
+      },
+      "failed": {
+        "approve": "The approval failed.",
+        "unapprove": "Removing the approval failed."
+      }
+    },
+    "period": {
+      "approve": "Approve the period",
+      "unapprove": "Remove approval for the period",
+      "scope": "{{from}} to {{to}}",
+      "filtersNote": "The table filters do not apply here: the action covers the whole period."
+    },
+    "selection": {
+      "count": "{{count}} selected",
+      "approve": "Approve",
+      "unapprove": "Remove approval",
+      "clear": "Clear selection",
+      "scope": "{{count}} selected transactions"
+    },
+    "batch": {
+      "approve": "Approve the import",
+      "unapprove": "Remove approval for the import"
+    }
   }
 }
