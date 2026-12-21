@@ -164,6 +164,12 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
     bypassGuards: true,
   },
   {
+    name: "migration_check",
+    columns: ["id", "account_id", "passed", "counts", "checked_by", "checked_at"],
+    json: ["counts"],
+    orderBy: "checked_at, id",
+  },
+  {
     name: "setting",
     columns: ["key", "value"],
     json: ["value"],
