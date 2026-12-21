@@ -131,6 +131,8 @@ async function populate(sql: ThrowawayDb["sql"], owner: string, now: Date) {
     FROM account a, rule r WHERE NOT r.is_system ORDER BY a.key LIMIT 1`;
   await sql`INSERT INTO migration_check (account_id, passed, counts, checked_by, checked_at)
     SELECT id, true, '{"matchedById":2}'::jsonb, ${owner}, ${now} FROM account ORDER BY key LIMIT 1`;
+  await sql`INSERT INTO migration_acceptance (batch_id, accepted_by, accepted_at, skipped_accounts)
+    VALUES (${batch?.id ?? ""}, ${owner}, ${now}, ARRAY['skipped-account'])`;
   await sql`INSERT INTO gate_record (name, recorded_at, passed, detail)
     VALUES ('restore_drill', ${now}, true, '{"counts":{"transaction":301}}'::jsonb)`;
 }

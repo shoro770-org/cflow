@@ -34,6 +34,9 @@ export const ACTIONS = {
     audit:
       "one entry: the account and the pass/fail result with counts only; the uploaded export is held in memory for the dry run and never stored",
   },
+  "migration.accept": {
+    audit: "one entry: the accepted migration batch entity and the actor; no counts, no content",
+  },
   "import.stage": {
     audit:
       "no audit entry (memory only): a preview stages parsed rows for 15 minutes and writes nothing to the ledger, history or audit",
