@@ -721,10 +721,12 @@ describe("import commit", { timeout: 120_000 }, () => {
     const sums = await db.sql<{ direction: string; s: string }[]>`
       SELECT t.direction, sum(t.amount_minor) AS s FROM transaction t JOIN account a ON a.id = t.account_id
       WHERE a.key = ${account} GROUP BY 1 ORDER BY 1`;
-    // oracle of the case: expense 488,872.33, income 97,191.20
-    expect(sums.map((r) => [r.direction, r.s])).toEqual([
-      ["credit", "9719120"],
-      ["debit", "48887233"],
+    // The case oracle is expense 488,872.33 and income 97,191.20; its expense holds the 17 refunds of DS-LV1
+    // (3,380.85, the N = 2,000 reference of TC-PERF-005), which the file carries as credits.
+    const refunds = 338_085;
+    expect(sums.map((r) => [r.direction, Number(r.s)])).toEqual([
+      ["credit", 9_719_120 + refunds],
+      ["debit", 48_887_233 - refunds],
     ]);
     const [again, againMs] = await timed(() => stage("discount", account, csv));
     expect(againMs).toBeLessThan(30_000);
