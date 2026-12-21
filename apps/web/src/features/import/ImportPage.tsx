@@ -26,6 +26,26 @@ import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js"
 
 type Step = "file" | "preview" | "report";
 
+// Marks, for this browser tab only, that a preview is open. A reload or a closed page leaves the mark behind
+// (only the page's own steps and leaving within the app clear it), so the next visit can say that the preview
+// was closed and nothing was saved (TC-E2E-002). The mark holds no file data.
+const HELD_KEY = "cflow.import.previewOpen";
+function readHeld(): boolean {
+  try {
+    return window.sessionStorage.getItem(HELD_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+function writeHeld(held: boolean): void {
+  try {
+    if (held) window.sessionStorage.setItem(HELD_KEY, "1");
+    else window.sessionStorage.removeItem(HELD_KEY);
+  } catch {
+    // Storage may be unavailable; the notice is then not shown.
+  }
+}
+
 // Import screen (route /import, docs/ux/screens/import.md): file and provider, preview, report. Nothing is saved
 // before the confirm; leaving the page during the preview discards the held file (FR-IMP-05). Error texts name
 // the problem class only, never the file name or content (FR-IMP-11). The server decides everything.
@@ -43,6 +63,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const [result, setResult] = useState<CommitResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [previewLost, setPreviewLost] = useState(readHeld);
   const picker = useRef<HTMLInputElement>(null);
 
   const loadOptions = useCallback(() => {
@@ -54,6 +75,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   // Browsing away or closing the tab during the preview discards the held file.
   const heldToken = useRef<string | null>(null);
   heldToken.current = step === "preview" && staged !== null ? staged.token : null;
+  const previewOpen = heldToken.current !== null;
+  useEffect(() => writeHeld(previewOpen), [previewOpen]);
   useEffect(() => {
     const discard = () => {
       if (heldToken.current !== null) void client.cancel(heldToken.current, true);
@@ -62,6 +85,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
     return () => {
       window.removeEventListener("pagehide", discard);
       discard();
+      writeHeld(false);
     };
   }, [client]);
 
@@ -76,6 +100,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
 
   function chooseFiles(files: FileList | readonly File[]) {
     setErrorKey(null);
+    setPreviewLost(false);
     setSeveral(files.length > 1);
     setFile(files.length > 1 ? null : (files[0] ?? null));
   }
@@ -148,6 +173,11 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       {errorKey !== null ? (
         <Alert color="red" data-testid="import-error" role="alert">
           {t(errorKey)}
+        </Alert>
+      ) : null}
+      {previewLost && step === "file" ? (
+        <Alert color="blue" data-testid="import-preview-lost" role="status">
+          {t("import.previewLost")}
         </Alert>
       ) : null}
 

@@ -577,7 +577,8 @@
     },
     "sampleNote": "A sample of {{shown}} of {{count}} new rows.",
     "dup": {
-      "statement": "These already exist and will not change: their category, flag, notes, effective date and approval stay as they are."
+      "statement": "These already exist and will not change: their category, flag, notes, effective date and approval stay as they are.",
+      "open": "Open the existing transaction"
     },
     "unparsed": {
       "statement": "Rows that were not read are not imported. The valid rows can still be imported.",
@@ -602,6 +603,7 @@
     "confirmDisabledNone": "Nothing to import",
     "cannot": "Cannot import",
     "expired": "The file was deleted for privacy. Choose it again.",
+    "previewLost": "The preview was closed before you confirmed, so nothing was saved. Choose the file again.",
     "commitFailed": "The import did not complete. No transaction was saved.",
     "report": {
       "done": "The import is complete",
