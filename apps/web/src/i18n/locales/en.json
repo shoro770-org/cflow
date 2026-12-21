@@ -21,7 +21,8 @@
     "charity": "Charity",
     "import": "Import",
     "settings": "Settings",
-    "queue": "To classify"
+    "queue": "To classify",
+    "migration": "Migrate history"
   },
   "overview": {
     "title": "Overview",
@@ -1095,6 +1096,137 @@
         "failed": "The rules were not applied. Nothing changed.",
         "stale": "The transactions changed since the preview. Here is the new preview; nothing was applied."
       }
+    }
+  },
+  "migration": {
+    "title": "Migrate history",
+    "steps": {
+      "label": "Migration steps",
+      "intro": "Explanation",
+      "rules": "Rules and categories",
+      "transactions": "Transactions",
+      "reconciliation": "Amount comparison"
+    },
+    "intro": {
+      "what": "Migrating from the sheet: classification rules, category mapping and the 2026 transactions with their classification, flag and notes.",
+      "asIs": "Everything is carried over as is. Nothing is reclassified.",
+      "approved": "Classified transactions are migrated as approved. Transactions not classified in the sheet stay unclassified and pending.",
+      "rerun": "You can run it again without duplicating data.",
+      "bring": "Files to have ready (they stay in this browser until you press a migrate button):",
+      "fileExpense": "The expense rules list (csv or xlsx)",
+      "fileIncome": "The income rules list (csv or xlsx)",
+      "fileMapping": "The category mapping (sub category to parent category)",
+      "fileSheet": "The 2026 data sheet (one tab, all providers)"
+    },
+    "already": "The migration was already done: {{added}} transactions added and {{duplicate}} already existed in the last run. Reconciliation matches: {{matches}}.",
+    "yes": "yes",
+    "no": "no",
+    "start": "Start",
+    "runAgain": "Run again",
+    "showReport": "Show the last report",
+    "back": "Back",
+    "continue": "Continue",
+    "skipRules": "Continue without migrating rules",
+    "toQueue": "To the work queue",
+    "toRules": "To the classification rules",
+    "file": {
+      "expense": "Expense rules",
+      "income": "Income rules",
+      "mapping": "Category mapping",
+      "sheetOptional": "Data sheet (optional here: lets income categories be told from expense ones)",
+      "sheet": "Data sheet"
+    },
+    "rules": {
+      "preview": "Preview",
+      "apply": "Migrate rules and categories",
+      "done": "Rules and categories were migrated.",
+      "counts": "Rules read: {{expense}} expense, {{income}} income. Rules to add: {{added}}. Parent categories to create: {{parents}}. Sub categories to create: {{subs}}.",
+      "issues": "Problems that block the migration:"
+    },
+    "issue": {
+      "unknown_category": "A rule names a category that is in no mapping row",
+      "category_ambiguous": "The category name is ambiguous",
+      "sub_in_two_parents": "The sub category is under two parents",
+      "sub_kind_conflict": "The sub category is both income and expense",
+      "parent_kind_conflict": "The parent category mixes income and expense",
+      "charity_rule_flagged": "A charity rule carries the ma'aser flag"
+    },
+    "cleanup": {
+      "title": "{{count}} rules were removed. All others are migrated in the original order.",
+      "list": "List",
+      "position": "Position",
+      "reason": "Reason",
+      "code": {
+        "empty_keyword": "Empty keyword",
+        "exact_duplicate": "Exact duplicate of #{{of}}",
+        "replaced_by_system_rule": "Replaced by a built-in rule"
+      }
+    },
+    "list": {
+      "expense": "Expenses",
+      "income": "Income"
+    },
+    "history": {
+      "preview": "Preview",
+      "counts": "{{rows}} transactions, from {{from}} to {{to}}.",
+      "classes": "Classified (arrive approved): {{classified}}. Unclassified (arrive pending): {{unclassified}}. Internal transfers: {{transfers}}. With notes: {{notes}}.",
+      "outside": "{{count}} rows are dated outside 2026 and are not imported.",
+      "unreadable": "{{count}} rows cannot be read (line: reason):",
+      "errorsNote": "Unreadable rows are listed in the report and left out; the rest is migrated.",
+      "load": "Migrate {{count}} transactions"
+    },
+    "aliases": {
+      "title": "Categories the ledger does not have by this name",
+      "hint": "Choose the ledger category each sheet category belongs to (for example the sheet's charity category). Nothing is reclassified.",
+      "choose": "Choose a category"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "hint": "Map every account label found in the sheet to an account. The account key becomes part of every transaction id and can never change.",
+      "rows": "{{count}} rows",
+      "mode": "New or existing account",
+      "new": "New account",
+      "existing": "Existing account",
+      "account": "Account",
+      "choose": "Choose an account",
+      "provider": "Provider",
+      "name": "Account name",
+      "key": "Account key",
+      "keyNote": "Letters, digits and dashes; permanent"
+    },
+    "result": {
+      "added": "Migrated: {{added}} transactions added, {{duplicate}} already existed, {{unparseable}} could not be placed.",
+      "already": "The migration was already done. 0 transactions added, {{count}} exist.",
+      "unparseable": "Rows not placed (line: reason):"
+    },
+    "report": {
+      "none": "No migration has run yet.",
+      "basis": "Comparison between the sheet and cflow, always by original date. Effective dates and the date-basis choice do not affect it.",
+      "match": "Everything matches: 0 differences ({{rows}} sheet rows).",
+      "differences": "{{count}} differences found.",
+      "rowCounts": "Sheet rows missing from cflow: {{missing}}. Rows that differ from the sheet: {{differing}}.",
+      "reasons": "Some transactions in the sheet may not have been migrated, or the amounts in the sheet differ.",
+      "onlyDifferences": "Differences only",
+      "all": "All",
+      "category": "Category",
+      "month": "Month",
+      "sheet": "Sheet",
+      "cflow": "cflow",
+      "difference": "Difference",
+      "transfers": "Internal transfers by month (count and amount)",
+      "refunds": "Refunds by month (count and amount)",
+      "unclassified": "Unclassified by month (count and amount)"
+    },
+    "reserved": {
+      "unclassified": "Unclassified",
+      "internal_transfer": "Internal transfer"
+    },
+    "error": {
+      "failed": "The step did not finish. Nothing was saved by this step unless a success message is shown.",
+      "unreadable_rows": "Some rows in the files cannot be read (file, line: reason).",
+      "migration_blocked": "The rules and mapping have problems that must be fixed first. Nothing was written.",
+      "account_unusable": "A mapped account does not exist and no details were given to create it.",
+      "provider_unknown": "The provider of a new account does not exist."
     }
   }
 }
