@@ -68,6 +68,16 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
   },
   // TC-E2E-006: DS-CORE on its own, so classifying from the work queue leaves the shared ledger unchanged.
   { port: 4190, setup: ledger(["ds-core-ledger.csv"]) },
+  // TC-E2E-007: DS-APR (P1 and P2 approved) under the reference rule set ds-rules.csv.
+  {
+    port: 4191,
+    setup: async (sql) => {
+      const ids = await loadCore(sql, "ds-apr-ledger.csv");
+      await sql`UPDATE transaction SET approval_state = 'approved', approved_at = now()
+                WHERE id IN ${sql([ids.get("P1") ?? "", ids.get("P2") ?? ""])}`;
+      await loadRules(sql);
+    },
+  },
 ];
 
 const mock = await startMockOidc("e2e-client", MOCK_PORT);

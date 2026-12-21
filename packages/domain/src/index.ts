@@ -5,3 +5,5 @@ export * from "./seed/lv1.js";
 export * from "./charity/index.js";
 export * from "./classification/classify.js";
 export * from "./classification/order-preview.js";
+// The description normalization of the rule matcher (no node imports), for the rules screen's tester.
+export { normalizeDescription } from "./identity/normalize.js";
