@@ -193,7 +193,11 @@ function expectNoTempCopy(before: readonly string[]): void {
   }
 }
 
-describe("import staging and preview", () => {
+// Each preview parses its upload in a fresh worker thread (ADR 0006), and the worker boots with the tsx
+// loader: about 0.5 s on an idle machine, several seconds when CI runs the other import files in
+// parallel. TC-IMP-028 runs five previews, so the default 5 s limit timed out on CI; the other import
+// files use the same limit.
+describe("import staging and preview", { timeout: 120_000 }, () => {
   it("TC-IMP-028 the preview reports what the commit will do, and writes nothing", async () => {
     const before = await ledgerState();
     // a: ovl-2 after ovl-1
