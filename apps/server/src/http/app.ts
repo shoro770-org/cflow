@@ -18,6 +18,7 @@ import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
 import { registerRuleRoutes } from "../rules/routes.js";
 import { registerReapplyRoutes } from "../rules/reapply-routes.js";
+import { registerMigrationRulesRoutes } from "../migration/rules-routes.js";
 import { registerApprovalRoutes } from "../approval/routes.js";
 import { dbRuleStore } from "../rules/store.js";
 import { registerTransactionRoutes } from "../transactions/routes.js";
@@ -177,6 +178,7 @@ export async function buildApp({
     registerCategoryRoutes(app, { sql: db, policy, now, rules: dbRuleStore });
     registerRuleRoutes(app, { sql: db, policy, now });
     registerReapplyRoutes(app, { sql: db, policy, now });
+    registerMigrationRulesRoutes(app, { sql: db, policy, now });
     registerApprovalRoutes(app, { sql: db, policy, now });
     registerTransactionRoutes(app, { sql: db, policy, now });
     // The templates editor (M6-02) works in memory over the stored templates; Max is the first one (M2-03).

@@ -6,6 +6,7 @@ import {
   DEFAULT_LIMITS,
   type Cell,
   type ImportLimits,
+  type RawTable,
   type RowErrorCode,
 } from "../import/types.js";
 import {
@@ -61,7 +62,7 @@ const COLUMNS = 9;
 // eslint-disable-next-line no-control-regex -- removing control characters is the point
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/g;
 
-const text = (cell: Cell | undefined): string => {
+export const text = (cell: Cell | undefined): string => {
   if (cell === null || cell === undefined) return "";
   if (cell instanceof Date) return cell.toISOString();
   return String(cell).trim();
@@ -78,18 +79,27 @@ export interface ReadOptions {
   readonly limits?: Partial<ImportLimits>;
 }
 
+/** The raw table of an uploaded file (.csv, or the first sheet of an .xlsx) under the import limits. */
+export async function loadLegacyTable(
+  bytes: Uint8Array,
+  extension: string,
+  limits?: Partial<ImportLimits>,
+): Promise<RawTable> {
+  const effective: ImportLimits = { ...DEFAULT_LIMITS, ...limits };
+  const kind = checkFile(bytes, extension, effective);
+  return parseSpreadsheet(bytes, kind, {
+    delimiter: undefined,
+    maxRows: effective.maxDataRows + 1_000,
+  });
+}
+
 /** Reads the data tab from an uploaded file (.csv, or the first sheet of an .xlsx). */
 export async function readLegacySheet(
   bytes: Uint8Array,
   extension: string,
   options: ReadOptions = {},
 ): Promise<LegacySheetRead> {
-  const limits: ImportLimits = { ...DEFAULT_LIMITS, ...options.limits };
-  const kind = checkFile(bytes, extension, limits);
-  const table = await parseSpreadsheet(bytes, kind, {
-    delimiter: undefined,
-    maxRows: limits.maxDataRows + 1_000,
-  });
+  const table = await loadLegacyTable(bytes, extension, options.limits);
   return interpretLegacyTable(table.rows, table.lines, options.year ?? MIGRATION_YEAR);
 }
 
