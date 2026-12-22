@@ -68,7 +68,11 @@ beforeAll(async () => {
     INSERT INTO category (name, kind) VALUES ('Food', 'expense') RETURNING id`;
   await db.sql`INSERT INTO category (name, kind, parent_id) VALUES
     ('Groceries', 'expense', ${food?.id ?? ""}), ('Pharmacy', 'expense', ${food?.id ?? ""})`;
-  t = await makeApp(db.app, mock, {}, undefined, { importTemplates: (p) => templates[p] });
+  t = await makeApp(db.app, mock, {}, undefined, {
+    importTemplates: (p) => templates[p],
+    // Many uploads at one moment of the fake clock; the limit itself is TC-SEC-011.
+    uploadLimits: { files: 1000 },
+  });
   const result = await signIn(t, mock, OWNER, "10.0.0.1");
   const cookie = `__Host-session=${result.sessionToken ?? ""}`;
   const info = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });

@@ -89,9 +89,14 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
       if (caught instanceof MigrationApiError) {
         setErrorRows(caught.rows);
         setErrorKey(
-          ["unreadable_rows", "migration_blocked", "account_unusable", "provider_unknown"].includes(
-            caught.code,
-          )
+          [
+            "unreadable_rows",
+            "migration_blocked",
+            "account_unusable",
+            "provider_unknown",
+            "too_many_uploads",
+            "busy",
+          ].includes(caught.code)
             ? `migration.error.${caught.code}`
             : "migration.error.failed",
         );
@@ -436,7 +441,10 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
       setFailed(
         caught instanceof MigrationApiError && caught.code === "compat_check_failed"
           ? "migration.compat.blocked"
-          : "migration.error.failed",
+          : caught instanceof MigrationApiError &&
+              ["too_many_uploads", "busy"].includes(caught.code)
+            ? `migration.error.${caught.code}`
+            : "migration.error.failed",
       );
       await reload().catch(() => undefined);
     } finally {

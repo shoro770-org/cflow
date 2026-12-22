@@ -4,6 +4,7 @@ import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
 import { DEFAULT_LIMITS, FileError } from "../import/types.js";
 import { HistoryLoadRefusedError, loadLegacyHistory, type AccountMapping } from "./history-load.js";
+import type { UploadGuard } from "../import/upload-guard.js";
 import { readLegacySheet, type LegacySheetRead } from "./legacy-reader.js";
 import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
@@ -14,6 +15,8 @@ import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
 export interface MigrationHistoryRouteDeps extends CommandDeps {
   sql: Sql;
+  /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
+  uploads: UploadGuard;
 }
 
 interface Body {
@@ -132,10 +135,12 @@ export function registerMigrationHistoryRoutes(
 
   app.post<{ Body: Body }>(
     "/api/migration/history/preview",
-    { config, bodyLimit },
+    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
     async (request, reply) => {
       try {
-        const read = await readSheet(request.body);
+        const read = await deps.uploads.read(actorOf(request).userId, () =>
+          readSheet(request.body),
+        );
         const dates = read.rows.map((r) => r.originalDate).sort();
         const names = [...new Set(read.rows.map((r) => r.categoryName).filter((n) => n !== null))];
         const known = await readAs(
@@ -175,13 +180,15 @@ export function registerMigrationHistoryRoutes(
 
   app.post<{ Body: Body }>(
     "/api/migration/history/load",
-    { config, bodyLimit },
+    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
     async (request, reply) => {
       const accounts = parseAccounts(request.body?.accounts);
       const categoryAliases = parseAliases(request.body?.categoryAliases);
       const fileName = request.body?.fileName;
       try {
-        const read = await readSheet(request.body);
+        const read = await deps.uploads.read(actorOf(request).userId, () =>
+          readSheet(request.body),
+        );
         return await loadLegacyHistory(deps, actorOf(request), {
           read,
           accounts,

@@ -415,7 +415,9 @@
       "empty_file": "The sample is empty.",
       "too_large": "The sample is too large.",
       "invalid_encoding": "The sample encoding is not supported.",
-      "parse_failed": "The sample could not be read."
+      "parse_failed": "The sample could not be read.",
+      "too_many_uploads": "You sent many files in a short time. Wait a few minutes and try again.",
+      "busy": "Other files are being read right now. Try again in a moment."
     }
   },
   "charity": {
@@ -673,7 +675,9 @@
       "column_moved": "The columns are not in the expected order.",
       "invalid_request": "The request is not valid. Check the provider and account.",
       "failed": "The file could not be read. Nothing was changed.",
-      "network": "The server could not be reached. Nothing was changed."
+      "network": "The server could not be reached. Nothing was changed.",
+      "too_many_uploads": "You sent many files in a short time. Wait a few minutes and try again.",
+      "busy": "Other files are being read right now. Try again in a moment."
     },
     "rowError": {
       "date_invalid": "Invalid date",
@@ -1315,7 +1319,9 @@
       "unreadable_rows": "Some rows in the files cannot be read (file, line: reason).",
       "migration_blocked": "The rules and mapping have problems that must be fixed first. Nothing was written.",
       "account_unusable": "A mapped account does not exist and no details were given to create it.",
-      "provider_unknown": "The provider of a new account does not exist."
+      "provider_unknown": "The provider of a new account does not exist.",
+      "too_many_uploads": "You sent many files in a short time. Wait a few minutes and try again.",
+      "busy": "Other files are being read right now. Try again in a moment."
     },
     "toCompat": "To the compatibility check",
     "compat": {

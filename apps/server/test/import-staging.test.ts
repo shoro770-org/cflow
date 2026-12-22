@@ -76,6 +76,8 @@ async function enter(identity: { sub: string; email: string }, ip: string) {
 async function boot(importLimits?: Partial<ImportLimits>) {
   t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (provider) => templates[provider],
+    // The scenarios upload many files at one moment of the fake clock; the limit itself is TC-SEC-011.
+    uploadLimits: { files: 1000 },
     ...(importLimits === undefined ? {} : { importLimits }),
   });
   logLines = t.logs;

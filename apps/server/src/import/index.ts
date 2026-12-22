@@ -1,4 +1,11 @@
 export { parseUpload } from "./parse-upload.js";
+export {
+  BUSY_RETRY_SECONDS,
+  UPLOAD_LIMITS,
+  UploadBusyError,
+  UploadGuard,
+  type UploadLimits,
+} from "./upload-guard.js";
 export { parseCore, type ParseRequest } from "./parse-core.js";
 export { parseSpreadsheet } from "./table.js";
 export { mapTable, validateTemplate, templateSchema, type ImportTemplate } from "./template.js";

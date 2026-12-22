@@ -149,6 +149,13 @@ Anchor: NFR-PRIV-01.
 New failure: a state-changing request is accepted from a foreign origin.  
 Expect: a state-changing request without the anti-forgery proof (or from a foreign origin) is rejected; GET requests never change data.
 
+**TC-SEC-011** Uploads are counted per user and files are read one at a time  
+Pri: P1 | Level: I | Req: NFR-SEC-03#4 | Data: two users with a Cal account each; an invented one-row file; a fake clock  
+Anchor: NFR-SEC-03#4, ADR 0022.  
+New failure: one user, or a few at once, use up the server's memory and nobody can work; or one user's limit blocks another.  
+Steps: as `owner` upload an import file, a template sample and 8 broken requests; upload an 11th through each of the three ways; as `spouse` upload; move the clock by 10 minutes. Send two files at the same moment from two users, then from one user, then with no room to wait. Read files directly with a failing one, one that is slow and a line that is too long.  
+Expect: the 11th is refused with `too_many_uploads` and the seconds to wait, other pages still answer, `spouse` is not affected, and after 10 minutes `owner` uploads again; two users' files are both read, one after the other; a second file of the same user, and a file with no room to wait, get `busy` and nothing is kept; never two files are read together; the line goes on after a failure and after a wait that ran out.
+
 **TC-SEC-009** Errors do not leak data  
 Pri: P1 | Level: I | Req: FR-IMP-11#3, NFR-PRIV-01 | Data: forced failures (parse failure, database unavailable, invalid input)  
 Anchor: FR-IMP-11#3, NFR-PRIV-01.  
@@ -484,6 +491,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-20: TC-MONEY-007 added for `deriveTypeAndRefund` (Q-100, D-127); TC-AUTH-005 carries the 16-minute steps of TC-E2E-012 and TC-E2E-020 with a server-level fake clock (Q-103, D-127); TC-PERF-004 runs on 12 months within 3 seconds (D-120).
 - 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).
 - 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).
+- 2026-12-22: TC-SEC-011 added, uploads per user and one file at a time (M10-10).
 - 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).
 - 2026-12-22: TC-BAK-008 added, delete and restore of one user; TC-BAK-007 worded as automated (M10-07).
 - 2026-12-22: TC-AUTH-007 added, the operator (ADR 0023, M10-06).

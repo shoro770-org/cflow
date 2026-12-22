@@ -1,3 +1,4 @@
+import type { UploadGuard } from "../upload-guard.js";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Sql } from "../../db/client.js";
 import { readAs } from "../../db/owner.js";
@@ -11,6 +12,8 @@ import { StagingStore } from "./store.js";
 
 export interface ImportRouteOptions {
   sql: Sql;
+  /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
+  uploads: UploadGuard;
   now: () => Date;
   store: StagingStore;
   /** The template of a provider code, as data (M2-03 supplies the real ones); undefined for an unknown provider. */
@@ -101,7 +104,11 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
 
     scope.post<{ Querystring: { provider?: string; account?: string; ext?: string } }>(
       "/api/import/preview",
-      { config: { action: "import.stage" }, bodyLimit: limits.maxBytes + 1 },
+      {
+        config: { action: "import.stage" },
+        bodyLimit: limits.maxBytes + 1,
+        onRequest: options.uploads.limit("files"),
+      },
       async (request, reply) => {
         const session = request.session;
         if (session === null) return fail(reply, 401, "unauthenticated", request.id);
@@ -126,7 +133,9 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
         }
         let parsed;
         try {
-          parsed = await parseUpload({ bytes: body, extension: ext, template, limits });
+          parsed = await options.uploads.read(session.userId, () =>
+            parseUpload({ bytes: body, extension: ext, template, limits }),
+          );
         } catch (error) {
           // A refused file keeps nothing: no staging entry, no copy, only a code (FR-IMP-11).
           if (error instanceof FileError) return fail(reply, 422, error.code, request.id);

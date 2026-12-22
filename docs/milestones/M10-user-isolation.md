@@ -25,7 +25,7 @@ One pull request each, stacked in this order. Deploy to production only after M1
 - [x] M10-07 Personal copy, whole-database backup through the backup role, delete and restore of one user.
 - [x] M10-08 Add an account or card, on the settings page and in place on the import screen. The proposal also listed the identifiers in the provider's files; the form does not ask for them, because no code reads them and they are digits of a real card.
 - [x] M10-09 Charity tracking as a choice for new users. Off hides the menu entry, the page, the overview widget and the extra percentage; the ma'aser flag of a transaction or rule stays visible, so that nothing changes unseen.
-- [ ] M10-10 Cap on files parsed at once and on uploads per user.
+- [x] M10-10 Cap on files parsed at once and on uploads per user.
 
 The research listed the schema before the request wrapper; the order is swapped here so that each merge leaves a working `main`.
 

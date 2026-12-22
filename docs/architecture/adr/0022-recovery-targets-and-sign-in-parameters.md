@@ -41,7 +41,8 @@ Sensitive actions that ask Google to confirm again (authorization with `max_age`
 - Sign-in start and callback endpoints: 10 attempts per IP address per 10 minutes.
 - A Google account that is not on the allow-list: 5 attempts per IP address per hour, then a 15-minute block; each is logged by reason only (no email in logs) and counted in a banner for the signed-in users ("3 sign-in attempts by accounts that are not allowed since your last visit").
 - API: 600 requests per minute per session (generous; protects against runaway scripts).
-- Upload and preview: 10 uploads per 10 minutes per user (ADR 0006 limits still apply).
+- Upload and preview: 10 provider files per 10 minutes per user (import, compatibility check and template sample together), and 30 uploads of the legacy sheet, whose wizard sends the same files at each step (ADR 0006 limits still apply).
+- Reading files: one at a time on the instance, whoever sent it. Up to five more wait, at most 20 seconds, one per user; the next one gets `503 busy` at once (M10-10).
 - Backup trigger endpoint: 5 calls per hour, token required.
 All limits return a clear message and `Retry-After`; none blocks the allow-listed users in normal use.
 

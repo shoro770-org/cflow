@@ -10,9 +10,16 @@ import { allowEverything, NotPermittedError, type Policy } from "../command/inde
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
 import { registerBackupRoutes } from "../jobs/backup/routes.js";
-import type { ImportLimits } from "../import/index.js";
+import type { ImportLimits, UploadLimits } from "../import/index.js";
 import type { ObjectStore } from "../jobs/backup/storage.js";
-import { registerHistoryRoutes, registerImportRoutes, StagingStore } from "../import/index.js";
+import {
+  BUSY_RETRY_SECONDS,
+  registerHistoryRoutes,
+  registerImportRoutes,
+  StagingStore,
+  UploadBusyError,
+  UploadGuard,
+} from "../import/index.js";
 import { registerTemplateRoutes } from "../import/template-routes.js";
 import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
@@ -62,6 +69,8 @@ export interface AppOptions {
   importProviders?: string[];
   // Upload limits override (tests only).
   importLimits?: Partial<ImportLimits>;
+  // Overrides of the uploads per user and of the reading line (tests only).
+  uploadLimits?: Partial<UploadLimits>;
 }
 
 // Error format (ADR 0006): a stable code, a generic message and a correlation id. Never a stack trace,
@@ -78,6 +87,8 @@ const GENERIC_MESSAGES: Record<string, string> = {
   csrf: "The request was refused.",
   not_permitted: "You are not permitted to do this.",
   too_many_requests: "Too many attempts. Try again later.",
+  too_many_uploads: "Too many uploads. Try again later.",
+  busy: "Other files are being read. Try again in a moment.",
   already_undone: "This import was already undone.",
   confirmation_required: "The undo needs the explicit confirmation of the full warning.",
   confirmation_stale: "The rows changed since the warning was shown. Review it again.",
@@ -104,6 +115,7 @@ export async function buildApp({
   importTemplates,
   importProviders,
   importLimits,
+  uploadLimits,
 }: AppOptions): Promise<FastifyInstance> {
   const logger = createLogger(logSink);
   const inventory: string[] = [];
@@ -149,6 +161,10 @@ export async function buildApp({
       logger.log("request_error", { requestId: request.id, status: 403, code: "not_permitted" });
       return reply.status(403).send(errorBodyFor("not_permitted", request.id));
     }
+    if (error instanceof UploadBusyError) {
+      reply.header("retry-after", String(BUSY_RETRY_SECONDS));
+      return reply.status(503).send(errorBodyFor("busy", request.id));
+    }
     const status =
       typeof error.statusCode === "number" && error.statusCode < 500 ? error.statusCode : 500;
     const code = status === 500 ? "internal_error" : "invalid_request";
@@ -193,8 +209,13 @@ export async function buildApp({
     registerCategoryRoutes(app, { sql: db, policy, now, rules: dbRuleStore });
     registerRuleRoutes(app, { sql: db, policy, now });
     registerReapplyRoutes(app, { sql: db, policy, now });
-    registerMigrationRulesRoutes(app, { sql: db, policy, now });
-    registerMigrationHistoryRoutes(app, { sql: db, policy, now });
+    const uploads = new UploadGuard(
+      now,
+      (reply, status, code, requestId) => reply.status(status).send(errorBodyFor(code, requestId)),
+      uploadLimits,
+    );
+    registerMigrationRulesRoutes(app, { sql: db, policy, now, uploads });
+    registerMigrationHistoryRoutes(app, { sql: db, policy, now, uploads });
     registerApprovalRoutes(app, { sql: db, policy, now });
     registerTransactionRoutes(app, { sql: db, policy, now });
     // The templates editor (M6-02) works in memory over the stored templates; Max is the first one (M2-03).
@@ -205,6 +226,7 @@ export async function buildApp({
           : undefined
         : importTemplates(provider);
     registerTemplateRoutes(app, {
+      uploads,
       providers: () => (importProviders === undefined ? ["max"] : importProviders),
       templates: stored,
       ...(importLimits === undefined ? {} : { limits: importLimits }),
@@ -212,6 +234,7 @@ export async function buildApp({
         reply.status(status).send(errorBodyFor(code, requestId)),
     });
     registerCompatibilityRoutes(app, {
+      uploads,
       sql: db,
       policy,
       now,
@@ -239,6 +262,7 @@ export async function buildApp({
     registerCharitySettingsRoutes(app, { sql: db, policy, now });
     if (importTemplates !== undefined) {
       registerImportRoutes(app, {
+        uploads,
         sql: db,
         now,
         store: new StagingStore(now),
