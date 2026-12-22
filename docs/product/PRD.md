@@ -570,6 +570,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: malformed or oversized files are rejected without side effects.
   - AC: no uploaded file persists after processing, including on parse failure.
   - AC: after processing, the only file-derived data kept is the import-history metadata of FR-IMP-10 (which includes the file name; file names may contain personal details and live only in that record).
+  - AC: a user uploads at most 10 provider files in 10 minutes, and the server reads one file at a time with a short line; a refused upload names the reason and when to try again, and other users are not affected (ADR 0022).
 - **NFR-PERF-01 Performance.** Dashboard for a year of data (order of several thousand transactions) renders in under 3 seconds in current Chrome on desktop; an import of one provider file of up to about 2,000 rows completes in under 30 seconds.
   - AC: measured on a representative dataset.
 - **NFR-MONEY-01 Exact amounts, no rounding.** All amounts and charity figures are exact. There is no rounding at any step: no rounding at the agora, the month, the period or the year, for ma'aser, extra, totals, balances or any other figure (D-044). Period totals are exact: a period total is the exact result of the underlying transactions, never a sum of rounded parts.

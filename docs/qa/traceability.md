@@ -8,10 +8,10 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **203** (P0: 67, P1: 120, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 140, end-to-end 33, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 9, SET 8, XC 2.
+- Test cases: **204** (P0: 67, P1: 121, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 141, end-to-end 33, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 10, SET 8, XC 2.
 - Requirement ids in the PRD: **109**; with at least one case: **109** (100%); with at least one firm case: 109 (100%).
-- Acceptance criteria: **348**; with at least one case: **348** (100%); with at least one firm case: 341 (98%); covered only by blocked, proposed or manual cases: 7.
+- Acceptance criteria: **349**; with at least one case: **349** (100%); with at least one firm case: 342 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
 
 ## 2 Requirement and acceptance-criterion matrix
@@ -425,10 +425,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-SEC-01#1 | security review confirms no secret in source or client bundle; credentials are rotatable. | F | TC-HOST-007, TC-SEC-001, TC-SEC-002 |
 | **NFR-SEC-02** | Secrets unreachable by AI | F | TC-AI-003, TC-SEC-003 |
 | NFR-SEC-02#1 | no credential appears in repository, logs, prompts, docs, or AI-readable config; an architecture review ver... | F | TC-SEC-003 |
-| **NFR-SEC-03** | Uploaded files | F | TC-E2E-004, TC-IMP-003, TC-IMP-050, TC-IMP-070, TC-SEC-005 |
+| **NFR-SEC-03** | Uploaded files | F | TC-E2E-004, TC-IMP-003, TC-IMP-050, TC-IMP-070, TC-SEC-005, TC-SEC-011 |
 | NFR-SEC-03#1 | malformed or oversized files are rejected without side effects. | F | TC-E2E-004, TC-IMP-003, TC-SEC-005 |
 | NFR-SEC-03#2 | no uploaded file persists after processing, including on parse failure. | F | TC-IMP-050 |
 | NFR-SEC-03#3 | after processing, the only file-derived data kept is the import-history metadata of FR-IMP-10 (which includ... | F | TC-IMP-050, TC-IMP-070 |
+| NFR-SEC-03#4 | a user uploads at most 10 provider files in 10 minutes, and the server reads one file at a time with a shor... | F | TC-SEC-011 |
 | **NFR-PERF-01** | Performance | F | TC-PERF-001, TC-PERF-002, TC-PERF-003, TC-PERF-004, TC-PERF-005 |
 | NFR-PERF-01#1 | measured on a representative dataset. | F | TC-PERF-001, TC-PERF-002, TC-PERF-005 |
 | **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-010, TC-CHR-024, TC-E2E-002, TC-E2E-011, TC-IMP-030, TC-IMP-077, TC-MONEY-001, TC-MONEY-002, TC-PERF-005, TC-SET-004 |

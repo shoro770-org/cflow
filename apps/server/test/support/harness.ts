@@ -43,6 +43,8 @@ export async function makeApp(
     logSink: { write: (line) => logs.push(line) },
     db: sql,
     now: () => clock.now,
+    // Tests send many files at one moment of the fake clock; the real limits are TC-SEC-011.
+    uploadLimits: { files: 10_000, sheets: 10_000 },
     ...extra,
   });
   setup?.(app);

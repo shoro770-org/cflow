@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { identifyRows } from "../import/staging/identify.js";
 import { computeAdoption, type AdoptionGroupView } from "../import/staging/adoption.js";
 import { sqlLedgerReader, type LedgerReader } from "../import/staging/ledger-reader.js";
+import type { UploadGuard } from "../import/upload-guard.js";
 import { parseUpload } from "../import/parse-upload.js";
 import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
@@ -89,6 +90,8 @@ export async function checkCompatibility(input: {
 
 export interface CompatibilityRouteDeps extends CommandDeps {
   sql: Sql;
+  /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
+  uploads: UploadGuard;
   /** The template of a provider code; undefined while the provider has none (M7 providers come later). */
   templates: (provider: string) => unknown;
   limits?: Partial<ImportLimits>;
@@ -159,7 +162,11 @@ export function registerCompatibilityRoutes(
 
     scope.post<{ Querystring: { provider?: string; account?: string; ext?: string } }>(
       "/api/migration/compat-check",
-      { config: { action: "migration.check" }, bodyLimit: limits.maxBytes + 1 },
+      {
+        config: { action: "migration.check" },
+        bodyLimit: limits.maxBytes + 1,
+        onRequest: deps.uploads.limit("files"),
+      },
       async (request, reply) => {
         const session = request.session;
         if (session === null) return fail(reply, 401, "unauthenticated", request.id);
@@ -184,7 +191,9 @@ export function registerCompatibilityRoutes(
         }
         let parsed;
         try {
-          parsed = await parseUpload({ bytes: body, extension: ext, template, limits });
+          parsed = await deps.uploads.read(session.userId, () =>
+            parseUpload({ bytes: body, extension: ext, template, limits }),
+          );
         } catch (error) {
           // A refused file keeps nothing: only a code comes back (FR-IMP-11).
           if (error instanceof FileError) return fail(reply, 422, error.code, request.id);

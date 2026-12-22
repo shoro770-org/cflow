@@ -3,6 +3,7 @@ import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
 import { DEFAULT_LIMITS, FileError } from "../import/types.js";
+import type { UploadGuard } from "../import/upload-guard.js";
 import { readLegacySheet } from "./legacy-reader.js";
 import { applyRulesMigration, loadExistingState, MigrationBlockedError } from "./rules-apply.js";
 import { planRulesMigration, type RulesPlan, type RulesPlanInput } from "./rules-plan.js";
@@ -16,6 +17,8 @@ import { readLegacyMapping, readLegacyRules } from "./rules-reader.js";
 
 export interface MigrationRouteDeps extends CommandDeps {
   sql: Sql;
+  /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
+  uploads: UploadGuard;
 }
 
 interface FileField {
@@ -128,9 +131,11 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
 
   app.post<{ Body: Body }>(
     "/api/migration/rules/preview",
-    { config, bodyLimit },
+    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
     async (request, reply) => {
-      const input = await read(request.body, reply, request.id);
+      const input = await deps.uploads.read(actorOf(request).userId, () =>
+        read(request.body, reply, request.id),
+      );
       if (input === null) return reply;
       const existing = await readAs(deps.sql, request, (db) => loadExistingState(db));
       const plan = planRulesMigration({ ...input, existing });
@@ -140,9 +145,11 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
 
   app.post<{ Body: Body }>(
     "/api/migration/rules/apply",
-    { config, bodyLimit },
+    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
     async (request, reply) => {
-      const input = await read(request.body, reply, request.id);
+      const input = await deps.uploads.read(actorOf(request).userId, () =>
+        read(request.body, reply, request.id),
+      );
       if (input === null) return reply;
       try {
         const { plan } = await applyRulesMigration(deps, actorOf(request), input);

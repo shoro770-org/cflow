@@ -25,7 +25,7 @@ One pull request each, stacked in this order. Deploy to production only after M1
 - [x] M10-07 Personal copy, whole-database backup through the backup role, delete and restore of one user.
 - [x] M10-08 Add an account or card, on the settings page and in place on the import screen. The proposal also listed the identifiers in the provider's files; the form does not ask for them, because no code reads them and they are digits of a real card.
 - [x] M10-09 Charity tracking as a choice for new users. Off hides the menu entry, the page, the overview widget and the extra percentage; the ma'aser flag of a transaction or rule stays visible, so that nothing changes unseen.
-- [ ] M10-10 Cap on files parsed at once and on uploads per user.
+- [x] M10-10 Cap on files parsed at once and on uploads per user.
 
 The research listed the schema before the request wrapper; the order is swapped here so that each merge leaves a working `main`.
 
@@ -36,7 +36,26 @@ The research listed the schema before the request wrapper; the order is swapped 
 - The runbook holds the owner's release steps.
 
 ## Outcome notes
-(Filled at the close.)
+Built 2026-12-22, PRs 177 to 186, stacked. The milestone closes when the owner has merged and released them.
+
+What shipped: every item of the task list above.
+
+What differs from the research document:
+- Row-level security came with the owner column (M10-04) and not after it, so no merge has owners without the wall.
+- The form that adds an account does not ask for the identifiers in the provider's files (M10-08).
+- With charity tracking off, the ma'aser flag of transactions and rules stays visible (M10-09).
+- Deleting a user is an operator command; the button for the user is on the ideas list.
+
+Found on the way and fixed: after signing out, the Back button could show the earlier page with its figures; a transaction history that failed to load said "no changes"; the release rehearsal in CI did not run each migration in one transaction; every screen was built once before the sign-in answer and again after it, which lost a file chosen in between (the cause of the unstable TC-E2E-002 and TC-E2E-003); a quick move to another screen could lose the language of the address (TC-E2E-007).
+
+Found and left open:
+- When the first call to Google's sign-in settings fails, the failure is kept until the server restarts (`OidcFlow.discover`), so nobody can sign in until then.
+- The legacy sheet is read on the server's main thread. It now waits in the same line as other files.
+- The items of the security and privacy research that this slice left out: off-site backup, incident plan, library upgrades, encryption of the downloaded copy, a check of the last four digits.
+
+Lean-testing metrics at the close (`check-qa-cases.py`): 204 cases (E 33, I 141, M 9, U 21); 21 journeys (cap 30); P0 33% (guideline about 30%: the new P0 cases guard other users' data and the move of the existing data); no errors; W5 warnings are the known ones plus NFR-PRIV-01#1, cited by five cases at two levels. No firm criterion lost its coverage. The review checklist of `lean-testing.md` section 8 was run over the whole stack by the building session, not by the separate review agent; its one finding (two tests named TC-PRIV-002) is fixed.
+
+Not done: the mutation check and the pruning review of the milestone close, and the owner's exploratory session.
 
 ## Changelog
 - 2026-12-22: Created (D-136 to D-139).
