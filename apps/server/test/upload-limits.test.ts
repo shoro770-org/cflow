@@ -1,5 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { UploadBusyError, UploadGuard, type UploadLimits } from "../src/import/index.js";
+import {
+  UPLOAD_LIMITS,
+  UploadBusyError,
+  UploadGuard,
+  type UploadLimits,
+} from "../src/import/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
@@ -23,7 +28,7 @@ type Who = { cookie: string; csrf: string };
 async function boot(uploadLimits?: Partial<UploadLimits>) {
   const t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (provider) => (provider === "cal" ? TEMPLATE : undefined),
-    ...(uploadLimits === undefined ? {} : { uploadLimits }),
+    uploadLimits: { ...UPLOAD_LIMITS, ...uploadLimits },
   });
   const enter = async (identity: typeof OWNER, ip: string): Promise<Who> => {
     const cookie = `__Host-session=${(await signIn(t, mock, identity, ip)).sessionToken ?? ""}`;
