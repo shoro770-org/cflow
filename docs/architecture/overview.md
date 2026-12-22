@@ -52,7 +52,7 @@ The wall itself is in the database (M10-04): row-level security on the nine ledg
 
 ## 3. Data flow: import (FR-IMP)
 
-1. User picks provider (and account), uploads .xlsx/.csv. The server reads it in memory, validates type and size, parses in a worker, drops the bytes.
+1. User picks provider (and account), uploads .xlsx/.csv. The server reads it in memory, validates type and size, parses in a worker (one file at a time, uploads counted per user, ADR 0022), drops the bytes.
 2. Template mapping turns rows into parsed rows; bad rows are listed with row number and reason. Code (M2-02): `apps/server/src/import` (`parseUpload` runs `parseCore`: size and signature check, encoding, `exceljs`/`csv-parse`, template mapping to `ParsedRow`, in a worker thread with a timeout and a memory cap). Provider templates are data under `apps/server/src/import/templates/` (M2-03: Max); the schema validates date patterns, the preamble digits pattern, billing-date use and column uniqueness; a charge currency other than the template's is an unparseable row, and an unverified transaction type is a warning (`unknown_transaction_type`).
 3. IDs are computed (ADR 0013): normalized description, content key, occurrence numbers.
 4. Parsed rows wait in memory (15 minutes) and the user sees the preview: new, duplicate, unparseable, identical-row groups, warnings, and an informational "zero amount" line (zero-amount rows are stored like any row and change no total, D-088). Cancel or timeout discards everything. Code (M2-04): `apps/server/src/import/staging` (`StagingStore` Map keyed by a random per-user token with a 15-minute TTL, purged on cancel, expiry and logout; `buildPreview` asks the ledger read-only questions through `LedgerReader`; routes `POST /api/import/preview` (raw body, actions `import.stage`), `GET` and `DELETE /api/import/preview/:token` (`import.cancel`)). UI (M2-06): `apps/web/src/features/import` (route `/import`: file and provider, preview, report); `GET /api/import/options` lists the providers (with template readiness) and the household's accounts by nickname; the file name goes up only with the commit.
@@ -88,7 +88,7 @@ V1 has no bank credentials. System secrets (database URL, session key, Google si
 
 ## 8. Security and privacy summary
 
-Sign in with Google (OpenID Connect, allow-list of the two household accounts, identity key `sub`; own passwords plus TOTP kept as the specified alternative, ADR 0004), own server-side sessions, CSRF protection, security headers, closed CORS, rate limiting; every mutation is a named Action through one command layer (permission-ready, ADR 0004); append-only audit trail (ADR 0009); allow-list logger, no file names or financial values in logs, no third-party trackers (ADR 0006).
+Sign in with Google (OpenID Connect, allow-list of the invited users, identity key `sub`; own passwords plus TOTP kept as the specified alternative, ADR 0004), own server-side sessions, CSRF protection, security headers, closed CORS, rate limiting; every mutation is a named Action through one command layer (permission-ready, ADR 0004); append-only audit trail (ADR 0009); allow-list logger, no file names or financial values in logs, no third-party trackers (ADR 0006).
 
 ## 9. Backups
 

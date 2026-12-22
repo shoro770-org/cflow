@@ -6,15 +6,15 @@ Owner: coordinator
 
 Live status of the project, written so a new agent can take over. **Only the coordinator edits this file** (sub-sessions report to the coordinator); this version was written by the M10 session at the coordinator's request. Rules: [guidelines/coordinator.md](../guidelines/coordinator.md) section 4.8.
 
-Last updated: 2026-12-22, checked against GitHub (merged PRs, open PRs, branches). `main` is at `6979ea5` (PR 175). No PR was open when this was written.
+Last updated: 2026-12-22, checked against GitHub (merged PRs, open PRs, branches). `main` is at `6979ea5` (PR 175). The M10 PRs 177 to 186 are open.
 
 ---
 
 ## 0. Where we are
 
 - The stop of 2026-12-21 is over. On 2026-12-22 the owner asked to carry out the architecture proposal (many users, one data set each) and then to continue with M5 (D-136, D-137).
-- **Active: M10 user isolation** ([milestone file](../milestones/M10-user-isolation.md), [ADR 0023](../architecture/adr/0023-user-isolation.md)). Its PRs are stacked and most of them wait for the owner's approval, because they touch AUTH, RULES or HARNESS (D-115).
-- **Next: M5** (effective date, charts, cash flow), in its own thread, on top of M10-05.
+- **Active: M10 user isolation** ([milestone file](../milestones/M10-user-isolation.md), [ADR 0023](../architecture/adr/0023-user-isolation.md)). All ten PRs (177 to 186) are open, stacked in that order, and wait for the owner's approval (D-115). Nothing is deployed.
+- **Next: M5** (effective date, charts, cash flow), in its own thread. The code it builds on is settled: branch from `claude/user-isolation-x3x03b-10-upload-cap`, or from `main` once the stack is merged.
 
 ## 1. Milestones
 
@@ -29,8 +29,8 @@ Order: F0, M1, M2, M3, M8, **M10**, then M5 and M7; M6 alongside; M4 branched of
 | M4 Charity | Closed 2026-12-20 | 107, 108, 112, 113, 118, 120 | 60-minute exploratory session by the owner on an invented file, before real data (D-134). |
 | M6 Management and settings | Closed with gaps 2026-12-20 | 103, 104, 110, 111, 114, 115, 117 | Gaps listed in the milestone file. |
 | M8 Migration of 2026 | **Built** 2026-12-21, Outcome notes not written | 126, 128, 155, 162-172 | Close-out (Outcome notes, traceability) and the owner's real run in the app (D-116, D-123). |
-| M10 User isolation | **In progress** 2026-12-22 | none yet | See the task list in the milestone file. |
-| M5 Effective date, charts, cash flow | Not started | none | Starts after M10-05 (D-137). |
+| M10 User isolation | **In progress** 2026-12-22 | none yet; open: 177-186 | Owner: approval, merge in order, release (runbook sections 7 and 8). |
+| M5 Effective date, charts, cash flow | Not started | none | Can start on top of the M10 branches (D-137). |
 | M7 Remaining providers | Not started | none | Isracard first (D-121), then Discount, Poalei Agudat Israel, Cal. The build plan has no task for Cal: add one. |
 | M9 Hardening | Not started | none | M9-01..M9-05. |
 
