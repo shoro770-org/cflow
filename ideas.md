@@ -25,6 +25,7 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 | # | Idea | Added |
 |---|------|-------|
 | 4 | All user-facing texts must be translatable: code contains only keys, and the texts live in managed Hebrew and English text files. Relevant to architecture and product. Status: partly done (i18n module exists; M6 completes the pseudo-locale check). | 2026-12-16 |
+| 17 | Improve the app's design (not urgent). Example from the owner: the history migration screen, screenshot kept in the project files under `references/history-migration-screen-2026-12-22.png`. | 2026-12-22 |
 
 ## Code Factory (agent pipeline)
 
