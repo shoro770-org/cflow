@@ -59,6 +59,10 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const loading = signedIn === undefined && state.status === "loading";
   const displayName = state.status === "signedIn" ? state.user.displayName : null;
   const [language, setLanguage] = useState<Language>(initialLanguage);
+  // Read once: moving to another screen drops the parameter before the settings may have arrived.
+  const [languageFromUrl] = useState(() =>
+    isLanguage(new URLSearchParams(window.location.search).get("lng")),
+  );
   const [i18n] = useState(() => createI18n(language));
   const [directionSetting, setDirectionSetting] = useState<DirectionSetting>("auto");
   const direction = resolveDirection(language, directionSetting);
@@ -82,15 +86,11 @@ export function App({ signedIn }: { signedIn?: boolean }) {
         charityTracking: CharityTracking;
       };
       setCharity(stored.charityTracking);
-      if (
-        new URLSearchParams(window.location.search).get("lng") === null &&
-        isLanguage(stored.language)
-      )
-        setLanguage(stored.language);
+      if (!languageFromUrl && isLanguage(stored.language)) setLanguage(stored.language);
       setDirectionSetting(stored.direction);
     };
     read().catch(() => setCharity("on"));
-  }, [signedIn, signedInSession]);
+  }, [signedIn, signedInSession, languageFromUrl]);
 
   useEffect(() => {
     void i18n.changeLanguage(language);
@@ -118,7 +118,11 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                 <Route
                   path="/"
                   element={
-                    loading ? null : isSignedIn ? (
+                    // Not null: the router would then show the screen itself, before the server has said who is
+                    // signed in, and build it again (without a file chosen meanwhile) after the answer.
+                    loading ? (
+                      <></>
+                    ) : isSignedIn ? (
                       <Shell
                         onSwitchLanguage={setLanguage}
                         onSignOut={signedIn === undefined ? signOut : undefined}
