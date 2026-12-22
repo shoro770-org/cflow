@@ -52,11 +52,31 @@ New failure: a route returns data without a valid session.
 Steps: with no session, request every page URL and every data endpoint listed in the route inventory (generated from the application's own registry plus a crawl); with an expired session; with a tampered session token.  
 Expect: no transaction, category, rule, setting, amount or description is returned in any response body, header or error text; pages redirect to login; endpoints answer 401/403 without data; static assets contain no data; the schema and logs hold no password or password-hash field for the V1 sign-in path (the specified fallback is not built, D-051).
 
-**TC-PRIV-002** Only the two household users can see data  
-Pri: P1 | Level: I | Req: NFR-PRIV-01#1 | Data: -  
-Anchor: NFR-PRIV-01#1.  
-New failure: a third person can reach the data.  
-Expect: there is no sign-up, no public sharing, no guest access; a third account can exist only by an owner-controlled process; a deactivated user loses access at once (existing session rejected).
+**TC-PRIV-002** Only invited users get in, and each gets their own data set  
+Pri: P1 | Level: I | Req: NFR-PRIV-01#1 | Data: DS-CORE  
+Anchor: NFR-PRIV-01#1, D-136.  
+New failure: a person who was not invited can reach data, or an invited user sees data that is not theirs.  
+Expect: there is no sign-up, no public sharing, no guest access; an account can exist only by an operator's invitation or the bootstrap setting; a deactivated user loses access at once (existing session rejected). The owner sees DS-CORE; the spouse, who has their own empty data set, sees none of it.
+
+**TC-PRIV-006** Two users with the same account key import the same file  
+Pri: P1 | Level: I | Req: NFR-PRIV-01#2, FR-IMP-12 | Data: one invented Max file, users `owner` and `spouse`, both with the account key `card-a`  
+Anchor: NFR-PRIV-01#2, ADR 0023 decision 2, D-136.  
+New failure: the second user's rows are dropped as duplicates of the first user's, because the ids are equal.  
+Steps: both users import the file; the owner then changes a category, approves a row and undoes nothing; the spouse imports the file again and then undoes their own import.  
+Expect: each user has every row of the file with the same transaction ids; the spouse's second import adds 0 and reports every row as a duplicate; the owner's change, approval and totals are untouched by the spouse's import and undo; two imports of the same provider by two users do not wait for each other.
+
+**TC-PRIV-007** No route gives or changes another user's data (registry test over the route inventory)  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#2, NFR-EXT-01#3 | Data: two users with different invented ledgers, texts and amounts that appear in only one of them  
+Anchor: NFR-PRIV-01#2, D-136.  
+New failure: a new or forgotten route reads or changes rows by id without the owner.  
+Steps: as the spouse, call every route of the inventory, with the owner's ids wherever a route takes an id (path, query or body).  
+Expect: no response holds a text, amount, id or name of the owner's data set; every change is refused or changes nothing of the owner's (a hash of all the owner's rows is equal before and after). A route of the inventory that the test does not know fails the test.
+
+**TC-PRIV-008** The database refuses other owners' rows to the application  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#3 | Data: two users with invented rows in every ledger table  
+Anchor: NFR-PRIV-01#3, ADR 0023 decisions 1, 2, 4 and 5.  
+New failure: a query without a filter returns another user's rows, or a new ledger table is added without a policy.  
+Expect: as the application's database role, `SELECT *` on every ledger table and view returns only the rows of the owner that is set, and none with no owner set; an insert or update with another owner's id is refused; a row that points at another owner's account, category, rule or batch is refused also for the role that owns the tables; every table with `owner_id` has row-level security on and an owner policy; the application's role owns no table, cannot bypass row-level security and has no right to change or delete an audit entry; in production the server refuses to start as a role that skips the policies.
 
 **TC-PRIV-003** No financial data to third parties  
 Pri: P0 | Level: I | Req: NFR-PRIV-01, NFR-AI-01#3 | Data: full end-to-end run  
@@ -210,6 +230,12 @@ Anchor: NFR-BAK-01#1.
 New failure: a restore loses rules, settings, history or audit.  
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
 Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
+
+**TC-BAK-007** The full copy a user downloads holds only their own data  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#4, NFR-BAK-01 | Data: two users with different invented ledgers (canary texts and amounts)  
+Anchor: NFR-PRIV-01#4, D-136.  
+New failure: a table is exported without the owner, so one user downloads another user's rows.  
+Expect: every table of the copy holds exactly the rows of the user who downloaded it, with their ids and amounts; a scan of all files of the copy finds no text, amount or e-mail address of the other user; the whole-database copy exists only as the encrypted backup of the backup job.
 
 **TC-PLAT-001** Every V1 function works in the supported browser with nothing installed  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
@@ -415,3 +441,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
 - 2026-12-17: TC-PLAT-001 and TC-PLAT-002 wording: mobile means Chrome on Android; iPhone not tested (D-104).
 - 2026-12-20: TC-MONEY-007 added for `deriveTypeAndRefund` (Q-100, D-127); TC-AUTH-005 carries the 16-minute steps of TC-E2E-012 and TC-E2E-020 with a server-level fake clock (Q-103, D-127); TC-PERF-004 runs on 12 months within 3 seconds (D-120).
+- 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).

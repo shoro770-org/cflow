@@ -1,0 +1,42 @@
+# M10 User isolation
+Status: accepted
+Date: 2026-12-22
+Owner: software architect
+
+Slice file ([D-102](../decisions/log.md)). Decisions: D-136 to D-139. Design: [ADR 0023](../architecture/adr/0023-user-isolation.md). It runs before M5 (D-137).
+
+## Goal
+Each user has a separate data set and the database itself refuses other users' rows. The existing data moves to one main user with every number unchanged. After this slice a friend could be invited without seeing anything of anyone else.
+
+## Scope
+In: database roles, owner on every row, the owner on every request, RLS with proof, operator and invitations, personal copy, delete and restore of one user, adding an account or card, the charity choice for new users, a cap on parallel file parsing.
+
+Out (later): a button that lets a user delete all their own data (on the ideas list; this slice has only the operator's command), sharing a data set, open sign-up, more than one server, an import queue, templates as data. Bank templates stay in M7. Other items of the security research (off-site backup, incident plan, library upgrades) are not part of this slice.
+
+## Tasks
+One pull request each, stacked in this order. Do not deploy to production between M10-03 and M10-05: from M10-04 on new rows have an owner, and M10-05 is what hides other owners' rows.
+
+- [ ] M10-01 Record the direction: goal, PRD, D-136 to D-139, ADR 0023, this file.
+- [ ] M10-02 Split the database roles; the tests run the app as `cflow_app`.
+- [ ] M10-03 Set the owner on every request (reads and commands); import locks include the owner. No visible change.
+- [ ] M10-04 Owner on every row, composite keys, the move of the existing data to the named main user, starter data for a new user, release control totals.
+- [ ] M10-05 RLS on, start-up check of the role, isolation tests over every route.
+- [ ] M10-06 Operator and invitations; everyone else sees and manages only themselves.
+- [ ] M10-07 Personal copy, whole-database backup through the backup role, delete and restore of one user.
+- [ ] M10-08 Add an account or card.
+- [ ] M10-09 Charity tracking as a choice for new users.
+- [ ] M10-10 Cap on files parsed at once and on uploads per user.
+
+The research listed the schema before the request wrapper; the order is swapped here so that each merge leaves a working `main`.
+
+## Done criteria
+- Two users with the same account key import the same file and each has all rows; neither sees, changes or counts anything of the other through any route.
+- The move of invented existing data keeps every id, amount, category and approval, and equal totals per category and month.
+- A test fails when a ledger table has no owner policy, and when a read route runs without an owner.
+- The runbook holds the owner's release steps.
+
+## Outcome notes
+(Filled at the close.)
+
+## Changelog
+- 2026-12-22: Created (D-136 to D-139).

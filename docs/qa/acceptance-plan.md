@@ -155,7 +155,7 @@ Exit: synthetic reconciliation reports zero differences; planted differences are
 
 | Area | Cases |
 |---|---|
-| Security | TC-SEC-001 to TC-SEC-003, TC-SEC-005 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-AUD-014; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
+| Security | TC-SEC-001 to TC-SEC-003, TC-SEC-005 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-008, TC-BAK-007, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-AUD-014; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
 | Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
 | Backup | TC-BAK-001, 002, 003, 005, 006; TC-IMP-050 (backup row) (full restore drill, timed) |
 | Platform | TC-PLAT-001 to TC-PLAT-004 on Chrome, desktop and mobile viewport (D-094, D-095); supported mobile is Chrome on Android, iPhone is not tested (D-104) |

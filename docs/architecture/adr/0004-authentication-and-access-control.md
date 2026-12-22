@@ -3,6 +3,7 @@ Status: accepted
 Date: 2026-12-16
 Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
+Amended by: ADR 0023 (many invited users with one operator, each with their own data set)
 
 Revised after owner feedback round 1 (Sign in with Google evaluated). Replaces the 2026-12-15 text of this draft.
 

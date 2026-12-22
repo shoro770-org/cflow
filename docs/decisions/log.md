@@ -96,7 +96,8 @@ Owner's answer: Migrate as editable; clean up.
 Rationale / consequences: FR-MIG-03, FR-MGT-01, FR-MGT-02.
 
 ### D-013: Single shared view for the household
-Status: accepted   Date: 2026-12-15
+Status: superseded   Date: 2026-12-15
+Superseded by: D-136 (the shared view; the language and direction settings stand)
 Area: settings
 Decision: Owner and spouse share the same view in V1 with no per-user permissions; different permissions per user type (for example edit vs view-only) are expected later, so V1 actions are individually identifiable and can later be gated by permission. UI language and direction are settings: Hebrew RTL in V1, English LTR possible later. Desktop first.
 Owner's answer: As stated.
@@ -391,6 +392,7 @@ Rationale / consequences: NFR-HOST-01, R-010, R-022. The questions about a stagi
 
 ### D-051: Sign in with Google, allow-list of two accounts
 Status: accepted   Date: 2026-12-16
+Amended by: D-136 (the list holds invited users, not two household accounts)
 Area: settings
 Decision: Login is Sign in with Google, limited to an allow-list of the two household Google accounts; cflow stores no passwords. The owner turns on Google 2-Step Verification on both accounts. The fallback of own passwords plus an authenticator-app code stays specified in the architecture (ADR 0004) and is not built unless needed.
 Critical question: How do the two users sign in (Q-066, which replaces Q-027)?
@@ -1158,3 +1160,40 @@ Critical question: Keep Hebrew labels in the UX docs (each edit needing the `heb
 Owner's answer: "switch to keys" (owner chat 2026-12-21 09:43 UTC, translated).
 Basis: owner, explicit
 Rationale / consequences: One place for Hebrew wording, no per-PR approval for doc edits, and the docs are readable in English. `docs/ux/**`, the PRD and the traceability file were converted in one PR; the glossary, test cases, fixtures and style mockups stay exempt (D-087, D-103, D-105). PR 157 (D-132 wording) is folded into this change.
+
+### D-136: Many users, one separate data set each, enforced by the database
+Status: accepted   Date: 2026-12-22
+Area: product, privacy, architecture
+Supersedes: D-013 (the shared household view). Amends: D-051 (two accounts).
+Decision: Every user has their own data set: accounts, transactions, categories, rules, settings, imports and history. No user sees another user's data. All users share one database and one app; every ledger row carries its owner, and PostgreSQL row-level security refuses other owners' rows (ADR 0023). An operator invites people. Sharing a data set with another person is a later feature and the design leaves room for it. The current goal's "one family only" and the multi-tenant non-goal are removed.
+Critical question: Carry out the proposal of the research document "cflow: architecture for many users"?
+Owner's answer: "Carry out the architecture proposal" (owner chat 2026-12-22, translated).
+Basis: owner, explicit
+Rationale / consequences: `product/goal.md`, `product/PRD.md` (NFR-PRIV-01, NFR-AUTH-01, NFR-EXT-01), ADR 0023, milestone `milestones/M10-user-isolation.md`. Transaction ids keep formula v1, so nothing is re-keyed.
+
+### D-137: The isolation work comes before M5
+Status: accepted   Date: 2026-12-22
+Area: planning
+Decision: M10 (user isolation) is built before M5 (effective date, charts, cash flow), because each new screen adds queries that would have to be converted. M5 follows it in its own thread. This amends the order of D-122.
+Critical question: Do the isolation work before M5?
+Owner's answer: "Carry out the architecture proposal; when it is done, if possible, continue M5 in a separate thread" (owner chat 2026-12-22, translated).
+Basis: owner, explicit
+Rationale / consequences: `milestones/README.md` (order), `coordination/status.md`.
+
+### D-138: One user for now; the release never decides about the second user by itself
+Status: accepted   Date: 2026-12-22
+Area: product, operations
+Decision: The two-user set-up ends. The owner wants to be the only user for now. All existing ledger data goes to one main user that the owner names in the release settings. When other active users exist, the release refuses to run until the owner also says what happens to them: `deactivate` (they can no longer sign in) or `empty-ledger` (they keep their sign-in and start with an empty data set). In both cases their name stays on the changes they made.
+Critical question: What happens to the second current user?
+Owner's answer: One user for now, for simplicity, with one data set per user and sharing by e-mail as a later possibility (voice call 2026-12-22, recorded by the coordinator, not a literal quote).
+Basis: owner, as recorded by the coordinator; the final choice is the setting that the owner enters at the release
+Rationale / consequences: `operations/runbook.md` (release settings). The recommended value for the owner's stated wish is `deactivate`; a deactivated user can be invited again later.
+
+### D-139: Charity tracking is a choice for new users
+Status: accepted   Date: 2026-12-22
+Area: charity, settings
+Decision: A new user is asked at the start whether to track ma'aser, and it stays off unless they want it. The existing user's settings do not change: tracking on, with the same extra percentage and opening balance. Switching it off hides the charity screens and figures; it changes no transaction, flag or figure, so switching it on again shows the same numbers.
+Critical question: Should new users get the charity tracking by default?
+Owner's answer: Included in "carry out the architecture proposal" (owner chat 2026-12-22, translated), whose recommendation this is.
+Basis: owner, approval of 2026-12-22
+Rationale / consequences: a new setting `charity_tracking`; the calculation of `FR-CHR-*` is untouched.

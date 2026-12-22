@@ -8,10 +8,10 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **191** (P0: 62, P1: 113, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 129, end-to-end 32, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 4, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 6, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 5, RUL 13, SEC 9, SET 7, XC 2.
+- Test cases: **195** (P0: 65, P1: 114, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 133, end-to-end 32, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 5, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 6, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 8, RUL 13, SEC 9, SET 7, XC 2.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
-- Acceptance criteria: **342**; with at least one case: **342** (100%); with at least one firm case: 335 (98%); covered only by blocked, proposed or manual cases: 7.
+- Acceptance criteria: **345**; with at least one case: **345** (100%); with at least one firm case: 338 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
 
 ## 2 Requirement and acceptance-criterion matrix
@@ -74,7 +74,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-IMP-06#4 | a duplicate whose existing record was manually classified, or was left "unclassified" by the early payment-... | F | TC-IMP-021 |
 | FR-IMP-06#5 | the import report lists the number of duplicates skipped (and, per row, the matching existing transaction I... | F | TC-E2E-003, TC-IMP-028 |
 | FR-IMP-06#6 | a skipped duplicate keeps its effective date and approval state unchanged. | F | TC-DATE-001, TC-IMP-021 |
-| **FR-IMP-12** | Deterministic transaction ID | F | TC-DATE-001, TC-E2E-003, TC-HIST-009, TC-ID-001, TC-ID-018, TC-ID-020, TC-ID-021, TC-ID-026, TC-ID-028, TC-ID-032, TC-IMP-016, TC-IMP-028, TC-IMP-039, TC-IMP-061, TC-MIG-011, TC-MIG-029 |
+| **FR-IMP-12** | Deterministic transaction ID | F | TC-DATE-001, TC-E2E-003, TC-HIST-009, TC-ID-001, TC-ID-018, TC-ID-020, TC-ID-021, TC-ID-026, TC-ID-028, TC-ID-032, TC-IMP-016, TC-IMP-028, TC-IMP-039, TC-IMP-061, TC-MIG-011, TC-MIG-029, TC-PRIV-006 |
 | FR-IMP-12#1 | importing the same transaction again (same file, an overlapping file, or a later export) always produces th... | F | TC-ID-001, TC-ID-018, TC-ID-032, TC-IMP-016, TC-IMP-039, TC-MIG-011 |
 | FR-IMP-12#2 | two genuinely different transactions never share an ID, including two with identical amount, merchant and d... | F | TC-ID-001, TC-ID-020, TC-ID-021, TC-ID-032, TC-IMP-016 |
 | FR-IMP-12#3 | the ID of a transaction is identical whatever the file name, the order of rows in the file, the order of im... | F | TC-DATE-001, TC-ID-001, TC-ID-020, TC-ID-021, TC-IMP-016, TC-MIG-011 |
@@ -102,11 +102,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-IMP-14** | Classifying credits: income or refund | F | TC-CAT-013, TC-E2E-006, TC-IMP-040, TC-MIG-001, TC-MONEY-007, TC-RUL-014 |
 | FR-IMP-14#1 | a credit matching a rule into an income-side category is stored as income (type income, no refund indicator). | F | TC-IMP-040 |
 | FR-IMP-14#2 | a credit matching a rule into an expense-side category is stored as a refund (type expense, refund indicato... | F | TC-IMP-040 |
-| FR-IMP-14#3 | a bank credit with `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is stored as "unclassified", is counted provisionally as a ref... | F | TC-CAT-013, TC-IMP-040, TC-RUL-014 |
-| FR-IMP-14#4 | a bank credit without `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is stored as "unclassified", is counted provisionally as in... | F | TC-IMP-040 |
+| FR-IMP-14#3 | a bank credit with `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is stored... | F | TC-CAT-013, TC-IMP-040, TC-RUL-014 |
+| FR-IMP-14#4 | a bank credit without `spec.prd.credit_refund_wording` (“Credit (refund wording)”) and no rule match is sto... | F | TC-IMP-040 |
 | FR-IMP-14#5 | a card credit with no rule match is stored as "unclassified" and counted provisionally as a refund. | F | TC-IMP-040 |
 | FR-IMP-14#6 | when the user assigns a category to an unclassified or already classified credit, the type becomes income o... | F | TC-E2E-006 |
-| FR-IMP-14#7 | a credit that matches an income rule and contains `spec.prd.credit_refund_wording` (“Credit (refund wording)”) is stored as income. | F | TC-IMP-040 |
+| FR-IMP-14#7 | a credit that matches an income rule and contains `spec.prd.credit_refund_wording` (“Credit (refund wording... | F | TC-IMP-040 |
 | FR-IMP-14#8 | once a credit is classified, its provisional treatment ends; the type always follows the kind of its category. | F | TC-IMP-040 |
 | **FR-IMP-15** | File handling | F | TC-IMP-003, TC-IMP-008, TC-IMP-012, TC-IMP-015, TC-IMP-030, TC-IMP-050, TC-IMP-078, TC-IMP-081 |
 | FR-IMP-15#1 | a file of at least 10 MB and at least 20,000 rows is accepted; a file above the limits is rejected with a c... | F | TC-IMP-003 |
@@ -214,7 +214,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-RUL-11#2 | a manual override is never overwritten by a later import, rule edit, re-apply or any other automatic proces... | F | TC-RUL-015 |
 | FR-RUL-11#3 | the user can clear the manual mark of a transaction; its classification then follows the current rules agai... | F | TC-HIST-006, TC-RUL-031 |
 | FR-RUL-11#4 | an override of an approved transaction follows FR-APR-06. | F | TC-APR-015, TC-RUL-015 |
-| FR-RUL-11#5 | when the user overrides an automatic category, a reason field is offered; it is optional (`spec.prd.optional` (“optional”)) and the ove... | F | TC-E2E-006 |
+| FR-RUL-11#5 | when the user overrides an automatic category, a reason field is offered; it is optional (`spec.prd.optiona... | F | TC-E2E-006 |
 | FR-RUL-11#6 | the reason field is offered whenever the previous category is anything other than "unclassified" (assigned... | F | TC-E2E-006, TC-RUL-018 |
 | FR-RUL-11#7 | a reason, when given, is stored with the audit entry (NFR-AUD-01) and shown with the transaction's classifi... | F | TC-E2E-006 |
 | FR-RUL-11#8 | clearing the manual mark re-classifies the transaction at once by the current rules, and the clearing is au... | F | TC-RUL-031 |
@@ -409,8 +409,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-HIS-02#1 | restoring a field sets it to the chosen earlier value and writes a new audit entry. | F | TC-AUD-011, TC-E2E-019 |
 | FR-HIS-02#2 | restoring a value on an approved transaction follows FR-APR-06 (an explicit choice, audited). | F | TC-AUD-011 |
 | FR-HIS-02#3 | restoring a category that has since been cancelled is refused with a message (FR-CAT-05). | F | TC-AUD-011 |
-| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-E2E-001, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
+| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-BAK-007, TC-E2E-001, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
 | NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-E2E-001, TC-PRIV-001, TC-PRIV-002 |
+| NFR-PRIV-01#2 | a signed-in user can never read, change, count or infer another user's data through any route, also when th... | F | TC-PRIV-006, TC-PRIV-007 |
+| NFR-PRIV-01#3 | the database itself refuses another user's rows to the application, so a query that forgets to filter retur... | F | TC-PRIV-008 |
+| NFR-PRIV-01#4 | the full-copy download holds only the data of the user who downloads it. | F | TC-BAK-007 |
 | **NFR-PRIV-02** | Data policy for sessions | F | TC-IMP-078, TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-004, TC-PRIV-005 |
 | NFR-PRIV-02#1 | no repository file, document or builder-session input contains real transactions, account or card numbers,... | F | TC-IMP-078, TC-MIG-025, TC-PRIV-004 |
 | NFR-PRIV-02#2 | the real history is loaded only by the owner, in the application. | F | TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-005 |
@@ -431,7 +434,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-MONEY-01#4 | ma'aser portion + extra portion equals the total required exactly, and the running balance of FR-CHR-10 is... | F | TC-CHR-010, TC-CHR-024 |
 | NFR-MONEY-01#5 | the display convention is as many decimals as needed (minimum 2, maximum 6, no trailing zeros beyond 2); tr... | F | TC-E2E-002, TC-E2E-011, TC-SET-004 |
 | NFR-MONEY-01#6 | an amount in a provider file with more than two decimals is rejected as unparseable with the reason `amount... | F | TC-IMP-030, TC-IMP-077 |
-| **NFR-BAK-01** | Backup and recovery | F | TC-BAK-001, TC-BAK-002, TC-BAK-005, TC-BAK-006, TC-E2E-020, TC-HIST-001, TC-HOST-001 |
+| **NFR-BAK-01** | Backup and recovery | F | TC-BAK-001, TC-BAK-002, TC-BAK-005, TC-BAK-006, TC-BAK-007, TC-E2E-020, TC-HIST-001, TC-HOST-001 |
 | NFR-BAK-01#1 | a restore test recovers the ledger, rules, categories and settings. | F | TC-BAK-002, TC-HIST-001 |
 | NFR-BAK-01#2 | the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only... | F | TC-BAK-005 |
 | NFR-BAK-01#3 | the application shows the age of the last full-copy download and a banner when the daily copy fails. | F | TC-BAK-006, TC-E2E-020 |
@@ -461,10 +464,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-AUTH-01#4 | a user stays signed in for 8 hours without use and at most 30 days in a row (D-069). | F | TC-AUTH-004 |
 | NFR-AUTH-01#5 | for sensitive actions (undo of an import, user management, backup download, change of the extra percentage,... | F | TC-AUTH-005, TC-E2E-017 |
 | NFR-AUTH-01#6 | the application is reachable over HTTPS only, with HSTS; repeated failed sign-in attempts are slowed down w... | F | TC-AUTH-006 |
-| **NFR-EXT-01** | Permission-ready design | F | TC-AUD-014, TC-E2E-001, TC-EXT-001, TC-EXT-002 |
+| **NFR-EXT-01** | Permission-ready design | F | TC-AUD-014, TC-E2E-001, TC-EXT-001, TC-EXT-002, TC-PRIV-007 |
 | NFR-EXT-01#1 | every user action (for example import, undo import, classify, approve, change rules, change settings, set e... | F | TC-EXT-001, TC-EXT-002 |
 | NFR-EXT-01#2 | audit entries record which user performed each action (NFR-AUD-01). | F | TC-AUD-014 |
-| NFR-EXT-01#3 | in V1 both users hold all actions, and no V1 screen depends on a permission being absent. | F | TC-E2E-001 |
+| NFR-EXT-01#3 | every user holds all actions on their own data set; only managing other users belongs to the operator (D-136). | F | TC-E2E-001, TC-PRIV-007 |
 | **NFR-AI-01** | AI-ready data | F | TC-AI-001, TC-AI-002, TC-AI-003, TC-PRIV-003 |
 | NFR-AI-01#1 | categories, flags, dates (original and effective), amounts and types are stored in consistent, typed fields... | F | TC-AI-001 |
 | NFR-AI-01#2 | history is retained and manual/automatic classification provenance and approval state are recorded per tran... | F | TC-AI-002 |
@@ -532,7 +535,7 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-18 | FR-CAT-04 | TC-CAT-006, TC-CHR-001, TC-DASH-001 | 5 cases; firm |
 | BR-19 | FR-DASH-01, FR-IMP-08, FR-IMP-14, FR-CHR-02, FR-CHR-05 | TC-CHR-001, TC-DASH-001, TC-IMP-040, TC-MONEY-007 | 31 cases; firm |
 | BR-20 | FR-IMP-11 |  | 9 cases; firm |
-| BR-21 | FR-IMP-12 |  | 16 cases; firm |
+| BR-21 | FR-IMP-12 |  | 17 cases; firm |
 | BR-22 | FR-IMP-13 |  | 10 cases; firm |
 | BR-23 | FR-SET-06 |  | 7 cases; firm |
 | BR-24 | FR-IMP-14 | TC-IMP-040, TC-MONEY-007 | 6 cases; firm |

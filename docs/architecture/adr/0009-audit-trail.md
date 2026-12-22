@@ -2,6 +2,7 @@
 Status: accepted
 Date: 2026-12-17
 Owner: software architect
+Amended by: ADR 0023 (only the erasure of one user by the release role removes audit entries)
 
 ## Context
 NFR-AUD-01, FR-DATE-07, FR-APR-04/05/06, FR-IMP-13, FR-RUL-11: record who, when, previous value and optional reason for classification, flag, notes, effective date, approval and import undo; history is never silently overwritten.

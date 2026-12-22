@@ -3,6 +3,7 @@ Status: accepted
 Date: 2026-12-16
 Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
+Amended by: ADR 0023 (a transaction id is unique per owner; the formula is unchanged)
 
 Implements: FR-IMP-12, FR-IMP-06, FR-DATE-03, D-049 (supersedes D-020, D-009), D-048, D-047. Addresses: Q-012, R-002, R-007, R-013. Revised 2026-12-16 after owner feedback round 1 (migrated rows, reference optional, purchase date, exact amounts).
 
