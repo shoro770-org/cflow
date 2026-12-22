@@ -14,6 +14,7 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 | 6 | Go through the podcast and write down all the important points from it. | 2026-12-17 |
 | 20 | A security agent, a quality agent and a privacy agent that review as part of every PR. Related: #3 (surface critical items on every PR) and #12 step 7 (multi-agent review in the Code Factory). | 2026-12-22 |
 | 22 | URGENT. Many of the things done through Claude Duet did not go through the regular processes, including writing unit tests and end-to-end tests. Related: #16 (failures in how we worked). | 2026-12-22 |
+| 23 | URGENT. A code review of everything that was done in Claude Duet. Related: #22 (that work skipped the regular processes) and #20 (review agents on every PR). | 2026-12-22 |
 
 ## Release and documentation
 
