@@ -56,7 +56,7 @@ Left to bring the first deploy up:
 1. Merge the pull request that adds `ALLOW_RELEASE_WITHOUT_BACKUP` (needs the owner's approval), then add `ALLOW_RELEASE_WITHOUT_BACKUP=true` in Render.
 2. Google OAuth client: authorized redirect URI `<PUBLIC_BASE_URL>/api/auth/google/callback` exactly; consent screen in Testing status; the two household accounts as test users; 2-Step Verification on both.
 3. Manual Deploy in Render; check `<PUBLIC_BASE_URL>/health` returns `ok`; sign in with Google as the owner.
-4. Invite other users in the application (Settings, users). Each gets an empty data set of their own (D-136).
+4. Invite other users in the application (Settings, users): only the operator can, who is the main user of section 8 or the first user of a new installation. Each gets an empty data set of their own (D-136). Up to 10 active users; the setting `MAX_ACTIVE_USERS` changes that. The application sends no e-mail.
 
 Left before the first real file (gates of section 5): restore drill from a copy downloaded in the app into a throwaway Neon project, and the provider terms re-read for Render and Neon with the dates recorded.
 

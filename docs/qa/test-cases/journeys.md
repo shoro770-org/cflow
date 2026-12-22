@@ -14,7 +14,7 @@ Areas: AUTH, SEC, PRIV | Viewport: desktop; mobile
 Anchor: NFR-AUTH-01#1.  
 New failure: the sign-in screens let a stranger see data, or sign-out leaves a working session.  
 Steps: sign in as `owner`; open the dashboard; sign out; press back; sign in as the stranger; sign in as `spouse`; open January 2026 and the transactions.  
-Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data, also when the browser brings the whole earlier page back from its memory; the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136).
+Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data, also when the browser brings the whole earlier page back from its memory; the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136); the users page shows only `spouse` and no way to invite (TC-AUTH-007).
 
 **TC-E2E-002** Import a provider file; the dashboard equals the oracle  
 Pri: P0 | Level: E | Req: FR-IMP-02#1, FR-IMP-05#1, FR-IMP-11#4, FR-DASH-01, FR-DASH-01#1, FR-DASH-04#1, NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CORE seeded without its Cal rows, then the Cal rows as a Cal-style file  

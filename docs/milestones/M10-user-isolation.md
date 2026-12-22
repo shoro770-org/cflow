@@ -21,7 +21,7 @@ One pull request each, stacked in this order. Deploy to production only after th
 - [x] M10-03 Set the owner on every request (reads and commands); import locks include the owner. No visible change.
 - [x] M10-04 Owner on every row, composite keys, RLS on, the move of the existing data to the named main user with a comparison inside the release, starter data for a new user. Two users on one data set end here: tests, cases and documents changed (TC-PRIV-010).
 - [x] M10-05 Start-up check of the role, isolation tests over every route (RLS itself moved to M10-04, so no merge has owners without the policies).
-- [ ] M10-06 Operator and invitations; everyone else sees and manages only themselves.
+- [x] M10-06 Operator and invitations; everyone else sees and manages only themselves.
 - [ ] M10-07 Personal copy, whole-database backup through the backup role, delete and restore of one user.
 - [ ] M10-08 Add an account or card.
 - [ ] M10-09 Charity tracking as a choice for new users.

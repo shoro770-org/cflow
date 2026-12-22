@@ -376,7 +376,14 @@ Expect: a sign-in by an identity not on the allow-list ends on a "not authorized
 Pri: P1 | Level: I | Req: NFR-AUTH-01#2, NFR-AUD-01#2, NFR-AUD-01#4 | Data: two allow-listed identities  
 Anchor: NFR-AUTH-01#2, NFR-AUD-01#2.  
 New failure: an allow-list change is unaudited, or a removed user keeps access.  
-Expect: adding and removing an identity each create an audit entry (who, when, action; the identity value stored as the account reference without being logged); a removed user loses access at once (existing session rejected); the allow-list change itself needs a signed-in allow-listed user.
+Expect: adding and removing an identity each create an audit entry (who, when, action; the identity value stored as the account reference without being logged); a removed user loses access at once (existing session rejected); the allow-list change itself needs a signed-in operator (TC-AUTH-007) and is refused when the list already holds as many active users as the setting allows.
+
+**TC-AUTH-007** Only the operator manages users  
+Pri: P1 | Level: I | Req: NFR-EXT-01#3 | Data: the operator, one member, one address not yet invited  
+Anchor: NFR-EXT-01#3, ADR 0023 decision 8, D-136.  
+New failure: any signed-in user can invite, remove or reset others, or read who else uses the application.  
+Steps: as the member read the user list and try to invite, remove, reset and sign out the operator, themselves and an unknown id; as the operator invite the new address; as the member end their own sessions.  
+Expect: the operator's list holds everyone and the limit of active users; the member's list holds only themselves; each attempt of the member is refused with the same answer whether the user exists or not, changes nothing and leaves no audit entry; the invited user signs in as a member; the member can end their own sessions.
 
 ## Round 4: privacy, hosting, sign-in (D-072, D-064, D-069)
 
@@ -471,5 +478,6 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).
 - 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).
 - 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).
+- 2026-12-22: TC-AUTH-007 added, the operator (ADR 0023, M10-06).
 - 2026-12-22: TC-PRIV-006 and TC-PRIV-008 worded as automated (M10-05).
 - 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).

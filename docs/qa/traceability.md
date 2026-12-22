@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **198** (P0: 66, P1: 116, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 136, end-to-end 32, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 5, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 9, SET 7, XC 2.
+- Test cases: **199** (P0: 66, P1: 117, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 137, end-to-end 32, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 5, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 9, SET 7, XC 2.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **345**; with at least one case: **345** (100%); with at least one firm case: 338 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -464,10 +464,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-AUTH-01#4 | a user stays signed in for 8 hours without use and at most 30 days in a row (D-069). | F | TC-AUTH-004 |
 | NFR-AUTH-01#5 | for sensitive actions (undo of an import, user management, backup download, change of the extra percentage,... | F | TC-AUTH-005, TC-E2E-017 |
 | NFR-AUTH-01#6 | the application is reachable over HTTPS only, with HSTS; repeated failed sign-in attempts are slowed down w... | F | TC-AUTH-006 |
-| **NFR-EXT-01** | Permission-ready design | F | TC-AUD-014, TC-E2E-001, TC-EXT-001, TC-EXT-002, TC-PRIV-007 |
+| **NFR-EXT-01** | Permission-ready design | F | TC-AUD-014, TC-AUTH-007, TC-E2E-001, TC-EXT-001, TC-EXT-002, TC-PRIV-007 |
 | NFR-EXT-01#1 | every user action (for example import, undo import, classify, approve, change rules, change settings, set e... | F | TC-EXT-001, TC-EXT-002 |
 | NFR-EXT-01#2 | audit entries record which user performed each action (NFR-AUD-01). | F | TC-AUD-014 |
-| NFR-EXT-01#3 | every user holds all actions on their own data set; only managing other users belongs to the operator (D-136). | F | TC-E2E-001, TC-PRIV-007 |
+| NFR-EXT-01#3 | every user holds all actions on their own data set; only managing other users belongs to the operator (D-136). | F | TC-AUTH-007, TC-E2E-001, TC-PRIV-007 |
 | **NFR-AI-01** | AI-ready data | F | TC-AI-001, TC-AI-002, TC-AI-003, TC-PRIV-003 |
 | NFR-AI-01#1 | categories, flags, dates (original and effective), amounts and types are stored in consistent, typed fields... | F | TC-AI-001 |
 | NFR-AI-01#2 | history is retained and manual/automatic classification provenance and approval state are recorded per tran... | F | TC-AI-002 |

@@ -148,6 +148,13 @@ describe("the release that gives the existing data an owner", () => {
     await move(sql, both);
     expect(await content(sql, `WHERE owner_id = '${owner?.id ?? ""}'`)).toEqual(before);
     expect((await totals(sql)).map((row) => ({ ...row }))).toEqual(EXPECTED_TOTALS);
+    // The main user manages the others from now on.
+    expect(
+      (await sql`SELECT email, role FROM app_user ORDER BY email`).map((row) => ({ ...row })),
+    ).toEqual([
+      { email: OWNER, role: "operator" },
+      { email: SPOUSE, role: "member" },
+    ]);
     // The other user keeps their access and has an empty data set of their own: starter rows only.
     expect(await sql`SELECT 1 FROM app_user WHERE active`).toHaveLength(2);
     const other = await content(sql, `WHERE owner_id = '${spouse?.id ?? ""}'`);

@@ -139,6 +139,7 @@ describe("release", () => {
       "0008_migration_acceptance",
       "0009_roles",
       "0010_owner",
+      "0011_operator",
     ]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);

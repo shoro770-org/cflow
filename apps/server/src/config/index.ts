@@ -24,6 +24,8 @@ const ConfigSchema = z.object({
   OIDC_CLIENT_SECRET: z.string().min(1).optional(),
   // One-time setting that lets the first user in; also the owner's break-glass path (ADR 0004).
   BOOTSTRAP_EMAIL: z.string().email().optional(),
+  // How many active users the operator may have at once (ADR 0023 decision 8).
+  MAX_ACTIVE_USERS: z.coerce.number().int().min(1).max(1000).default(10),
   // Backups (ADR 0008): the trigger token only starts a backup; the age PUBLIC key encrypts it; the storage key is
   // write-only. No decryption key is ever configured here.
   BACKUP_TRIGGER_TOKEN: z.string().min(32).optional(),

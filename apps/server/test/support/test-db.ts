@@ -31,7 +31,10 @@ export interface ThrowawayDb {
 const MAIN_USER_TRIGGERS = `
   CREATE FUNCTION test_main_user_id() RETURNS trigger LANGUAGE plpgsql AS $$
   BEGIN
-    IF NOT EXISTS (SELECT 1 FROM app_user) THEN NEW.id := '${MAIN_USER_ID}'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM app_user) THEN
+      NEW.id := '${MAIN_USER_ID}';
+      NEW.role := 'operator';
+    END IF;
     RETURN NEW;
   END $$;
   CREATE TRIGGER test_main_user_id BEFORE INSERT ON app_user FOR EACH ROW EXECUTE FUNCTION test_main_user_id();
@@ -66,7 +69,7 @@ export async function withRoleLock<T>(change: () => Promise<T>): Promise<T> {
 
 /**
  * `db.sql` works on the data set of the main user, so a test sets up rows without naming an owner. The first user a
- * test inserts becomes that user and gets the starter rows, as at a first sign-in. `mainUser: false` leaves the
+ * test inserts becomes that user, is the operator, and gets the starter rows, as at a first sign-in. `mainUser: false` leaves the
  * database as the migrations left it (a restore target, a release rehearsal).
  */
 export async function createThrowawayDb(
