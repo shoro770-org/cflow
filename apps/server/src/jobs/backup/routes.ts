@@ -5,6 +5,7 @@ import { RECONFIRM_MS } from "../../auth/sessions.js";
 import { actorOf, run, type Policy } from "../../command/index.js";
 import type { Config } from "../../config/index.js";
 import type { Sql } from "../../db/client.js";
+import { readAs } from "../../db/owner.js";
 import type { AllowListLogger } from "../../logging/index.js";
 import { backupStatus, runBackup } from "./index.js";
 import { exportFullCopy } from "./export.js";
@@ -79,9 +80,11 @@ export async function registerBackupRoutes(
     return reply.status(result.ok ? 200 : 502).send({ ok: result.ok });
   });
 
-  app.get("/api/backup/status", async () => backupStatus(sql, now()));
+  app.get("/api/backup/status", async (request) =>
+    readAs(sql, request, (db) => backupStatus(db, now())),
+  );
 
-  // In-app full copy (sensitive action: Google re-confirmation within 15 minutes, ADR 0022).
+  // In-app copy of the user's own data (sensitive action: Google re-confirmation within 15 minutes, ADR 0022).
   app.get("/api/backup/download", async (request, reply) => {
     const session = request.session;
     if (session === null)

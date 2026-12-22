@@ -368,8 +368,8 @@
       "signOutAllConfirm": "Sign out"
     },
     "copy": {
-      "title": "Full copy",
-      "hint": "Downloads all data as one ZIP file. Keep it somewhere private.",
+      "title": "My full copy",
+      "hint": "Downloads all your data as one ZIP file: only yours, never another user's. Keep it somewhere private.",
       "download": "Download full copy",
       "never": "No full copy was downloaded yet.",
       "age": "Last full copy downloaded {{count}} days ago.",

@@ -100,10 +100,19 @@ To go back: restore the Neon database to the noted time and redeploy the previou
 | `OTHER_USERS is required` | step 5 is missing |
 | `the move changed the rows of ...` | the comparison found a difference; nothing was saved; send the message to the coordinator |
 
+## 9. Delete or restore one user (operator commands)
+Both run on a computer with the repository and `RELEASE_DATABASE_URL` set to the role that owns the tables; there is no button for them in the application. Each is one database transaction: it finishes completely or changes nothing. While it runs (seconds), other users wait. Take a Neon restore point (note the time) first.
+
+- Delete: `pnpm --filter @cflow/server owner -- delete <e-mail> --yes-delete-everything`. Removes the user and every row of their data set, the audit trail included. This cannot be undone without a copy. Backups made before still hold the data until they are deleted. If another user's history names this user as the author of a change, an empty row stays, without name, e-mail or Google id. The operator cannot be deleted.
+- Restore: invite the user again if needed, then `pnpm --filter @cflow/server owner -- restore <e-mail> <file> [--identity-file <file>]`, with the user's own copy or a backup of the whole database. It REPLACES what the user has now by what is in the file.
+
+Removing a user in the application (Settings, users) only stops the sign-in and deletes nothing.
+
 ## Changelog
 - 2026-12-17: First draft (builder, F-07).
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
 - 2026-12-20: First production deploy up: `/health` is ok and owner sign-in works; deferrals recorded (builder).
+- 2026-12-22: Section 9, delete or restore one user (M10-07).
 - 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).
 - 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).

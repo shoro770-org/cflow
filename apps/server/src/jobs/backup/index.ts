@@ -47,13 +47,14 @@ export interface BackupStatus {
   banner: boolean;
 }
 
+/** The state of the off-site backup (the whole system) and the last copy that the signed-in user downloaded. */
 export async function backupStatus(sql: Sql, now: Date): Promise<BackupStatus> {
   const last = await sql<{ started_at: Date; ok: boolean }[]>`
     SELECT started_at, ok FROM backup_run WHERE kind = 'scheduled' ORDER BY id DESC LIMIT 1`;
   const okRun = await sql<{ started_at: Date }[]>`
     SELECT started_at FROM backup_run WHERE kind = 'scheduled' AND ok ORDER BY id DESC LIMIT 1`;
   const download = await sql<{ started_at: Date }[]>`
-    SELECT started_at FROM backup_run WHERE kind = 'download' AND ok ORDER BY id DESC LIMIT 1`;
+    SELECT occurred_at AS started_at FROM audit_entry WHERE action = 'backup.download' ORDER BY id DESC LIMIT 1`;
   const lastOk = okRun[0]?.started_at;
   const stale = lastOk === undefined || now.getTime() - lastOk.getTime() > BANNER_AFTER_MS;
   return {

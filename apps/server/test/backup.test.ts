@@ -308,6 +308,8 @@ describe("backups", () => {
     expect(download.statusCode).toBe(200);
     expect(download.headers["content-type"]).toBe("application/zip");
     expect((await status(owner.cookie)).lastDownloadAt).toBe(t.clock.now.toISOString());
+    // The other user has not downloaded theirs.
+    expect((await status(spouse.cookie)).lastDownloadAt).toBeNull();
     expect(
       (await db.sql`SELECT count(*)::int AS n FROM audit_entry WHERE action = 'backup.download'`)[0]
         ?.n,

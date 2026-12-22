@@ -25,6 +25,8 @@ export interface ExportTable {
    * for the restore transaction only: they would refuse history that was valid when it was written (a row that
    * still points at a category cancelled later). Constraints and foreign keys stay on. */
   bypassGuards?: boolean;
+  /** Columns that name a user (who owns the row, who acted). */
+  userColumns?: readonly string[];
 }
 
 // Every table that holds data, parents before children: this is the export order and the restore order. Not
@@ -75,6 +77,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "cancelled_by",
       "cancel_reason",
     ],
+    userColumns: ["cancelled_by"],
     orderBy: "id",
     bypassGuards: true,
   },
@@ -103,6 +106,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "undone_by",
       "undo_reason",
     ],
+    userColumns: ["committed_by", "undone_by"],
     json: ["first_row", "last_row", "report", "template_snapshot"],
     orderBy: "committed_at, id",
   },
@@ -124,6 +128,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "updated_at",
       "updated_by",
     ],
+    userColumns: ["created_by", "updated_by"],
     orderBy: "owner_id, list, position",
     bypassGuards: true,
   },
@@ -164,18 +169,21 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "created_at",
       "updated_at",
     ],
+    userColumns: ["approved_by"],
     orderBy: "owner_id, id",
     bypassGuards: true,
   },
   {
     name: "migration_check",
     columns: ["owner_id", "id", "account_id", "passed", "counts", "checked_by", "checked_at"],
+    userColumns: ["checked_by"],
     json: ["counts"],
     orderBy: "checked_at, id",
   },
   {
     name: "migration_acceptance",
     columns: ["owner_id", "id", "batch_id", "accepted_by", "accepted_at", "skipped_accounts"],
+    userColumns: ["accepted_by"],
     orderBy: "accepted_at, id",
   },
   {
@@ -205,6 +213,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "operation_id",
       "details",
     ],
+    userColumns: ["actor_user_id"],
     json: ["changes", "details"],
     orderBy: "id",
     identity: "id",
@@ -215,13 +224,46 @@ export interface Manifest {
   format: "cflow-full-copy";
   version: number;
   createdAt: string;
+  /** One user's own copy, or everything (the backup job). Both restore in the same way. */
+  scope: "whole-database" | "one-user";
   tables: Record<string, { rows: number; sha256: string }>;
 }
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 const ident = (name: string) => `"${name}"`;
+const columnText = (columns: readonly string[]) =>
+  columns.map((column) => `${ident(column)}::text AS ${ident(column)}`).join(", ");
 
-/** The full copy as the caller's database role sees it; with an owner, that owner's data set is the open one. */
+/** The ledger tables: every row has an owner. */
+export const OWNED_TABLES = EXPORT_TABLES.filter((table) => table.columns.includes("owner_id"));
+
+/** The address that stands for a user who is only named as the author of a change. Nobody can sign in with it. */
+export const placeholderEmail = (userId: string) => `user-${userId}@removed.invalid`;
+
+/**
+ * What a personal copy holds of the tables without an owner (NFR-PRIV-01#4): the user's own row; everyone else only
+ * where the user's history names them as the author of a change, by the name that the history shows and without
+ * e-mail or Google id; and no record of the whole system.
+ */
+function personalRows(table: ExportTable): string | undefined {
+  if (table.name === "gate_record")
+    return `SELECT ${columnText(table.columns)} FROM gate_record WHERE false`;
+  if (table.name !== "app_user") return undefined;
+  const authors = OWNED_TABLES.flatMap((owned) =>
+    (owned.userColumns ?? []).map((column) => `SELECT ${ident(column)} FROM ${ident(owned.name)}`),
+  ).join(" UNION ");
+  return `SELECT ${columnText(table.columns)} FROM (
+      SELECT * FROM app_user WHERE id = cflow_owner()
+      UNION ALL
+      SELECT u.id, 'user-' || u.id || '@removed.invalid', NULL, u.display_name, 'member', false, o.created_at
+      FROM app_user u, app_user o WHERE o.id = cflow_owner() AND u.id <> o.id AND u.id IN (${authors})
+    ) people ORDER BY created_at, id`;
+}
+
+/**
+ * The full copy. Without an owner: the whole database (the backup job, as the role that may read it). With an owner:
+ * the copy of that one user, as the running server's role sees their data set.
+ */
 export async function exportFullCopy(sql: Sql, now: Date, ownerId?: string): Promise<Uint8Array> {
   const files: Record<string, Uint8Array> = {};
   const tables: Manifest["tables"] = {};
@@ -229,11 +271,9 @@ export async function exportFullCopy(sql: Sql, now: Date, ownerId?: string): Pro
   await sql.begin("isolation level repeatable read read only", async (tx) => {
     if (ownerId !== undefined) await setOwner(tx, ownerId);
     for (const table of EXPORT_TABLES) {
-      const select = table.columns
-        .map((column) => `${ident(column)}::text AS ${ident(column)}`)
-        .join(", ");
       const rows = await tx.unsafe<Record<string, string | null>[]>(
-        `SELECT ${select} FROM ${ident(table.name)} ORDER BY ${table.orderBy}`,
+        (ownerId === undefined ? undefined : personalRows(table)) ??
+          `SELECT ${columnText(table.columns)} FROM ${ident(table.name)} ORDER BY ${table.orderBy}`,
       );
       const csv = encodeCsv(
         table.columns,
@@ -247,6 +287,7 @@ export async function exportFullCopy(sql: Sql, now: Date, ownerId?: string): Pro
     format: "cflow-full-copy",
     version: FORMAT_VERSION,
     createdAt: now.toISOString(),
+    scope: ownerId === undefined ? "whole-database" : "one-user",
     tables,
   };
   files["manifest.json"] = strToU8(JSON.stringify(manifest, null, 2));
@@ -268,6 +309,25 @@ function recordJson(table: ExportTable, row: readonly (string | null)[]): string
 
 const INSERT_CHUNK = 2000;
 
+/** Inserts the rows of a copy as they are, ids and times included. */
+export async function insertRows(
+  sql: Sql,
+  table: ExportTable,
+  rows: readonly (readonly (string | null)[])[],
+): Promise<void> {
+  const columns = table.columns.map(ident).join(", ");
+  // One statement per chunk; a table that refers to itself (category) fits one chunk, so its foreign keys are
+  // checked once all of its rows are in.
+  for (let start = 0; start < rows.length; start += INSERT_CHUNK) {
+    const records = rows.slice(start, start + INSERT_CHUNK).map((row) => recordJson(table, row));
+    await sql.unsafe(
+      `INSERT INTO ${ident(table.name)} (${columns}) ${table.identity === undefined ? "" : "OVERRIDING SYSTEM VALUE"}
+       SELECT ${columns} FROM jsonb_populate_recordset(null::${ident(table.name)}, $1::text::jsonb)`,
+      [`[${records.join(",")}]`],
+    );
+  }
+}
+
 /**
  * Restores a full copy into a new, migrated database (runbook docs/runbooks/restore.md). Verifies the manifest,
  * checksums, columns and row counts first. Refuses a database that holds any data beyond what the migrations
@@ -275,29 +335,7 @@ const INSERT_CHUNK = 2000;
  * leaves the database as it was.
  */
 export async function restoreFullCopy(sql: Sql, zip: Uint8Array): Promise<Record<string, number>> {
-  const files = unzipSync(zip);
-  const manifestFile = files["manifest.json"];
-  if (manifestFile === undefined) throw new RestoreError("manifest.json is missing");
-  const manifest = JSON.parse(strFromU8(manifestFile)) as Manifest;
-  if (manifest.format !== "cflow-full-copy" || manifest.version !== FORMAT_VERSION) {
-    throw new RestoreError("unsupported full-copy format");
-  }
-  const parsed = new Map<string, (string | null)[][]>();
-  for (const table of EXPORT_TABLES) {
-    const file = files[`${table.name}.csv`];
-    const expected = manifest.tables[table.name];
-    if (file === undefined || expected === undefined)
-      throw new RestoreError(`${table.name}.csv is missing`);
-    const text = strFromU8(file);
-    if (sha256(text) !== expected.sha256)
-      throw new RestoreError(`${table.name}.csv does not match its checksum`);
-    const csv = decodeCsv(text);
-    if (csv.columns.join(",") !== table.columns.join(","))
-      throw new RestoreError(`${table.name}.csv does not have the expected columns`);
-    if (csv.rows.length !== expected.rows)
-      throw new RestoreError(`${table.name}.csv has the wrong row count`);
-    parsed.set(table.name, csv.rows);
-  }
+  const parsed = readFullCopy(zip);
   const counts: Record<string, number> = {};
   await sql.begin(async (tx) => {
     // A clean target: only the rows the migrations seed. Any user, ledger row or audit entry means live data.
@@ -317,19 +355,7 @@ export async function restoreFullCopy(sql: Sql, zip: Uint8Array): Promise<Record
     }
     for (const table of EXPORT_TABLES) {
       const rows = parsed.get(table.name) ?? [];
-      const columns = table.columns.map(ident).join(", ");
-      // One statement per chunk; a table that refers to itself (category) fits one chunk, so its foreign keys
-      // are checked once all of its rows are in.
-      for (let start = 0; start < rows.length; start += INSERT_CHUNK) {
-        const records = rows
-          .slice(start, start + INSERT_CHUNK)
-          .map((row) => recordJson(table, row));
-        await tx.unsafe(
-          `INSERT INTO ${ident(table.name)} (${columns}) ${table.identity === undefined ? "" : "OVERRIDING SYSTEM VALUE"}
-           SELECT ${columns} FROM jsonb_populate_recordset(null::${ident(table.name)}, $1::text::jsonb)`,
-          [`[${records.join(",")}]`],
-        );
-      }
+      await insertRows(tx as unknown as Sql, table, rows);
       if (table.identity !== undefined) {
         await tx.unsafe(
           `SELECT setval(pg_get_serial_sequence('${table.name}', '${table.identity}'), greatest(coalesce(max(${ident(table.identity)}), 0), 1), max(${ident(table.identity)}) IS NOT NULL) FROM ${ident(table.name)}`,
@@ -353,4 +379,32 @@ export async function restoreFullCopy(sql: Sql, zip: Uint8Array): Promise<Record
       throw new RestoreError("the copy lacks a reserved category");
   });
   return counts;
+}
+
+/** The rows of a copy per table, after the manifest, the checksums, the columns and the row counts were checked. */
+export function readFullCopy(zip: Uint8Array): Map<string, (string | null)[][]> {
+  const files = unzipSync(zip);
+  const manifestFile = files["manifest.json"];
+  if (manifestFile === undefined) throw new RestoreError("manifest.json is missing");
+  const manifest = JSON.parse(strFromU8(manifestFile)) as Manifest;
+  if (manifest.format !== "cflow-full-copy" || manifest.version !== FORMAT_VERSION) {
+    throw new RestoreError("unsupported full-copy format");
+  }
+  const parsed = new Map<string, (string | null)[][]>();
+  for (const table of EXPORT_TABLES) {
+    const file = files[`${table.name}.csv`];
+    const expected = manifest.tables[table.name];
+    if (file === undefined || expected === undefined)
+      throw new RestoreError(`${table.name}.csv is missing`);
+    const text = strFromU8(file);
+    if (sha256(text) !== expected.sha256)
+      throw new RestoreError(`${table.name}.csv does not match its checksum`);
+    const csv = decodeCsv(text);
+    if (csv.columns.join(",") !== table.columns.join(","))
+      throw new RestoreError(`${table.name}.csv does not have the expected columns`);
+    if (csv.rows.length !== expected.rows)
+      throw new RestoreError(`${table.name}.csv has the wrong row count`);
+    parsed.set(table.name, csv.rows);
+  }
+  return parsed;
 }
