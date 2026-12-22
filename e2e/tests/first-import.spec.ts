@@ -13,11 +13,21 @@ test.use({
   extraHTTPHeaders: { "x-forwarded-for": "10.1.0.21" },
 });
 
-test("TC-E2E-021 FR-MGT-07#4 NFR-PRIV-01#1 a new user adds a card and imports a first file", async ({
+test("TC-E2E-021 FR-MGT-07#4 FR-SET-07#1 NFR-PRIV-01#1 a new user answers the charity question, adds a card and imports a first file", async ({
   page,
 }) => {
   await signInAs(page, "spouse");
   await expect(page.getByTestId("overview-title")).toBeVisible();
+
+  // Asked once whether to track charity: "no" removes the question for good and leaves no charity figure.
+  await page.getByTestId("charity-no").click();
+  await expect(page.getByTestId("charity-question")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId("nav-settings")).toBeVisible();
+  await expect(page.getByTestId("dashboard-empty")).toBeVisible();
+  await expect(page.getByTestId("charity-question")).toHaveCount(0);
+  await expect(page.getByTestId("nav-charity")).toHaveCount(0);
+  await expect(page.getByTestId("charity-widget")).toHaveCount(0);
   await page.goto("/import?lng=en");
   await chooseFile(page, "first.csv", fixture("imp-ovl-1.csv"));
   await page.getByRole("radio", { name: /^Cal\b/ }).check();
@@ -54,4 +64,10 @@ test("TC-E2E-021 FR-MGT-07#4 NFR-PRIV-01#1 a new user adds a card and imports a 
   await expect(page.getByTestId("add-account-message")).toContainText("Second card");
   await expect(page.getByTestId("balance-row")).toHaveCount(2);
   await expect(page.getByTestId("balance-row").filter({ hasText: "My card" })).toHaveCount(1);
+
+  // The choice can change at any time: the charity screen appears.
+  await page.getByRole("switch", { name: "Show the charity screen and figures" }).check();
+  await page.getByTestId("nav-charity").click();
+  await expect(page).toHaveURL(/\/charity/);
+  await expect(page.getByTestId("charity-off")).toHaveCount(0);
 });

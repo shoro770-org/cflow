@@ -14,6 +14,12 @@ import { signedOutHere, useSession } from "./session/index.js";
 import { Dashboard } from "./dashboard/Dashboard.js";
 import { Templates } from "./templates/Templates.js";
 import { Charity } from "./charity/Charity.js";
+import {
+  CharityOff,
+  CharityQuestion,
+  CharityTrackingContext,
+  type CharityTracking,
+} from "./charity/tracking.js";
 import { Categories } from "./categories/Categories.js";
 import { Transactions } from "./dashboard/Transactions.js";
 import { LoginScreen } from "./shell/LoginScreen.js";
@@ -57,21 +63,33 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const [directionSetting, setDirectionSetting] = useState<DirectionSetting>("auto");
   const direction = resolveDirection(language, directionSetting);
   const signedInSession = state.status === "signedIn";
+  const csrfToken = state.status === "signedIn" ? state.csrfToken : "";
+  const [charity, setCharity] = useState<CharityTracking | undefined>(
+    signedIn === undefined ? undefined : "on",
+  );
 
   // The household's stored language and direction apply when a session starts (FR-SET-05); an explicit
   // ?lng= in the URL (tests, pseudo-locale) wins over the stored language.
   useEffect(() => {
     if (signedIn !== undefined || !signedInSession) return;
-    void fetch("/api/settings").then(async (response) => {
-      if (!response.ok) return;
-      const stored = (await response.json()) as { language: string; direction: DirectionSetting };
+    const read = async () => {
+      const response = await fetch("/api/settings");
+      // Settings that cannot be read hide nothing.
+      if (!response.ok) return setCharity("on");
+      const stored = (await response.json()) as {
+        language: string;
+        direction: DirectionSetting;
+        charityTracking: CharityTracking;
+      };
+      setCharity(stored.charityTracking);
       if (
         new URLSearchParams(window.location.search).get("lng") === null &&
         isLanguage(stored.language)
       )
         setLanguage(stored.language);
       setDirectionSetting(stored.direction);
-    });
+    };
+    read().catch(() => setCharity("on"));
   }, [signedIn, signedInSession]);
 
   useEffect(() => {
@@ -84,85 +102,72 @@ export function App({ signedIn }: { signedIn?: boolean }) {
     <I18nextProvider i18n={i18n}>
       <DirectionProvider initialDirection={direction} detectDirection={false} key={direction}>
         <MantineProvider defaultColorScheme="light" theme={THEME}>
-          <BrowserRouter>
-            <Routes>
-              <Route
-                path="/login"
-                element={
-                  isSignedIn ? (
-                    <Navigate to="/" replace />
-                  ) : (
-                    <LoginScreen onSwitchLanguage={setLanguage} />
-                  )
-                }
-              />
-              <Route
-                path="/"
-                element={
-                  loading ? null : isSignedIn ? (
-                    <Shell
-                      onSwitchLanguage={setLanguage}
-                      onSignOut={signedIn === undefined ? signOut : undefined}
-                      displayName={displayName}
-                    />
-                  ) : signedIn === undefined && !signedOutHere() ? (
-                    <StartSignIn />
-                  ) : (
-                    <Navigate to="/login" replace />
-                  )
-                }
-              >
-                <Route index element={<Dashboard />} />
-                <Route path="transactions" element={<Transactions />} />
-                <Route path="queue" element={<QueuePage />} />
-                <Route path="charity" element={<Charity />} />
-                <Route path="categories" element={<Categories />} />
-                <Route path="rules" element={<RulesPage />} />
+          <CharityTrackingContext.Provider value={charity}>
+            <BrowserRouter>
+              <Routes>
                 <Route
-                  path="migration"
+                  path="/login"
                   element={
-                    <MigrationPage csrfToken={state.status === "signedIn" ? state.csrfToken : ""} />
+                    isSignedIn ? (
+                      <Navigate to="/" replace />
+                    ) : (
+                      <LoginScreen onSwitchLanguage={setLanguage} />
+                    )
                   }
                 />
-                <Route path="templates" element={<Templates />} />
                 <Route
-                  path="settings"
+                  path="/"
                   element={
-                    <Settings
-                      csrfToken={state.status === "signedIn" ? state.csrfToken : ""}
-                      onApply={(next) => {
-                        setLanguage(next.language);
-                        setDirectionSetting(next.direction);
-                      }}
-                    />
+                    loading ? null : isSignedIn ? (
+                      <Shell
+                        onSwitchLanguage={setLanguage}
+                        onSignOut={signedIn === undefined ? signOut : undefined}
+                        displayName={displayName}
+                        notice={<CharityQuestion csrfToken={csrfToken} onAnswer={setCharity} />}
+                      />
+                    ) : signedIn === undefined && !signedOutHere() ? (
+                      <StartSignIn />
+                    ) : (
+                      <Navigate to="/login" replace />
+                    )
                   }
-                />
-                <Route path="import" element={<ImportTabs />}>
+                >
+                  <Route index element={<Dashboard />} />
+                  <Route path="transactions" element={<Transactions />} />
+                  <Route path="queue" element={<QueuePage />} />
                   <Route
-                    index
+                    path="charity"
                     element={
-                      <ImportPage csrfToken={state.status === "signedIn" ? state.csrfToken : ""} />
+                      charity === "on" ? <Charity /> : charity === undefined ? null : <CharityOff />
                     }
                   />
+                  <Route path="categories" element={<Categories />} />
+                  <Route path="rules" element={<RulesPage />} />
+                  <Route path="migration" element={<MigrationPage csrfToken={csrfToken} />} />
+                  <Route path="templates" element={<Templates />} />
                   <Route
-                    path="history"
+                    path="settings"
                     element={
-                      <ImportHistory
-                        csrfToken={state.status === "signedIn" ? state.csrfToken : ""}
+                      <Settings
+                        csrfToken={csrfToken}
+                        onCharity={setCharity}
+                        onApply={(next) => {
+                          setLanguage(next.language);
+                          setDirectionSetting(next.direction);
+                        }}
                       />
                     }
                   />
+                  <Route path="import" element={<ImportTabs />}>
+                    <Route index element={<ImportPage csrfToken={csrfToken} />} />
+                    <Route path="history" element={<ImportHistory csrfToken={csrfToken} />} />
+                  </Route>
+                  <Route path="settings/users" element={<Access csrfToken={csrfToken} />} />
+                  <Route path="*" element={<NotFound />} />
                 </Route>
-                <Route
-                  path="settings/users"
-                  element={
-                    <Access csrfToken={state.status === "signedIn" ? state.csrfToken : ""} />
-                  }
-                />
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
-          </BrowserRouter>
+              </Routes>
+            </BrowserRouter>
+          </CharityTrackingContext.Provider>
         </MantineProvider>
       </DirectionProvider>
     </I18nextProvider>

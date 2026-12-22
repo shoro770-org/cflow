@@ -46,6 +46,8 @@ Sections, in order:
 - Success: toast "`spec.ia.the_percent_was_updated_recalculated_for` (“The percent was updated. Recalculated for all periods”)." and a link to the Charity page.
 - Charity period default: calendar year (FR-CHR-08) shown as read-only info.
 
+**Charity tracking (D-139, FR-SET-07):** a switch above this section, "`settings.charityTracking.label` (“Show the charity screen and figures”)". Off hides the menu entry, the Charity page (its address explains that tracking is off), the overview widget and the surcharge field; the ma'aser flag stays visible on transactions and rules. A new user sees the question `charity.choice.title` (“Do you want to track ma'aser (charity)?”) above every screen until they answer; two equal buttons, nothing preselected.
+
 ## 4. Opening balances (optional, FR-SET-06, FR-CHR-10, D-022)
 Collapsed card titled "`spec.settings.opening_balances` (“Opening balances”) (`spec.prd.optional` (“optional”))" with the sentence "`spec.settings.not_needed_to_use_the_system` (“Not needed to use the system. All balances start at zero”)." Expanded:
 - **Opening charity balance**: amount field with a `spec.settings.owed_overpaid` (“Owed / overpaid”) choice (sign explicit in words), default 0.00. Helper: "`spec.settings.affects_the_cumulative_balance_of_all` (“Affects the cumulative balance of all later periods. You can change it any time”)." Changing it shows a small preview "`spec.settings.the_cumulative_balance_at_the_end` (“The cumulative balance at the end of the last period will change from”)-₪600 `spec.settings.to` (“to”)-₪900" (derived; level 2 confirm).
