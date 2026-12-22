@@ -2,7 +2,7 @@ import { minorToDecimalString, toMinor, parseAmountText } from "@cflow/domain";
 import type { FastifyInstance } from "fastify";
 import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
-import { readAs } from "../db/owner.js";
+import { lockOwned, readAs } from "../db/owner.js";
 
 // Settings and account opening balances (M6-03, FR-SET-01/02/05/06, FR-APR-09 is the later extra-percentage
 // slice). Thin HTTP over the command layer: the server validates every value, changes it and audits it in one
@@ -17,8 +17,22 @@ export const DIRECTIONS = ["auto", "rtl", "ltr"] as const;
 /** 99,999,999.99 in agorot: the account opening balance limit in both signs (TC-AUD-014). */
 const MAX_OPENING_MINOR = 9_999_999_999n;
 
+/** The longest nickname of an account or card. */
+const MAX_NAME = 60;
+/** Six digits or more in a row, also with spaces or dashes between them: a card or account number, not a nickname. */
+const LONG_NUMBER = /\d(?:[\s-]?\d){5}/;
+
 function bad(): Error {
   return Object.assign(new Error("invalid request"), { statusCode: 400 });
+}
+
+/** Two decimals at most, nothing rounded; the limit applies to both signs. */
+function openingBalance(value: unknown): bigint {
+  if (typeof value !== "string") throw bad();
+  const parsed = parseAmountText(value);
+  if (!parsed.ok || (parsed.value < 0n ? -parsed.value : parsed.value) > MAX_OPENING_MINOR)
+    throw bad();
+  return parsed.value;
 }
 
 export async function readSettings(sql: Sql): Promise<{ language: string; direction: string }> {
@@ -103,17 +117,72 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
     };
   });
 
+  // A new account or card before its first import (FR-MGT-07). The key is part of every transaction id (ADR 0013),
+  // so the server makes it from the provider and a counter; it never holds a number of the real account.
+  app.post<{ Body: { provider?: unknown; name?: unknown; openingBalance?: unknown } }>(
+    "/api/accounts",
+    { config: { action: "account.create" } },
+    async (request, reply) => {
+      const { provider, name: text } = request.body ?? {};
+      if (typeof provider !== "string" || typeof text !== "string") throw bad();
+      const name = text.trim().replace(/\s+/g, " ");
+      if (name === "" || name.length > MAX_NAME || /\p{C}/u.test(name)) throw bad();
+      const opening = openingBalance(request.body?.openingBalance ?? "0.00");
+      const refuse = (status: number, code: string, message: string) =>
+        reply.status(status).send({ error: { code, message, correlationId: request.id } });
+      if (LONG_NUMBER.test(name))
+        return refuse(400, "name_has_number", "The nickname looks like a card or account number");
+      type Outcome =
+        "provider" | "name" | { id: string; key: string; name: string; provider: string };
+      const outcome = await run<Outcome>(
+        options,
+        actorOf(request),
+        "account.create",
+        async (tx) => {
+          await lockOwned(tx, "account:create");
+          const [known] = await tx<{ code: string }[]>`
+          SELECT code FROM provider WHERE code = ${provider} AND NOT history_only`;
+          if (known === undefined) return { result: "provider", audit: [] };
+          const present = await tx<{ key: string; display_name: string }[]>`
+          SELECT key, display_name FROM account`;
+          if (present.some((a) => a.display_name.toLowerCase() === name.toLowerCase()))
+            return { result: "name", audit: [] };
+          const keys = new Set(present.map((a) => a.key));
+          let number = 1;
+          while (keys.has(`${provider}-${number}`)) number += 1;
+          const key = `${provider}-${number}`;
+          const [created] = await tx<{ id: string }[]>`
+          INSERT INTO account (key, provider_code, display_name, opening_balance_minor)
+          VALUES (${key}, ${provider}, ${name}, ${opening.toString()}) RETURNING id`;
+          const id = created?.id ?? "";
+          return {
+            result: { id, key, name, provider },
+            audit: [
+              {
+                entityType: "account",
+                entityId: id,
+                changes: [
+                  { field: "provider_code", old: null, new: provider },
+                  { field: "display_name", old: null, new: name },
+                  { field: "opening_balance_minor", old: null, new: opening.toString() },
+                ],
+              },
+            ],
+          };
+        },
+      );
+      if (outcome === "provider") throw bad();
+      if (outcome === "name")
+        return refuse(409, "name_taken", "An account with this nickname already exists");
+      return reply.status(201).send({ account: outcome });
+    },
+  );
+
   app.put<{ Params: { id: string }; Body: { openingBalance?: unknown } }>(
     "/api/accounts/:id/opening-balance",
     { config: { action: "account.set_opening_balance" } },
     async (request, reply) => {
-      const text = request.body?.openingBalance;
-      if (typeof text !== "string") throw bad();
-      // Two decimals at most, nothing rounded; the limit applies to both signs.
-      const parsed = parseAmountText(text);
-      if (!parsed.ok || (parsed.value < 0n ? -parsed.value : parsed.value) > MAX_OPENING_MINOR)
-        throw bad();
-      const value = parsed.value;
+      const value = openingBalance(request.body?.openingBalance);
       const found = await run(
         options,
         actorOf(request),

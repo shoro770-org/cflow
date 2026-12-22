@@ -24,6 +24,7 @@ import {
   type Staged,
 } from "./api.js";
 import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js";
+import { AddAccount } from "../../settings/AddAccount.js";
 import { useApproval } from "../approval/useApproval.js";
 
 type Step = "file" | "preview" | "report";
@@ -61,6 +62,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const [several, setSeveral] = useState(false);
   const [provider, setProvider] = useState<string | null>(null);
   const [account, setAccount] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [staged, setStaged] = useState<Staged | null>(null);
   const [result, setResult] = useState<CommitResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,6 +172,30 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
     setStep("file");
   }
 
+  // The first file of a card can come before the card exists here: it is added in place, then chosen.
+  const addAccount =
+    provider === null ? null : (
+      <AddAccount
+        csrfToken={csrfToken}
+        provider={provider}
+        onAdded={(added) => {
+          setOptions((current) =>
+            current === null
+              ? current
+              : {
+                  ...current,
+                  accounts: [
+                    ...current.accounts,
+                    { key: added.key, displayName: added.name, provider: added.provider },
+                  ],
+                },
+          );
+          setAccount(added.key);
+          setAdding(false);
+        }}
+      />
+    );
+
   const active = step === "file" ? 0 : step === "preview" ? 1 : 2;
   return (
     <Stack gap="md" data-testid="import-page">
@@ -261,6 +287,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
                 // The choice is always the person's: no provider is preselected (FR-IMP-02).
                 setProvider(value);
                 setAccount(null);
+                setAdding(false);
               }}
               data-testid="import-providers"
             >
@@ -286,17 +313,35 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
           ) : null}
           {providerOk ? (
             accounts.length === 0 ? (
-              <Alert color="yellow">{t("import.account.none")}</Alert>
+              <Stack gap="sm">
+                <Text size="sm">{t("import.account.none")}</Text>
+                {addAccount}
+              </Stack>
             ) : (
-              <Select
-                label={t("import.account.label")}
-                placeholder={t("import.account.placeholder")}
-                data={accounts.map((a) => ({ value: a.key, label: a.displayName }))}
-                value={account}
-                onChange={setAccount}
-                allowDeselect={false}
-                data-testid="import-account"
-              />
+              <Stack gap="xs">
+                <Select
+                  label={t("import.account.label")}
+                  placeholder={t("import.account.placeholder")}
+                  data={accounts.map((a) => ({ value: a.key, label: a.displayName }))}
+                  value={account}
+                  onChange={setAccount}
+                  allowDeselect={false}
+                  data-testid="import-account"
+                />
+                {adding ? (
+                  addAccount
+                ) : (
+                  <Button
+                    variant="subtle"
+                    size="xs"
+                    style={{ alignSelf: "flex-start" }}
+                    onClick={() => setAdding(true)}
+                    data-testid="import-add-account"
+                  >
+                    {t("import.account.add")}
+                  </Button>
+                )}
+              </Stack>
             )
           ) : null}
           <Group gap="sm">

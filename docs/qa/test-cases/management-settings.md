@@ -95,7 +95,14 @@ Pri: P1 | Level: I | Req: FR-MGT-07#1, FR-MGT-07#2, FR-SET-06#3, FR-XC-01#1, NFR
 Anchor: FR-MGT-07#1, FR-MGT-07#2.  
 New failure: an account is created without the user's confirmed mapping, or accounts merge.  
 Steps: upload imp-cal-a; read the preview; cancel in one run; in another confirm the mapping with the nickname "Cal main"; open the accounts list; import imp-cal-a's overlap file with the same identifier; import imp-cal-b with a different identifier.  
-Expect: (a) the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route. (b) Renaming "Cal main" to "Cal family" shows on every screen that shows the account and old transactions keep the same account; setting it inactive and active again works; each change is audited with previous and new value; no merge control or endpoint exists in V1 and a merge request is refused. (c) The accounts table shows provider, nickname and opening balance (default 0.00) for every account seen in imports; its columns are in the registry test (TC-XC-001).
+Expect: (a) the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route than this one and the add form of TC-MGT-012. (b) Renaming "Cal main" to "Cal family" shows on every screen that shows the account and old transactions keep the same account; setting it inactive and active again works; each change is audited with previous and new value; no merge control or endpoint exists in V1 and a merge request is refused. (c) The accounts table shows provider, nickname and opening balance (default 0.00) for every account seen in imports; its columns are in the registry test (TC-XC-001).
+
+**TC-MGT-012** A user adds an account or card before its first import  
+Pri: P1 | Level: I | Req: FR-MGT-07#4, FR-SET-06, NFR-AUD-01, NFR-PRIV-01 | Data: DS-CORE for `owner`; `spouse` with an empty data set  
+Anchor: FR-MGT-07#4, D-136.  
+New failure: a new user cannot start without the legacy sheet, an account opens in another user's data set, two accounts get one key, or a card number is stored as a nickname.  
+Steps: as `spouse` send every invalid form (missing or unknown provider, a history-only provider, empty, 61-character or control-character nickname, balance with three decimals or above the limit); send nicknames with six digits or more in a row; add "My card" (Cal) and "Bank 24" (Discount, -500.00); repeat "MY CARD"; add two cards at the same moment; as `owner` add "My card" (Cal).  
+Expect: each invalid form is refused, with no account and no history entry; the keys are `cal-1`, `discount-1`, `cal-2`, `cal-3`, made by the server; a nickname is used once per user, whatever its letter case, and the other user can have the same one; each user lists only their own accounts; one history entry per account holds the provider, nickname and opening balance.
 
 ## Absorbed IDs (D-091)
 
@@ -116,6 +123,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 ## Changelog
 
+- 2026-12-22: TC-MGT-012 added, add an account or card (M10-08); TC-MGT-009 names it.
 - 2026-12-17: Consolidation pass (D-089 to D-091): one level per case; MGT 11 to 6, SET 9 to 7, I18N 7 to 5; absorbed IDs listed above.
 
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.

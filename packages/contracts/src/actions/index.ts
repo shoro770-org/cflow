@@ -77,6 +77,9 @@ export const ACTIONS = {
   "setting.change": {
     audit: "one entry: previous and new value (both percentages for the extra percentage)",
   },
+  "account.create": {
+    audit: "one entry: provider, nickname and opening balance of the new account",
+  },
   "account.set_opening_balance": { audit: "one entry: previous and new opening balance" },
   "account.rename": { audit: "one entry: previous and new nickname" },
   "backup.download": { audit: "one entry: actor and time of the full-copy download; no data" },

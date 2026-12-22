@@ -61,6 +61,7 @@ describe("action catalog, command layer and audit", () => {
       "template.change",
       "setting.change",
       "transaction.set_effective_date",
+      "account.create",
       "account.set_opening_balance",
       "user.add",
       "user.remove",

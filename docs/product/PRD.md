@@ -345,6 +345,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: an account is created from the first import that carries a new account or card identifier, after the user confirms the mapping from the file's identifier to a nickname.
   - AC: the nickname can be changed; accounts are not merged in V1.
   - AC: account and card numbers are never displayed, in full or in part; only the nickname is shown.
+  - AC: a user can add an account or card before its first import, with a provider, a nickname and an optional opening balance; a nickname that looks like a card or account number is refused (D-136).
 
 ### 4.7 History migration (FR-MIG)
 

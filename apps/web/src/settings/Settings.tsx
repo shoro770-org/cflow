@@ -7,6 +7,7 @@ import {
   type DirectionSetting,
   type Language,
 } from "../i18n/index.js";
+import { AddAccount } from "./AddAccount.js";
 import { ExtraPercentage } from "./ExtraPercentage.js";
 
 interface AccountItem {
@@ -138,6 +139,23 @@ export function Settings({
         </Stack>
       </Card>
       <ExtraPercentage csrfToken={csrfToken} />
+      <Card withBorder data-testid="add-account-card">
+        <Stack gap="sm">
+          <Title order={3}>{t("settings.addAccount.title")}</Title>
+          <AddAccount
+            csrfToken={csrfToken}
+            onAdded={(account) => {
+              note("added", t("settings.addAccount.added", { name: account.name }));
+              void load();
+            }}
+          />
+          {messages.added ? (
+            <Text role="status" data-testid="add-account-message">
+              {messages.added}
+            </Text>
+          ) : null}
+        </Stack>
+      </Card>
       <Card withBorder data-testid="balances-card">
         <Stack gap="sm">
           <Title order={3}>{t("settings.balances.title")}</Title>

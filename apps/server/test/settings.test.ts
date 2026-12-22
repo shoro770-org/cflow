@@ -20,7 +20,7 @@ async function enter(app: TestApp, identity: { sub: string; email: string }) {
 }
 const call = (
   who: string,
-  method: "GET" | "PATCH" | "PUT",
+  method: "GET" | "PATCH" | "POST" | "PUT",
   url: string,
   payload?: object,
   app: TestApp = t,
@@ -171,6 +171,88 @@ describe("settings", () => {
         }
       ).accounts.find((_, i) => i === 0)?.changedAt,
     ).not.toBeNull();
+  });
+
+  it("TC-MGT-012 FR-MGT-07#4 a user adds an account or card before its first import, audited, in their own data set", async () => {
+    const add = async (who: string, payload: object) => {
+      const response = await call(who, "POST", "/api/accounts", payload);
+      const body = response.json() as {
+        account?: { id: string; key: string; name: string; provider: string };
+        error?: { code: string };
+      };
+      return { status: response.statusCode, account: body.account, code: body.error?.code };
+    };
+    const rows = () =>
+      db.sql`SELECT owner_id, key, provider_code, display_name, opening_balance_minor, source_identifiers
+             FROM account ORDER BY owner_id, key`;
+    const before = await rows();
+
+    // What breaks a rule is refused: no account and no audit entry. A long number is a card or account number.
+    for (const payload of [
+      { name: "My card" },
+      { provider: "cal" },
+      { provider: "cal", name: "   " },
+      { provider: "cal", name: "x".repeat(61) },
+      { provider: "cal", name: "My\u0007card" },
+      { provider: "nobody", name: "My card" },
+      { provider: "amex", name: "Only old rows have this provider" },
+      { provider: "cal", name: "My card", openingBalance: "1.234" },
+      { provider: "cal", name: "My card", openingBalance: "100000000.00" },
+      { provider: "cal", name: "My card", openingBalance: 5 },
+    ])
+      expect((await add("spouse", payload)).status, JSON.stringify(payload)).toBe(400);
+    for (const name of ["Card 0000000", "0000-0000-0000", "0 0 0 0 0 0"])
+      expect(await add("spouse", { provider: "cal", name })).toMatchObject({
+        status: 400,
+        code: "name_has_number",
+      });
+    expect(await rows()).toEqual(before);
+    expect(await auditOf("account.create")).toEqual([]);
+
+    // The key is made by the server, counts per provider and skips the ones in use; each user has their own.
+    const first = await add("spouse", { provider: "cal", name: "  My   card " });
+    expect(first).toMatchObject({
+      status: 201,
+      account: { key: "cal-1", name: "My card", provider: "cal" },
+    });
+    expect(
+      (await add("spouse", { provider: "discount", name: "Bank 24", openingBalance: "-500.00" }))
+        .account?.key,
+    ).toBe("discount-1");
+    expect((await add("spouse", { provider: "cal", name: "MY CARD" })).code).toBe("name_taken");
+    const together = await Promise.all(
+      ["Second", "Third"].map((name) => add("spouse", { provider: "cal", name })),
+    );
+    expect(together.map((a) => a.account?.key).sort()).toEqual(["cal-2", "cal-3"]);
+    const taken = new Set(before.map((r) => String(r.key)));
+    const mine = await add("owner", { provider: "cal", name: "My card" });
+    expect(mine.status).toBe(201);
+    expect(taken.has(mine.account?.key ?? "")).toBe(false);
+
+    // The list shows them to their owner only, and the history holds what was entered.
+    const names = async (who: string) =>
+      (
+        (await call(who, "GET", "/api/accounts")).json() as {
+          accounts: { name: string; openingBalance: string }[];
+        }
+      ).accounts.map((a) => `${a.name} ${a.openingBalance}`);
+    expect(await names("spouse")).toEqual([
+      "Bank 24 -500.00",
+      "My card 0.00",
+      "Second 0.00",
+      "Third 0.00",
+    ]);
+    expect(await names("owner")).not.toContain("Bank 24 -500.00");
+    const audit = await auditOf("account.create");
+    expect(audit).toHaveLength(5);
+    expect(audit[0]).toEqual({
+      entity_id: first.account?.id,
+      changes: [
+        { field: "provider_code", old: null, new: "cal" },
+        { field: "display_name", old: null, new: "My card" },
+        { field: "opening_balance_minor", old: null, new: "0" },
+      ],
+    });
   });
 
   it("TC-SET-007 FR-SET-06#4 opening balances never alter totals, categories or the charity base", async () => {

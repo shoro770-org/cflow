@@ -478,6 +478,25 @@
       "saved": "Saved",
       "failed": "The change could not be saved."
     },
+    "addAccount": {
+      "title": "Add an account or card",
+      "provider": "Bank or card company",
+      "providerPlaceholder": "Choose",
+      "name": "Nickname",
+      "nameHint": "For example: my card. Do not write the card or account number.",
+      "balance": "Opening balance (optional)",
+      "balanceHint": "Not needed to use the system. Leave empty for zero.",
+      "save": "Add",
+      "needBoth": "Choose a bank or card company and write a nickname.",
+      "needName": "Write a nickname.",
+      "added": "\"{{name}}\" was added. You can import its files now.",
+      "error": {
+        "name_taken": "You already have an account with this nickname. Choose another one.",
+        "name_has_number": "The nickname looks like a card or account number. Write a name without the number.",
+        "invalid_request": "Check the nickname (up to 60 characters) and the balance (at most two decimals).",
+        "failed": "The account could not be added. Try again."
+      }
+    },
     "balances": {
       "title": "Opening balances (optional)",
       "hint": "Not needed to use the system; every balance starts at zero. Opening balances do not change income, expenses or charity amounts.",
@@ -486,7 +505,7 @@
       "balance": "Opening balance",
       "changed": "Last changed",
       "never": "Never",
-      "empty": "Accounts appear here after the first import.",
+      "empty": "No accounts yet. Add the first one above.",
       "invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
       "saved": "Saved",
       "failed": "The balance could not be saved."
@@ -549,7 +568,8 @@
     "account": {
       "label": "Account / card",
       "placeholder": "Choose an account",
-      "none": "No account of this provider exists yet. Add one before importing."
+      "none": "You have no account or card of this provider yet. Add one to import this file.",
+      "add": "Add another account or card"
     },
     "continue": "Continue",
     "needBoth": "Choose a file and a provider.",

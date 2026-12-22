@@ -1,0 +1,57 @@
+import { expect, test } from "@playwright/test";
+import { chooseFile, expectSummary, fixture } from "../support/import.js";
+import { signInAs } from "../support/sign-in.js";
+
+// TC-E2E-021 on its own ledger (port 4193, e2e/support/launch.ts): the first user already imported the same file
+// into an account with the same key. Expected figures: docs/qa/fixtures/README.md (imp-ovl-1: 10 rows, 930.00).
+test.skip(
+  process.env["E2E_BASE_URL"] !== undefined,
+  "the import ledgers exist only in the suite's own stack",
+);
+test.use({
+  baseURL: "http://localhost:4193",
+  extraHTTPHeaders: { "x-forwarded-for": "10.1.0.21" },
+});
+
+test("TC-E2E-021 FR-MGT-07#4 NFR-PRIV-01#1 a new user adds a card and imports a first file", async ({
+  page,
+}) => {
+  await signInAs(page, "spouse");
+  await expect(page.getByTestId("overview-title")).toBeVisible();
+  await page.goto("/import?lng=en");
+  await chooseFile(page, "first.csv", fixture("imp-ovl-1.csv"));
+  await page.getByRole("radio", { name: /^Cal\b/ }).check();
+
+  // No card yet: the form is right here, and a card number is not a nickname.
+  const form = page.getByTestId("add-account");
+  await expect(form).toBeVisible();
+  await form.getByTestId("add-account-name").fill("0000 0000 0000");
+  await form.getByTestId("add-account-save").click();
+  await expect(form.getByTestId("add-account-error")).toHaveText(
+    "The nickname looks like a card or account number. Write a name without the number.",
+  );
+  await form.getByTestId("add-account-name").fill("My card");
+  await form.getByTestId("add-account-save").click();
+
+  // The new card is chosen and so is the file. The first user's import of the same file makes no row a duplicate.
+  await expect(page.getByTestId("import-account")).toHaveValue("My card");
+  await expect(page.getByTestId("import-file-name")).toHaveText("Selected file: first.csv");
+  await page.getByTestId("import-continue").click();
+  await expectSummary(page, { new: 10, duplicate: 0, unparseable: 0 });
+  await page.getByTestId("import-confirm").click();
+  await expect(page.getByTestId("import-report-counts")).toHaveText(
+    "Added 10 · skipped 0 duplicates · not read 0",
+  );
+  await page.goto("/?lng=en&mode=month&from=2026-03-01&to=2026-03-31");
+  await expect(page.getByTestId("tile-expenses-value")).toHaveText("930.00");
+
+  // The settings page adds one too, for any provider.
+  await page.goto("/settings?lng=en");
+  await page.getByTestId("add-account-provider").click();
+  await page.getByRole("option", { name: "Max", exact: true }).click();
+  await page.getByTestId("add-account-name").fill("Second card");
+  await page.getByTestId("add-account-save").click();
+  await expect(page.getByTestId("add-account-message")).toContainText("Second card");
+  await expect(page.getByTestId("balance-row")).toHaveCount(2);
+  await expect(page.getByTestId("balance-row").filter({ hasText: "My card" })).toHaveCount(1);
+});

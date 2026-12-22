@@ -80,6 +80,14 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
   },
   // TC-E2E-018: an empty ledger; the journey migrates the invented legacy sheet through the wizard.
   { port: 4192, setup: async () => undefined },
+  // TC-E2E-021: the first user has already imported imp-ovl-1 into an account with the key a new user gets too.
+  {
+    port: 4193,
+    setup: async (sql) => {
+      await addCalAccount(sql, "cal-1");
+      await importFixture(sql, "cal-1", "imp-ovl-1.csv", "ovl-1.csv");
+    },
+  },
 ];
 
 const mock = await startMockOidc("e2e-client", MOCK_PORT);
