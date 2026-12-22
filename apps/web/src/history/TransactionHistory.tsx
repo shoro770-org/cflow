@@ -16,6 +16,8 @@ import { formatIsoDate } from "../format/index.js";
 interface Props {
   /** Oldest first, as the server returns them. */
   entries: HistoryEntry[];
+  /** The history could not be read: the screen says so and never claims that nothing changed. */
+  failed?: boolean;
   /** The values of the row now, before any change in `entries` is known (fallback when a field has none). */
   current: Record<RestorableField, unknown>;
   onRestore: (entry: HistoryEntry, field: RestorableField) => void;
@@ -23,7 +25,7 @@ interface Props {
 
 const ALL = "all";
 
-export function TransactionHistory({ entries, current, onRestore }: Props) {
+export function TransactionHistory({ entries, failed = false, current, onRestore }: Props) {
   const { t, i18n } = useTranslation();
   const [order, setOrder] = useState<"newest" | "oldest">("newest");
   const [action, setAction] = useState<string>(ALL);
@@ -60,7 +62,11 @@ export function TransactionHistory({ entries, current, onRestore }: Props) {
   return (
     <Stack gap="sm" data-testid="tx-history">
       <Text fw={700}>{t("tx.edit.history")}</Text>
-      {entries.length === 0 ? (
+      {failed ? (
+        <Text c="red" role="alert" data-testid="tx-history-failed">
+          {t("tx.edit.historyFailed")}
+        </Text>
+      ) : entries.length === 0 ? (
         <Text c="dimmed">{t("tx.edit.noHistory")}</Text>
       ) : (
         <Group gap="xs" grow>

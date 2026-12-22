@@ -60,6 +60,7 @@ export function TransactionDrawer({
   const [reason, setReason] = useState("");
   const [notes, setNotes] = useState("");
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [version, setVersion] = useState(0);
   const [approved, setApproved] = useState(false);
@@ -79,7 +80,18 @@ export function TransactionDrawer({
   useEffect(() => {
     if (id === null) return;
     const controller = new AbortController();
-    api.history(id, controller.signal).then(setEntries, () => setEntries([]));
+    api.history(id, controller.signal).then(
+      (loaded) => {
+        setEntries(loaded);
+        setHistoryFailed(false);
+      },
+      () => {
+        // A request cancelled by closing the row or by a newer request is not a failure.
+        if (controller.signal.aborted) return;
+        setEntries([]);
+        setHistoryFailed(true);
+      },
+    );
     return () => controller.abort();
   }, [api, id, version]);
 
@@ -227,6 +239,7 @@ export function TransactionDrawer({
           )}
           <TransactionHistory
             entries={entries}
+            failed={historyFailed}
             current={{
               category: String(row["category"] ?? ""),
               maaser_flag: row["flag"] === true,

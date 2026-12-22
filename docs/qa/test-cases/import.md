@@ -149,7 +149,7 @@ Pri: P2 | Level: I | Req: FR-IMP-06#1, FR-IMP-12#1 | Data: imp-ovl-1, imp-ovl-2
 Anchor: QR-09.  
 New failure: two commits of one preview add rows twice.  
 Steps: user A previews ovl-2 (5 new); user B imports ovl-2; A confirms. Repeat with both confirming at the same instant.  
-Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told to refresh the stale preview); never 5 duplicate rows; exactly 15 rows. A double click on Confirm or a repeated confirm request on imp-cal-a adds 8 rows once (one batch); `owner` and `spouse` confirming imp-ident-2 in the same second, 50 times: exactly 3 rows each run, no half batch, no duplicated ID. [QR-09]
+Expect: A's commit re-checks IDs: 0 added, 10 duplicates (or A is told to refresh the stale preview); never 5 duplicate rows; exactly 15 rows. A double click on Confirm or a repeated confirm request on imp-cal-a adds 8 rows once (one batch); the user confirming imp-ident-2 from two sessions in the same second, 50 times: exactly 3 rows each run, no half batch, no duplicated ID. [QR-09]
 
 ## D. Preview and errors
 

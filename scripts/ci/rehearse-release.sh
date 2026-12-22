@@ -10,7 +10,8 @@ migrations="apps/server/src/db/migrations"
 psql "$database_url" -v ON_ERROR_STOP=1 -q -c "CREATE TABLE IF NOT EXISTS schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
 previous=$(git ls-tree --name-only "$base_ref" "$migrations/" 2>/dev/null | grep -E '/[0-9]{4}_[a-z0-9_]+\.sql$' | sort || true)
 for file in $previous; do
-  git show "$base_ref:$file" | psql "$database_url" -v ON_ERROR_STOP=1 -q
+  # One transaction per migration, as the migration runner does.
+  git show "$base_ref:$file" | psql "$database_url" -v ON_ERROR_STOP=1 -q --single-transaction
   id=$(basename "$file" .sql)
   psql "$database_url" -v ON_ERROR_STOP=1 -q -c "INSERT INTO schema_migrations (id) VALUES ('$id')"
 done
@@ -22,5 +23,5 @@ if psql "$database_url" -tAc "SELECT to_regclass('app_user') IS NOT NULL" | grep
 fi
 
 docker run --rm --network host -e RELEASE_DATABASE_URL="$database_url" -e DATABASE_URL="$app_database_url" \
-  -e NODE_ENV=test "$image" \
+  -e MAIN_USER_EMAIL=owner@example.test -e OTHER_USERS=empty-ledger -e NODE_ENV=test "$image" \
   pnpm --filter @cflow/server release

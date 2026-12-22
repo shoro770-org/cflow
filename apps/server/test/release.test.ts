@@ -1,6 +1,5 @@
+import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config/index.js";
@@ -10,6 +9,7 @@ import { buildApp } from "../src/http/app.js";
 import { backupPolicy, controlTotals, releaseStep } from "../src/release/index.js";
 import { connect } from "../src/db/client.js";
 import { enableRoleLogins, roleLogin } from "../src/release/roles.js";
+import { previousRelease } from "./support/previous-release.js";
 import { createThrowawayDb, withRoleLock, type ThrowawayDb } from "./support/test-db.js";
 
 const SNAPSHOT = join(MIGRATIONS_DIR, "..", "schema.snapshot.txt");
@@ -20,22 +20,9 @@ afterEach(async () => {
 });
 
 async function freshDb(migrate: boolean) {
-  const db = await createThrowawayDb({ migrate });
+  const db = await createThrowawayDb({ migrate, mainUser: false });
   dbs.push(db);
   return db;
-}
-
-// A migration directory holding only the first `count` real migrations: "the previous release".
-function previousRelease(count: number, extra: Record<string, string> = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "release-"));
-  for (const file of readdirSync(MIGRATIONS_DIR)
-    .filter((name) => name.endsWith(".sql"))
-    .sort()
-    .slice(0, count)) {
-    cpSync(join(MIGRATIONS_DIR, file), join(dir, file));
-  }
-  for (const [name, text] of Object.entries(extra)) writeFileSync(join(dir, name), text);
-  return dir;
 }
 
 async function health(db: ThrowawayDb) {
@@ -134,7 +121,13 @@ describe("release", () => {
     await prod.sql`INSERT INTO app_user (email, display_name) VALUES ('owner@example.test', ${CANARY}), ('spouse@example.test', 'Spouse')`;
     const before = await controlTotals(prod.sql);
     let backups = 0;
-    const result = await releaseStep(prod.sql, { backup: async () => void (backups += 1) });
+    const result = await releaseStep(prod.sql, {
+      backup: async () => void (backups += 1),
+      settings: {
+        "cflow.main_user_email": "owner@example.test",
+        "cflow.other_users": "empty-ledger",
+      },
+    });
     expect(backups).toBe(1);
     expect(result.applied).toEqual([
       "0002_audit",
@@ -145,6 +138,7 @@ describe("release", () => {
       "0007_migration_check",
       "0008_migration_acceptance",
       "0009_roles",
+      "0010_owner",
     ]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);

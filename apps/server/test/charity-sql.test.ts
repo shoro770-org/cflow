@@ -31,6 +31,7 @@ describe("charity SQL aggregates", () => {
     // DS-CORE
     const core = await createThrowawayDb();
     dbs.push(core);
+    await core.sql`INSERT INTO app_user (email) VALUES ('owner@example.test')`;
     await loadCore(core.sql);
     const coreRows: CharityRow[] = readCore().map((r) => ({
       date: r.date,
@@ -63,6 +64,7 @@ describe("charity SQL aggregates", () => {
     // DS-LV1 N=5,000: 40% of the income rows flagged, a fractional extra percentage, an opening balance.
     const lv1 = await createThrowawayDb();
     dbs.push(lv1);
+    await lv1.sql`INSERT INTO app_user (email) VALUES ('owner@example.test')`;
     await loadSyntheticSeed(lv1.sql, 5000);
     const seed = generateSeedRows(5000);
     const incomeIndexes = seed.filter((r) => r.group === "income").map((r) => r.index);

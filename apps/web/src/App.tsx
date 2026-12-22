@@ -10,7 +10,7 @@ import {
   type Language,
 } from "./i18n/index.js";
 import { Settings } from "./settings/Settings.js";
-import { useSession } from "./session/index.js";
+import { signedOutHere, useSession } from "./session/index.js";
 import { Dashboard } from "./dashboard/Dashboard.js";
 import { Templates } from "./templates/Templates.js";
 import { Charity } from "./charity/Charity.js";
@@ -52,8 +52,11 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const isSignedIn = signedIn ?? state.status === "signedIn";
   const loading = signedIn === undefined && state.status === "loading";
   const displayName = state.status === "signedIn" ? state.user.displayName : null;
-  const [signedOutByUser, setSignedOutByUser] = useState(false);
   const [language, setLanguage] = useState<Language>(initialLanguage);
+  // Read once: moving to another screen drops the parameter before the settings may have arrived.
+  const [languageFromUrl] = useState(() =>
+    isLanguage(new URLSearchParams(window.location.search).get("lng")),
+  );
   const [i18n] = useState(() => createI18n(language));
   const [directionSetting, setDirectionSetting] = useState<DirectionSetting>("auto");
   const direction = resolveDirection(language, directionSetting);
@@ -66,14 +69,10 @@ export function App({ signedIn }: { signedIn?: boolean }) {
     void fetch("/api/settings").then(async (response) => {
       if (!response.ok) return;
       const stored = (await response.json()) as { language: string; direction: DirectionSetting };
-      if (
-        new URLSearchParams(window.location.search).get("lng") === null &&
-        isLanguage(stored.language)
-      )
-        setLanguage(stored.language);
+      if (!languageFromUrl && isLanguage(stored.language)) setLanguage(stored.language);
       setDirectionSetting(stored.direction);
     });
-  }, [signedIn, signedInSession]);
+  }, [signedIn, signedInSession, languageFromUrl]);
 
   useEffect(() => {
     void i18n.changeLanguage(language);
@@ -100,20 +99,17 @@ export function App({ signedIn }: { signedIn?: boolean }) {
               <Route
                 path="/"
                 element={
-                  loading ? null : isSignedIn ? (
+                  // Not null: the router would then show the screen itself, before the server has said who is
+                  // signed in, and build it again (without a file chosen meanwhile) after the answer.
+                  loading ? (
+                    <></>
+                  ) : isSignedIn ? (
                     <Shell
                       onSwitchLanguage={setLanguage}
-                      onSignOut={
-                        signedIn === undefined
-                          ? async () => {
-                              await signOut();
-                              setSignedOutByUser(true);
-                            }
-                          : undefined
-                      }
+                      onSignOut={signedIn === undefined ? signOut : undefined}
                       displayName={displayName}
                     />
-                  ) : signedIn === undefined && !signedOutByUser ? (
+                  ) : signedIn === undefined && !signedOutHere() ? (
                     <StartSignIn />
                   ) : (
                     <Navigate to="/login" replace />

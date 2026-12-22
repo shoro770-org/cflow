@@ -141,10 +141,22 @@ Amounts shown in any filtered view are the sums of the rows shown (signed effect
 ### Database roles (M10-02, ADR 0023)
 Migration `0009_roles.sql` creates `cflow_app` (the running server: owns nothing, reads and writes the tables, only adds to `audit_entry`, `migration_check` and `migration_acceptance`, only reads `provider` and `gate_record`) and `cflow_backup` (reads every table that is backed up, writes only `backup_run`). A new table is out of reach for both until its migration grants it; the schema snapshot lists the rights.
 
+### Owner of the ledger (M10-04, ADR 0023)
+Migration `0010_owner.sql` adds `owner_id` (NOT NULL, FK `app_user`) to the nine ledger tables: `account`, `category`, `rule`, `setting`, `import_batch`, `transaction`, `audit_entry`, `migration_check`, `migration_acceptance`. Its default is `cflow_owner()`, the data set opened by the current database transaction (`cflow.owner_id`), so an insert without an open data set fails.
+
+- Keys per owner: `transaction (owner_id, id)`, `setting (owner_id, key)`, `account (owner_id, key)`, `category (owner_id, reserved_key)`, the active category name and `rule (owner_id, list, position)`. "UNIQUE" in section 2 means unique in one data set.
+- References between ledger tables are `(owner_id, ...)`: a row can never point at a row of another owner, whatever role writes it. `owner_id` never changes (trigger `owner_guard`).
+- Row-level security is on for all nine: `cflow_app` sees and writes the open data set only, `cflow_backup` reads all, the owner of the tables is not limited. `category_resolved` runs with the caller's rights.
+- `cflow_starter_data(owner)` gives a new data set its reserved categories, the two payment-app rules and the default settings (moved here from the seeds of 0004 and 0005); it runs at every sign-in and does nothing the second time.
+- Existing data moves to the user named by `MAIN_USER_EMAIL`; the migration compares every row before and after and stops on a difference (operations runbook section 8).
+
+A new ledger table needs `owner_id`, both policies, a `(owner_id, ...)` reference for every ledger table it points at, and a place in the export registry.
+
 ### Migration bookkeeping (F-02)
 `schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
 
 ## 5. Indexes (starting set)
+Since M10-04 every index of `transaction` and `audit_entry` starts with `owner_id`.
 `transaction(original_date)`, `(account_id, original_date)`, `(category_id)`, `(import_batch_id)`, `(approval_state)`, partial index on `category_id` where unclassified, trigram on `description_norm` if search is slow; `audit_entry(entity_type, entity_id, occurred_at)`; `rule(list, position)` unique deferrable; `category(replacement_id)`; `transaction(identity_status)` partial index where `legacy`.
 
 ## 6. Retention and sensitivity
@@ -163,3 +175,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-20: Ledger views note: totals of filtered views, running balance, placeholders (builder, M1 close).
 - 2026-12-20: Import undo and the interim definition of a manually modified row (builder, M2-07a).
 - 2026-12-22: Database roles `cflow_app` and `cflow_backup` (M10-02, ADR 0023).
+- 2026-12-22: Owner of the ledger: `owner_id`, keys and references per owner, row-level security, starter data (M10-04, ADR 0023).

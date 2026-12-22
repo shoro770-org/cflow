@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import postgres from "postgres";
 import { connect, type Sql } from "../../src/db/client.js";
 import { migrate } from "../../src/db/migrate.js";
+import { OWNER_SETTING } from "../../src/db/owner.js";
 import { APP_ROLE, BACKUP_ROLE, enableRoleLogins } from "../../src/release/roles.js";
 
 // Test harness (ADR 0011): one throwaway database per test file, real PostgreSQL, no mocks.
@@ -11,6 +12,9 @@ const ADMIN_URL =
 
 // Throwaway passwords of the two roles in the test server; they protect nothing.
 const ROLE_PASSWORD = "throwaway-role-password";
+
+/** The id of the first user a test adds: the owner of everything the test sets up through `db.sql`. */
+export const MAIN_USER_ID = "00000000-0000-4000-8000-00000000000a";
 
 export interface ThrowawayDb {
   /** The role that owns the tables: test set-up and checks only. The server under test never gets it. */
@@ -23,6 +27,21 @@ export interface ThrowawayDb {
   appUrl: string;
   drop(): Promise<void>;
 }
+
+const MAIN_USER_TRIGGERS = `
+  CREATE FUNCTION test_main_user_id() RETURNS trigger LANGUAGE plpgsql AS $$
+  BEGIN
+    IF NOT EXISTS (SELECT 1 FROM app_user) THEN NEW.id := '${MAIN_USER_ID}'; END IF;
+    RETURN NEW;
+  END $$;
+  CREATE TRIGGER test_main_user_id BEFORE INSERT ON app_user FOR EACH ROW EXECUTE FUNCTION test_main_user_id();
+  CREATE FUNCTION test_main_user_data() RETURNS trigger LANGUAGE plpgsql AS $$
+  BEGIN
+    PERFORM cflow_starter_data(NEW.id);
+    RETURN NULL;
+  END $$;
+  CREATE TRIGGER test_main_user_data AFTER INSERT ON app_user FOR EACH ROW
+    WHEN (NEW.id = '${MAIN_USER_ID}') EXECUTE FUNCTION test_main_user_data();`;
 
 function urlOf(database: string, role?: string): string {
   const url = new URL(ADMIN_URL);
@@ -45,17 +64,29 @@ export async function withRoleLock<T>(change: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function createThrowawayDb(options: { migrate?: boolean } = {}): Promise<ThrowawayDb> {
+/**
+ * `db.sql` works on the data set of the main user, so a test sets up rows without naming an owner. The first user a
+ * test inserts becomes that user and gets the starter rows, as at a first sign-in. `mainUser: false` leaves the
+ * database as the migrations left it (a restore target, a release rehearsal).
+ */
+export async function createThrowawayDb(
+  options: { migrate?: boolean; mainUser?: boolean } = {},
+): Promise<ThrowawayDb> {
   const name = `cflow_test_${randomBytes(6).toString("hex")}`;
   const admin = postgres(ADMIN_URL, { max: 1, onnotice: () => undefined });
   await admin.unsafe(`CREATE DATABASE ${name}`);
   // Idle connections are given back: the end-to-end stack holds a dozen of these databases at once, and their
   // pools would otherwise fill the server's connection limit and refuse the next sign-in.
-  const sql = connect(urlOf(name), { idleSeconds: 2 });
+  const mainUser = options.mainUser ?? options.migrate ?? true;
+  const sql = connect(urlOf(name), {
+    idleSeconds: 2,
+    ...(mainUser ? { settings: { [OWNER_SETTING]: MAIN_USER_ID } } : {}),
+  });
   const app = connect(urlOf(name, APP_ROLE), { idleSeconds: 2 });
   const backup = connect(urlOf(name, BACKUP_ROLE), { idleSeconds: 2 });
   if (options.migrate ?? true) {
     await migrate(sql);
+    if (mainUser) await sql.unsafe(MAIN_USER_TRIGGERS);
     await withRoleLock(() =>
       enableRoleLogins(sql, [urlOf(name, APP_ROLE), urlOf(name, BACKUP_ROLE)]),
     );

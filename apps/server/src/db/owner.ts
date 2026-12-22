@@ -11,6 +11,12 @@ export async function setOwner(tx: Tx, ownerId: string): Promise<void> {
   await tx`SELECT set_config(${OWNER_SETTING}, ${ownerId}, true)`;
 }
 
+/** Gives a data set its reserved categories, system rules and default settings, once (migration 0010). */
+export async function ensureStarterData(tx: Tx, ownerId: string): Promise<void> {
+  await setOwner(tx, ownerId);
+  await tx`SELECT cflow_starter_data(${ownerId}::uuid)`;
+}
+
 /**
  * Serializes work of one kind inside the open data set until the transaction ends. The owner is part of the lock,
  * so two users never wait for each other.

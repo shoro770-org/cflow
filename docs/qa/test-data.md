@@ -64,7 +64,7 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 - **Rule seed load.** `ds-rules.csv` loads into the two ordered lists exactly in `position` order.
 - **Settings.** Unless a case says otherwise: extra percentage 10, opening charity balance 0, all opening balances 0, language Hebrew, direction RTL, date basis original.
 - **Isolation.** Every test case starts from an empty, freshly created data store plus the datasets named in its Preconditions. No test relies on data left by another test. Time is controlled (a settable clock) wherever "now", transient-file timeouts or default periods matter.
-- **Users.** Two test users: `owner` and `spouse` (invented accounts). Cases say which one acts when it matters.
+- **Users.** Two test users: `owner` and `spouse` (invented accounts), each with their own data set (D-136). The fixtures are loaded into the data set of `owner`; `spouse` starts empty and appears only in cases about sign-in, user management and isolation. No case has two users on one data set.
 
 ## 5 Expected values
 

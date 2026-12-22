@@ -92,6 +92,7 @@ function byLabel(result: DashboardCategories): Record<string, { income: string; 
 async function withDb<T>(file: string, body: (sql: Sql) => Promise<T>): Promise<T> {
   const own = await createThrowawayDb();
   try {
+    await own.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
     await loadCore(own.sql, file);
     return await body(own.sql);
   } finally {
@@ -218,6 +219,7 @@ describe("dashboard aggregates", () => {
     // DS-LV1 (generated, N = 5,000): the same properties over a large ledger.
     const lv1 = await createThrowawayDb();
     try {
+      await lv1.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
       await loadSyntheticSeed(lv1.sql, 5000);
       const spec = full(all);
       await compareWithOracle(

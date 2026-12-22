@@ -130,6 +130,7 @@
       "approved": "This transaction is approved. The change is recorded and it stays approved.",
       "history": "History",
       "noHistory": "No changes yet.",
+      "historyFailed": "The history could not be loaded.",
       "previous": "Previous",
       "next": "New",
       "by": "by",

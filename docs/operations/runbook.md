@@ -56,7 +56,7 @@ Left to bring the first deploy up:
 1. Merge the pull request that adds `ALLOW_RELEASE_WITHOUT_BACKUP` (needs the owner's approval), then add `ALLOW_RELEASE_WITHOUT_BACKUP=true` in Render.
 2. Google OAuth client: authorized redirect URI `<PUBLIC_BASE_URL>/api/auth/google/callback` exactly; consent screen in Testing status; the two household accounts as test users; 2-Step Verification on both.
 3. Manual Deploy in Render; check `<PUBLIC_BASE_URL>/health` returns `ok`; sign in with Google as the owner.
-4. Add the second household account (user management arrives with a later milestone; until then through the database by the owner).
+4. Invite other users in the application (Settings, users). Each gets an empty data set of their own (D-136).
 
 Left before the first real file (gates of section 5): restore drill from a copy downloaded in the app into a throwaway Neon project, and the provider terms re-read for Render and Neon with the dates recorded.
 
@@ -69,13 +69,41 @@ The server connects as a database role that owns nothing, so that the database c
 2. Change `DATABASE_URL`: the same address, with the user name `cflow_app` and a new long random password (at least 20 characters, letters and digits only, made in the password manager). Everything after the `@` stays as it is.
 3. Deploy. The release step migrates, then lets `cflow_app` sign in with that password; the server starts as `cflow_app`.
 
-To change the password later, change it in `DATABASE_URL` and deploy again. To go back, put the value of `RELEASE_DATABASE_URL` into `DATABASE_URL` (possible until row-level security is on, M10-05).
+To change the password later, change it in `DATABASE_URL` and deploy again. To go back, put the value of `RELEASE_DATABASE_URL` into `DATABASE_URL` (the owner of the tables is not limited by row-level security, so this ends the separation between users: only as a short emergency measure).
 
 Both connection strings should end with `?sslmode=verify-full` instead of `?sslmode=require`, so that the server also checks the identity of the database. NOT verified on Neon from here: if the deploy cannot connect, go back to `require` and tell the coordinator.
+
+## 8. The release that gives the existing data an owner (M10-04, once)
+Until this release every signed-in user worked on the same data. It moves all existing data to one main user. Nothing is deleted and nothing is guessed: without the settings below the release stops, the previous version keeps running and the database is unchanged.
+
+Before:
+1. Download a full copy in the application (Settings) and keep it. A copy from before this release does not restore into the new version; it restores only with the version that made it.
+2. In Neon, note the current time: "Restore" can bring the database back to this moment (limited history on the free plan).
+3. Do section 7 (database roles) first, if it is not done yet.
+4. In Render, add `MAIN_USER_EMAIL`: the Google address with which the person who owns the existing data signs in.
+5. If another user is active, add `OTHER_USERS`, one of:
+   - `empty-ledger`: they keep their access and start with an empty data set of their own;
+   - `deactivate`: they can no longer sign in and their sessions end. Nothing of theirs is deleted and the user can be invited again later.
+
+Deploy. The release adds the owner, compares every existing row before and after inside the same database transaction (count and a hash over all columns of all nine tables) and rolls everything back when anything differs.
+
+After:
+1. Sign in as the main user and compare with what was there before: number of transactions, the totals of two months, the number of approved transactions, the charity balance.
+2. Download a new full copy.
+3. Remove `MAIN_USER_EMAIL` and `OTHER_USERS` from Render; they are not read again.
+
+To go back: restore the Neon database to the noted time and redeploy the previous version.
+
+| Message in the deploy log | Meaning |
+|---|---|
+| `MAIN_USER_EMAIL is required` or `names no active user` | step 4 is missing, or the address is not the one that signs in |
+| `OTHER_USERS is required` | step 5 is missing |
+| `the move changed the rows of ...` | the comparison found a difference; nothing was saved; send the message to the coordinator |
 
 ## Changelog
 - 2026-12-17: First draft (builder, F-07).
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
 - 2026-12-20: First production deploy up: `/health` is ok and owner sign-in works; deferrals recorded (builder).
+- 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).
 - 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).

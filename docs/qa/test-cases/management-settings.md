@@ -10,8 +10,8 @@ Owner: QA lead
 Pri: P1 | Level: I | Req: FR-MGT-04#1, FR-SET-05, FR-SET-06#1, FR-SET-06#2, FR-SET-06#3, BR-02 | Data: fresh store; DS-CORE  
 Anchor: FR-MGT-04#1, FR-SET-05.  
 New failure: a setting is a code constant, lost on restart, or not seeded.  
-Steps: change extra percentage (with its confirmation), language, direction, an opening balance; log out; log in as the other user; restart the server.  
-Expect: every setting has the value just saved, for both users, after the restart; settings are read from stored data (changing the stored extra percentage directly in a test database changes the computed figures after a refresh); a fresh install seeds every key (extra 10, language Hebrew, direction auto, every account opening balance and the opening charity balance 0.00); opening balances of 5,000.00 on disc-main and 300.00 on cal-1 persist after reload and restart and can be edited again; with none set, no V1 screen depends on them.
+Steps: change extra percentage (with its confirmation), language, direction, an opening balance; log out; log in again; restart the server; log in as the other user.  
+Expect: every setting has the value just saved after the restart; the other user still has the default values and no account (settings and accounts are the user's own, D-136); settings are read from stored data (changing the stored extra percentage directly in a test database changes the computed figures after a refresh); a new user's data set starts with every key (extra 10, language Hebrew, direction auto, every account opening balance and the opening charity balance 0.00); opening balances of 5,000.00 on disc-main and 300.00 on cal-1 persist after reload and restart and can be edited again; with none set, no V1 screen depends on them.
 
 ## Settings, language, direction
 

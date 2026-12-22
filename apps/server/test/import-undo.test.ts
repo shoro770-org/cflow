@@ -13,7 +13,6 @@ import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
 // is written with SQL (a manual flag also marks the row manual, as the M3 edit does). Synthetic fixtures only.
 
 const OWNER = { sub: "sub-owner-207", email: "owner@example.test" };
-const SPOUSE = { sub: "sub-spouse-207", email: "spouse@example.test" };
 const NAME_CANARY = "canary-household-name-7Q42.csv";
 
 const fixture = (name: string): string =>
@@ -43,9 +42,7 @@ let db: ThrowawayDb;
 let mock: MockOidc;
 let t: TestApp;
 let owner: Session;
-let spouse: Session;
 let ownerId = "";
-let spouseId = "";
 let expenseCategory = "";
 let accountSeq = 0;
 
@@ -59,13 +56,10 @@ async function enter(identity: { sub: string; email: string }, ip: string): Prom
 beforeAll(async () => {
   mock = await startMockOidc();
   db = await createThrowawayDb();
-  await db.sql`INSERT INTO app_user (email, display_name) VALUES (${OWNER.email}, 'Owner'), (${SPOUSE.email}, 'Spouse')`;
+  await db.sql`INSERT INTO app_user (email, display_name) VALUES (${OWNER.email}, 'Owner')`;
   ownerId =
     (await db.sql<{ id: string }[]>`SELECT id FROM app_user WHERE email = ${OWNER.email}`)[0]?.id ??
     "";
-  spouseId =
-    (await db.sql<{ id: string }[]>`SELECT id FROM app_user WHERE email = ${SPOUSE.email}`)[0]
-      ?.id ?? "";
   expenseCategory =
     (
       await db.sql<{ id: string }[]>`
@@ -73,7 +67,6 @@ beforeAll(async () => {
     )[0]?.id ?? "";
   t = await makeApp(db.app, mock, {}, undefined, { importTemplates: () => calTemplate });
   owner = await enter(OWNER, "10.0.0.1");
-  spouse = await enter(SPOUSE, "10.0.0.2");
 });
 afterAll(async () => {
   await t?.app.close();
@@ -81,11 +74,10 @@ afterAll(async () => {
   await db?.drop();
 });
 
-/** Moves the test clock; a jump longer than the idle limit ends the sessions, so both users sign in again. */
+/** Moves the test clock; a jump longer than the idle limit ends the sessions, so the user signs in again. */
 async function setNow(date: Date): Promise<void> {
   t.clock.now = date;
   owner = await enter(OWNER, "10.0.0.1");
-  spouse = await enter(SPOUSE, "10.0.0.2");
 }
 
 async function newAccount(): Promise<string> {
@@ -272,9 +264,9 @@ describe("import history and undo", { timeout: 120_000 }, () => {
       ).rows.map((r) => r["batch"]),
     ).toContain(b2.batchId);
     expect((await detail(b1.batchId))["exportLocalAt"]).toBeNull();
-    // Row e: undo by the second user with a reason, and another undo with an empty reason.
+    // Row e: undo with a reason, and another undo with an empty reason.
     await setNow(new Date("2026-03-08T09:15:00Z"));
-    expect((await undoConfirmed(b1.batchId, "wrong file", spouse)).statusCode).toBe(200);
+    expect((await undoConfirmed(b1.batchId, "wrong file")).statusCode).toBe(200);
     expect((await undoConfirmed(later.batchId)).statusCode).toBe(200);
     const undone = await detail(b1.batchId);
     expect(undone).toMatchObject({
@@ -287,7 +279,7 @@ describe("import history and undo", { timeout: 120_000 }, () => {
       rowsUnparseable: 0,
       undoReason: "wrong file",
       undoneAt: "2026-03-08T09:15:00Z",
-      undoneBy: spouseId,
+      undoneBy: ownerId,
     });
     expect(undone["firstRow"]).toEqual(before["firstRow"]);
     expect((await detail(later.batchId))["undoReason"]).toBeNull();
@@ -422,7 +414,7 @@ describe("import history and undo", { timeout: 120_000 }, () => {
     await importCsv(a, "imp-ovl-2", "bb.csv");
     const bc = await importCsv(a, "imp-cal-a", "bc.csv");
     await setNow(new Date(t.clock.now.getTime() + 400 * 86_400_000));
-    expect((await undoConfirmed(ba.batchId, "old", spouse)).statusCode).toBe(200);
+    expect((await undoConfirmed(ba.batchId, "old")).statusCode).toBe(200);
     expect((await undoConfirmed(bc.batchId)).statusCode).toBe(200);
     const again = await importCsv(a, "imp-ovl-1", "again.csv");
     expect(again.added).toBe(10);
@@ -430,7 +422,7 @@ describe("import history and undo", { timeout: 120_000 }, () => {
     const undone = await db.sql<{ undone_by: string }[]>`
       SELECT undone_by FROM import_batch WHERE id = ANY(${[ba.batchId, bc.batchId, again.batchId]}) AND status = 'undone' ORDER BY undone_at, id`;
     expect(undone).toHaveLength(3);
-    expect(undone.map((r) => r.undone_by).sort()).toEqual([ownerId, ownerId, spouseId].sort());
+    expect(undone.map((r) => r.undone_by)).toEqual([ownerId, ownerId, ownerId]);
   });
 
   it("TC-HIST-009 re-import after undo starts fresh", async () => {
@@ -614,12 +606,12 @@ describe("import history and undo", { timeout: 120_000 }, () => {
     const { account, b1 } = await scenarioU1(NAME_CANARY);
     const ids = await rowIds(b1.batchId);
     const alphaId = await idOf(account, "Alpha Market", 42050);
-    expect((await undoConfirmed(b1.batchId, "wrong file", spouse)).statusCode).toBe(200);
+    expect((await undoConfirmed(b1.batchId, "wrong file")).statusCode).toBe(200);
     // One entry per removed row plus the summary, all with the real actor.
     const removedEntries = await db.sql<{ actor_user_id: string; operation_id: string }[]>`
       SELECT actor_user_id, operation_id FROM audit_entry WHERE action = 'import.undo' AND entity_type = 'transaction' AND entity_id = ANY(${ids})`;
     expect(removedEntries).toHaveLength(8);
-    expect(new Set(removedEntries.map((e) => e.actor_user_id))).toEqual(new Set([spouseId]));
+    expect(new Set(removedEntries.map((e) => e.actor_user_id))).toEqual(new Set([ownerId]));
     expect(new Set(removedEntries.map((e) => e.operation_id)).size).toBe(1);
     const remaining =
       await db.sql`SELECT 1 FROM audit_entry WHERE entity_type = 'transaction' AND entity_id = ANY(${ids}) AND action = 'import.commit'`;

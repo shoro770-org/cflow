@@ -56,7 +56,7 @@ const auditOf = async (action: string) =>
     SELECT entity_id, changes FROM audit_entry WHERE action = ${action} ORDER BY id`;
 
 describe("settings", () => {
-  it("TC-MGT-004 FR-MGT-04#1 FR-SET-05 FR-SET-06 settings and opening balances persist, audited, for both users", async () => {
+  it("TC-MGT-004 FR-MGT-04#1 FR-SET-05 FR-SET-06 settings and opening balances persist, audited, for the user who set them", async () => {
     // A fresh store is seeded: Hebrew, direction auto, every opening balance 0.00.
     expect((await call("owner", "GET", "/api/settings")).json()).toEqual({
       language: "he",
@@ -137,29 +137,36 @@ describe("settings", () => {
       new: "500000",
     });
 
-    // A restart (a new app on the same store) and the other user read the same values.
+    // A restart (a new app on the same store) reads the same values. The settings are the user's own (D-136): the
+    // other user still has the defaults and no account.
     await t.app.close();
     t = await makeApp(db.app, mock);
     sessions.spouse = await enter(t, SPOUSE);
+    sessions.owner = await enter(t, OWNER);
     expect((await call("spouse", "GET", "/api/settings")).json()).toEqual({
+      language: "he",
+      direction: "auto",
+    });
+    expect(await list("spouse")).toEqual([]);
+    expect((await call("owner", "GET", "/api/settings")).json()).toEqual({
       language: "en",
       direction: "rtl",
     });
-    const after = await list("spouse");
+    const after = await list("owner");
     expect(after.map((a) => a.openingBalance).slice(0, 3)).toEqual([
       "5000.00",
       "99999999.99",
       "-500.00",
     ]);
     // Editable again; the last change time is shown.
-    await call("spouse", "PUT", `/api/accounts/${first}/opening-balance`, {
+    await call("owner", "PUT", `/api/accounts/${first}/opening-balance`, {
       openingBalance: "300.00",
     });
-    const edited = (await list("spouse")).find((a) => a.id === first);
+    const edited = (await list("owner")).find((a) => a.id === first);
     expect(edited?.openingBalance).toBe("300.00");
     expect(
       (
-        (await call("spouse", "GET", "/api/accounts")).json() as {
+        (await call("owner", "GET", "/api/accounts")).json() as {
           accounts: { changedAt: string | null }[];
         }
       ).accounts.find((_, i) => i === 0)?.changedAt,

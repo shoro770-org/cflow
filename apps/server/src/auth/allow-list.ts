@@ -1,4 +1,5 @@
 import type { Sql } from "../db/client.js";
+import { ensureStarterData } from "../db/owner.js";
 
 export interface VerifiedIdentity {
   sub: string;
@@ -21,11 +22,16 @@ export async function resolveIdentity(
 ): Promise<Resolution> {
   if (!identity.emailVerified) return { ok: false, reason: "email_not_verified" };
   return sql.begin(async (tx): Promise<Resolution> => {
+    const enter = async (userId: string): Promise<Resolution> => {
+      // The first sign-in opens an empty data set of the user's own (ADR 0023).
+      await ensureStarterData(tx, userId);
+      return { ok: true, userId };
+    };
     const bySub = await tx<{ id: string; active: boolean }[]>`
       SELECT id, active FROM app_user WHERE google_sub = ${identity.sub}`;
     const known = bySub[0];
     if (known !== undefined)
-      return known.active ? { ok: true, userId: known.id } : { ok: false, reason: "inactive" };
+      return known.active ? enter(known.id) : { ok: false, reason: "inactive" };
 
     const byEmail = await tx<{ id: string; active: boolean; google_sub: string | null }[]>`
       SELECT id, active, google_sub FROM app_user WHERE lower(email) = lower(${identity.email}) FOR UPDATE`;
@@ -35,7 +41,7 @@ export async function resolveIdentity(
       if (pre.google_sub !== null) return { ok: false, reason: "not_allow_listed" };
       await tx`UPDATE app_user SET google_sub = ${identity.sub}, display_name = coalesce(display_name, ${identity.name ?? null})
                WHERE id = ${pre.id}`;
-      return { ok: true, userId: pre.id };
+      return enter(pre.id);
     }
 
     // Bootstrap and break-glass (ADR 0004): the e-mail set by the owner in the host settings may always enter.
@@ -47,7 +53,7 @@ export async function resolveIdentity(
       const created = await tx<{ id: string }[]>`
         INSERT INTO app_user (email, google_sub, display_name) VALUES (${identity.email}, ${identity.sub}, ${identity.name ?? null})
         RETURNING id`;
-      return { ok: true, userId: created[0]?.id ?? "" };
+      return enter(created[0]?.id ?? "");
     }
     return { ok: false, reason: "not_allow_listed" };
   });

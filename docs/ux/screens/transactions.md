@@ -101,7 +101,7 @@ Autosave vs explicit save: category, flag, approval and dates apply on a clear c
 | Error | Banner with retry; the filter and sort state is kept |
 | Partial | If counts of quick views fail, rows still load; counts show "–" |
 | Saving a row | The row shows `spec.global.saving` (“Saving”) then settles; failure restores the previous value and shows an inline error with [`table.retry` (“Try again”)] |
-| Concurrent change (other user) | A banner `spec.transactions.the_data_in_the_list_changed` (“The data in the list changed. Refresh”) (no silent reorder under the cursor) |
+| Concurrent change (another tab or device) | A banner `spec.transactions.the_data_in_the_list_changed` (“The data in the list changed. Refresh”) (no silent reorder under the cursor) |
 
 ## 7. Validation and messages
 - Approving an unclassified row: refused with the message in [global-patterns §8](global-patterns.md); in a bulk action unclassified rows are listed as skipped, not as an error (FR-APR-02).
