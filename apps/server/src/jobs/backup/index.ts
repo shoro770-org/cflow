@@ -1,6 +1,7 @@
 import type { Sql } from "../../db/client.js";
 import { encryptBackup } from "./encrypt.js";
 import { exportFullCopy } from "./export.js";
+import { errorKind } from "./operator-command.js";
 import type { ObjectStore } from "./storage.js";
 
 export interface BackupDeps {
@@ -16,10 +17,11 @@ export function objectKey(at: Date): string {
   return `cflow-${at.toISOString().replaceAll(":", "-").replace(/\..*$/, "")}Z.zip.age`;
 }
 
-/** Builds the full copy, encrypts it, uploads it, and records the run (times, size, result: no data). */
+/** Builds the full copy, encrypts it, uploads it, and records the run (times, size, result: no data). `failure` is
+ * the kind of the error, one word that is safe to log. */
 export async function runBackup(
   deps: BackupDeps,
-): Promise<{ ok: boolean; sizeBytes: number | null }> {
+): Promise<{ ok: boolean; sizeBytes: number | null; failure?: string }> {
   const startedAt = deps.now();
   const run = await deps.sql<{ id: string }[]>`
     INSERT INTO backup_run (kind, started_at) VALUES ('scheduled', ${startedAt}) RETURNING id`;
@@ -32,9 +34,9 @@ export async function runBackup(
     await deps.store.put(objectKey(startedAt), encrypted);
     await deps.sql`UPDATE backup_run SET ok = true, finished_at = ${deps.now()}, size_bytes = ${encrypted.length} WHERE id = ${id ?? ""}`;
     return { ok: true, sizeBytes: encrypted.length };
-  } catch {
+  } catch (error) {
     await deps.sql`UPDATE backup_run SET ok = false, finished_at = ${deps.now()} WHERE id = ${id ?? ""}`;
-    return { ok: false, sizeBytes: null };
+    return { ok: false, sizeBytes: null, failure: errorKind(error) };
   }
 }
 

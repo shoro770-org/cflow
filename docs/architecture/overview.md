@@ -92,7 +92,7 @@ Sign in with Google (OpenID Connect, allow-list of the invited users, identity k
 
 ## 9. Backups
 
-Free layers (ADR 0008): the app builds an encrypted export daily (age, owner's public key) and uploads it to a free object-storage bucket with a write-only key; an in-app "download full copy" (ZIP of CSV and manifest); the database host's short recovery window. Restore runbook and a restore drill that gates any real data.
+Free layers (ADR 0008): the app builds an encrypted export daily (age, owner's public key) and uploads it to a free object-storage bucket with a write-only key; an in-app "download full copy" of the signed-in user's own data (ZIP of CSV and manifest; ADR 0023); the database host's short recovery window. Restore runbook and a restore drill that gates any real data.
 
 ## 10. Supported browsers (NFR-PLAT-01, D-040)
 

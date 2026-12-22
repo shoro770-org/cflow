@@ -5,10 +5,19 @@ import { loadConfig } from "../src/config/index.js";
 import { GateError, recordGate, requireGates } from "../src/gates/index.js";
 import { decryptBackup } from "../src/jobs/backup/encrypt.js";
 import { loadSyntheticSeed } from "../src/db/seed/index.js";
-import { EXPORT_TABLES, NOT_EXPORTED, restoreFullCopy } from "../src/jobs/backup/export.js";
+import { migrate } from "../src/db/migrate.js";
+import {
+  EXPORT_TABLES,
+  exportFullCopy,
+  NOT_EXPORTED,
+  readFullCopy,
+  restoreFullCopy,
+  type Manifest,
+} from "../src/jobs/backup/export.js";
 import type { ObjectStore } from "../src/jobs/backup/storage.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
+import { previousRelease } from "./support/previous-release.js";
 import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
 
 const TOKEN = "t".repeat(40);
@@ -140,7 +149,7 @@ async function populate(sql: ThrowawayDb["sql"], owner: string, now: Date) {
 describe("backups", () => {
   it("TC-BAK-001 NFR-BAK-01 NFR-BAK-01#4 an encrypted off-site copy exists for each day and a missed one is flagged", async () => {
     const db = await freshDb();
-    const { t, objects, identity } = await setup(db);
+    const { t, objects, identity, publicKey } = await setup(db);
     for (let day = 0; day < 3; day++) {
       expect((await trigger(t)).statusCode).toBe(200);
       t.clock.now = new Date(t.clock.now.getTime() + DAY);
@@ -158,6 +167,25 @@ describe("backups", () => {
     expect((await trigger(t, "wrong".repeat(10))).statusCode).toBe(401);
     expect((await t.app.inject({ method: "POST", url: "/jobs/backup" })).statusCode).toBe(401);
     expect(objects.size).toBe(3);
+    // An empty backup is no backup: a role that sees no ledger rows (the server's own), or users without a ledger.
+    const bare = await freshDb({ mainUser: false });
+    await bare.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
+    for (const [backupDb, reason] of [
+      [db.app, "role_is_limited"],
+      [bare.backup, "empty_backup"],
+    ] as const) {
+      const wrong = memoryStore();
+      const env = { BACKUP_TRIGGER_TOKEN: TOKEN, BACKUP_AGE_PUBLIC_KEY: publicKey };
+      const t2 = await makeApp(db.app, mock, env, undefined, {
+        backupStore: wrong.store,
+        backupDb,
+      });
+      expect((await trigger(t2)).statusCode, reason).toBe(502);
+      expect(wrong.objects.size).toBe(0);
+      expect(t2.logs.join("")).toContain(`"reason":"${reason}"`);
+      await t2.app.close();
+    }
+    await db.sql`DELETE FROM backup_run WHERE NOT ok`;
     // A missed backup is shown to the users: 36 hours without a success raises the banner.
     t.clock.now = new Date(t.clock.now.getTime() + 2 * DAY);
     const { cookie } = await enter(t, OWNER);
@@ -229,6 +257,19 @@ describe("backups", () => {
     expect((await target.sql`SELECT count(*)::int AS n FROM audit_entry`)[0]?.n).toBe(
       (before["audit_entry"]?.length ?? 0) + 1,
     );
+    // The backup before a release runs the new code on the schema of the previous release: the file is what that
+    // release writes, format and columns included. This version names the way back instead of restoring it.
+    const old = await createThrowawayDb({ migrate: false });
+    dbs.push(old);
+    await migrate(old.sql, { dir: previousRelease(9) });
+    await old.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
+    const oldCopy = await exportFullCopy(old.sql, t2.clock.now);
+    const oldFiles = unzipSync(oldCopy);
+    const textOf = (name: string) => strFromU8(oldFiles[name] ?? new Uint8Array());
+    expect((JSON.parse(textOf("manifest.json")) as Manifest).version).toBe(2);
+    expect(textOf("setting.csv").split("\n")[0]).toBe("key,value");
+    expect(textOf("rule.csv").split("\n")).toHaveLength(4); // the header, two system rules, the end
+    expect(() => readFullCopy(oldCopy)).toThrow(/A copy from before the owner/);
     // A restore into a database that already holds data is refused and changes nothing.
     const held = await snapshot(target.sql);
     await expect(
