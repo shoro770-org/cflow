@@ -21,6 +21,7 @@ import { Access } from "./shell/Access.js";
 import { ImportPage } from "./features/import/ImportPage.js";
 import { ImportTabs } from "./features/import/ImportTabs.js";
 import { ImportHistory } from "./features/import/history/ImportHistory.js";
+import { NotFound } from "./shell/NotFound.js";
 import { MigrationPage } from "./features/migration/MigrationPage.js";
 import { Shell } from "./shell/Shell.js";
 import { QueuePage } from "./features/queue/QueuePage.js";
@@ -166,6 +167,7 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                     <Access csrfToken={state.status === "signedIn" ? state.csrfToken : ""} />
                   }
                 />
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </BrowserRouter>
