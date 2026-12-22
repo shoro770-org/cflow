@@ -48,7 +48,7 @@ const withCookie = (token: string, extra: Record<string, string> = {}) => ({
 
 describe("sign-in and access", () => {
   it("TC-AUTH-001 NFR-AUTH-01#1 NFR-PRIV-01#1 an identity outside the allow-list gets no session and no data", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const result = await signIn(t, mock, STRANGER);
     expect(result.location).toBe("/login?error=not_allowed");
     expect(result.sessionToken).toBeUndefined();
@@ -68,7 +68,7 @@ describe("sign-in and access", () => {
   });
 
   it("TC-PRIV-001 NFR-PRIV-01#1 NFR-AUTH-01#3 unauthenticated requests return no data", async () => {
-    const t = await makeApp(db.sql, mock, {}, (app: FastifyInstance) => {
+    const t = await makeApp(db.app, mock, {}, (app: FastifyInstance) => {
       app.get("/api/test/data", async () => ({ amount: "CANARY-AMOUNT-1" }));
     });
     const { token } = await signedIn(t);
@@ -105,7 +105,7 @@ describe("sign-in and access", () => {
   });
 
   it("TC-PRIV-002 NFR-PRIV-01#1 only the two household users can see data", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     // Both household users get in; a third identity cannot, and there is no sign-up route.
     const owner = await signedIn(t, OWNER);
     await signedIn(t, SPOUSE);
@@ -133,7 +133,7 @@ describe("secrets and sessions", () => {
     const out = execFileSync("python3", ["-I", "scripts/check-secrets.py"], { encoding: "utf8" });
     expect(out.trim().endsWith("secrets: ok")).toBe(true);
     // No endpoint accepts a fixed shared token.
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     for (const token of ["admin", "secret", "changeme"]) {
       const response = await t.app.inject({
         method: "GET",
@@ -147,14 +147,14 @@ describe("secrets and sessions", () => {
 
   it("TC-SEC-002 NFR-SEC-01#1 credentials are rotatable without a code change", async () => {
     // Rotating the provider client secret is a configuration change only.
-    const before = await makeApp(db.sql, mock);
+    const before = await makeApp(db.app, mock);
     expect((await signIn(before, mock, OWNER)).location).toBe("/");
     await before.app.close();
     mock.setClientSecret("mock-secret-2");
-    const stale = await makeApp(db.sql, mock, { OIDC_CLIENT_SECRET: "mock-secret-1" });
+    const stale = await makeApp(db.app, mock, { OIDC_CLIENT_SECRET: "mock-secret-1" });
     expect((await signIn(stale, mock, OWNER)).location).toBe("/login?error=failed");
     await stale.app.close();
-    const rotated = await makeApp(db.sql, mock, { OIDC_CLIENT_SECRET: "mock-secret-2" });
+    const rotated = await makeApp(db.app, mock, { OIDC_CLIENT_SECRET: "mock-secret-2" });
     const { token } = await signedIn(rotated, OWNER);
     // After a credential change the user's existing sessions end ("sign out everywhere").
     const userId =
@@ -170,7 +170,7 @@ describe("secrets and sessions", () => {
   });
 
   it("TC-SEC-006 NFR-PRIV-01 NFR-SEC-01 throttling, session expiry and logout", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const minutes = (n: number) => n * 60 * 1000;
     // Cookie attributes.
     const first = await signIn(t, mock, OWNER);
@@ -221,7 +221,7 @@ describe("secrets and sessions", () => {
         .statusCode,
     ).toBe(401);
     // Sign-in start: 10 attempts per address per 10 minutes, then 429 with Retry-After; other addresses are not affected.
-    const limited = await makeApp(db.sql, mock);
+    const limited = await makeApp(db.app, mock);
     let last = 0;
     for (let i = 0; i < 11; i++)
       last = (
@@ -248,7 +248,7 @@ describe("secrets and sessions", () => {
       ).statusCode,
     ).toBe(303);
     // Accounts that are not allowed: 5 per address per hour, then a block; the message does not reveal who is allowed.
-    const denied = await makeApp(db.sql, mock);
+    const denied = await makeApp(db.app, mock);
     const outcomes: string[] = [];
     for (let i = 0; i < 6; i++) {
       outcomes.push((await signIn(denied, mock, STRANGER, "10.7.7.7")).location);
@@ -262,7 +262,7 @@ describe("secrets and sessions", () => {
   });
 
   it("TC-SEC-007 NFR-PRIV-01 transport and security headers", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const response = await t.app.inject({ method: "GET", url: "/health" });
     expect(response.headers["strict-transport-security"]).toBe("max-age=31536000");
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
@@ -285,7 +285,7 @@ describe("secrets and sessions", () => {
 
   it("TC-SEC-008 NFR-PRIV-01 cross-site request protection", async () => {
     let mutations = 0;
-    const t = await makeApp(db.sql, mock, {}, (app: FastifyInstance) => {
+    const t = await makeApp(db.app, mock, {}, (app: FastifyInstance) => {
       app.post("/api/test/mutate", { config: { action: "setting.change" } }, async () => {
         mutations += 1;
         return { ok: true };

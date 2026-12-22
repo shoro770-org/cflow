@@ -38,7 +38,9 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U cflow" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
-      DATABASE_URL: postgres://cflow:cflow@localhost:5432/cflow
+      # The release role owns the tables; the server connects as cflow_app (ADR 0023). Throwaway values.
+      RELEASE_DATABASE_URL: postgres://cflow:cflow@localhost:5432/cflow
+      DATABASE_URL: postgres://cflow_app:throwaway-ci-role-password@localhost:5432/cflow
       PGPASSWORD: cflow
     steps:
       - uses: actions/checkout@v4
@@ -49,11 +51,11 @@ jobs:
       - name: Migration rehearsal from the previous release
         run: |
           base="origin/${{ github.base_ref || 'main' }}"
-          bash scripts/ci/rehearse-release.sh "$base" "$DATABASE_URL" cflow:ci
+          bash scripts/ci/rehearse-release.sh "$base" "$RELEASE_DATABASE_URL" "$DATABASE_URL" cflow:ci
       - name: Start the image and check health
         run: |
           docker run -d --name cflow --network host \
-            -e DATABASE_URL="$DATABASE_URL" -e PORT=10000 -e NODE_ENV=test -e COOKIE_SECURE=false \
+            -e DATABASE_URL="$DATABASE_URL" -e RELEASE_DATABASE_URL="$RELEASE_DATABASE_URL" -e PORT=10000 -e NODE_ENV=test -e COOKIE_SECURE=false \
             cflow:ci
           for i in $(seq 1 40); do
             if curl -fsS http://localhost:10000/health | grep -q '"ok"'; then echo "healthy"; exit 0; fi

@@ -16,8 +16,8 @@ Out (later): a button that lets a user delete all their own data (on the ideas l
 ## Tasks
 One pull request each, stacked in this order. Do not deploy to production between M10-03 and M10-05: from M10-04 on new rows have an owner, and M10-05 is what hides other owners' rows.
 
-- [ ] M10-01 Record the direction: goal, PRD, D-136 to D-139, ADR 0023, this file.
-- [ ] M10-02 Split the database roles; the tests run the app as `cflow_app`.
+- [x] M10-01 Record the direction: goal, PRD, D-136 to D-139, ADR 0023, this file.
+- [x] M10-02 Split the database roles; the tests run the app as `cflow_app`.
 - [ ] M10-03 Set the owner on every request (reads and commands); import locks include the owner. No visible change.
 - [ ] M10-04 Owner on every row, composite keys, the move of the existing data to the named main user, starter data for a new user, release control totals.
 - [ ] M10-05 RLS on, start-up check of the role, isolation tests over every route.

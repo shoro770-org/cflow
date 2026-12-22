@@ -4,12 +4,15 @@ import { runBackup } from "../jobs/backup/index.js";
 import { s3Store } from "../jobs/backup/storage.js";
 import { createLogger } from "../logging/index.js";
 import { backupPolicy, releaseStep } from "./index.js";
+import { enableRoleLogins } from "./roles.js";
 
 // Runs before the new version starts (Docker command): pnpm --filter @cflow/server release
 const config = loadConfig(process.env);
-if (config.DATABASE_URL === undefined) throw new Error("DATABASE_URL is required for a release");
+// The release runs as the role that owns the tables; the server itself uses DATABASE_URL (ADR 0023).
+const releaseUrl = config.RELEASE_DATABASE_URL ?? config.DATABASE_URL;
+if (releaseUrl === undefined) throw new Error("RELEASE_DATABASE_URL is required for a release");
 const logger = createLogger(process.stdout);
-const sql = connect(config.DATABASE_URL);
+const sql = connect(releaseUrl);
 
 // The pre-release backup (ADR 0008 layer 4). In production a release without a working backup does not migrate.
 async function backup(): Promise<void> {
@@ -52,6 +55,7 @@ async function backup(): Promise<void> {
 
 try {
   const result = await releaseStep(sql, { backup });
+  await enableRoleLogins(sql, [config.DATABASE_URL, config.BACKUP_DATABASE_URL]);
   logger.log("release", {
     count: result.applied.length,
     reason: result.unexpectedChanges.length > 0 ? "control_total_mismatch" : "ok",

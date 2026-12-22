@@ -15,8 +15,10 @@ if (file === undefined)
   throw new Error("Usage: restore <backup.zip|backup.zip.age> [--identity-file <file>]");
 
 const config = loadConfig(process.env);
-if (config.DATABASE_URL === undefined)
-  throw new Error("DATABASE_URL must point at the new, empty database");
+// The restore runs as the role that owns the tables (ADR 0023).
+const targetUrl = config.RELEASE_DATABASE_URL ?? config.DATABASE_URL;
+if (targetUrl === undefined)
+  throw new Error("RELEASE_DATABASE_URL must point at the new, empty database");
 let bytes: Uint8Array = await readFile(file);
 if (file.endsWith(".age")) {
   if (identityFile === undefined) throw new Error("An .age file needs --identity-file");
@@ -28,7 +30,7 @@ if (file.endsWith(".age")) {
       .filter((l) => l.startsWith("AGE-SECRET-KEY-"))[0] ?? "",
   );
 }
-const sql = connect(config.DATABASE_URL);
+const sql = connect(targetUrl);
 try {
   await migrate(sql, { atomic: true });
   const counts = await restoreFullCopy(sql, bytes);

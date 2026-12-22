@@ -10,7 +10,9 @@ Only in the host's secret settings (Render), never in chat or the repository:
 
 | Name | Meaning |
 |------|---------|
-| `DATABASE_URL` | connection string of the Neon database |
+| `DATABASE_URL` | connection string of the running server: the role `cflow_app`, which owns no table (section 7) |
+| `RELEASE_DATABASE_URL` | connection string of the role that owns the tables (the original Neon role); used only by the release step, never by the server |
+| `BACKUP_DATABASE_URL` | connection string of the role `cflow_backup`; only when the off-site backup is set up (D-114) |
 | `PUBLIC_BASE_URL` | the exact public address of the app (host-provided address, D-061) |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Google OAuth client (section 4) |
 | `BOOTSTRAP_EMAIL` | the first user's e-mail; also the owner's break-glass way in (ADR 0004) |
@@ -60,8 +62,20 @@ Left before the first real file (gates of section 5): restore drill from a copy 
 
 Deferred (a later version): the off-site encrypted backup (R2 or B2 bucket with a write-only key, `BACKUP_S3_*`, `BACKUP_TRIGGER_TOKEN`, the repository secrets `APP_URL` and `BACKUP_TRIGGER_TOKEN` for the daily workflow), then remove `ALLOW_RELEASE_WITHOUT_BACKUP`. Until then: a monthly manual full-copy download from the app, stored on the owner's computer.
 
+## 7. Database roles (ADR 0023)
+The server connects as a database role that owns nothing, so that the database can refuse it another user's rows. The release step creates the roles and sets their passwords from the settings; there is no SQL to type.
+
+1. In Render, copy the current value of `DATABASE_URL` into a new setting `RELEASE_DATABASE_URL`.
+2. Change `DATABASE_URL`: the same address, with the user name `cflow_app` and a new long random password (at least 20 characters, letters and digits only, made in the password manager). Everything after the `@` stays as it is.
+3. Deploy. The release step migrates, then lets `cflow_app` sign in with that password; the server starts as `cflow_app`.
+
+To change the password later, change it in `DATABASE_URL` and deploy again. To go back, put the value of `RELEASE_DATABASE_URL` into `DATABASE_URL` (possible until row-level security is on, M10-05).
+
+Both connection strings should end with `?sslmode=verify-full` instead of `?sslmode=require`, so that the server also checks the identity of the database. NOT verified on Neon from here: if the deploy cannot connect, go back to `require` and tell the coordinator.
+
 ## Changelog
 - 2026-12-17: First draft (builder, F-07).
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
 - 2026-12-20: First production deploy up: `/health` is ok and owner sign-in works; deferrals recorded (builder).
+- 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).

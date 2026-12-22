@@ -51,11 +51,11 @@ async function setup(db: ThrowawayDb) {
   const memory = memoryStore();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email}), (${SPOUSE.email})`;
   const t = await makeApp(
-    db.sql,
+    db.app,
     mock,
     { BACKUP_TRIGGER_TOKEN: TOKEN, BACKUP_AGE_PUBLIC_KEY: publicKey },
     undefined,
-    { backupStore: memory.store },
+    { backupStore: memory.store, backupDb: db.backup },
   );
   return { t, identity, publicKey, ...memory };
 }
@@ -223,7 +223,7 @@ describe("backups", () => {
         WHERE b.status = 'committed' AND c.status = 'cancelled' LIMIT 1`,
     ).rejects.toThrow(/cancelled category/);
     // The restored users can sign in and new audit entries continue the sequence.
-    const t2 = await makeApp(target.sql, mock);
+    const t2 = await makeApp(target.app, mock);
     const again = await signIn(t2, mock, OWNER);
     expect(again.location).toBe("/");
     expect((await target.sql`SELECT count(*)::int AS n FROM audit_entry`)[0]?.n).toBe(

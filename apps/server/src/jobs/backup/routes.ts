@@ -13,6 +13,8 @@ import { s3Store, type ObjectStore } from "./storage.js";
 export interface BackupRouteDeps {
   config: Config;
   sql: Sql;
+  /** The connection of the role that reads every owner's rows (ADR 0023); the scheduled backup needs it. */
+  backupSql?: Sql | undefined;
   logger: AllowListLogger;
   now: () => Date;
   policy: Policy;
@@ -26,7 +28,7 @@ export async function registerBackupRoutes(
   app: FastifyInstance,
   deps: BackupRouteDeps,
 ): Promise<void> {
-  const { config, sql, logger, now, policy } = deps;
+  const { config, sql, backupSql, logger, now, policy } = deps;
   const limiter = new Limiter();
   const store =
     deps.store ??
@@ -58,12 +60,21 @@ export async function registerBackupRoutes(
         .status(401)
         .send({ error: { code: "unauthenticated", correlationId: request.id } });
     }
-    if (store === undefined || config.BACKUP_AGE_PUBLIC_KEY === undefined) {
+    if (
+      store === undefined ||
+      backupSql === undefined ||
+      config.BACKUP_AGE_PUBLIC_KEY === undefined
+    ) {
       return reply
         .status(503)
         .send({ error: { code: "backup_not_configured", correlationId: request.id } });
     }
-    const result = await runBackup({ sql, store, publicKey: config.BACKUP_AGE_PUBLIC_KEY, now });
+    const result = await runBackup({
+      sql: backupSql,
+      store,
+      publicKey: config.BACKUP_AGE_PUBLIC_KEY,
+      now,
+    });
     logger.log("backup", { requestId: request.id, reason: result.ok ? "ok" : "failed" });
     return reply.status(result.ok ? 200 : 502).send({ ok: result.ok });
   });

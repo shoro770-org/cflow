@@ -387,6 +387,13 @@ New failure: a migration changes, drops or duplicates ledger rows on the way to 
 Steps: (1) apply all migrations to an empty database; (2) load the seed at the previous release schema, record control totals, apply the new migrations through the release step; (3) repeat with a migration that fails midway; (4) start the production image against each result.  
 Expect: (1) the schema equals the schema snapshot of the repository; (2) row counts and per-category totals equal those recorded before (expense 1,236,776.25, income 247,927.90 for N = 5,000) and the health check passes; (3) the release step stops, the database is the pre-release state, the pre-release backup exists and the previous image still serves the dashboard with the same totals; (4) no log line of the run contains a seed merchant name or amount (log-residue scan, TC-SEC-010).
 
+**TC-HOST-007** The release sets up the database roles, and the server's role cannot do what the release role can  
+Pri: P1 | Level: I | Req: NFR-SEC-01#1, NFR-HOST-01 | Data: -  
+Anchor: ADR 0023 decision 5, D-136.  
+New failure: the server runs as the role that owns the tables, so a flaw in the application can change the schema or the audit trail.  
+Steps: release as a table owner that is not a superuser (as on the production database); connect with the address of the server's role; try a connection setting with a short password and one that names another role.  
+Expect: the release succeeds and the server's role signs in with the password of its setting; that role owns no table, cannot create one, cannot switch a trigger or row-level security off, and cannot change or delete an audit entry; a password under 20 characters is refused with a message that does not repeat it; a setting that names any other role changes nothing.
+
 **TC-AUTH-004** A user stays signed in 8 hours without use and at most 30 days in a row  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#4, D-069 | Data: simulated identity provider; controllable clock  
 Anchor: NFR-AUTH-01#4, D-069.  
@@ -442,3 +449,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-17: TC-PLAT-001 and TC-PLAT-002 wording: mobile means Chrome on Android; iPhone not tested (D-104).
 - 2026-12-20: TC-MONEY-007 added for `deriveTypeAndRefund` (Q-100, D-127); TC-AUTH-005 carries the 16-minute steps of TC-E2E-012 and TC-E2E-020 with a server-level fake clock (Q-103, D-127); TC-PERF-004 runs on 12 months within 3 seconds (D-120).
 - 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).
+- 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).

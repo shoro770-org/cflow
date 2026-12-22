@@ -23,4 +23,5 @@ ENV WEB_DIST_DIR=/app/apps/web/dist
 USER node
 EXPOSE 10000
 # The release step (migrations in one transaction, pre-release backup, control totals) runs before the server starts.
-CMD ["sh", "-c", "pnpm --filter @cflow/server release && pnpm --filter @cflow/server start"]
+# The server process does not get the connection of the role that owns the tables (ADR 0023).
+CMD ["sh", "-c", "pnpm --filter @cflow/server release && exec env -u RELEASE_DATABASE_URL pnpm --filter @cflow/server start"]

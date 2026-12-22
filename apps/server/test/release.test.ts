@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +8,9 @@ import { MIGRATIONS_DIR } from "../src/db/migrate.js";
 import { schemaSnapshot } from "../src/db/schema-snapshot.js";
 import { buildApp } from "../src/http/app.js";
 import { backupPolicy, controlTotals, releaseStep } from "../src/release/index.js";
-import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { connect } from "../src/db/client.js";
+import { enableRoleLogins, roleLogin } from "../src/release/roles.js";
+import { createThrowawayDb, withRoleLock, type ThrowawayDb } from "./support/test-db.js";
 
 const SNAPSHOT = join(MIGRATIONS_DIR, "..", "schema.snapshot.txt");
 const CANARY = "CANARY-SEED-MERCHANT-Zeta";
@@ -40,14 +43,83 @@ async function health(db: ThrowawayDb) {
   const app = await buildApp({
     config: loadConfig({ NODE_ENV: "test" }),
     logSink: { write: (line) => logs.push(line) },
-    db: db.sql,
+    db: db.app,
   });
   const response = await app.inject({ method: "GET", url: "/health" });
   await app.close();
   return { status: response.statusCode, body: response.json() as { status: string }, logs };
 }
 
+// A table owner without superuser rights, as on the production database. The two application roles belong to the
+// whole test server, so this owner gets the right to administer them, which on production it has as their creator.
+async function plainOwnerDb() {
+  const db = await createThrowawayDb({ migrate: false });
+  dbs.push(db);
+  const owner = `release_${randomBytes(6).toString("hex")}`;
+  const name = new URL(db.appUrl).pathname.slice(1);
+  await db.sql.unsafe(`
+    DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cflow_app') THEN CREATE ROLE cflow_app NOLOGIN; END IF;
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cflow_backup') THEN CREATE ROLE cflow_backup NOLOGIN; END IF;
+    EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END $$;
+    CREATE ROLE ${owner} LOGIN CREATEROLE PASSWORD 'throwaway';
+    GRANT cflow_app, cflow_backup TO ${owner} WITH ADMIN OPTION;
+    ALTER DATABASE ${name} OWNER TO ${owner};
+    ALTER SCHEMA public OWNER TO ${owner}`);
+  const url = new URL(db.appUrl);
+  url.username = owner;
+  url.password = "throwaway";
+  const sql = connect(url.toString());
+  return {
+    db,
+    sql,
+    async done() {
+      await sql.end();
+      await db.sql.unsafe(`REASSIGN OWNED BY ${owner} TO CURRENT_USER`);
+      await db.sql.unsafe(`DROP OWNED BY ${owner} CASCADE; DROP ROLE ${owner}`);
+    },
+  };
+}
+
 describe("release", () => {
+  it("TC-HOST-007 NFR-SEC-01#1 NFR-HOST-01 the release sets up the database roles, and the server's role cannot do what the release role can", async () => {
+    // Which connection settings name one of the two roles.
+    for (const [url, role] of [
+      ["postgres://cflow_app:a-long-throwaway-password@db.example.test/x", "cflow_app"],
+      ["postgres://cflow_backup:a-long-throwaway-password@db.example.test/x", "cflow_backup"],
+      ["postgres://neondb_owner:a-long-throwaway-password@db.example.test/x", undefined],
+      [undefined, undefined],
+    ] as const)
+      expect(roleLogin(url)?.role).toBe(role);
+
+    const { db, sql, done } = await plainOwnerDb();
+    await releaseStep(sql, { backup: async () => undefined });
+    await withRoleLock(() => enableRoleLogins(sql, [db.appUrl, undefined]));
+    const other = "postgres://neondb_owner:a-long-throwaway-password@db.example.test/x";
+    expect(await enableRoleLogins(sql, [other])).toEqual([]);
+    const short = "postgres://cflow_app:too-short@db.example.test/x";
+    await expect(enableRoleLogins(sql, [short])).rejects.toThrow(/at least 20 characters$/);
+
+    const [me] = await db.app<{ role: string; owned: number }[]>`
+      SELECT current_user AS role,
+        (SELECT count(*)::int FROM pg_class c WHERE pg_get_userbyid(c.relowner) = current_user) AS owned`;
+    expect(me).toEqual({ role: "cflow_app", owned: 0 });
+    for (const forbidden of [
+      "CREATE TABLE sneaky (id int)",
+      "ALTER TABLE audit_entry DISABLE TRIGGER USER",
+      "ALTER TABLE transaction DISABLE ROW LEVEL SECURITY",
+      "UPDATE audit_entry SET reason = 'x'",
+      "DELETE FROM audit_entry",
+      "TRUNCATE audit_entry",
+      "DELETE FROM import_batch",
+      "SELECT * FROM schema_migrations",
+    ])
+      await expect(db.app.unsafe(forbidden), forbidden).rejects.toThrow(
+        /permission denied|must be owner/,
+      );
+    await done();
+  });
+
   it("TC-HOST-006 NFR-HOST-01 a release migrates the previous schema without changing the data, and a failed release leaves production as it was", async () => {
     // (1) all migrations on an empty database give exactly the schema snapshot of the repository.
     const empty = await freshDb(true);
@@ -72,6 +144,7 @@ describe("release", () => {
       "0006_approval",
       "0007_migration_check",
       "0008_migration_acceptance",
+      "0009_roles",
     ]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);

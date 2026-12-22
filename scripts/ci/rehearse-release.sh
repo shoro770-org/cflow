@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Migration rehearsal (ADR 0014, F-11): start from the PREVIOUS release's schema (the migrations of the base
 # branch) filled with synthetic rows, then run the new image's release step against it.
-# Usage: rehearse-release.sh <base-ref> <database-url> <image>
+# Usage: rehearse-release.sh <base-ref> <release-database-url> <app-database-url> <image>
+# The first address is the role that owns the tables, the second the role of the running server (ADR 0023).
 set -euo pipefail
-base_ref="$1"; database_url="$2"; image="$3"
+base_ref="$1"; database_url="$2"; app_database_url="$3"; image="$4"
 migrations="apps/server/src/db/migrations"
 
 psql "$database_url" -v ON_ERROR_STOP=1 -q -c "CREATE TABLE IF NOT EXISTS schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
@@ -20,5 +21,6 @@ if psql "$database_url" -tAc "SELECT to_regclass('app_user') IS NOT NULL" | grep
   psql "$database_url" -v ON_ERROR_STOP=1 -q -c "INSERT INTO app_user (email, display_name) VALUES ('owner@example.test', 'Owner Display'), ('spouse@example.test', 'Spouse Display') ON CONFLICT DO NOTHING"
 fi
 
-docker run --rm --network host -e DATABASE_URL="$database_url" -e NODE_ENV=test "$image" \
+docker run --rm --network host -e RELEASE_DATABASE_URL="$database_url" -e DATABASE_URL="$app_database_url" \
+  -e NODE_ENV=test "$image" \
   pnpm --filter @cflow/server release

@@ -131,7 +131,7 @@ beforeAll(async () => {
       await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Test Expense', 'expense') RETURNING id`
     )[0]?.id ?? "";
-  t = await makeApp(db.sql, mock, {}, undefined, {
+  t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (p) => override[p] ?? templates[p],
   });
   owner = await enter();

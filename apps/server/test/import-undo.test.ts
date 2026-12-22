@@ -71,7 +71,7 @@ beforeAll(async () => {
       await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Test Expense', 'expense') RETURNING id`
     )[0]?.id ?? "";
-  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: () => calTemplate });
+  t = await makeApp(db.app, mock, {}, undefined, { importTemplates: () => calTemplate });
   owner = await enter(OWNER, "10.0.0.1");
   spouse = await enter(SPOUSE, "10.0.0.2");
 });

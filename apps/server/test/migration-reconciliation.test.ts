@@ -45,7 +45,7 @@ beforeAll(async () => {
   const [user] = await db.sql<{ id: string }[]>`
     INSERT INTO app_user (email, display_name) VALUES ('owner@example.test', 'Owner') RETURNING id`;
   actor = { userId: user?.id ?? "" };
-  deps = { sql: db.sql, policy: allowEverything, now: () => new Date("2026-12-21T10:00:00Z") };
+  deps = { sql: db.app, policy: allowEverything, now: () => new Date("2026-12-21T10:00:00Z") };
   const [food] = await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Food', 'expense') RETURNING id`;
   const [work] = await db.sql<{ id: string }[]>`

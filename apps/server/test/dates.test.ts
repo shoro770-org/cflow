@@ -55,7 +55,7 @@ interface Zoned {
 /** An app whose process and database session both run in `zone`. */
 async function inZone(zone: string): Promise<Zoned> {
   process.env["TZ"] = zone;
-  const sql = postgres(db.url, {
+  const sql = postgres(db.appUrl, {
     onnotice: () => undefined,
     types: { bigint: postgres.BigInt },
     connection: { TimeZone: zone },

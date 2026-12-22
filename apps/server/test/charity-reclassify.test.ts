@@ -27,10 +27,10 @@ beforeAll(async () => {
   const [user] = await db.sql<{ id: string }[]>`
     INSERT INTO app_user (email) VALUES (${OWNER.email}) RETURNING id`;
   actor = { userId: user?.id ?? "" };
-  deps = { sql: db.sql, policy: allowEverything, now: () => new Date() };
+  deps = { sql: db.app, policy: allowEverything, now: () => new Date() };
   core = await loadCore(db.sql, ["ds-core-ledger.csv", "ds-chr-a.csv"]);
   chr = core;
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
 });
 afterAll(async () => {

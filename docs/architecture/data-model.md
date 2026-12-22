@@ -138,6 +138,9 @@ Migration `0005_rules.sql` creates `rule` (section 2): two lists with positions 
 ### Ledger views (M1-03..M1-06)
 Amounts shown in any filtered view are the sums of the rows shown (signed effect as in section 3). The running balance of an account is its opening balance plus credits minus debits in (original date, id) order and is not changed by filters. The unclassified indicator follows the selected period only. The text filter uses `lower(description)` until the ADR 0013 normalization fills `description_norm` (the seed only lower-cases it; the import arrives in M2). The provider column `name_he` holds English placeholders until the owner-approved Hebrew labels arrive.
 
+### Database roles (M10-02, ADR 0023)
+Migration `0009_roles.sql` creates `cflow_app` (the running server: owns nothing, reads and writes the tables, only adds to `audit_entry`, `migration_check` and `migration_acceptance`, only reads `provider` and `gate_record`) and `cflow_backup` (reads every table that is backed up, writes only `backup_run`). A new table is out of reach for both until its migration grants it; the schema snapshot lists the rights.
+
 ### Migration bookkeeping (F-02)
 `schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
 
@@ -159,3 +162,4 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-20: Ledger core tables, triggers and `category_resolved` (builder, M1-01).
 - 2026-12-20: Ledger views note: totals of filtered views, running balance, placeholders (builder, M1 close).
 - 2026-12-20: Import undo and the interim definition of a manually modified row (builder, M2-07a).
+- 2026-12-22: Database roles `cflow_app` and `cflow_backup` (M10-02, ADR 0023).

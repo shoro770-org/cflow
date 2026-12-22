@@ -74,7 +74,7 @@ async function enter(identity: { sub: string; email: string }, ip: string) {
 }
 
 async function boot(importLimits?: Partial<ImportLimits>) {
-  t = await makeApp(db.sql, mock, {}, undefined, {
+  t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (provider) => templates[provider],
     ...(importLimits === undefined ? {} : { importLimits }),
   });
