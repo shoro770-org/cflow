@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { Limiter } from "../../auth/limiter.js";
 import { RECONFIRM_MS } from "../../auth/sessions.js";
-import { actorOf, run, type Policy } from "../../command/index.js";
+import { actorOf, NotPermittedError, run, type Policy } from "../../command/index.js";
 import type { Config } from "../../config/index.js";
 import type { Sql } from "../../db/client.js";
 import { readAs } from "../../db/owner.js";
@@ -31,6 +31,8 @@ export async function registerBackupRoutes(
 ): Promise<void> {
   const { config, sql, backupSql, logger, now, policy } = deps;
   const limiter = new Limiter();
+  // Users whose copy is being built right now: a copy is built whole in memory, so one at a time per user.
+  const downloading = new Set<string>();
   const store =
     deps.store ??
     (config.BACKUP_S3_ENDPOINT !== undefined &&
@@ -76,7 +78,7 @@ export async function registerBackupRoutes(
       publicKey: config.BACKUP_AGE_PUBLIC_KEY,
       now,
     });
-    logger.log("backup", { requestId: request.id, reason: result.ok ? "ok" : "failed" });
+    logger.log("backup", { requestId: request.id, reason: result.failure ?? "ok" });
     return reply.status(result.ok ? 200 : 502).send({ ok: result.ok });
   });
 
@@ -96,12 +98,29 @@ export async function registerBackupRoutes(
         .status(403)
         .send({ error: { code: "reconfirm_required", correlationId: request.id } });
     }
+    const actor = actorOf(request);
+    if (!(await policy.authorize(actor, "backup.download")))
+      throw new NotPermittedError("backup.download");
+    if (downloading.has(session.userId)) {
+      reply.header("retry-after", "10");
+      return reply
+        .status(429)
+        .send({ error: { code: "too_many_requests", correlationId: request.id } });
+    }
     const at = now();
-    const zip = await run({ sql, policy, now }, actorOf(request), "backup.download", async (tx) => {
+    downloading.add(session.userId);
+    let zip: Uint8Array;
+    try {
+      // First the copy, then its record: a request that holds one database connection and waits for a second one
+      // stops the whole server once a few of them run together.
       const bytes = await exportFullCopy(sql, at, session.ownerId);
-      await tx`INSERT INTO backup_run (kind, started_at, finished_at, ok, size_bytes) VALUES ('download', ${at}, ${at}, true, ${bytes.length})`;
-      return { result: bytes, audit: [{ entityType: "backup", entityId: "full-copy" }] };
-    });
+      zip = await run({ sql, policy, now }, actor, "backup.download", async (tx) => {
+        await tx`INSERT INTO backup_run (kind, started_at, finished_at, ok, size_bytes) VALUES ('download', ${at}, ${at}, true, ${bytes.length})`;
+        return { result: bytes, audit: [{ entityType: "backup", entityId: "full-copy" }] };
+      });
+    } finally {
+      downloading.delete(session.userId);
+    }
     return reply
       .header("content-type", "application/zip")
       .header(

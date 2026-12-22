@@ -82,7 +82,7 @@ Expect: as the application's database role, `SELECT *` on every ledger table and
 Pri: P1 | Level: I | Req: NFR-PRIV-01#3 | Data: two users, a connection pool of one connection  
 Anchor: NFR-PRIV-01#3, ADR 0023 decision 3.  
 New failure: a pooled connection keeps the owner of the previous request, so the next request reads that user's data.  
-Expect: a read and a command each see the owner of their own session; after a read, a command and a failed command, the same connection has no owner; a read cannot write; an import of one user does not wait for the lock of another user's import of the same provider, and a second import of the same user does.
+Expect: a read and a command each see the owner of their own session; two queries of one read see the same rows although another connection commits between them; after a read, a command and a failed command, the same connection has no owner; a read cannot write; an import of one user does not wait for the lock of another user's import of the same provider, and a second import of the same user does.
 
 **TC-PRIV-010** The existing data moves to the named main user and no value changes  
 Pri: P0 | Level: I | Req: NFR-PRIV-01#2 | Data: a shared invented ledger of two users in the schema before owners: three rows in two months (420.50; 99999999.99; 0.01), one approved by the second user, one in a category cancelled later, a rule, an account with an opening balance, a batch, audit entries  
@@ -249,27 +249,34 @@ Expect: all rows hold.
 Pri: P1 | Level: I | Req: NFR-BAK-01, NFR-BAK-01#4 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
 Anchor: NFR-BAK-01, NFR-BAK-01#4.  
 New failure: a day passes without an off-site copy and nobody is told.  
-Expect: over a 3-day observation window an encrypted off-site copy exists for each day (free independent storage, D-052), with a verifiable timestamp; a missed backup raises an alert/notification to the owner; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
+Expect: over a 3-day observation window an encrypted off-site copy exists for each day (free independent storage, D-052), with a verifiable timestamp; a missed backup raises an alert/notification to the owner; a run whose database role does not see every user's rows, or that finds users without a ledger, fails instead of storing an empty copy; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
 
 **TC-BAK-002** Restore recovers ledger, rules, categories, settings  
 Pri: P1 | Level: I | Req: NFR-BAK-01#1 | Data: DS-CORE plus rules, a category change, settings (extra 5, language, opening balances), import history including one undone batch, audit entries  
 Anchor: NFR-BAK-01#1.  
 New failure: a restore loses rules, settings, history or audit.  
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
-Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
+Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The backup before a release runs the new code on the schema of the previous release and writes that release's format (version 2 before migration 0010), and restoring such a copy names the way back. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
 
 **TC-BAK-007** The full copy a user downloads holds only their own data  
 Pri: P0 | Level: I | Req: NFR-PRIV-01#4, NFR-BAK-01 | Data: two users with different invented ledgers (canary texts and amounts)  
 Anchor: NFR-PRIV-01#4, D-136.  
 New failure: a table is exported without the owner, so one user downloads another user's rows.  
-Expect: every ledger table of the copy holds exactly the rows of the user who downloaded it, with their ids and amounts; a scan of all files of the copy finds no text, amount, e-mail address or Google id of the other user, only the name under which the user's own history shows a change the other user once made; no record of the whole system is in it; the copy restores by itself into an empty database with every row equal; the whole-database copy comes only from the role of the backup job.
+Expect: every ledger table of the copy holds exactly the rows of the user who downloaded it, with their ids and amounts; a scan of all files of the copy finds no text, amount, e-mail address or Google id of the other user, only the name under which the user's own history shows a change the other user once made; no record of the whole system is in it; the copy restores by itself into an empty database with every row equal, but only when the operator confirms that it holds one user; a download answers on a server with a single database connection, and a second download of the same user beside it is refused; the registry of columns that name a user equals the foreign keys to the user table; the whole-database copy comes only from the role of the backup job.
 
 **TC-BAK-008** One user is deleted and restored without touching anyone else  
 Pri: P0 | Level: I | Req: NFR-PRIV-01#4 | Data: the operator on DS-CORE and a second user on DS-APR who once imported a file of the operator  
 Anchor: ADR 0023 (consequences), D-136.  
-New failure: deleting or restoring one user removes, changes or brings back rows of another, or leaves personal details of the deleted user.  
-Steps: delete the second user with the operator command; invite the same address again; restore their data from the backup of the whole database; delete a user that no history names.  
-Expect: after the delete none of their rows, sessions, name, e-mail or Google id is left (an empty inactive row stays only because the operator's history names them) and every row of the operator is equal, plus one audit entry; the guards are on again; a restore before the invitation is refused; after it every row is back with its id, amount and approval under the new user; the operator cannot be deleted; an unnamed user disappears completely.
+New failure: deleting or restoring one user removes, changes or brings back rows of another, leaves personal details of the deleted user, or fails for the user who needs it.  
+
+| Row | Situation | Expect |
+|---|---|---|
+| a | delete the second user, invite the same address again, restore from the backup of the whole database; delete a user that no history names; restore an older backup into an empty database and delete the user again by id | an active user and the operator are refused; after the delete none of their rows, sessions, name, e-mail or Google id is left (an empty inactive row stays only because the operator's history names them) and every row of the operator is equal, plus one audit entry; a restore before the invitation is refused; after it every row is back with its id, amount and approval under the new user, plus one `user.restore` entry in each of the two trails; the unnamed user disappears completely; the user of the older backup is gone again |
+| b | the database is lost: restore the operator's own copy into an empty one, sign in, invite the second user, restore them from their own copy; they work on; restore them again | every row is back; the audit entries have new numbers in the old order and an entry that points at another still does; the operator's rows are equal; the second restore is refused with the date of the copy and the rows now and in the copy, and replaces them only with the confirmation; the trail holds who, which copy and the counts, the operator's trail no counts |
+| c | not a ZIP; a wrong checksum; an older format; no reserved category; a transaction that breaks a rule of the table; a setting whose JSON text ends early and names another owner; the highest possible audit number; an unknown author | the first six are refused and every row of both users is as before; the message printed holds no text or amount of a row; the last two are accepted, an empty inactive row stands for the author, and the operator can still sign in |
+| d | a request of the removed user is under way during the deletion; a row is saved after it; there is no active operator | the deletion waits for the request without a deadlock and removes its rows too, or says that the application is busy; a second run by user id removes the late row; without an operator nothing is deleted |
+
+Expect: all rows hold, and after each the guards of the tables are on again.
 
 **TC-PLAT-001** Every V1 function works in the supported browser with nothing installed  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
@@ -493,6 +500,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).
 - 2026-12-22: TC-SEC-011 added, uploads per user and one file at a time (M10-10).
 - 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).
+- 2026-12-22: TC-BAK-008 as rows a to d (own copy after a loss, altered copies, a request under way); rows added to TC-BAK-001, TC-BAK-002, TC-BAK-007 and TC-PRIV-009 (review of M10).
 - 2026-12-22: TC-BAK-008 added, delete and restore of one user; TC-BAK-007 worded as automated (M10-07).
 - 2026-12-22: TC-AUTH-007 added, the operator (ADR 0023, M10-06).
 - 2026-12-22: TC-PRIV-006 and TC-PRIV-008 worded as automated (M10-05).

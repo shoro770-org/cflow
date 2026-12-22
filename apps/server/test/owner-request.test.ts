@@ -56,6 +56,17 @@ describe("the owner of a request", () => {
       readOwner(pool, first, (sql) => sql`UPDATE setting SET value = value`.then(() => undefined)),
     ).rejects.toThrow(/read-only transaction/);
 
+    // All queries of one read see the same moment, also when a change commits between them.
+    const count = async (sql: Sql) =>
+      (await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM setting`)[0]?.n;
+    const [early, late] = await readOwner(pool, first, async (sql) => {
+      const before = await count(sql);
+      await db.sql`INSERT INTO setting (owner_id, key, value) VALUES (${first}, 'between', '1')`;
+      return [before, await count(sql)];
+    });
+    expect(late).toBe(early);
+    expect(await readOwner(pool, first, count)).toBe((early ?? 0) + 1);
+
     // The import lock belongs to one data set: another user passes, the same user waits.
     const other = connect(db.appUrl);
     const reached: string[] = [];

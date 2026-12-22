@@ -26,13 +26,14 @@ export async function lockOwned(tx: Tx, name: string): Promise<void> {
     hashtextextended(current_setting(${OWNER_SETTING}, true) || ':' || ${name}, 0))`;
 }
 
-/** Runs read-only work on the data of one owner, in one database transaction and so on one consistent state. */
+/** Runs read-only work on the data of one owner, in one database transaction on one snapshot: a change that commits
+ * between two of its queries is seen by neither, so a list and its total always agree. */
 export async function readOwner<T>(
   sql: Sql,
   ownerId: string,
   read: (db: Sql) => Promise<T>,
 ): Promise<T> {
-  return (await sql.begin("read only", async (tx) => {
+  return (await sql.begin("isolation level repeatable read read only", async (tx) => {
     await setOwner(tx, ownerId);
     return read(tx as unknown as Sql);
   })) as T;

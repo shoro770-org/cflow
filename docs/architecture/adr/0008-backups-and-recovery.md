@@ -3,7 +3,7 @@ Status: accepted
 Date: 2026-12-16
 Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
-Amended by: ADR 0023 (the in-app copy holds one user's data; the whole-database copy is the backup job's)
+Amended by: ADR 0023 (the in-app copy holds one user's data; the whole-database copy is the backup job's; a deleted user stays in the monthly copies for up to 12 months, `operations/runbook.md` section 9)
 
 Revised after owner feedback round 1 (free backup, free-first hosting). Replaces the 2026-12-15 text of this draft.
 

@@ -15,6 +15,10 @@ export const ACTIONS = {
   "user.remove": {
     audit: "one entry: actor, removed user entity; sessions of that user end at once",
   },
+  "user.restore": {
+    audit:
+      "operator command, one entry in the user's trail (date and kind of the copy, row counts replaced and restored) and one in the operator's (date and kind of the copy)",
+  },
   "user.reset": {
     audit:
       "one entry: actor, user entity; the identity binding is cleared and every session of that user ends",
