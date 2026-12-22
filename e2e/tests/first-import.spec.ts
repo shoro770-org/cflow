@@ -66,7 +66,9 @@ test("TC-E2E-021 FR-MGT-07#4 FR-SET-07#1 NFR-PRIV-01#1 a new user answers the ch
   await expect(page.getByTestId("balance-row").filter({ hasText: "My card" })).toHaveCount(1);
 
   // The choice can change at any time: the charity screen appears.
-  await page.getByRole("switch", { name: "Show the charity screen and figures" }).check();
+  // The switch moves once the server has saved the choice.
+  await page.getByRole("switch", { name: "Show the charity screen and figures" }).click();
+  await expect(page.getByTestId("setting-charity")).toBeChecked();
   await page.getByTestId("nav-charity").click();
   await expect(page).toHaveURL(/\/charity/);
   await expect(page.getByTestId("charity-off")).toHaveCount(0);
