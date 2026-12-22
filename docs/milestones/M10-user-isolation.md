@@ -46,7 +46,7 @@ What differs from the research document:
 - With charity tracking off, the ma'aser flag of transactions and rules stays visible (M10-09).
 - Deleting a user is an operator command; the button for the user is on the ideas list.
 
-Found on the way and fixed: after signing out, the Back button could show the earlier page with its figures; a transaction history that failed to load said "no changes"; the release rehearsal in CI did not run each migration in one transaction.
+Found on the way and fixed: after signing out, the Back button could show the earlier page with its figures; a transaction history that failed to load said "no changes"; the release rehearsal in CI did not run each migration in one transaction; every screen was built once before the sign-in answer and again after it, which lost a file chosen in between (the cause of the unstable TC-E2E-002 and TC-E2E-003); a quick move to another screen could lose the language of the address (TC-E2E-007).
 
 Found and left open:
 - When the first call to Google's sign-in settings fails, the failure is kept until the server restarts (`OidcFlow.discover`), so nobody can sign in until then.
