@@ -59,7 +59,7 @@ describe("the owner of a request", () => {
     // The import lock belongs to one data set: another user passes, the same user waits.
     const other = connect(db.appUrl);
     const reached: string[] = [];
-    let release = () => undefined as void;
+    let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => (release = resolve));
     const locked = (userId: string, name: string, until: Promise<void>) =>
       run(
