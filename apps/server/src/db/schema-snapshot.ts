@@ -22,25 +22,24 @@ export async function schemaSnapshot(sql: Sql): Promise<string[]> {
   // Keys, references and row-level security: what keeps the data sets of two users apart (ADR 0023).
   const keys = await sql<{ line: string }[]>`
     SELECT 'key ' || conrelid::regclass || ' ' || pg_get_constraintdef(oid) AS line
-    FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND contype IN ('p', 'u', 'f') ORDER BY 1`;
+    FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND contype IN ('p', 'u', 'f')`;
   const security = await sql<{ line: string }[]>`
     SELECT 'row security ' || relname || CASE WHEN relrowsecurity THEN ' on' ELSE ' off' END AS line
-    FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' ORDER BY 1`;
+    FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'`;
   const policies = await sql<{ line: string }[]>`
     SELECT 'policy ' || tablename || '.' || policyname || ' ' || cmd || ' to ' || array_to_string(roles, ',')
       || ' using ' || coalesce(qual, '-') || ' check ' || coalesce(with_check, '-') AS line
-    FROM pg_policies WHERE schemaname = 'public' ORDER BY 1`;
+    FROM pg_policies WHERE schemaname = 'public'`;
   const views = await sql<{ line: string }[]>`
     SELECT 'view ' || relname || ' ' || coalesce(array_to_string(reloptions, ','), '-') AS line
-    FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'v' ORDER BY 1`;
+    FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'v'`;
+  // Sorted here and not by the database, whose order depends on the collation of the machine.
+  const sorted = (rows: readonly { line: string }[]) => rows.map((row) => row.line).sort();
   return [
-    ...columns,
-    ...indexes,
-    ...triggers,
-    ...grants,
-    ...keys,
-    ...security,
-    ...policies,
-    ...views,
-  ].map((row) => row.line.replace(/\s+/g, " "));
+    ...[...columns, ...indexes, ...triggers, ...grants].map((row) => row.line),
+    ...sorted(keys),
+    ...sorted(security),
+    ...sorted(policies),
+    ...sorted(views),
+  ].map((line) => line.replace(/\s+/g, " "));
 }
