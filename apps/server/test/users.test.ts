@@ -215,6 +215,9 @@ describe("user management", () => {
       undefined,
     ]);
     expect(await db.sql`SELECT 1 FROM app_user`).toHaveLength(2);
+    expect(
+      t.app.routeInventory.some((entry) => /sign-?up|register|invite|guest/i.test(entry)),
+    ).toBe(false);
     // The owner sees DS-CORE (33 rows), the spouse an empty data set of their own.
     const owner = await cookieOf(OWNER, "10.0.0.1");
     const spouse = await cookieOf(SPOUSE, "10.0.0.2");
