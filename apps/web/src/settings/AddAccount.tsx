@@ -98,7 +98,6 @@ export function AddAccount({
         label={t("settings.addAccount.balance")}
         description={t("settings.addAccount.balanceHint")}
         value={balance}
-        placeholder="0.00"
         dir="ltr"
         inputMode="decimal"
         data-testid="add-account-balance"
