@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import { DEFAULT_LIMITS, FileError } from "../import/types.js";
 import { HistoryLoadRefusedError, loadLegacyHistory, type AccountMapping } from "./history-load.js";
 import { readLegacySheet, type LegacySheetRead } from "./legacy-reader.js";
@@ -89,37 +90,43 @@ export function registerMigrationHistoryRoutes(
     reply.status(status).send({ error: { code, message: code, correlationId: requestId } });
 
   // Providers, accounts and categories the mapping step offers. Nicknames only, never an account identifier.
-  app.get("/api/migration/options", async () => {
-    const providers = await deps.sql<
-      { code: string; kind: "bank" | "card"; historyOnly: boolean }[]
-    >`SELECT code, kind, history_only AS "historyOnly" FROM provider ORDER BY kind DESC, code`;
-    const accounts = await deps.sql<{ key: string; displayName: string; provider: string }[]>`
+  app.get("/api/migration/options", async (request) =>
+    readAs(deps.sql, request, async (db) => {
+      const providers = await db<
+        { code: string; kind: "bank" | "card"; historyOnly: boolean }[]
+      >`SELECT code, kind, history_only AS "historyOnly" FROM provider ORDER BY kind DESC, code`;
+      const accounts = await db<{ key: string; displayName: string; provider: string }[]>`
       SELECT key, display_name AS "displayName", provider_code AS provider
       FROM account WHERE active ORDER BY display_name, key`;
-    const categories = await deps.sql<{ name: string; kind: string }[]>`
+      const categories = await db<{ name: string; kind: string }[]>`
       SELECT name, kind FROM category
       WHERE status = 'active' AND parent_id IS NOT NULL AND reserved_key IS DISTINCT FROM 'unclassified'
         AND reserved_key IS DISTINCT FROM 'internal_transfer'
       ORDER BY name`;
-    return { providers, accounts, categories };
-  });
+      return { providers, accounts, categories };
+    }),
+  );
 
   // The latest migration batch that is still committed: when it ran, its counts and its reconciliation.
-  app.get("/api/migration/status", async () => {
-    const [batch] = await deps.sql<
-      {
-        id: string;
-        committedAt: Date;
-        rowsAdded: number;
-        rowsDuplicate: number;
-        rowsUnparseable: number;
-        report: unknown;
-      }[]
-    >`
+  app.get("/api/migration/status", async (request) => {
+    const [batch] = await readAs(
+      deps.sql,
+      request,
+      (db) => db<
+        {
+          id: string;
+          committedAt: Date;
+          rowsAdded: number;
+          rowsDuplicate: number;
+          rowsUnparseable: number;
+          report: unknown;
+        }[]
+      >`
       SELECT id, committed_at AS "committedAt", rows_added AS "rowsAdded",
         rows_duplicate AS "rowsDuplicate", rows_unparseable AS "rowsUnparseable", report
       FROM import_batch WHERE kind = 'migration' AND status = 'committed'
-      ORDER BY committed_at DESC LIMIT 1`;
+      ORDER BY committed_at DESC LIMIT 1`,
+    );
     return { last: batch ?? null };
   });
 
@@ -131,8 +138,12 @@ export function registerMigrationHistoryRoutes(
         const read = await readSheet(request.body);
         const dates = read.rows.map((r) => r.originalDate).sort();
         const names = [...new Set(read.rows.map((r) => r.categoryName).filter((n) => n !== null))];
-        const known = await deps.sql<{ name: string }[]>`
-          SELECT name FROM category WHERE status = 'active' AND parent_id IS NOT NULL`;
+        const known = await readAs(
+          deps.sql,
+          request,
+          (db) => db<{ name: string }[]>`
+          SELECT name FROM category WHERE status = 'active' AND parent_id IS NOT NULL`,
+        );
         const knownNames = new Set(known.map((k) => k.name));
         const isUnclassified = (name: string | null) =>
           name === null || name === SHEET_UNCLASSIFIED;
@@ -171,16 +182,12 @@ export function registerMigrationHistoryRoutes(
       const fileName = request.body?.fileName;
       try {
         const read = await readSheet(request.body);
-        return await loadLegacyHistory(
-          deps,
-          { userId: request.session?.userId ?? "" },
-          {
-            read,
-            accounts,
-            categoryAliases,
-            fileName: typeof fileName === "string" ? fileName.slice(0, 200) : null,
-          },
-        );
+        return await loadLegacyHistory(deps, actorOf(request), {
+          read,
+          accounts,
+          categoryAliases,
+          fileName: typeof fileName === "string" ? fileName.slice(0, 200) : null,
+        });
       } catch (caught) {
         if (caught instanceof FileError) return error(reply, 422, caught.code, request.id);
         if (caught instanceof HistoryLoadRefusedError)

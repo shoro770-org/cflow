@@ -1,8 +1,9 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { RULE_KEYWORD_MAX, type HistoryResponse } from "@cflow/contracts";
 import type { RuleList } from "@cflow/domain";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import { entityHistory } from "../history/index.js";
 import {
   createRule,
@@ -50,9 +51,6 @@ const isNumber = (v: unknown): v is number => typeof v === "number";
 
 export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps): void {
   const { sql } = options;
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
   const guarded = async <T>(
     request: { id: string },
     reply: FastifyReply,
@@ -76,7 +74,7 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
         ...(q === undefined ? {} : { text: q }),
         ...(categoryId === undefined || categoryId === "" ? {} : { categoryId }),
       };
-      return { rules: await listRules(sql, filter) };
+      return { rules: await readAs(sql, request, (db) => listRules(db, filter)) };
     },
   );
 
@@ -84,7 +82,7 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
   app.get<{ Querystring: { list?: string } }>("/api/rules/order", async (request) => {
     const { list } = request.query;
     if (list !== undefined && !isList(list)) throw bad();
-    return { rules: await orderPreview(sql, list) };
+    return { rules: await readAs(sql, request, (db) => orderPreview(db, list)) };
   });
 
   // FR-RUL-07, UXD-06: the live count of rows a candidate keyword would match (reads only); with a position, the
@@ -104,20 +102,21 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
     if (wholeWord !== undefined && wholeWord !== "true" && wholeWord !== "false") throw bad();
     if (exceptId !== undefined && typeof exceptId !== "string") throw bad();
     if (position !== undefined && !/^[1-9][0-9]{0,5}$/.test(position)) throw bad();
-    return matchCount(sql, {
+    const candidate = {
       list,
       keyword,
       wholeWord: wholeWord === "true",
       ...(exceptId === undefined || exceptId === "" ? {} : { exceptId }),
       ...(position === undefined ? {} : { position: Number(position) }),
-    });
+    };
+    return readAs(sql, request, (db) => matchCount(db, candidate));
   });
 
   // FR-HIS-01: the change history of one rule, oldest first; it stays readable after the rule is deleted.
   app.get<{ Params: { id: string } }>(
     "/api/rules/:id/history",
     async (request): Promise<HistoryResponse> => ({
-      entries: await entityHistory(sql, "rule", request.params.id),
+      entries: await readAs(sql, request, (db) => entityHistory(db, "rule", request.params.id)),
     }),
   );
 
@@ -136,7 +135,7 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
       const confirm = optional(body["confirm"], isBoolean);
       const list = body["list"];
       return guarded(request, reply, () =>
-        createRule(options, actor(request), {
+        createRule(options, actorOf(request), {
           list,
           keyword,
           targetCategoryId,
@@ -159,7 +158,7 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
       const maaserFlag = optional(body["maaserFlag"], isBoolean);
       const wholeWord = optional(body["wholeWord"], isBoolean);
       return guarded(request, reply, () =>
-        updateRuleFields(options, actor(request), {
+        updateRuleFields(options, actorOf(request), {
           ruleId: request.params.id,
           ...(keyword === undefined ? {} : { keyword }),
           ...(targetCategoryId === undefined ? {} : { targetCategoryId }),
@@ -179,7 +178,7 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
       if (position === undefined) throw bad();
       const confirm = optional(body["confirm"], isBoolean);
       return guarded(request, reply, () =>
-        moveRule(options, actor(request), {
+        moveRule(options, actorOf(request), {
           ruleId: request.params.id,
           position,
           ...(confirm === undefined ? {} : { confirm }),
@@ -194,7 +193,7 @@ export function registerRuleRoutes(app: FastifyInstance, options: RuleRouteDeps)
     async (request, reply) => {
       const confirm = optional((request.body ?? {})["confirm"], isBoolean);
       return guarded(request, reply, () =>
-        deleteRuleById(options, actor(request), {
+        deleteRuleById(options, actorOf(request), {
           ruleId: request.params.id,
           ...(confirm === undefined ? {} : { confirm }),
         }),

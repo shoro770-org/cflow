@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../../command/index.js";
 import type { Sql } from "../../db/client.js";
+import { lockOwned } from "../../db/owner.js";
 
 // Undo of an import batch (FR-IMP-13, D-075). The preview is computed by the server from the stored rows;
 // the removal needs the explicit confirmation of every number in it, is atomic, and leaves one audit entry per
@@ -153,7 +154,7 @@ export async function undoImport(
     const [peek] = await tx<{ provider_code: string | null }[]>`
       SELECT provider_code FROM import_batch WHERE id = ${batchId}`;
     if (peek === undefined) throw new UndoError("not_found");
-    await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`import:${peek.provider_code ?? ""}`}, 0))`;
+    await lockOwned(tx, `import:${peek.provider_code ?? ""}`);
     const [batch] = await tx<{ status: UndoPreview["status"] }[]>`
       SELECT status FROM import_batch WHERE id = ${batchId} FOR UPDATE`;
     if (batch === undefined) throw new UndoError("not_found");

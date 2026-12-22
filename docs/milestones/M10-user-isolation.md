@@ -18,7 +18,7 @@ One pull request each, stacked in this order. Do not deploy to production betwee
 
 - [x] M10-01 Record the direction: goal, PRD, D-136 to D-139, ADR 0023, this file.
 - [x] M10-02 Split the database roles; the tests run the app as `cflow_app`.
-- [ ] M10-03 Set the owner on every request (reads and commands); import locks include the owner. No visible change.
+- [x] M10-03 Set the owner on every request (reads and commands); import locks include the owner. No visible change.
 - [ ] M10-04 Owner on every row, composite keys, the move of the existing data to the named main user, starter data for a new user, release control totals.
 - [ ] M10-05 RLS on, start-up check of the role, isolation tests over every route.
 - [ ] M10-06 Operator and invitations; everyone else sees and manages only themselves.

@@ -16,12 +16,14 @@ import {
 } from "../approval/index.js";
 import {
   NotPermittedError,
+  ownerOf,
   run,
   type Actor,
   type AuditDraft,
   type CommandDeps,
   type Tx,
 } from "../command/index.js";
+import { readOwner } from "../db/owner.js";
 import { loadClassifier } from "./repository.js";
 
 // Re-apply of the current rules to existing rows (M3-06, FR-RUL-09/10, FR-APR-03/04, D-074). The preview and the
@@ -251,7 +253,8 @@ export async function previewReapply(
   includeApproved = false,
 ): Promise<ReapplyPreview> {
   if (!(await deps.policy.authorize(actor, ACTION))) throw new NotPermittedError(ACTION);
-  return deps.sql.begin(async (tx) => {
+  return readOwner(deps.sql, ownerOf(actor), async (db) => {
+    const tx = db as unknown as Tx;
     const p = await plan(tx, await rowsOf(tx, scope, false));
     const c = counts(p, includeApproved);
     return {

@@ -10,12 +10,14 @@ import {
 } from "@cflow/contracts";
 import {
   NotPermittedError,
+  ownerOf,
   run,
   type Actor,
   type AuditDraft,
   type CommandDeps,
   type Tx,
 } from "../command/index.js";
+import { readOwner } from "../db/owner.js";
 import { ApprovalError } from "./errors.js";
 
 // Approval (M3-07, FR-APR-01/02/05, D-027): approve or unapprove a single row, a selection, a period (by original
@@ -144,7 +146,9 @@ export async function previewApproval(
 ): Promise<ApprovalPreview> {
   if (!(await deps.policy.authorize(actor, ACTION_OF[action])))
     throw new NotPermittedError(ACTION_OF[action]);
-  const rows = await deps.sql.begin((tx) => rowsOf(tx, scope, false));
+  const rows = await readOwner(deps.sql, ownerOf(actor), (db) =>
+    rowsOf(db as unknown as Tx, scope, false),
+  );
   const parts = split(action, rows);
   return {
     action,

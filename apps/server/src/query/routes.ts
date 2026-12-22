@@ -9,6 +9,7 @@ import {
   type ViewDef,
 } from "@cflow/contracts";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import { queryCategories, queryMatrix, querySummary } from "./dashboard.js";
 import { queryGroups, queryRows, queryTotals, queryValues } from "./builder.js";
 
@@ -68,7 +69,8 @@ export function registerQueryRoutes(app: FastifyInstance, options: { sql: Sql })
     "/api/views/:view/rows",
     async (request) => {
       const view = resolveView(request.params.view);
-      return queryRows(sql, view, readSpec(view, request.query.spec));
+      const spec = readSpec(view, request.query.spec);
+      return readAs(sql, request, (db) => queryRows(db, view, spec));
     },
   );
 
@@ -76,7 +78,8 @@ export function registerQueryRoutes(app: FastifyInstance, options: { sql: Sql })
     "/api/views/:view/totals",
     async (request) => {
       const view = resolveView(request.params.view);
-      return queryTotals(sql, view, readSpec(view, request.query.spec));
+      const spec = readSpec(view, request.query.spec);
+      return readAs(sql, request, (db) => queryTotals(db, view, spec));
     },
   );
 
@@ -86,7 +89,7 @@ export function registerQueryRoutes(app: FastifyInstance, options: { sql: Sql })
       const view = resolveView(request.params.view);
       const spec = readSpec(view, request.query.spec);
       if (spec.groupBy === undefined) throw badRequest();
-      return queryGroups(sql, view, spec);
+      return readAs(sql, request, (db) => queryGroups(db, view, spec));
     },
   );
 
@@ -96,14 +99,15 @@ export function registerQueryRoutes(app: FastifyInstance, options: { sql: Sql })
       const view = resolveView(request.params.view);
       const col = view.columns.find((c) => c.id === request.query.column);
       if (col === undefined || !isGroupable(col)) throw badRequest();
-      return queryValues(sql, view, col.id);
+      return readAs(sql, request, (db) => queryValues(db, view, col.id));
     },
   );
 
   // Dashboard aggregates (M1-05, FR-DASH-01..06): the same spec (period and filters) as the table endpoints.
-  app.get<{ Querystring: SpecQuery }>("/api/dashboard/summary", async (request) =>
-    querySummary(sql, readSpec(resolveView("ledger"), request.query.spec)),
-  );
+  app.get<{ Querystring: SpecQuery }>("/api/dashboard/summary", async (request) => {
+    const spec = readSpec(resolveView("ledger"), request.query.spec);
+    return readAs(sql, request, (db) => querySummary(db, spec));
+  });
 
   app.get<{ Querystring: SpecQuery & { parent?: string } }>(
     "/api/dashboard/categories",
@@ -112,11 +116,13 @@ export function registerQueryRoutes(app: FastifyInstance, options: { sql: Sql })
       if (parent !== undefined && (typeof parent !== "string" || !UUID.test(parent))) {
         throw badRequest();
       }
-      return queryCategories(sql, readSpec(resolveView("ledger"), request.query.spec), parent);
+      const spec = readSpec(resolveView("ledger"), request.query.spec);
+      return readAs(sql, request, (db) => queryCategories(db, spec, parent));
     },
   );
 
-  app.get<{ Querystring: SpecQuery }>("/api/dashboard/matrix", async (request) =>
-    queryMatrix(sql, readSpec(resolveView("ledger"), request.query.spec)),
-  );
+  app.get<{ Querystring: SpecQuery }>("/api/dashboard/matrix", async (request) => {
+    const spec = readSpec(resolveView("ledger"), request.query.spec);
+    return readAs(sql, request, (db) => queryMatrix(db, spec));
+  });
 }

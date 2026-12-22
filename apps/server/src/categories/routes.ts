@@ -1,7 +1,8 @@
 import type { HistoryResponse } from "@cflow/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import { entityHistory } from "../history/index.js";
 import {
   CategoryError,
@@ -137,9 +138,6 @@ export async function listCategories(sql: Sql, rules: RuleStore): Promise<Catego
 export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRouteDeps): void {
   const { sql } = options;
   const deps: CategoryDeps = { ...options, rules: options.rules ?? noRules };
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
 
   // Run a service call and turn its category error into the standard error format.
   const guarded = async <T>(
@@ -155,7 +153,9 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
     }
   };
 
-  app.get("/api/categories", async () => ({ categories: await listCategories(sql, deps.rules) }));
+  app.get("/api/categories", async (request) => ({
+    categories: await readAs(sql, request, (db) => listCategories(db, deps.rules)),
+  }));
 
   app.get<{ Querystring: { op?: string; id?: string; target?: string } }>(
     "/api/categories/preview",
@@ -164,10 +164,15 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
       if (id === undefined) throw bad();
       return guarded(request, reply, async () => {
         if (op === "reparent" && target !== undefined)
-          return serialize(await previewReparent(sql, id, target));
+          return serialize(await readAs(sql, request, (db) => previewReparent(db, id, target)));
         if (op === "cancel" && target !== undefined)
-          return serialize(await previewCancel(sql, deps.rules, id, target));
-        if (op === "reactivate") return serialize(await previewReactivate(sql, deps.rules, id));
+          return serialize(
+            await readAs(sql, request, (db) => previewCancel(db, deps.rules, id, target)),
+          );
+        if (op === "reactivate")
+          return serialize(
+            await readAs(sql, request, (db) => previewReactivate(db, deps.rules, id)),
+          );
         throw bad();
       });
     },
@@ -177,7 +182,7 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
   app.get<{ Params: { id: string } }>(
     "/api/categories/:id/history",
     async (request): Promise<HistoryResponse> => ({
-      entries: await entityHistory(sql, "category", request.params.id),
+      entries: await readAs(sql, request, (db) => entityHistory(db, "category", request.params.id)),
     }),
   );
 
@@ -190,11 +195,11 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
       const extra = str(reason) === undefined ? {} : { reason: str(reason) as string };
       return guarded(request, reply, async () => {
         if (typeof parentId === "string") {
-          const id = await createSub(deps, actor(request), { name, parentId, ...extra });
+          const id = await createSub(deps, actorOf(request), { name, parentId, ...extra });
           return reply.status(201).send({ id });
         }
         if (kind !== "income" && kind !== "expense") throw bad();
-        const id = await createParent(deps, actor(request), { name, kind, ...extra });
+        const id = await createParent(deps, actorOf(request), { name, kind, ...extra });
         return reply.status(201).send({ id });
       });
     },
@@ -208,7 +213,7 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
       if (typeof name !== "string") throw bad();
       const extra = str(reason) === undefined ? {} : { reason: str(reason) as string };
       return guarded(request, reply, async () => {
-        await rename(deps, actor(request), { categoryId: request.params.id, name, ...extra });
+        await rename(deps, actorOf(request), { categoryId: request.params.id, name, ...extra });
         return { ok: true };
       });
     },
@@ -225,7 +230,7 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
       if (typeof newParentId !== "string") throw bad();
       const extra = str(reason) === undefined ? {} : { reason: str(reason) as string };
       return guarded(request, reply, () =>
-        reparent(deps, actor(request), {
+        reparent(deps, actorOf(request), {
           categoryId: request.params.id,
           newParentId,
           confirm: confirm === true,
@@ -246,7 +251,7 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
       if (typeof replacementId !== "string") throw bad();
       const extra = str(reason) === undefined ? {} : { reason: str(reason) as string };
       return guarded(request, reply, () =>
-        cancel(deps, actor(request), {
+        cancel(deps, actorOf(request), {
           categoryId: request.params.id,
           replacementId,
           confirm: confirm === true,
@@ -267,9 +272,11 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
       const extra = str(reason) === undefined ? {} : { reason: str(reason) as string };
       return guarded(request, reply, async () => {
         const input = { categoryId: request.params.id, confirm: confirm === true };
-        const result = await reactivate(deps, actor(request), { ...input, ...extra });
+        const result = await reactivate(deps, actorOf(request), { ...input, ...extra });
         const restored =
-          restore === true ? await restoreRules(deps, actor(request), input) : { rulesRestored: 0 };
+          restore === true
+            ? await restoreRules(deps, actorOf(request), input)
+            : { rulesRestored: 0 };
         return { ...result, ...restored };
       });
     },
@@ -282,7 +289,7 @@ export function registerCategoryRoutes(app: FastifyInstance, options: CategoryRo
       const { confirm, reason } = request.body ?? {};
       const extra = str(reason) === undefined ? {} : { reason: str(reason) as string };
       return guarded(request, reply, async () => {
-        await remove(deps, actor(request), {
+        await remove(deps, actorOf(request), {
           categoryId: request.params.id,
           confirm: confirm === true,
           ...extra,

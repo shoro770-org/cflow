@@ -78,6 +78,12 @@ Anchor: NFR-PRIV-01#3, ADR 0023 decisions 1, 2, 4 and 5.
 New failure: a query without a filter returns another user's rows, or a new ledger table is added without a policy.  
 Expect: as the application's database role, `SELECT *` on every ledger table and view returns only the rows of the owner that is set, and none with no owner set; an insert or update with another owner's id is refused; a row that points at another owner's account, category, rule or batch is refused also for the role that owns the tables; every table with `owner_id` has row-level security on and an owner policy; the application's role owns no table, cannot bypass row-level security and has no right to change or delete an audit entry; in production the server refuses to start as a role that skips the policies.
 
+**TC-PRIV-009** The open data set ends with its request  
+Pri: P1 | Level: I | Req: NFR-PRIV-01#3 | Data: two users, a connection pool of one connection  
+Anchor: NFR-PRIV-01#3, ADR 0023 decision 3.  
+New failure: a pooled connection keeps the owner of the previous request, so the next request reads that user's data.  
+Expect: a read and a command each see the owner of their own session; after a read, a command and a failed command, the same connection has no owner; a read cannot write; an import of one user does not wait for the lock of another user's import of the same provider, and a second import of the same user does.
+
 **TC-PRIV-003** No financial data to third parties  
 Pri: P0 | Level: I | Req: NFR-PRIV-01, NFR-AI-01#3 | Data: full end-to-end run  
 Anchor: NFR-PRIV-01, NFR-AI-01#3.  
@@ -450,3 +456,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-20: TC-MONEY-007 added for `deriveTypeAndRefund` (Q-100, D-127); TC-AUTH-005 carries the 16-minute steps of TC-E2E-012 and TC-E2E-020 with a server-level fake clock (Q-103, D-127); TC-PERF-004 runs on 12 months within 3 seconds (D-120).
 - 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).
 - 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).
+- 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).

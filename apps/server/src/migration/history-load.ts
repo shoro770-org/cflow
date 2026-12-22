@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
 import { normalizeDescription } from "@cflow/domain/identity";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
+import { lockOwned } from "../db/owner.js";
 import { identifyRows } from "../import/staging/identify.js";
 import type { ParsedRow } from "../import/types.js";
 import type { LegacyRow, LegacySheetRead } from "./legacy-reader.js";
@@ -186,7 +187,7 @@ export async function loadLegacyHistory(
 ): Promise<HistoryLoadResult> {
   const { read } = input;
   return run(deps, actor, "migration.load", async (tx) => {
-    await tx`SELECT pg_advisory_xact_lock(hashtextextended('migration:legacy', 0))`;
+    await lockOwned(tx, "migration:legacy");
 
     // Accounts: every mapped label must resolve; new accounts are created here, existing ones are used as they are.
     const accounts = new Map<

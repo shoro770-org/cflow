@@ -3,6 +3,7 @@ import { classify, type ProviderKind } from "@cflow/domain";
 import { normalizeDescription } from "@cflow/domain/identity";
 import { run, type Actor, type AuditDraft, type CommandDeps, type Tx } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { lockOwned } from "../db/owner.js";
 import { loadClassifier } from "../rules/repository.js";
 import type { AdoptionPlan } from "./staging/adoption.js";
 import { identifyRows, type IdentifiedRow } from "./staging/identify.js";
@@ -135,8 +136,8 @@ function rowSnapshot(row: ParsedRow) {
 }
 
 /**
- * Commit of a staged import (ADR 0017 stage 6, FR-IMP-06/08/10): one database transaction under a per-provider
- * advisory lock. The duplicates are decided again under the lock, only new rows are inserted and classified
+ * Commit of a staged import (ADR 0017 stage 6, FR-IMP-06/08/10): one database transaction under a lock of the
+ * provider in the open data set. The duplicates are decided again under the lock, only new rows are inserted and classified
  * (M3-03, FR-IMP-07/14): the rules and category states are read inside the same transaction, the engine's first
  * match sets category, flag, source "rule" and the rule id; no match stores Unclassified, flag 0, source "default".
  * An existing row is never touched, so a duplicate is never classified again (FR-RUL-05).
@@ -152,7 +153,7 @@ export async function commitImport(
   return run(deps, actor, "import.commit", async (tx) => {
     // The lock is released with the transaction; a second confirm of the same provider waits here and then
     // finds the rows of the first as duplicates.
-    await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`import:${provider}`}, 0))`;
+    await lockOwned(tx, `import:${provider}`);
 
     const [account] = await tx<{ id: string; kind: ProviderKind }[]>`
       SELECT a.id, p.kind FROM account a JOIN provider p ON p.code = a.provider_code

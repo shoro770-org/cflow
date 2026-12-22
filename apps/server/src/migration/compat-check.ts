@@ -3,8 +3,9 @@ import { identifyRows } from "../import/staging/identify.js";
 import { computeAdoption, type AdoptionGroupView } from "../import/staging/adoption.js";
 import { sqlLedgerReader, type LedgerReader } from "../import/staging/ledger-reader.js";
 import { parseUpload } from "../import/parse-upload.js";
-import { run, type CommandDeps } from "../command/index.js";
+import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import { DEFAULT_LIMITS, FileError, type ImportLimits, type ParsedRow } from "../import/types.js";
 
 // The owner-run compatibility check (M8-05, FR-MIG-07, D-057, D-085, ADR 0021 section 6): a dry run of the
@@ -92,8 +93,6 @@ export interface CompatibilityRouteDeps extends CommandDeps {
   templates: (provider: string) => unknown;
   limits?: Partial<ImportLimits>;
   fail: (reply: FastifyReply, status: number, code: string, requestId: string) => FastifyReply;
-  /** Overrides the ledger reader (tests only). */
-  ledger?: LedgerReader;
 }
 
 const EXTENSION = /^[a-z0-9]{1,5}$/;
@@ -104,7 +103,6 @@ export function registerCompatibilityRoutes(
 ): void {
   const { sql, templates, fail } = deps;
   const limits: ImportLimits = { ...DEFAULT_LIMITS, ...deps.limits };
-  const ledger = deps.ledger ?? sqlLedgerReader(sql);
 
   app.register(async (scope) => {
     scope.addContentTypeParser(
@@ -115,19 +113,20 @@ export function registerCompatibilityRoutes(
 
     // Providers whose template exists, with their accounts and the latest recorded result of each account.
     // Pass/fail and counts only.
-    scope.get("/api/migration/compat-checks", async () => {
-      const providers = await sql<{ code: string; kind: "bank" | "card" }[]>`
+    scope.get("/api/migration/compat-checks", async (request) => {
+      const { providers, accounts } = await readAs(sql, request, async (db) => {
+        const providers = await db<{ code: string; kind: "bank" | "card" }[]>`
         SELECT code, kind FROM provider WHERE NOT history_only ORDER BY kind DESC, code`;
-      const accounts = await sql<
-        {
-          key: string;
-          displayName: string;
-          provider: string;
-          passed: boolean | null;
-          counts: CompatibilityCounts | null;
-          checkedAt: Date | null;
-        }[]
-      >`
+        const accounts = await db<
+          {
+            key: string;
+            displayName: string;
+            provider: string;
+            passed: boolean | null;
+            counts: CompatibilityCounts | null;
+            checkedAt: Date | null;
+          }[]
+        >`
         SELECT a.key, a.display_name AS "displayName", a.provider_code AS provider,
           c.passed, c.counts, c.checked_at AS "checkedAt"
         FROM account a
@@ -136,6 +135,8 @@ export function registerCompatibilityRoutes(
           WHERE account_id = a.id ORDER BY checked_at DESC, id DESC LIMIT 1
         ) c ON true
         WHERE a.active ORDER BY a.display_name, a.key`;
+        return { providers, accounts };
+      });
       return {
         providers: providers
           .filter((p) => templates(p.code) !== undefined)
@@ -174,7 +175,11 @@ export function registerCompatibilityRoutes(
           return fail(reply, 400, "invalid_request", request.id);
         }
         const template = templates(provider);
-        if (template === undefined || (await ledger.accountProvider(account)) !== provider) {
+        if (
+          template === undefined ||
+          (await readAs(sql, request, (db) => sqlLedgerReader(db).accountProvider(account))) !==
+            provider
+        ) {
           return fail(reply, 400, "invalid_request", request.id);
         }
         let parsed;
@@ -185,14 +190,16 @@ export function registerCompatibilityRoutes(
           if (error instanceof FileError) return fail(reply, 422, error.code, request.id);
           throw error;
         }
-        const result = await checkCompatibility({
-          provider,
-          accountKey: account,
-          rows: parsed.rows,
-          ledger,
-        });
+        const result = await readAs(sql, request, (db) =>
+          checkCompatibility({
+            provider,
+            accountKey: account,
+            rows: parsed.rows,
+            ledger: sqlLedgerReader(db),
+          }),
+        );
         // The record: pass/fail and counts, with one audit entry (the dry run itself writes nothing else).
-        await run(deps, { userId: session.userId }, "migration.check", async (tx) => {
+        await run(deps, actorOf(request), "migration.check", async (tx) => {
           const [row] = await tx<{ id: string }[]>`
             INSERT INTO migration_check (account_id, passed, counts, checked_by, checked_at)
             SELECT a.id, ${result.passed}, ${tx.json(result.counts as never)}, ${session.userId},

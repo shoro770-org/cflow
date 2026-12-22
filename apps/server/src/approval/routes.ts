@@ -1,6 +1,6 @@
 import type { ActionName, ApprovalAction } from "@cflow/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import { ApprovalError, applyApproval, parseScope, previewApproval } from "./index.js";
 
 // HTTP surface of approval (M3-07). One preview and one apply route per action, each under its catalog action;
@@ -29,9 +29,6 @@ interface Body {
 }
 
 export function registerApprovalRoutes(app: FastifyInstance, deps: CommandDeps): void {
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
   const guarded = async <T>(
     request: { id: string },
     reply: FastifyReply,
@@ -54,7 +51,7 @@ export function registerApprovalRoutes(app: FastifyInstance, deps: CommandDeps):
       { config },
       async (request, reply) =>
         guarded(request, reply, () =>
-          previewApproval(deps, actor(request), action, parseScope(request.body?.scope)),
+          previewApproval(deps, actorOf(request), action, parseScope(request.body?.scope)),
         ),
     );
 
@@ -67,7 +64,7 @@ export function registerApprovalRoutes(app: FastifyInstance, deps: CommandDeps):
       )
         throw bad();
       return guarded(request, reply, () =>
-        applyApproval(deps, actor(request), {
+        applyApproval(deps, actorOf(request), {
           action,
           scope: parseScope(request.body?.scope),
           ...(confirm === undefined ? {} : { confirm }),

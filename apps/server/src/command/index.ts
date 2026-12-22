@@ -1,11 +1,25 @@
 import { ACTIONS, type ActionName } from "@cflow/contracts";
 import type { Sql } from "../db/client.js";
+import { setOwner } from "../db/owner.js";
 
 // The command layer (ADR 0004, ADR 0009): authorize, change and audit in ONE database transaction. A change
 // without its audit entry cannot commit, and a refused action changes nothing and leaves no entry.
 export interface Actor {
+  /** Who acts: the audit entry names this user. */
   userId: string;
+  /** Whose data set is open (ADR 0023). Defaults to the user's own; a data set shared with them comes later. */
+  ownerId?: string;
 }
+
+/** The actor of a request: the session says who acts and whose data is open. */
+export const actorOf = (request: {
+  session: { userId: string; ownerId: string } | null;
+}): Required<Actor> => ({
+  userId: request.session?.userId ?? "",
+  ownerId: request.session?.ownerId ?? "",
+});
+
+export const ownerOf = (actor: Actor): string => actor.ownerId ?? actor.userId;
 
 export interface AuditDraft {
   entityType: string;
@@ -49,6 +63,7 @@ export async function run<T>(
   if (!(await deps.policy.authorize(actor, action))) throw new NotPermittedError(action);
   const occurredAt = deps.now();
   return (await deps.sql.begin(async (tx) => {
+    await setOwner(tx, ownerOf(actor));
     const { result, audit } = await change(tx);
     // Bulk entries (an import of thousands of rows) go in chunks of one statement each.
     for (let from = 0; from < audit.length; from += AUDIT_CHUNK) {

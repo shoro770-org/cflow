@@ -11,6 +11,8 @@ export const RECONFIRM_MS = 15 * 60 * 1000;
 export interface SessionInfo {
   sessionId: string;
   userId: string;
+  /** Whose data set this session has open: always the user's own until sharing exists (ADR 0023). */
+  ownerId: string;
   displayName: string | null;
   csrfToken: string;
   lastSignInAt: Date;
@@ -51,6 +53,7 @@ export async function findSession(sql: Sql, token: string, now: Date): Promise<S
   return {
     sessionId: row.id,
     userId: row.user_id,
+    ownerId: row.user_id,
     displayName: row.display_name,
     csrfToken: row.csrf_token,
     lastSignInAt: row.last_signin_at,
