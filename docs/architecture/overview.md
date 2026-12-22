@@ -48,6 +48,8 @@ Every user has their own data set. The session says whose data set is open (`ses
 
 The server connects as the database role `cflow_app`, which owns nothing; the release step uses another role (data model, "Database roles").
 
+The wall itself is in the database (M10-04): row-level security on the nine ledger tables shows `cflow_app` only the open data set, so queries carry no owner filter and a forgotten one returns nothing. At start-up, outside local development, the server refuses a role that this would not limit. A new route joins the list in `apps/server/test/isolation.test.ts` (TC-PRIV-007), or that test fails.
+
 ## 3. Data flow: import (FR-IMP)
 
 1. User picks provider (and account), uploads .xlsx/.csv. The server reads it in memory, validates type and size, parses in a worker, drops the bytes.
@@ -137,3 +139,4 @@ State after M6: the web app has the Categories, Provider templates, Settings (la
 - 2026-12-20: M6 state note (builder, M6 close).
 - 2026-12-21: Clearing the manual mark (M3-04) and the re-apply skip of approved rows that would become Unclassified (M2/M3 close).
 - 2026-12-22: Whose data a request works on, database roles (ADR 0023, M10-02, M10-03).
+- 2026-12-22: Row-level security is on; the server checks its role at start-up (ADR 0023, M10-04, M10-05).

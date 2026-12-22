@@ -67,9 +67,9 @@ The server connects as a database role that owns nothing, so that the database c
 
 1. In Render, copy the current value of `DATABASE_URL` into a new setting `RELEASE_DATABASE_URL`.
 2. Change `DATABASE_URL`: the same address, with the user name `cflow_app` and a new long random password (at least 20 characters, letters and digits only, made in the password manager). Everything after the `@` stays as it is.
-3. Deploy. The release step migrates, then lets `cflow_app` sign in with that password; the server starts as `cflow_app`.
+3. Deploy. The release step migrates, then lets `cflow_app` sign in with that password; the server starts as `cflow_app`. With any role that could see every user's rows the new version refuses to start (`DATABASE_URL must sign in as cflow_app`) and the previous one keeps running.
 
-To change the password later, change it in `DATABASE_URL` and deploy again. To go back, put the value of `RELEASE_DATABASE_URL` into `DATABASE_URL` (the owner of the tables is not limited by row-level security, so this ends the separation between users: only as a short emergency measure).
+To change the password later, change it in `DATABASE_URL` and deploy again.
 
 Both connection strings should end with `?sslmode=verify-full` instead of `?sslmode=require`, so that the server also checks the identity of the database. NOT verified on Neon from here: if the deploy cannot connect, go back to `require` and tell the coordinator.
 

@@ -3,7 +3,7 @@ import { connect } from "./db/client.js";
 import { migrate } from "./db/migrate.js";
 import { buildApp } from "./http/app.js";
 import { MAX_TEMPLATE } from "./import/index.js";
-import { enableRoleLogins } from "./release/roles.js";
+import { assertLimitedRole, enableRoleLogins } from "./release/roles.js";
 
 const config = loadConfig(process.env);
 const ownerUrl = config.RELEASE_DATABASE_URL ?? config.DATABASE_URL;
@@ -15,6 +15,8 @@ if (ownerUrl !== undefined && process.env["RUN_MIGRATIONS"] === "true") {
   await owner.end();
 }
 const db = config.DATABASE_URL === undefined ? undefined : connect(config.DATABASE_URL);
+// Outside local development the server refuses to start as a role that sees every user's rows.
+if (config.NODE_ENV !== "development" && db !== undefined) await assertLimitedRole(db);
 const backupDb =
   config.BACKUP_DATABASE_URL === undefined ? undefined : connect(config.BACKUP_DATABASE_URL);
 const app = await buildApp({
