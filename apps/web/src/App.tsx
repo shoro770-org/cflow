@@ -10,7 +10,7 @@ import {
   type Language,
 } from "./i18n/index.js";
 import { Settings } from "./settings/Settings.js";
-import { useSession } from "./session/index.js";
+import { signedOutHere, useSession } from "./session/index.js";
 import { Dashboard } from "./dashboard/Dashboard.js";
 import { Templates } from "./templates/Templates.js";
 import { Charity } from "./charity/Charity.js";
@@ -52,7 +52,6 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const isSignedIn = signedIn ?? state.status === "signedIn";
   const loading = signedIn === undefined && state.status === "loading";
   const displayName = state.status === "signedIn" ? state.user.displayName : null;
-  const [signedOutByUser, setSignedOutByUser] = useState(false);
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [i18n] = useState(() => createI18n(language));
   const [directionSetting, setDirectionSetting] = useState<DirectionSetting>("auto");
@@ -103,17 +102,10 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                   loading ? null : isSignedIn ? (
                     <Shell
                       onSwitchLanguage={setLanguage}
-                      onSignOut={
-                        signedIn === undefined
-                          ? async () => {
-                              await signOut();
-                              setSignedOutByUser(true);
-                            }
-                          : undefined
-                      }
+                      onSignOut={signedIn === undefined ? signOut : undefined}
                       displayName={displayName}
                     />
-                  ) : signedIn === undefined && !signedOutByUser ? (
+                  ) : signedIn === undefined && !signedOutHere() ? (
                     <StartSignIn />
                   ) : (
                     <Navigate to="/login" replace />

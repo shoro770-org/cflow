@@ -100,6 +100,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
         : null;
 
   function chooseFiles(files: FileList | readonly File[]) {
+    // The file picker was closed without a choice: the file chosen before stays.
+    if (files.length === 0) return;
     setErrorKey(null);
     setPreviewLost(false);
     writeHeld(false);

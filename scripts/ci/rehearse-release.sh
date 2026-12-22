@@ -10,7 +10,8 @@ migrations="apps/server/src/db/migrations"
 psql "$database_url" -v ON_ERROR_STOP=1 -q -c "CREATE TABLE IF NOT EXISTS schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
 previous=$(git ls-tree --name-only "$base_ref" "$migrations/" 2>/dev/null | grep -E '/[0-9]{4}_[a-z0-9_]+\.sql$' | sort || true)
 for file in $previous; do
-  git show "$base_ref:$file" | psql "$database_url" -v ON_ERROR_STOP=1 -q
+  # One transaction per migration, as the migration runner does.
+  git show "$base_ref:$file" | psql "$database_url" -v ON_ERROR_STOP=1 -q --single-transaction
   id=$(basename "$file" .sql)
   psql "$database_url" -v ON_ERROR_STOP=1 -q -c "INSERT INTO schema_migrations (id) VALUES ('$id')"
 done
