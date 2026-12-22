@@ -184,6 +184,7 @@ export async function buildApp({
       sql: db,
       now,
       policy,
+      maxActive: config.MAX_ACTIVE_USERS,
       fail: (reply, status, code, requestId) =>
         reply.status(status).send(errorBodyFor(code, requestId)),
     });

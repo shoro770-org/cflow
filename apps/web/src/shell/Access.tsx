@@ -11,6 +11,12 @@ interface UserItem {
   activeSessions: number;
   isSelf: boolean;
 }
+interface UserList {
+  users: UserItem[];
+  /** The operator invites, removes and resets; everyone else sees only themselves (ADR 0023). */
+  canManage: boolean;
+  maxActive: number;
+}
 interface BackupState {
   lastDownloadAt: string | null;
   banner: boolean;
@@ -26,11 +32,11 @@ const USER_ACTIONS: Record<UserAction, { method: string; url: (id: string) => st
 // Whole days, truncated with a bit-or (a day count, not money).
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// User management and the full-copy download (M6-04). The server decides everything: this page lists, asks and
+// User management and the full-copy download (M6-04, M10-06). The server decides everything: this page lists, asks and
 // shows the answer. A held sensitive action sends the person to Google to confirm again (ADR 0022).
 export function Access({ csrfToken }: { csrfToken: string }) {
   const { t } = useTranslation();
-  const [users, setUsers] = useState<UserItem[] | null>(null);
+  const [users, setUsers] = useState<UserList | null>(null);
   const [backup, setBackup] = useState<BackupState | null>(null);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -38,7 +44,7 @@ export function Access({ csrfToken }: { csrfToken: string }) {
 
   const load = useCallback(async () => {
     const [u, b] = await Promise.all([fetch("/api/users"), fetch("/api/backup/status")]);
-    if (u.ok) setUsers(((await u.json()) as { users: UserItem[] }).users);
+    if (u.ok) setUsers((await u.json()) as UserList);
     if (b.ok) setBackup((await b.json()) as BackupState);
   }, []);
   useEffect(() => {
@@ -67,7 +73,7 @@ export function Access({ csrfToken }: { csrfToken: string }) {
     if (code === "reconfirm_required") return reconfirm();
     setMessage(
       code === "allow_list_full"
-        ? t("access.users.full")
+        ? t("access.users.full", { count: users?.maxActive ?? 0 })
         : code === "already_listed"
           ? t("access.users.exists")
           : code === "invalid_request"
@@ -123,9 +129,15 @@ export function Access({ csrfToken }: { csrfToken: string }) {
       ) : null}
       <Card withBorder data-testid="users-card">
         <Stack gap="sm">
-          <Title order={3}>{t("access.users.title")}</Title>
-          <Text size="sm">{t("access.users.hint")}</Text>
-          {(users ?? []).map((user) => (
+          <Title order={3}>
+            {users?.canManage === true ? t("access.users.title") : t("access.users.ownTitle")}
+          </Title>
+          <Text size="sm">
+            {users?.canManage === true
+              ? t("access.users.hint", { count: users.maxActive })
+              : t("access.users.ownHint")}
+          </Text>
+          {(users?.users ?? []).map((user) => (
             <Group key={user.id} justify="space-between" data-testid="user-row">
               <Stack gap={0}>
                 <Text>
@@ -149,15 +161,17 @@ export function Access({ csrfToken }: { csrfToken: string }) {
                   >
                     {t("access.users.signOutAll")}
                   </Button>
-                  <Button
-                    size="xs"
-                    variant="default"
-                    data-testid="user-reset"
-                    onClick={() => setPending({ kind: "reset", user })}
-                  >
-                    {t("access.users.reset")}
-                  </Button>
-                  {user.isSelf ? null : (
+                  {users?.canManage === true ? (
+                    <Button
+                      size="xs"
+                      variant="default"
+                      data-testid="user-reset"
+                      onClick={() => setPending({ kind: "reset", user })}
+                    >
+                      {t("access.users.reset")}
+                    </Button>
+                  ) : null}
+                  {user.isSelf || users?.canManage !== true ? null : (
                     <Button
                       size="xs"
                       color="red"
@@ -171,25 +185,27 @@ export function Access({ csrfToken }: { csrfToken: string }) {
               ) : null}
             </Group>
           ))}
-          <Group align="flex-end">
-            <TextInput
-              label={t("access.users.email")}
-              value={email}
-              onChange={(event) => setEmail(event.currentTarget.value)}
-              data-testid="user-email"
-              type="email"
-            />
-            <Button
-              data-testid="user-add"
-              onClick={() =>
-                void change("POST", "/api/users", { email }).then(
-                  (ok) => ok === true && setEmail(""),
-                )
-              }
-            >
-              {t("access.users.add")}
-            </Button>
-          </Group>
+          {users?.canManage === true ? (
+            <Group align="flex-end">
+              <TextInput
+                label={t("access.users.email")}
+                value={email}
+                onChange={(event) => setEmail(event.currentTarget.value)}
+                data-testid="user-email"
+                type="email"
+              />
+              <Button
+                data-testid="user-add"
+                onClick={() =>
+                  void change("POST", "/api/users", { email }).then(
+                    (ok) => ok === true && setEmail(""),
+                  )
+                }
+              >
+                {t("access.users.add")}
+              </Button>
+            </Group>
+          ) : null}
         </Stack>
       </Card>
       <Card withBorder data-testid="copy-card">

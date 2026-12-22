@@ -13,7 +13,7 @@ export type Resolution = { ok: true; userId: string } | { ok: false; reason: str
 /**
  * Maps a validated Google identity to an allow-listed user (ADR 0004). The identity key is `sub`; the e-mail
  * only matches a pre-registered row the first time. There is no sign-up: an identity that is not on the list,
- * or a deactivated user, gets nothing. The bootstrap e-mail (owner-controlled host setting) creates its user when none exists.
+ * or a deactivated user, gets nothing. The bootstrap e-mail (owner-controlled host setting) creates its user when none exists, as an operator.
  */
 export async function resolveIdentity(
   sql: Sql,
@@ -51,7 +51,8 @@ export async function resolveIdentity(
       bootstrapEmail.toLowerCase() === identity.email.toLowerCase()
     ) {
       const created = await tx<{ id: string }[]>`
-        INSERT INTO app_user (email, google_sub, display_name) VALUES (${identity.email}, ${identity.sub}, ${identity.name ?? null})
+        INSERT INTO app_user (email, google_sub, display_name, role)
+        VALUES (${identity.email}, ${identity.sub}, ${identity.name ?? null}, 'operator')
         RETURNING id`;
       return enter(created[0]?.id ?? "");
     }

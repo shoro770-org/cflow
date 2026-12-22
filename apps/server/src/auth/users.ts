@@ -7,13 +7,20 @@ export interface UserRouteDeps {
   sql: Sql;
   now: () => Date;
   policy: Policy;
+  /** How many active users the operator may have (setting MAX_ACTIVE_USERS). */
+  maxActive: number;
   fail: (reply: FastifyReply, status: number, code: string, requestId: string) => FastifyReply;
 }
 
-/** The allow-list holds at most two active household users (ADR 0004, ADR 0022). */
-export const MAX_ACTIVE_USERS = 2;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export interface UserListResponse {
+  users: UserListItem[];
+  /** The signed-in user may invite, remove and reset. */
+  canManage: boolean;
+  maxActive: number;
+}
 
 export interface UserListItem {
   id: string;
@@ -25,9 +32,12 @@ export interface UserListItem {
   isSelf: boolean;
 }
 
-/** User management (M6-04): the allow-list, reset and sessions. Every change is an Action and is audited. */
+/**
+ * User management (M6-04, M10-06): the operator invites, removes and resets users and sees the list; everyone else
+ * sees only themselves and can end their own sessions. Every change is an Action and is audited.
+ */
 export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): void {
-  const { sql, now, policy, fail } = deps;
+  const { sql, now, policy, maxActive, fail } = deps;
   const command = { sql, policy, now };
 
   // Sensitive actions need a Google sign-in within the last 15 minutes (ADR 0022).
@@ -37,7 +47,15 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
       ? fail(reply, 403, "reconfirm_required", request.id)
       : undefined;
 
-  app.get("/api/users", async (request): Promise<{ users: UserListItem[] }> => {
+  // Managing other users belongs to the operator; the answer is the same for a user id that does not exist.
+  const needsOperator = (request: FastifyRequest, reply: FastifyReply) =>
+    request.session?.isOperator === true
+      ? undefined
+      : fail(reply, 403, "not_permitted", request.id);
+
+  app.get("/api/users", async (request): Promise<UserListResponse> => {
+    const self = request.session?.userId ?? null;
+    const all = request.session?.isOperator === true;
     const rows = await sql<
       {
         id: string;
@@ -52,8 +70,10 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
              (SELECT count(*)::int FROM auth_session s
                WHERE s.user_id = u.id AND s.revoked_at IS NULL
                  AND s.absolute_expires_at > ${now()}) AS sessions
-      FROM app_user u ORDER BY u.created_at, u.email`;
+      FROM app_user u WHERE ${all} OR u.id = ${self} ORDER BY u.created_at, u.email`;
     return {
+      canManage: all,
+      maxActive,
       users: rows.map((row) => ({
         id: row.id,
         email: row.email,
@@ -61,7 +81,7 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
         active: row.active,
         signedUpBefore: row.bound,
         activeSessions: row.sessions,
-        isSelf: row.id === request.session?.userId,
+        isSelf: row.id === self,
       })),
     };
   });
@@ -69,7 +89,7 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
   app.post("/api/users", { config: { action: "user.add" } }, async (request, reply) => {
     const session = request.session;
     if (session === null) return fail(reply, 401, "unauthenticated", request.id);
-    const refused = needsReconfirm(request, reply);
+    const refused = needsOperator(request, reply) ?? needsReconfirm(request, reply);
     if (refused !== undefined) return refused;
     const email = (request.body as { email?: unknown } | null)?.email;
     if (typeof email !== "string" || !EMAIL.test(email.trim()))
@@ -81,7 +101,7 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
       const active = await tx<
         { n: number }[]
       >`SELECT count(*)::int AS n FROM app_user WHERE active`;
-      if ((active[0]?.n ?? 0) >= MAX_ACTIVE_USERS) return { result: "full" as const, audit: [] };
+      if ((active[0]?.n ?? 0) >= maxActive) return { result: "full" as const, audit: [] };
       const existing = await tx<{ id: string; active: boolean }[]>`
         SELECT id, active FROM app_user WHERE lower(email) = lower(${address}) FOR UPDATE`;
       const known = existing[0];
@@ -115,9 +135,9 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
     const id = target(request);
     if (session === null) return fail(reply, 401, "unauthenticated", request.id);
     if (id === null) return fail(reply, 400, "invalid_request", request.id);
-    const refused = needsReconfirm(request, reply);
+    const refused = needsOperator(request, reply) ?? needsReconfirm(request, reply);
     if (refused !== undefined) return refused;
-    // Nobody removes themselves: that would lock the household out of the list it manages.
+    // The operator never removes themselves: nobody could manage the list then.
     if (id === session.userId) return fail(reply, 409, "cannot_remove_self", request.id);
     const done = await run(command, { userId: session.userId }, "user.remove", async (tx) => {
       const rows = await tx<{ id: string }[]>`
@@ -134,7 +154,7 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
     const id = target(request);
     if (session === null) return fail(reply, 401, "unauthenticated", request.id);
     if (id === null) return fail(reply, 400, "invalid_request", request.id);
-    const refused = needsReconfirm(request, reply);
+    const refused = needsOperator(request, reply) ?? needsReconfirm(request, reply);
     if (refused !== undefined) return refused;
     // Reset: drop the Google binding and end every session; the next sign-in with the listed e-mail binds again.
     const done = await run(command, { userId: session.userId }, "user.reset", async (tx) => {
@@ -155,6 +175,10 @@ export function registerUserRoutes(app: FastifyInstance, deps: UserRouteDeps): v
       const id = target(request);
       if (session === null) return fail(reply, 401, "unauthenticated", request.id);
       if (id === null) return fail(reply, 400, "invalid_request", request.id);
+      if (id !== session.userId) {
+        const refused = needsOperator(request, reply);
+        if (refused !== undefined) return refused;
+      }
       const done = await run(
         command,
         { userId: session.userId },

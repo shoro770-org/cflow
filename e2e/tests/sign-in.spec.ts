@@ -53,4 +53,9 @@ test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stra
   await expect(page.getByTestId("table-empty")).toBeVisible();
   await expect(page.getByTestId("table-row")).toHaveCount(0);
   await expect(page.getByTestId("nav-queue-count")).toHaveCount(0);
+  // Only the operator (the first user) manages users: the spouse sees themselves and nothing to invite with.
+  await page.goto("/settings/users");
+  await expect(page.getByTestId("user-row")).toHaveCount(1);
+  await expect(page.getByTestId("user-row")).toContainText("Spouse Display");
+  await expect(page.getByTestId("user-add")).toHaveCount(0);
 });
