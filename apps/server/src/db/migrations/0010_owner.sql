@@ -7,6 +7,11 @@
 -- Nothing is guessed: without them the migration stops and changes nothing. No id, amount, category, approval or
 -- text of an existing row changes; the migration compares every row before and after and stops on a difference.
 
+-- The previous version is still serving: every table is taken before the first count, so nothing is written between
+-- a count and the move. The release step sets a lock_timeout, so it gives up instead of waiting with tables in hand.
+LOCK TABLE app_user, account, category, rule, setting, import_batch, transaction, audit_entry, migration_check,
+  migration_acceptance IN ACCESS EXCLUSIVE MODE;
+
 -- Whose data set is open in this database transaction (apps/server/src/db/owner.ts); NULL when none is.
 CREATE FUNCTION cflow_owner() RETURNS uuid LANGUAGE sql STABLE AS $$
   SELECT nullif(current_setting('cflow.owner_id', true), '')::uuid

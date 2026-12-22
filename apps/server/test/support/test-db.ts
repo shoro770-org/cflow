@@ -10,7 +10,8 @@ import { APP_ROLE, BACKUP_ROLE, enableRoleLogins } from "../../src/release/roles
 const ADMIN_URL =
   process.env["TEST_DATABASE_URL"] ?? "postgres://cflow:cflow@localhost:5432/postgres";
 
-// Throwaway passwords of the two roles in the test server; they protect nothing.
+// Throwaway passwords of the two roles in the test server; they protect nothing. Roles belong to the whole server, so
+// a test run also resets the login of a development server that uses the same one: start that server again afterwards.
 const ROLE_PASSWORD = "throwaway-role-password";
 
 /** The id of the first user a test adds: the owner of everything the test sets up through `db.sql`. */
@@ -80,15 +81,16 @@ export async function createThrowawayDb(
   const name = `cflow_test_${randomBytes(6).toString("hex")}`;
   const admin = postgres(ADMIN_URL, { max: 1, onnotice: () => undefined });
   await admin.unsafe(`CREATE DATABASE ${name}`);
-  // Idle connections are given back: the end-to-end stack holds a dozen of these databases at once, and their
-  // pools would otherwise fill the server's connection limit and refuse the next sign-in.
+  // Small pools, and idle connections are given back: the end-to-end stack holds a dozen of these databases at once,
+  // and their pools would otherwise fill the server's connection limit and refuse the next sign-in.
+  const pool = { idleSeconds: 2, max: 5 };
   const mainUser = options.mainUser ?? options.migrate ?? true;
   const sql = connect(urlOf(name), {
-    idleSeconds: 2,
+    ...pool,
     ...(mainUser ? { settings: { [OWNER_SETTING]: MAIN_USER_ID } } : {}),
   });
-  const app = connect(urlOf(name, APP_ROLE), { idleSeconds: 2 });
-  const backup = connect(urlOf(name, BACKUP_ROLE), { idleSeconds: 2 });
+  const app = connect(urlOf(name, APP_ROLE), pool);
+  const backup = connect(urlOf(name, BACKUP_ROLE), pool);
   if (options.migrate ?? true) {
     await migrate(sql);
     if (mainUser) await sql.unsafe(MAIN_USER_TRIGGERS);

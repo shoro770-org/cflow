@@ -199,7 +199,13 @@ describe("the release that gives the existing data an owner", () => {
       { id: string }[]
     >`SELECT id FROM app_user WHERE email = ${SPOUSE}`;
     const shared = await content(second);
-    await move(second, { ...MAIN, "cflow.other_users": "deactivate" });
+    // The one new audit entry is declared, so the release accepts it.
+    const moved = await move(second, { ...MAIN, "cflow.other_users": "deactivate" });
+    expect(moved.after.counts).toEqual({
+      ...moved.before.counts,
+      audit_entry: (moved.before.counts["audit_entry"] ?? 0) + 1,
+      setting: (moved.before.counts["setting"] ?? 0) + 1, // the charity choice (0012)
+    });
     const after = await content(second, `WHERE owner_id = '${main?.id ?? ""}'`);
     expect({ ...after, audit_entry: [] }).toEqual({ ...shared, audit_entry: [] });
     expect(after["audit_entry"]).toEqual(expect.arrayContaining(shared["audit_entry"] ?? []));
@@ -217,5 +223,22 @@ describe("the release that gives the existing data an owner", () => {
       { email: OWNER, active: true, ended: false },
       { email: SPOUSE, active: false, ended: true },
     ]);
+
+    // Row g: a database that already ran 0010 on its own still needs a clear answer about who manages the others.
+    const third = await createThrowawayDb({ migrate: false });
+    dbs.push(third);
+    await move(third.sql, {}, previousRelease(10));
+    await third.sql`INSERT INTO app_user (email) VALUES (${OWNER}), (${SPOUSE})`;
+    await expect(move(third.sql, {})).rejects.toThrow(/MAIN_USER_EMAIL is required/);
+    await expect(
+      move(third.sql, { "cflow.main_user_email": "nobody@example.test" }),
+    ).rejects.toThrow(/names no active user/);
+    await third.sql`UPDATE app_user SET active = false WHERE email = ${SPOUSE}`;
+    await move(third.sql, {});
+    expect(
+      (await third.sql`SELECT email FROM app_user WHERE role = 'operator'`).map((row) => ({
+        ...row,
+      })),
+    ).toEqual([{ email: OWNER }]);
   });
 });

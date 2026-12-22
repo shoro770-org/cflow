@@ -12,10 +12,11 @@ Only in the host's secret settings (Render), never in chat or the repository:
 |------|---------|
 | `DATABASE_URL` | connection string of the running server: the role `cflow_app`, which owns no table (section 7) |
 | `RELEASE_DATABASE_URL` | connection string of the role that owns the tables (the original Neon role); used only by the release step, never by the server |
-| `BACKUP_DATABASE_URL` | connection string of the role `cflow_backup`; only when the off-site backup is set up (D-114) |
+| `BACKUP_DATABASE_URL` | connection string of the role `cflow_backup`; only when the off-site backup is set up (D-114). The backup job runs inside the server, so from then on the server holds a login that reads every user's rows (ADR 0023, open point) |
 | `PUBLIC_BASE_URL` | the exact public address of the app (host-provided address, D-061) |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Google OAuth client (section 4) |
 | `BOOTSTRAP_EMAIL` | the first user's e-mail; also the owner's break-glass way in (ADR 0004) |
+| `MAX_ACTIVE_USERS` | how many users may be active at once; empty or absent means 10 |
 | `ALLOW_RELEASE_WITHOUT_BACKUP` | `true` while the off-site backup (R2 or B2, task F-08) is deferred; without it a production release refuses to start when the backup is not configured |
 
 **Owner decision of 2026-12-20 (D-114):** the off-site backup is deferred to a later version. Until then the protection is the 6-hour Neon restore window plus a monthly manual full-copy download from the app (kept on the owner's own computer). The restore drill gate (section 5) still applies before the first real file; the drill can use such a downloaded copy. Remove the flag and configure the `BACKUP_*` settings when real data accumulates.
@@ -25,11 +26,15 @@ Only in the host's secret settings (Render), never in chat or the repository:
 ## 2. Deploy
 1. Merge the pull request (the owner merges; merging deploys nothing).
 2. Press the deploy button of the Render service (manual deploy of the latest `main`; auto-deploy must be OFF). NOT verified: the exact name of the Render setting; confirm it when the service is created. Fallback: a `production` branch that Render follows and only the owner moves.
-3. The container command runs the **release step** and then the server: the pre-release backup (wired with task F-08; until the off-site backup exists, D-114 allows `ALLOW_RELEASE_WITHOUT_BACKUP=true`, which is off by default, logs a warning and skips only the backup; remove it before the first real file), all pending migrations in ONE transaction (a failure leaves the database as it was), control totals before and after (counts only; a change the release did not declare is reported and the process exits with an error so the new version does not start).
+3. The container command runs the **release step** and then the server. The release step first checks the connection settings and stops on a wrong one before it touches anything. Then: the pre-release backup (wired with task F-08; until the off-site backup exists, D-114 allows `ALLOW_RELEASE_WITHOUT_BACKUP=true`, which is off by default, logs a warning and skips only the backup; remove it before the first real file), and ONE database transaction with all pending migrations, the control totals before and after (counts only; a change that the release did not declare stops it) and the logins of the database roles. If anything in it fails, the database is as it was, the log ends with `Release stopped: ...` and the previous version keeps running.
 4. Check `/health` and the short acceptance checklist of the pull request.
 
+To see beforehand what a release would do: on a computer with the repository, the same settings as in Render and Node, run `pnpm --filter @cflow/server release -- --dry-run`. It does all the steps except the backup, prints the row count of each table before and after, and undoes everything. It holds the tables for the seconds that it runs.
+
 ## 3. Roll back
-Redeploy the previous image from the Render dashboard (the free plan keeps the most recent previous deploys). Migrations are written expand-then-contract so the previous version still runs on the new schema. If data was damaged: restore from the pre-release backup (runbook of F-08) or, within 6 hours, Neon instant restore.
+**To a version from before the database roles or before the owner of the data (M10-02, M10-04), redeploying alone is not a way back: follow "To go back" in section 8.** On the new database that version cannot sign anybody in or save, and it would show every user's data to everybody.
+
+Between later versions: redeploy the previous image from the Render dashboard (the free plan keeps the most recent previous deploys). Migrations are written expand-then-contract so the previous version still runs on the new schema; the pull request says so when one is not. If data was damaged: restore from the pre-release backup (runbook of F-08) or, within 6 hours, Neon instant restore.
 
 ## 4. Google sign-in set-up (owner input, about 20 minutes)
 1. Create a free Google Cloud project; create an OAuth client of type "Web application".
@@ -65,11 +70,22 @@ Deferred (a later version): the off-site encrypted backup (R2 or B2 bucket with 
 ## 7. Database roles (ADR 0023)
 The server connects as a database role that owns nothing, so that the database can refuse it another user's rows. The release step creates the roles and sets their passwords from the settings; there is no SQL to type.
 
+Do not create `cflow_app` or `cflow_backup` in the Neon console: a role made there can get around the separation of the users, and the release then stops.
+
 1. In Render, copy the current value of `DATABASE_URL` into a new setting `RELEASE_DATABASE_URL`.
 2. Change `DATABASE_URL`: the same address, with the user name `cflow_app` and a new long random password (at least 20 characters, letters and digits only, made in the password manager). Everything after the `@` stays as it is.
-3. Deploy. The release step migrates, then lets `cflow_app` sign in with that password; the server starts as `cflow_app`. With any role that could see every user's rows the new version refuses to start (`DATABASE_URL must sign in as cflow_app`) and the previous one keeps running.
+3. Deploy. The release step migrates, then lets `cflow_app` sign in with that password; the server starts as `cflow_app`. The release checks both settings before it changes anything, and the server checks its role again at every start: only `cflow_app`, without extra rights, may serve.
 
-To change the password later, change it in `DATABASE_URL` and deploy again.
+To change the password later, change it in `DATABASE_URL` and deploy again. The new password counts from the end of the release step; if that deploy then fails, the running version cannot open new connections until you put the old password back in `DATABASE_URL` and deploy again.
+
+| Message in the deploy log | Meaning |
+|---|---|
+| `Invalid configuration: DATABASE_URL` (or another name) | the value cannot be read: often a character such as `/`, `#`, `%` or `@` in the password; use letters and digits only |
+| `DATABASE_URL must sign in as cflow_app` | step 2 is missing, or the user name is spelled differently; anything after a colon says what is wrong with the role |
+| `RELEASE_DATABASE_URL is required` or `must sign in as the owner of the tables` | step 1 is missing, or the two settings are swapped |
+| `... must name the same database` | the part after the `@` differs between the settings |
+| `The password of cflow_app needs at least 20 characters` | step 2 |
+| `The database role cflow_app has too many rights` | the role was made or changed by hand; send the message to the coordinator |
 
 Both connection strings should end with `?sslmode=verify-full` instead of `?sslmode=require`, so that the server also checks the identity of the database. NOT verified on Neon from here: if the deploy cannot connect, go back to `require` and tell the coordinator.
 
@@ -77,27 +93,37 @@ Both connection strings should end with `?sslmode=verify-full` instead of `?sslm
 Until this release every signed-in user worked on the same data. It moves all existing data to one main user. Nothing is deleted and nothing is guessed: without the settings below the release stops, the previous version keeps running and the database is unchanged.
 
 Before:
-1. Download a full copy in the application (Settings) and keep it. A copy from before this release does not restore into the new version; it restores only with the version that made it.
-2. In Neon, note the current time: "Restore" can bring the database back to this moment (limited history on the free plan).
-3. Do section 7 (database roles) first, if it is not done yet.
-4. In Render, add `MAIN_USER_EMAIL`: the Google address with which the person who owns the existing data signs in.
-5. If another user is active, add `OTHER_USERS`, one of:
+1. In Render, note the commit of the deploy that is live now: it is the version to go back to. In the application, write down the number of transactions, the totals of two months, the number of approved transactions and the charity balance.
+2. From here until the check under "After" nobody uses the application. The previous version keeps answering until the new one is up, and in the last seconds it can neither sign anybody in nor save.
+3. Download a full copy in the application (Settings) and keep it. A copy from before this release does not restore into the new version; it restores only with the version that made it.
+4. In Neon, note the current time: "Restore" can bring the database back to this moment (limited history on the free plan).
+5. Do section 7 (database roles) first, if it is not done yet.
+6. In Render, add `MAIN_USER_EMAIL`: the Google address with which the person who owns the existing data signs in.
+7. If another user is active, add `OTHER_USERS`, one of:
    - `empty-ledger`: they keep their access and start with an empty data set of their own;
    - `deactivate`: they can no longer sign in and their sessions end. Nothing of theirs is deleted and the user can be invited again later.
 
-Deploy. The release adds the owner, compares every existing row before and after inside the same database transaction (count and a hash over all columns of all nine tables) and rolls everything back when anything differs.
+Deploy. The release adds the owner, compares every existing row before and after inside the same database transaction (count and a hash over all columns of all nine tables) and rolls everything back when anything differs. The log then lists the row count of each table before and after (`release_rows_before`, `release_rows_after`). With `deactivate`, `audit_entry` grows by one for each user; with `empty-ledger`, `category`, `rule` and `setting` grow by the starter rows of each user; `setting` also grows by one for each user (the charity choice).
 
 After:
-1. Sign in as the main user and compare with what was there before: number of transactions, the totals of two months, the number of approved transactions, the charity balance.
+1. Sign in as the main user and compare with what you wrote down in step 1.
 2. Download a new full copy.
 3. Remove `MAIN_USER_EMAIL` and `OTHER_USERS` from Render; they are not read again.
 
-To go back: restore the Neon database to the noted time and redeploy the previous version.
+To go back (within the restore window of Neon, 6 hours on the free plan). Everything entered after the noted time is lost. Do the steps in this order:
+1. In Neon, restore the database to the time noted in step 4.
+2. In Render, put the value of `RELEASE_DATABASE_URL` back into `DATABASE_URL` and delete `RELEASE_DATABASE_URL`. If Render asks, save without deploying yet. The previous version knows only `DATABASE_URL` and needs the role that owns the tables; `cflow_app` does not exist in the restored database.
+3. Redeploy the commit noted in step 1, sign in and compare with the numbers of step 1.
+
+This order is rehearsed with invented data in the production-like CI job, with a copy of the database in place of the Neon restore. Neon and Render themselves were not tried.
 
 | Message in the deploy log | Meaning |
 |---|---|
-| `MAIN_USER_EMAIL is required` or `names no active user` | step 4 is missing, or the address is not the one that signs in |
-| `OTHER_USERS is required` | step 5 is missing |
+| `MAIN_USER_EMAIL is required` or `names no active user` | step 6 is missing, or the address is not the one that signs in |
+| `OTHER_USERS is required` | step 7 is missing |
+| `Invalid configuration: MAIN_USER_EMAIL` or `OTHER_USERS` | the value is not an e-mail address, or not one of the two words of step 7 |
+| `canceling statement due to lock timeout` | someone was using the application; nothing was saved; deploy again when nobody is |
+| `The release changed the number of rows of ...` | the control totals differ; nothing was saved; send the message to the coordinator |
 | `the move changed the rows of ...` | the comparison found a difference; nothing was saved; send the message to the coordinator |
 
 ## 9. Delete or restore one user (operator commands)
@@ -112,6 +138,7 @@ Removing a user in the application (Settings, users) only stops the sign-in and 
 - 2026-12-17: First draft (builder, F-07).
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
 - 2026-12-20: First production deploy up: `/health` is ok and owner sign-in works; deferrals recorded (builder).
+- 2026-12-22: Settings are checked before a release changes anything; one transaction for the whole release; dry run; the full way back to a version from before M10 (sections 1, 2, 3, 7, 8).
 - 2026-12-22: Section 9, delete or restore one user (M10-07).
 - 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).
 - 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
