@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { classify, type Direction } from "@cflow/domain";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { readOwner } from "../src/db/owner.js";
 import { loadClassifier } from "../src/rules/index.js";
 import { loadCore } from "./support/ds-core.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
-import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { createThrowawayDb, MAIN_USER_ID, type ThrowawayDb } from "./support/test-db.js";
 
 // M3-02: rules storage, order, seeds, switch and the D-118 refusal, over HTTP. Synthetic data only: the rule
 // set is docs/qa/fixtures/ds-rules.csv and the ledger is DS-CORE. Expected values come from the case tables.
@@ -133,7 +134,7 @@ async function loadRules(): Promise<void> {
 
 /** The next classification run: the stored rules through the domain engine (a card debit unless stated). */
 async function run(description: string, direction: Direction = "debit") {
-  const { rules: stored, categories } = await loadClassifier(db.sql);
+  const { rules: stored, categories } = await readOwner(db.app, MAIN_USER_ID, loadClassifier);
   const result = classify({
     direction,
     providerKind: "card",

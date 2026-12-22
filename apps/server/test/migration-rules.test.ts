@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { classify, type Direction } from "@cflow/domain";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { readOwner } from "../src/db/owner.js";
 import {
   FLAG_YES_WORD,
   SHEET_INTERNAL_TRANSFER,
@@ -10,7 +11,7 @@ import {
 import { loadClassifier } from "../src/rules/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
-import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { createThrowawayDb, MAIN_USER_ID, type ThrowawayDb } from "./support/test-db.js";
 
 // M8-02 rules and mapping migration (FR-MIG-03, TC-MIG-008) over HTTP. The invented fixtures are English; the
 // uploads are built from them with the sheet's own Hebrew words taken from the vocabulary module, so this file
@@ -151,7 +152,7 @@ describe("rules and mapping migration", () => {
 
     // Classification parity: the legacy descriptions, by direction, with the stored rules equal the sheet
     // (the charity rule lands on the reserved charity category, which the sheet calls Donations).
-    const { rules, categories } = await loadClassifier(db.sql);
+    const { rules, categories } = await readOwner(db.app, MAIN_USER_ID, loadClassifier);
     const names = new Map(
       (await db.sql<{ id: string; name: string }[]>`SELECT id, name FROM category`).map(
         (c) => [c.id, c.name] as const,

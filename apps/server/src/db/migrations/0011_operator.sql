@@ -13,6 +13,9 @@ BEGIN
     WHERE active AND (lower(email) = main_email
       OR (main_email = '' AND (SELECT count(*) FROM app_user WHERE active) = 1));
   IF EXISTS (SELECT 1 FROM app_user) AND NOT EXISTS (SELECT 1 FROM app_user WHERE role = 'operator') THEN
+    IF main_email <> '' THEN
+      RAISE EXCEPTION 'MAIN_USER_EMAIL names no active user';
+    END IF;
     RAISE EXCEPTION 'MAIN_USER_EMAIL is required: name the user who manages the others';
   END IF;
 END;

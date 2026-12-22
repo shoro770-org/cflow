@@ -196,6 +196,7 @@ trigger account.owner_guard UPDATE
 trigger audit_entry.audit_entry_no_change DELETE
 trigger audit_entry.audit_entry_no_change UPDATE
 trigger audit_entry.owner_guard UPDATE
+trigger backup_run.backup_run_guard INSERT
 trigger category.category_guard DELETE
 trigger category.category_guard INSERT
 trigger category.category_guard UPDATE
@@ -214,10 +215,10 @@ trigger transaction.transaction_approval_guard UPDATE
 trigger transaction.transaction_guard INSERT
 trigger transaction.transaction_guard UPDATE
 grant cflow_app.account INSERT,SELECT,UPDATE
-grant cflow_app.app_user INSERT,SELECT,UPDATE
+grant cflow_app.app_user SELECT
 grant cflow_app.audit_entry INSERT,SELECT
 grant cflow_app.auth_session INSERT,SELECT,UPDATE
-grant cflow_app.backup_run INSERT,SELECT,UPDATE
+grant cflow_app.backup_run INSERT,SELECT
 grant cflow_app.category DELETE,INSERT,SELECT,UPDATE
 grant cflow_app.category_resolved SELECT
 grant cflow_app.gate_record SELECT
@@ -241,6 +242,25 @@ grant cflow_backup.provider SELECT
 grant cflow_backup.rule SELECT
 grant cflow_backup.setting SELECT
 grant cflow_backup.transaction SELECT
+grant PUBLIC.schema public USAGE
+grant cflow_app.app_user(active) UPDATE
+grant cflow_app.app_user(display_name) INSERT,UPDATE
+grant cflow_app.app_user(email) INSERT
+grant cflow_app.app_user(google_sub) INSERT,UPDATE
+grant cflow_app.app_user(role) INSERT
+grant cflow_app.schema public USAGE
+grant cflow_backup.schema public USAGE
+function account_guard runs as the caller
+function audit_entry_append_only runs as the caller
+function backup_run_guard runs as the caller
+function category_guard runs as the caller
+function cflow_owner runs as the caller
+function cflow_starter_data runs as the caller
+function import_batch_guard runs as the caller
+function owner_guard runs as the caller
+function rule_guard runs as the caller
+function transaction_approval_guard runs as the caller
+function transaction_guard runs as the caller
 key account FOREIGN KEY (owner_id) REFERENCES app_user(id)
 key account FOREIGN KEY (provider_code) REFERENCES provider(code)
 key account PRIMARY KEY (id)

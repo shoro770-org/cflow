@@ -16,6 +16,9 @@ export interface MigrateOptions {
   atomic?: boolean;
   /** Database settings for the transaction that applies the migrations (0010 reads who owns the existing data). */
   settings?: Readonly<Record<string, string | undefined>>;
+  /** With `atomic` only: both run inside the same transaction, so an error in either one undoes everything. */
+  before?: (tx: Sql, pending: readonly string[]) => Promise<void>;
+  after?: (tx: Sql, applied: readonly string[]) => Promise<void>;
 }
 
 /**
@@ -33,12 +36,14 @@ export async function migrate(sql: Sql, options: MigrateOptions = {}): Promise<s
     (await sql<{ id: string }[]>`SELECT id FROM schema_migrations`).map((r) => r.id),
   );
   const pending = files.filter((file) => !done.has(file.replace(/\.sql$/, "")));
+  const pendingIds = pending.map((file) => file.replace(/\.sql$/, ""));
   const prepare = async (run: Sql) => {
     for (const [name, value] of Object.entries(options.settings ?? {}))
       if (value !== undefined) await run`SELECT set_config(${name}, ${value}, true)`;
   };
   const apply = async (run: Sql) => {
     await prepare(run);
+    await options.before?.(run, pendingIds);
     const applied: string[] = [];
     for (const file of pending) {
       const id = file.replace(/\.sql$/, "");
@@ -46,6 +51,7 @@ export async function migrate(sql: Sql, options: MigrateOptions = {}): Promise<s
       await run`INSERT INTO schema_migrations (id) VALUES (${id})`;
       applied.push(id);
     }
+    await options.after?.(run, applied);
     return applied;
   };
   if (options.atomic === true)

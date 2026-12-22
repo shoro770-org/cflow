@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readOwner } from "../src/db/owner.js";
 import {
   CategoryError,
   cancel,
@@ -158,7 +159,9 @@ describe("category service", () => {
     await addTx(pharmacy, 1500, "2026-02-10");
     await addTx(pharmacy, 1000, "2026-03-10");
     await addTx(groceries, 257615, "2026-01-05");
-    const preview = await previewReparent(db.sql, pharmacy, food);
+    const preview = await readOwner(db.app, actor.userId, (sql) =>
+      previewReparent(sql, pharmacy, food),
+    );
     expect(preview.rowsAffected).toBe(3);
     expect(preview.sides.map((s) => [s.name, s.years])).toEqual([
       ["Health3", [{ year: 2026, before: 11000n, after: 0n }]],
@@ -247,7 +250,9 @@ describe("category service", () => {
     await addTx(fuel, 24000, "2026-02-03");
     await addTx(parking, 4000, "2026-02-04");
     ruleTargets.set("rule-10", fuel);
-    const preview = await previewCancel(db.sql, rules, fuel, parking);
+    const preview = await readOwner(db.app, actor.userId, (sql) =>
+      previewCancel(sql, rules, fuel, parking),
+    );
     expect(preview.sides.map((s) => [s.name, s.years])).toEqual([
       ["Fuel10", [{ year: 2026, before: 49000n, after: 0n }]],
       ["Parking10", [{ year: 2026, before: 4000n, after: 53000n }]],
@@ -319,7 +324,9 @@ describe("category service", () => {
     await expectCode(reactivate(deps, actor, { categoryId: fuel, confirm: true }), "name_clash");
     await remove(deps, actor, { categoryId: clash, confirm: true });
     // e: preview, confirm, replacement cleared, the rule is not moved back but can be restored
-    const preview = await previewReactivate(db.sql, rules, fuel);
+    const preview = await readOwner(db.app, actor.userId, (sql) =>
+      previewReactivate(sql, rules, fuel),
+    );
     expect(preview.restorableRules).toEqual([{ id: "rule-17" }]);
     await expectCode(reactivate(deps, actor, { categoryId: fuel }), "confirmation_required");
     await reactivate(deps, actor, { categoryId: fuel, confirm: true });

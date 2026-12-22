@@ -23,10 +23,24 @@ $$;
 GRANT USAGE ON SCHEMA public TO cflow_app, cflow_backup;
 
 GRANT SELECT ON provider, gate_record, category_resolved TO cflow_app;
-GRANT SELECT, INSERT, UPDATE ON app_user, auth_session, account, import_batch, setting, backup_run TO cflow_app;
+GRANT SELECT, INSERT, UPDATE ON auth_session, account, import_batch, setting TO cflow_app;
+-- Of a user the server changes only the sign-in binding, the shown name and whether they are active; never the
+-- address, the id or the role.
+GRANT SELECT, INSERT (email, google_sub, display_name, role), UPDATE (google_sub, display_name, active)
+  ON app_user TO cflow_app;
+-- The server notes a finished download and never touches the record of the off-site backup (guard below).
+GRANT SELECT, INSERT ON backup_run TO cflow_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON category, rule, transaction TO cflow_app;
 GRANT SELECT, INSERT ON audit_entry, migration_check, migration_acceptance TO cflow_app;
 
 GRANT SELECT ON app_user, provider, account, category, import_batch, rule, transaction, migration_check,
   migration_acceptance, setting, gate_record, audit_entry TO cflow_backup;
 GRANT SELECT, INSERT, UPDATE ON backup_run TO cflow_backup;
+
+CREATE FUNCTION backup_run_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'the server records downloads only, not off-site backups';
+END;
+$$;
+CREATE TRIGGER backup_run_guard BEFORE INSERT ON backup_run FOR EACH ROW
+  WHEN (current_user = 'cflow_app' AND NEW.kind <> 'download') EXECUTE FUNCTION backup_run_guard();
