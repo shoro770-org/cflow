@@ -143,7 +143,8 @@ const accounts = {
 };
 const sheet = () => ({ dataSheet: field(sheetFile()), fileName: "sheet.csv" });
 
-describe("history migration upload", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("history migration upload", { timeout: 60_000 }, () => {
   it("TC-MIG-033 the history loads through the signed-in upload, once, with the reconciliation", async () => {
     const unauthenticated = await t.app.inject({ method: "GET", url: "/api/migration/status" });
     expect(unauthenticated.statusCode).toBe(401);

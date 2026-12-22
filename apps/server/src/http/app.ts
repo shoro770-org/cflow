@@ -19,6 +19,7 @@ import {
   StagingStore,
   UploadBusyError,
   UploadGuard,
+  type UploadKind,
 } from "../import/index.js";
 import { registerTemplateRoutes } from "../import/template-routes.js";
 import { MAX_TEMPLATE } from "../import/templates/max.js";
@@ -42,6 +43,10 @@ declare module "fastify" {
     routeInventory: readonly string[];
     /** Mutating route -> catalog action (ADR 0004: a mutating route without an action fails registration). */
     actionRoutes: ReadonlyMap<string, ActionName>;
+    /** Route that takes a file -> what it takes (a large body without `upload` fails registration). */
+    uploadRoutes: ReadonlyMap<string, UploadKind>;
+    /** The line of the uploads; null without a database. */
+    uploads: UploadGuard | null;
   }
 }
 
@@ -89,10 +94,14 @@ const GENERIC_MESSAGES: Record<string, string> = {
   too_many_requests: "Too many attempts. Try again later.",
   too_many_uploads: "Too many uploads. Try again later.",
   busy: "Other files are being read. Try again in a moment.",
+  previous_upload: "Your previous file is still being read. Try again in a moment.",
   already_undone: "This import was already undone.",
   confirmation_required: "The undo needs the explicit confirmation of the full warning.",
   confirmation_stale: "The rows changed since the warning was shown. Review it again.",
 };
+
+/** The framework's own limit of a request body, for every route that names none. */
+const DEFAULT_BODY_LIMIT = 1024 * 1024;
 
 function errorBody(code: keyof typeof GENERIC_MESSAGES, correlationId: string): ErrorBody {
   return { error: { code, message: GENERIC_MESSAGES[code] ?? "", correlationId } };
@@ -127,6 +136,7 @@ export async function buildApp({
 
   // The application's own route registry (used by the access and action checks).
   const actionRoutes = new Map<string, ActionName>();
+  const uploadRoutes = new Map<string, UploadKind>();
   app.addHook("onRoute", (route) => {
     for (const method of [route.method].flat()) {
       if (
@@ -139,11 +149,18 @@ export async function buildApp({
         }
         actionRoutes.set(`${method} ${route.url}`, action);
       }
+      if (route.config?.upload !== undefined) {
+        uploadRoutes.set(`${method} ${route.url}`, route.config.upload);
+      } else if ((route.bodyLimit ?? 0) > DEFAULT_BODY_LIMIT) {
+        // Many large bodies at once would fill the memory of the one instance (ADR 0022).
+        throw new Error(`Route ${method} ${route.url} takes a large body without an upload kind`);
+      }
       inventory.push(`${method} ${route.url}`);
     }
   });
   app.decorate("routeInventory", inventory);
   app.decorate("actionRoutes", actionRoutes);
+  app.decorate("uploadRoutes", uploadRoutes);
 
   app.addHook("onResponse", async (request, reply) => {
     logger.log("request", {
@@ -163,7 +180,7 @@ export async function buildApp({
     }
     if (error instanceof UploadBusyError) {
       reply.header("retry-after", String(BUSY_RETRY_SECONDS));
-      return reply.status(503).send(errorBodyFor("busy", request.id));
+      return reply.status(503).send(errorBodyFor(error.code, request.id));
     }
     const status =
       typeof error.statusCode === "number" && error.statusCode < 500 ? error.statusCode : 500;
@@ -186,7 +203,20 @@ export async function buildApp({
 
   app.get("/health", async () => ({ status: "ok" }));
 
-  if (db !== undefined) {
+  const uploads =
+    db === undefined
+      ? null
+      : new UploadGuard(
+          now,
+          (reply, status, code, requestId) =>
+            reply.status(status).send(errorBodyFor(code, requestId)),
+          uploadLimits,
+        );
+  app.decorate("uploads", uploads);
+  if (db !== undefined && uploads !== null) {
+    // After the session check above, before any route: hooks run in the order they are added.
+    app.addHook("onRequest", uploads.enter);
+    app.addHook("onSend", uploads.leave);
     await registerBackupRoutes(app, {
       config,
       sql: db,
@@ -209,11 +239,6 @@ export async function buildApp({
     registerCategoryRoutes(app, { sql: db, policy, now, rules: dbRuleStore });
     registerRuleRoutes(app, { sql: db, policy, now });
     registerReapplyRoutes(app, { sql: db, policy, now });
-    const uploads = new UploadGuard(
-      now,
-      (reply, status, code, requestId) => reply.status(status).send(errorBodyFor(code, requestId)),
-      uploadLimits,
-    );
     registerMigrationRulesRoutes(app, { sql: db, policy, now, uploads });
     registerMigrationHistoryRoutes(app, { sql: db, policy, now, uploads });
     registerApprovalRoutes(app, { sql: db, policy, now });

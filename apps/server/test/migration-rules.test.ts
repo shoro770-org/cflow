@@ -99,7 +99,8 @@ const stored = (list: string) =>
     FROM rule r JOIN category c ON c.id = r.target_category_id
     WHERE r.list = ${list} ORDER BY r.position`;
 
-describe("rules and mapping migration", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("rules and mapping migration", { timeout: 60_000 }, () => {
   it("TC-MIG-008 rules migrate in order behind the seeded rules, with the clean-up report and classification parity", async () => {
     const res = await post("/api/migration/rules/apply", upload());
     expect(res.statusCode).toBe(200);

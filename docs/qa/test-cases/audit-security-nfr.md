@@ -135,7 +135,7 @@ Expect: the text is stored and displayed literally in every view (escaped); note
 Pri: P1 | Level: I | Req: NFR-PRIV-01, NFR-SEC-01 | Data: -  
 Anchor: NFR-PRIV-01, NFR-SEC-01.  
 New failure: sign-in is not throttled or sign-out does not end the session.  
-Expect: repeated failed logins are throttled or locked per the documented policy without revealing whether the user exists; idle sessions expire after the documented time; logout invalidates the session server-side (the old session token no longer works); session cookies are not readable by scripts and are sent only over secure connections. [policy not in the PRD: QR-14]
+Expect: repeated failed logins are throttled or locked per the documented policy without revealing whether the user exists, and whoever comes back at the stated time is let in; idle sessions expire after the documented time; logout invalidates the session server-side (the old session token no longer works); session cookies are not readable by scripts and are sent only over secure connections. [policy not in the PRD: QR-14]
 
 **TC-SEC-007** Transport and headers [engineering check beyond NFR-AUTH-01#6, which TC-AUTH-006 tests; D-067]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: production-like CI job (production image, throwaway database); production checked read-only by the owner  
@@ -153,8 +153,8 @@ Expect: a state-changing request without the anti-forgery proof (or from a forei
 Pri: P1 | Level: I | Req: NFR-SEC-03#4 | Data: two users with a Cal account each; an invented one-row file; a fake clock  
 Anchor: NFR-SEC-03#4, ADR 0022.  
 New failure: one user, or a few at once, use up the server's memory and nobody can work; or one user's limit blocks another.  
-Steps: as `owner` upload an import file, a template sample and 8 broken requests; upload an 11th through each of the three ways; as `spouse` upload; move the clock by 10 minutes. Send two files at the same moment from two users, then from one user, then with no room to wait. Read files directly with a failing one, one that is slow and a line that is too long.  
-Expect: the 11th is refused with `too_many_uploads` and the seconds to wait, other pages still answer, `spouse` is not affected, and after 10 minutes `owner` uploads again; two users' files are both read, one after the other; a second file of the same user, and a file with no room to wait, get `busy` and nothing is kept; never two files are read together; the line goes on after a failure and after a wait that ran out.
+Steps: as `owner` upload an import file, a template sample and 8 broken requests, half a minute apart; upload an 11th through each of the three ways; as `spouse` upload; come back one second before the stated time, then exactly at it. Send every request that takes a file (the list is compared with the routes of the application) with no uploads left, with no room in the line, and while another file is read. Send two files at the same moment from two users, then from one user; close the browser while a file waits; send a file that never arrives. Read files directly with a failing one, a slow one, one whose sender leaves and a line that is too long. Show each refusal on the import, template and migration screens.  
+Expect: the 11th is refused with `too_many_uploads` and the seconds until the oldest is 10 minutes old, other pages still answer, `spouse` is not affected, and `owner` is refused a second early and let in at the stated time; every route has the count and the line, and a route for large bodies without them fails registration; two users' files are both read, one after the other; a file with no room to wait gets `busy`, a second file of the same user `previous_upload`, and nothing is kept; a closed or stalled connection gives its place back; never two files are read together; the line goes on, in order, after a failure, a wait that ran out and a sender who left; each screen names the reason and when to try again, never earlier than the server says, and shows a sentence for a code it does not know.
 
 **TC-SEC-009** Errors do not leak data  
 Pri: P1 | Level: I | Req: FR-IMP-11#3, NFR-PRIV-01 | Data: forced failures (parse failure, database unavailable, invalid input)  
@@ -497,3 +497,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-22: TC-AUTH-007 added, the operator (ADR 0023, M10-06).
 - 2026-12-22: TC-PRIV-006 and TC-PRIV-008 worded as automated (M10-05).
 - 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).
+- 2026-12-22: TC-SEC-011 extended to every upload route, the exact time to try again, lost connections and the screens; TC-SEC-006: the stated time is right (review of M10-10).

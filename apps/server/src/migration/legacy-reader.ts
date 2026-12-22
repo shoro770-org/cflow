@@ -1,12 +1,10 @@
 import { type Minor } from "@cflow/domain";
 import { parseAmountCell, parseDateCell } from "../import/cells.js";
-import { checkFile } from "../import/file-check.js";
-import { parseSpreadsheet } from "../import/table.js";
+import { parseTables } from "../import/parse-upload.js";
 import {
   DEFAULT_LIMITS,
   type Cell,
   type ImportLimits,
-  type RawTable,
   type RowErrorCode,
 } from "../import/types.js";
 import {
@@ -77,36 +75,30 @@ function cleanAmount(cell: Cell | undefined): Cell {
 export interface ReadOptions {
   readonly year?: number;
   readonly limits?: Partial<ImportLimits>;
+  /** Stops the reading when nobody waits for it any more. */
+  readonly gone?: AbortSignal;
 }
 
-/** The raw table of an uploaded file (.csv, or the first sheet of an .xlsx) under the import limits. */
-export async function loadLegacyTable(
-  bytes: Uint8Array,
-  extension: string,
-  limits?: Partial<ImportLimits>,
-): Promise<RawTable> {
-  const effective: ImportLimits = { ...DEFAULT_LIMITS, ...limits };
-  const kind = checkFile(bytes, extension, effective);
-  return parseSpreadsheet(bytes, kind, {
-    delimiter: undefined,
-    maxRows: effective.maxDataRows + 1_000,
-  });
-}
+/**
+ * Largest request of the migration wizard: one sheet of the largest size, a third larger as base64, with room for the
+ * two rule lists and the mapping.
+ */
+export const LEGACY_BODY_LIMIT = (DEFAULT_LIMITS.maxBytes / 2) * 3 + 65_536;
 
-/** Reads the data tab from an uploaded file (.csv, or the first sheet of an .xlsx). */
+/** Reads the data tab from an uploaded file (.csv, or the first sheet of an .xlsx), in the worker of the imports. */
 export async function readLegacySheet(
   bytes: Uint8Array,
   extension: string,
   options: ReadOptions = {},
 ): Promise<LegacySheetRead> {
-  const table = await loadLegacyTable(bytes, extension, options.limits);
-  return interpretLegacyTable(table.rows, table.lines, options.year ?? MIGRATION_YEAR);
+  const [table] = await parseTables([{ bytes, extension }], options.limits, options.gone);
+  return interpretLegacyTable(table?.rows ?? [], table?.lines ?? [], options.year);
 }
 
 export function interpretLegacyTable(
   tableRows: readonly (readonly Cell[])[],
   lines: readonly number[],
-  year: number,
+  year: number = MIGRATION_YEAR,
 ): LegacySheetRead {
   const rows: LegacyRow[] = [];
   const outsideYear: Record<string, number> = {};

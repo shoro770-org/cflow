@@ -4,6 +4,9 @@ import type { ParseResult } from "../types.js";
 /** Time to live of a staged preview (ADR 0006, FR-IMP-11). */
 export const STAGING_TTL_MS = 15 * 60 * 1000;
 
+/** Previews one user holds at once, for a few open tabs: about 12 MB each with the most rows a file may have. */
+export const MAX_PREVIEWS_PER_USER = 3;
+
 /** What one preview keeps in memory: the parsed rows and the choices of the upload. Never the bytes or the file name. */
 export interface StagedImport {
   readonly provider: string;
@@ -31,12 +34,15 @@ export class StagingStore {
     private readonly ttlMs: number = STAGING_TTL_MS,
   ) {}
 
-  /** Stages a parsed import for a user and returns its token and expiry time. */
+  /** Stages a parsed import for a user and returns its token and expiry time; the user's oldest gives way. */
   put(
     owner: { userId: string; sessionId: string },
     staged: StagedImport,
   ): { token: string; expiresAt: Date } {
     this.purgeExpired();
+    // A Map keeps the order of insertion, so the first ones are the oldest.
+    const own = [...this.entries].filter(([, entry]) => entry.userId === owner.userId);
+    for (const [old] of own.slice(0, -(MAX_PREVIEWS_PER_USER - 1))) this.entries.delete(old);
     const token = randomBytes(32).toString("base64url");
     const expiresAt = this.now().getTime() + this.ttlMs;
     this.entries.set(token, { ...owner, expiresAt, staged });

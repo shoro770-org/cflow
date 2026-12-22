@@ -411,13 +411,15 @@
       "column_missing": "A mapped column is missing in the sample.",
       "column_repeated": "A mapped column appears twice in the sample.",
       "column_moved": "A mapped column is in a different order in the sample.",
+      "too_many_columns": "A value lies far to the side of the table in the file. Delete it and try again.",
       "unsupported_type": "This file type is not supported.",
       "empty_file": "The sample is empty.",
       "too_large": "The sample is too large.",
       "invalid_encoding": "The sample encoding is not supported.",
       "parse_failed": "The sample could not be read.",
-      "too_many_uploads": "You sent many files in a short time. Wait a few minutes and try again.",
-      "busy": "Other files are being read right now. Try again in a moment."
+      "too_many_uploads": "You sent many files in a short time. You can send the next one at {{time}}.",
+      "busy": "Other files are being read right now. Try again in {{seconds}} seconds.",
+      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds."
     }
   },
   "charity": {
@@ -663,6 +665,7 @@
       "empty_file": "The file is empty.",
       "too_large": "The file is too large.",
       "too_many_rows": "The file has too many rows.",
+      "too_many_columns": "A value lies far to the side of the table in the file. Delete it and try again.",
       "unsupported_type": "Only xlsx or csv files can be imported.",
       "invalid_encoding": "The file text encoding could not be read.",
       "parse_failed": "The file could not be read.",
@@ -676,8 +679,9 @@
       "invalid_request": "The request is not valid. Check the provider and account.",
       "failed": "The file could not be read. Nothing was changed.",
       "network": "The server could not be reached. Nothing was changed.",
-      "too_many_uploads": "You sent many files in a short time. Wait a few minutes and try again.",
-      "busy": "Other files are being read right now. Try again in a moment."
+      "too_many_uploads": "You sent many files in a short time. You can send the next one at {{time}}.",
+      "busy": "Other files are being read right now. Try again in {{seconds}} seconds.",
+      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds."
     },
     "rowError": {
       "date_invalid": "Invalid date",
@@ -1320,8 +1324,9 @@
       "migration_blocked": "The rules and mapping have problems that must be fixed first. Nothing was written.",
       "account_unusable": "A mapped account does not exist and no details were given to create it.",
       "provider_unknown": "The provider of a new account does not exist.",
-      "too_many_uploads": "You sent many files in a short time. Wait a few minutes and try again.",
-      "busy": "Other files are being read right now. Try again in a moment."
+      "too_many_uploads": "You sent many files in a short time. You can send the next one at {{time}}.",
+      "busy": "Other files are being read right now. Try again in {{seconds}} seconds.",
+      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds."
     },
     "toCompat": "To the compatibility check",
     "compat": {

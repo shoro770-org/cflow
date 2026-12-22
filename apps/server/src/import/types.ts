@@ -5,8 +5,9 @@ export interface ImportLimits {
   readonly maxBytes: number;
   readonly maxDataRows: number;
   readonly parseTimeoutMs: number;
+  /** Heap of the reading thread. The instance has 512 MB for everything (ADR 0002). */
   readonly workerMemoryMb: number;
-  /** Cap on the total uncompressed size of an xlsx archive (zip-bomb guard). */
+  /** Cap on the total uncompressed size of an xlsx archive (zip-bomb guard); 20,000 rows of 20 columns take 20 MB. */
   readonly maxUnzippedBytes: number;
 }
 
@@ -14,8 +15,8 @@ export const DEFAULT_LIMITS: ImportLimits = {
   maxBytes: 10 * 1024 * 1024,
   maxDataRows: 20_000,
   parseTimeoutMs: 30_000,
-  workerMemoryMb: 512,
-  maxUnzippedBytes: 200 * 1024 * 1024,
+  workerMemoryMb: 192,
+  maxUnzippedBytes: 64 * 1024 * 1024,
 };
 
 /** File-level refusal: the whole file is rejected and nothing is kept. Carries a code only, never file content or name. */
@@ -23,6 +24,7 @@ export type FileErrorCode =
   | "empty_file"
   | "too_large"
   | "too_many_rows"
+  | "too_many_columns"
   | "unsupported_type"
   | "invalid_encoding"
   | "parse_failed"

@@ -2,10 +2,10 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
-import { DEFAULT_LIMITS, FileError } from "../import/types.js";
+import { FileError } from "../import/types.js";
 import { HistoryLoadRefusedError, loadLegacyHistory, type AccountMapping } from "./history-load.js";
 import type { UploadGuard } from "../import/upload-guard.js";
-import { readLegacySheet, type LegacySheetRead } from "./legacy-reader.js";
+import { LEGACY_BODY_LIMIT, readLegacySheet, type LegacySheetRead } from "./legacy-reader.js";
 import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
 // HTTP surface of the history migration (M8-03 and M8-04, FR-MIG-01, FR-MIG-02, FR-MIG-05). The owner uploads
@@ -30,7 +30,7 @@ const EXTENSION = /^[a-z0-9]{1,5}$/;
 const ACCOUNT_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const bad = (): Error => Object.assign(new Error("invalid request"), { statusCode: 400 });
 
-async function readSheet(body: Body | undefined): Promise<LegacySheetRead> {
+async function readSheet(body: Body | undefined, gone: AbortSignal): Promise<LegacySheetRead> {
   const field = body?.dataSheet;
   if (
     field === undefined ||
@@ -40,7 +40,7 @@ async function readSheet(body: Body | undefined): Promise<LegacySheetRead> {
   ) {
     throw bad();
   }
-  return readLegacySheet(Buffer.from(field.data, "base64"), field.ext);
+  return readLegacySheet(Buffer.from(field.data, "base64"), field.ext, { gone });
 }
 
 function parseAccounts(value: unknown): Record<string, AccountMapping> {
@@ -87,8 +87,8 @@ export function registerMigrationHistoryRoutes(
   app: FastifyInstance,
   deps: MigrationHistoryRouteDeps,
 ): void {
-  const config = { action: "migration.load" as const };
-  const bodyLimit = DEFAULT_LIMITS.maxBytes * 2 + 65536;
+  const config = { action: "migration.load" as const, upload: "sheets" as const };
+  const bodyLimit = LEGACY_BODY_LIMIT;
   const error = (reply: FastifyReply, status: number, code: string, requestId: string) =>
     reply.status(status).send({ error: { code, message: code, correlationId: requestId } });
 
@@ -135,12 +135,10 @@ export function registerMigrationHistoryRoutes(
 
   app.post<{ Body: Body }>(
     "/api/migration/history/preview",
-    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
+    { config, bodyLimit },
     async (request, reply) => {
       try {
-        const read = await deps.uploads.read(actorOf(request).userId, () =>
-          readSheet(request.body),
-        );
+        const read = await deps.uploads.read(request, (gone) => readSheet(request.body, gone));
         const dates = read.rows.map((r) => r.originalDate).sort();
         const names = [...new Set(read.rows.map((r) => r.categoryName).filter((n) => n !== null))];
         const known = await readAs(
@@ -180,15 +178,13 @@ export function registerMigrationHistoryRoutes(
 
   app.post<{ Body: Body }>(
     "/api/migration/history/load",
-    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
+    { config, bodyLimit },
     async (request, reply) => {
       const accounts = parseAccounts(request.body?.accounts);
       const categoryAliases = parseAliases(request.body?.categoryAliases);
       const fileName = request.body?.fileName;
       try {
-        const read = await deps.uploads.read(actorOf(request).userId, () =>
-          readSheet(request.body),
-        );
+        const read = await deps.uploads.read(request, (gone) => readSheet(request.body, gone));
         return await loadLegacyHistory(deps, actorOf(request), {
           read,
           accounts,

@@ -50,7 +50,6 @@ Found on the way and fixed: after signing out, the Back button could show the ea
 
 Found and left open:
 - When the first call to Google's sign-in settings fails, the failure is kept until the server restarts (`OidcFlow.discover`), so nobody can sign in until then.
-- The legacy sheet is read on the server's main thread. It now waits in the same line as other files.
 - The items of the security and privacy research that this slice left out: off-site backup, incident plan, library upgrades, encryption of the downloaded copy, a check of the last four digits.
 
 Lean-testing metrics at the close (`check-qa-cases.py`): 204 cases (E 33, I 141, M 9, U 21); 21 journeys (cap 30); P0 33% (guideline about 30%: the new P0 cases guard other users' data and the move of the existing data); no errors; W5 warnings are the known ones plus NFR-PRIV-01#1, cited by five cases at two levels. No firm criterion lost its coverage. The review checklist of `lean-testing.md` section 8 was run over the whole stack by the building session, not by the separate review agent; its one finding (two tests named TC-PRIV-002) is fixed.

@@ -2,12 +2,14 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
-import { DEFAULT_LIMITS, FileError } from "../import/types.js";
+import type { TableFile } from "../import/parse-core.js";
+import { parseTables } from "../import/parse-upload.js";
+import { FileError } from "../import/types.js";
 import type { UploadGuard } from "../import/upload-guard.js";
-import { readLegacySheet } from "./legacy-reader.js";
+import { interpretLegacyTable, LEGACY_BODY_LIMIT } from "./legacy-reader.js";
 import { applyRulesMigration, loadExistingState, MigrationBlockedError } from "./rules-apply.js";
 import { planRulesMigration, type RulesPlan, type RulesPlanInput } from "./rules-plan.js";
-import { readLegacyMapping, readLegacyRules } from "./rules-reader.js";
+import { interpretMapping, interpretRules } from "./rules-reader.js";
 
 // HTTP surface of the rules and mapping migration (M8-02, FR-MIG-03): the owner uploads the two rule lists and
 // the mapping (and, optionally, the data sheet so that income categories can be told from expense ones). The
@@ -36,10 +38,7 @@ interface Body {
 const EXTENSION = /^[a-z0-9]{1,5}$/;
 const bad = (): Error => Object.assign(new Error("invalid request"), { statusCode: 400 });
 
-function decode(
-  field: FileField | undefined,
-  required: boolean,
-): { bytes: Buffer; ext: string } | null {
+function decode(field: FileField | undefined, required: boolean): TableFile | null {
   if (field === undefined) {
     if (required) throw bad();
     return null;
@@ -51,14 +50,12 @@ function decode(
   ) {
     throw bad();
   }
-  return { bytes: Buffer.from(field.data, "base64"), ext: field.ext };
+  return { bytes: Buffer.from(field.data, "base64"), extension: field.ext };
 }
 
 export function registerMigrationRulesRoutes(app: FastifyInstance, deps: MigrationRouteDeps): void {
-  const config = { action: "rule.change" as const };
-  const maxBytes = DEFAULT_LIMITS.maxBytes;
-  // Four files, each a third larger as base64.
-  const bodyLimit = maxBytes * 6 + 4096;
+  const config = { action: "rule.change" as const, upload: "sheets" as const };
+  const bodyLimit = LEGACY_BODY_LIMIT;
   const error = (
     reply: FastifyReply,
     status: number,
@@ -75,6 +72,7 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
     body: Body | undefined,
     reply: FastifyReply,
     requestId: string,
+    gone: AbortSignal,
   ): Promise<Omit<RulesPlanInput, "existing"> | null> {
     const expense = decode(body?.expenseRules, true);
     const income = decode(body?.incomeRules, true);
@@ -82,9 +80,11 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
     const sheet = decode(body?.dataSheet, false);
     if (expense === null || income === null || mapping === null) throw bad();
     try {
-      const expenseRules = await readLegacyRules(expense.bytes, expense.ext);
-      const incomeRules = await readLegacyRules(income.bytes, income.ext);
-      const mapRead = await readLegacyMapping(mapping.bytes, mapping.ext);
+      const files = [expense, income, mapping, ...(sheet === null ? [] : [sheet])];
+      const [t1, t2, t3, t4] = await parseTables(files, {}, gone);
+      const expenseRules = interpretRules(t1?.rows ?? [], t1?.lines ?? []);
+      const incomeRules = interpretRules(t2?.rows ?? [], t2?.lines ?? []);
+      const mapRead = interpretMapping(t3?.rows ?? [], t3?.lines ?? []);
       const errors = [
         ...expenseRules.errors.map((e) => ({ file: "expenseRules", ...e })),
         ...incomeRules.errors.map((e) => ({ file: "incomeRules", ...e })),
@@ -95,8 +95,8 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
         return null;
       }
       const sheetUse = new Map<string, { debit: number; credit: number }>();
-      if (sheet !== null) {
-        const data = await readLegacySheet(sheet.bytes, sheet.ext);
+      if (t4 !== undefined) {
+        const data = interpretLegacyTable(t4.rows, t4.lines);
         for (const row of data.rows) {
           if (row.categoryName === null) continue;
           const use = sheetUse.get(row.categoryName) ?? { debit: 0, credit: 0 };
@@ -131,10 +131,10 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
 
   app.post<{ Body: Body }>(
     "/api/migration/rules/preview",
-    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
+    { config, bodyLimit },
     async (request, reply) => {
-      const input = await deps.uploads.read(actorOf(request).userId, () =>
-        read(request.body, reply, request.id),
+      const input = await deps.uploads.read(request, (gone) =>
+        read(request.body, reply, request.id, gone),
       );
       if (input === null) return reply;
       const existing = await readAs(deps.sql, request, (db) => loadExistingState(db));
@@ -145,10 +145,10 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
 
   app.post<{ Body: Body }>(
     "/api/migration/rules/apply",
-    { config, bodyLimit, onRequest: deps.uploads.limit("sheets") },
+    { config, bodyLimit },
     async (request, reply) => {
-      const input = await deps.uploads.read(actorOf(request).userId, () =>
-        read(request.body, reply, request.id),
+      const input = await deps.uploads.read(request, (gone) =>
+        read(request.body, reply, request.id, gone),
       );
       if (input === null) return reply;
       try {

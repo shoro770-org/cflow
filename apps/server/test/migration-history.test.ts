@@ -69,7 +69,8 @@ afterAll(async () => {
   await db?.drop();
 });
 
-describe("history migration", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("history migration", { timeout: 60_000 }, () => {
   it("TC-MIG-001 the legacy rows load as one migration batch: mapped accounts, approved classified rows, nothing re-derived", async () => {
     const first = await load(ROWS);
     // 12 sheet rows: 1 outside 2026, 3 listed (unknown category, income category on a debit, unmapped account).
