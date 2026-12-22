@@ -29,7 +29,7 @@ Case ranges are inclusive; "(part)" means only the sub-behavior that exists at t
 | Gate | Cases |
 |---|---|
 | F-04 auth done | TC-AUTH-001, TC-AUTH-002, TC-PRIV-001, TC-PRIV-002, TC-SEC-001, TC-SEC-002, TC-SEC-006, TC-SEC-007, TC-SEC-008 |
-| F-05 actions and audit base | TC-EXT-001, TC-EXT-002, TC-AUD-004, TC-AUD-014; TC-E2E-001 (both users) |
+| F-05 actions and audit base | TC-EXT-001, TC-EXT-002, TC-AUD-004, TC-AUD-014; TC-E2E-001 (each user on their own data set) |
 | F-06 web shell | TC-SET-001 (setup of the pseudo-locale), TC-I18N-001 (login screen baseline), TC-E2E-015 |
 | F-03 logging | TC-SEC-009, TC-SEC-010 (skeleton with canaries) |
 | F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-IMP-050, TC-BAK-005, TC-BAK-006, TC-HOST-001, TC-HOST-002, TC-HOST-003 |
@@ -225,15 +225,15 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 
 1. **Automated:** the full suite on the release candidate on Chrome, desktop and mobile viewport (D-094; Chrome on desktop and Android is the supported browser, D-095, D-104; iPhone is not tested); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
 2. **Non-functional:** performance cases within bounds in the production-like CI job; migration rehearsal from the previous release schema passes; control totals equal before and after the real deploy; restore drill timed; outbound-connection recording clean; secret scan clean.
-3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, owner and spouse) is run once for V1:
+3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, the owner; the last step also a second user) is run once for V1:
    - owner uploads one card file and one bank file; reads the preview; confirms; undoes one by mistake and re-imports (with the reason field empty once and filled once);
-   - spouse classifies from the work queue (single and bulk), creates a rule from a fix, approves a month;
+   - owner classifies from the work queue (single and bulk), creates a rule from a fix, approves a month;
    - owner changes a rule, previews and re-applies, checks that approved rows stayed, then explicitly includes approved with the preview;
-   - both read the dashboard for a month and for the year: totals by category, matrix, charts, unclassified count; compare three numbers by hand with the source;
+   - owner reads the dashboard for a month and for the year: totals by category, matrix, charts, unclassified count; compare three numbers by hand with the source;
    - charity: read required, donated, remaining and the carried balance; change the extra percentage, read the preview, cancel; set an opening balance and see the effect;
    - cash flow: give the month-end salary an effective date and see it move in the cash-flow view and not in the charity;
    - settings: switch language/direction and back; read mixed Hebrew/Latin descriptions;
-   - spouse repeats an action as the other user and checks who is recorded in the history.
+   - a second user signs in, sees an empty data set of their own and nothing of the owner's, and the owner sees nothing of theirs (D-136).
 4. **Sign-off:** the owner signs the acceptance record: each walk-through step marked pass/fail with comments; the list of deferred items (Later scope) acknowledged; known gaps listed. A fail on any step involving money, data loss or privacy blocks V1.
 
 ## Changelog

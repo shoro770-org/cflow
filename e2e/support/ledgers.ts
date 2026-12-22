@@ -40,7 +40,7 @@ export async function addCalAccount(sql: Sql, key: string): Promise<void> {
 /** The leaf category parent/name of the given kind, created when missing (the fixture names). */
 async function category(sql: Sql, parent: string, name: string, kind: string): Promise<string> {
   const [p] = await sql<{ id: string }[]>`
-    SELECT id FROM category WHERE parent_id IS NULL AND name = ${parent} AND kind = ${kind}`;
+    SELECT id FROM category WHERE owner_id = cflow_owner() AND parent_id IS NULL AND name = ${parent} AND kind = ${kind}`;
   const parentId =
     p?.id ??
     (

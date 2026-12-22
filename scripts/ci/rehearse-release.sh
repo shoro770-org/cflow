@@ -22,5 +22,5 @@ if psql "$database_url" -tAc "SELECT to_regclass('app_user') IS NOT NULL" | grep
 fi
 
 docker run --rm --network host -e RELEASE_DATABASE_URL="$database_url" -e DATABASE_URL="$app_database_url" \
-  -e NODE_ENV=test "$image" \
+  -e MAIN_USER_EMAIL=owner@example.test -e OTHER_USERS=empty-ledger -e NODE_ENV=test "$image" \
   pnpm --filter @cflow/server release

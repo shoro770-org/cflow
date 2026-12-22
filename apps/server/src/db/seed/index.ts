@@ -10,7 +10,7 @@ import type { Sql } from "../client.js";
 // Shared synthetic seed (NFR-PRIV-01, CONVENTIONS "Sensitive data rule"): invented data only, never a real
 // export. The rows come from the pure LV1+ generator of @cflow/domain (docs/qa/fixtures/README.md section 8);
 // this loader is the privileged test-setup load that bypasses import (docs/qa/test-data.md). It runs no
-// classification and needs no import feature.
+// classification and needs no import feature. It loads into the data set that is open on the given connection (ADR 0023).
 export const SYNTHETIC_SEED_VERSION = 1;
 export const DEFAULT_SEED_ROWS = 5000;
 
@@ -39,7 +39,7 @@ export async function loadSyntheticSeed(
       }
     }
     const reserved = await tx<{ id: string; name: string }[]>`
-      SELECT id, name FROM category WHERE reserved_key IS NOT NULL`;
+      SELECT id, name FROM category WHERE owner_id = cflow_owner() AND reserved_key IS NOT NULL`;
     for (const row of reserved) categoryIds.set(row.name, row.id);
 
     const accountIds = new Map<string, string>();

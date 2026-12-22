@@ -14,6 +14,8 @@ export interface MigrateOptions {
    * Used by the release step (ADR 0014); local development may apply each migration on its own.
    */
   atomic?: boolean;
+  /** Database settings for the transaction that applies the migrations (0010 reads who owns the existing data). */
+  settings?: Readonly<Record<string, string | undefined>>;
 }
 
 /**
@@ -31,7 +33,12 @@ export async function migrate(sql: Sql, options: MigrateOptions = {}): Promise<s
     (await sql<{ id: string }[]>`SELECT id FROM schema_migrations`).map((r) => r.id),
   );
   const pending = files.filter((file) => !done.has(file.replace(/\.sql$/, "")));
+  const prepare = async (run: Sql) => {
+    for (const [name, value] of Object.entries(options.settings ?? {}))
+      if (value !== undefined) await run`SELECT set_config(${name}, ${value}, true)`;
+  };
   const apply = async (run: Sql) => {
+    await prepare(run);
     const applied: string[] = [];
     for (const file of pending) {
       const id = file.replace(/\.sql$/, "");
@@ -48,6 +55,7 @@ export async function migrate(sql: Sql, options: MigrateOptions = {}): Promise<s
     const id = file.replace(/\.sql$/, "");
     const text = await readFile(join(dir, file), "utf8");
     await sql.begin(async (tx) => {
+      await prepare(tx as unknown as Sql);
       await tx.unsafe(text);
       await tx`INSERT INTO schema_migrations (id) VALUES (${id})`;
     });

@@ -1,24 +1,29 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "../support/sign-in.js";
 
-// The overview loads its figures after the title shows; compare control lists only once that load has finished.
-async function settled(page: Page): Promise<void> {
-  await expect(
-    page.locator('[data-testid="tile-net"], [data-testid="dashboard-empty"]'),
-  ).not.toHaveCount(0);
-}
+// January 2026 of DS-CORE, the owner's ledger: net 8,914.25 (TC-E2E-002, docs/qa/fixtures/README.md).
+const JANUARY = "/?mode=month&from=2026-01-01&to=2026-01-31";
+
+/** The screens the menu offers. The count of open work beside the queue is data, not a screen. */
+const screensOf = (page: Page): Promise<(string | null)[]> =>
+  page
+    .locator('[data-testid^="nav-"]:not([data-testid="nav-queue-count"])')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")).sort());
 
 test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stranger, sign out", async ({
   page,
-}) => {
+}, testInfo) => {
+  // Three sign-ins count against the sign-in throttling of one client address, so a retry needs its own address.
+  await page.context().setExtraHTTPHeaders({
+    "x-forwarded-for": `10.1.${testInfo.retry + 1}.${testInfo.project.name === "mobile" ? 2 : 1}`,
+  });
   // The owner signs in and reaches the signed-in screen.
   await signInAs(page, "owner");
   await expect(page.getByTestId("overview-title")).toBeVisible();
   await expect(page.getByTestId("user-name")).toHaveText("Owner Display");
-  await settled(page);
-  const controls = await page
-    .locator("[data-testid]")
-    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")).sort());
+  await page.goto(JANUARY);
+  await expect(page.getByTestId("tile-net-value")).toHaveText("8,914.25");
+  const screens = await screensOf(page);
 
   // Sign out; pressing back shows no data and no session.
   await page.getByTestId("sign-out").click();
@@ -35,13 +40,17 @@ test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stra
   await expect(page.getByTestId("overview-title")).toHaveCount(0);
   expect((await page.request.get("/api/session")).status()).toBe(401);
 
-  // The spouse sees the same screens and controls as the owner: no control is hidden by a permission in V1.
+  // The spouse has the same screens as the owner and a data set of their own (D-136): it is empty, so nothing of
+  // the owner's ledger shows, neither a figure nor the count of open work.
   await signInAs(page, "spouse");
   await expect(page.getByTestId("overview-title")).toBeVisible();
   await expect(page.getByTestId("user-name")).toHaveText("Spouse Display");
-  await settled(page);
-  const spouseControls = await page
-    .locator("[data-testid]")
-    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")).sort());
-  expect(spouseControls).toEqual(controls);
+  await page.goto(JANUARY);
+  await expect(page.getByTestId("dashboard-empty")).toBeVisible();
+  await expect(page.getByTestId("tile-net-value")).toHaveText("0.00");
+  expect(await screensOf(page)).toEqual(screens);
+  await page.goto("/transactions");
+  await expect(page.getByTestId("table-empty")).toBeVisible();
+  await expect(page.getByTestId("table-row")).toHaveCount(0);
+  await expect(page.getByTestId("nav-queue-count")).toHaveCount(0);
 });

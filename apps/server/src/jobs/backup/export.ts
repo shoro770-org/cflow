@@ -6,9 +6,9 @@ import { decodeCsv, encodeCsv } from "./csv.js";
 
 // The full-copy format (ADR 0008): a ZIP of one CSV per table plus manifest.json. Built in memory, never stored
 // by the app. It is a tested contract: the same code powers the in-app download, the encrypted off-site copy,
-// the restore importer and the restore drill. Version 2 holds the whole ledger (version 1 held users and the
-// audit trail only, and is not restored).
-export const FORMAT_VERSION = 2;
+// the restore importer and the restore drill. Version 3 says whose each ledger row is (ADR 0023); versions 1 and
+// 2 are from before that and are not restored.
+export const FORMAT_VERSION = 3;
 
 export interface ExportTable {
   name: string;
@@ -18,8 +18,8 @@ export interface ExportTable {
   orderBy: string;
   /** Identity column to restart after a restore. */
   identity?: string;
-  /** The migrations insert rows here (providers, reserved categories, system rules, default settings): a restore
-   * replaces them with the copy's rows, so ids and edited labels come back as they were. */
+  /** The migrations insert rows here (providers): a restore replaces them with the copy's rows, so edited labels
+   * come back as they were. */
   seeded?: boolean;
   /** Guard triggers that check a CHANGE (cancelled targets, replacement chains, batch status) are switched off
    * for the restore transaction only: they would refuse history that was valid when it was written (a row that
@@ -48,6 +48,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
   {
     name: "account",
     columns: [
+      "owner_id",
       "id",
       "key",
       "provider_code",
@@ -56,11 +57,12 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "opening_balance_minor",
       "active",
     ],
-    orderBy: "key",
+    orderBy: "owner_id, key",
   },
   {
     name: "category",
     columns: [
+      "owner_id",
       "id",
       "name",
       "kind",
@@ -74,12 +76,12 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "cancel_reason",
     ],
     orderBy: "id",
-    seeded: true,
     bypassGuards: true,
   },
   {
     name: "import_batch",
     columns: [
+      "owner_id",
       "id",
       "kind",
       "status",
@@ -107,6 +109,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
   {
     name: "rule",
     columns: [
+      "owner_id",
       "id",
       "list",
       "position",
@@ -121,13 +124,13 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "updated_at",
       "updated_by",
     ],
-    orderBy: "list, position, id",
-    seeded: true,
+    orderBy: "owner_id, list, position",
     bypassGuards: true,
   },
   {
     name: "transaction",
     columns: [
+      "owner_id",
       "id",
       "id_version",
       "content_key",
@@ -161,26 +164,25 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
       "created_at",
       "updated_at",
     ],
-    orderBy: "id",
+    orderBy: "owner_id, id",
     bypassGuards: true,
   },
   {
     name: "migration_check",
-    columns: ["id", "account_id", "passed", "counts", "checked_by", "checked_at"],
+    columns: ["owner_id", "id", "account_id", "passed", "counts", "checked_by", "checked_at"],
     json: ["counts"],
     orderBy: "checked_at, id",
   },
   {
     name: "migration_acceptance",
-    columns: ["id", "batch_id", "accepted_by", "accepted_at", "skipped_accounts"],
+    columns: ["owner_id", "id", "batch_id", "accepted_by", "accepted_at", "skipped_accounts"],
     orderBy: "accepted_at, id",
   },
   {
     name: "setting",
-    columns: ["key", "value"],
+    columns: ["owner_id", "key", "value"],
     json: ["value"],
-    orderBy: "key",
-    seeded: true,
+    orderBy: "owner_id, key",
   },
   {
     name: "gate_record",
@@ -191,6 +193,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
   {
     name: "audit_entry",
     columns: [
+      "owner_id",
       "id",
       "occurred_at",
       "actor_user_id",
@@ -337,10 +340,17 @@ export async function restoreFullCopy(sql: Sql, zip: Uint8Array): Promise<Record
     for (const table of EXPORT_TABLES.filter((t) => t.bypassGuards === true)) {
       await tx.unsafe(`ALTER TABLE ${ident(table.name)} ENABLE TRIGGER USER`);
     }
-    // The app needs each reserved category exactly once (FR-CAT-03); a copy without them is not a ledger.
-    const reserved = await tx<{ n: number }[]>`
-      SELECT count(DISTINCT reserved_key)::int AS n FROM category WHERE reserved_key IS NOT NULL`;
-    if (reserved[0]?.n !== 3) throw new RestoreError("the copy lacks a reserved category");
+    // Every data set needs each reserved category exactly once (FR-CAT-03); without them it is not a ledger. At
+    // least one data set has to be there: an empty copy restores nothing.
+    const [reserved] = await tx<{ owners: number; complete: number }[]>`
+      SELECT count(*)::int AS owners, (count(*) FILTER (WHERE n = 3))::int AS complete FROM (
+        SELECT o.owner_id, count(c.reserved_key) AS n
+        FROM (SELECT owner_id FROM account UNION SELECT owner_id FROM category UNION SELECT owner_id FROM setting
+              UNION SELECT owner_id FROM import_batch) o
+        LEFT JOIN category c ON c.owner_id = o.owner_id
+        GROUP BY o.owner_id) s`;
+    if (reserved === undefined || reserved.owners === 0 || reserved.owners !== reserved.complete)
+      throw new RestoreError("the copy lacks a reserved category");
   });
   return counts;
 }

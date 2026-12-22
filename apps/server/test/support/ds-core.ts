@@ -102,7 +102,7 @@ export async function loadCore(
     const known = categories.get(cacheKey);
     if (known !== undefined) return known;
     const [found] = await sql<{ id: string }[]>`
-      SELECT id FROM category WHERE kind = ${kind} AND name = ${name}
+      SELECT id FROM category WHERE owner_id = cflow_owner() AND kind = ${kind} AND name = ${name}
         AND parent_id IS NOT DISTINCT FROM ${parentId}::uuid AND status = 'active'`;
     const id =
       found?.id ??

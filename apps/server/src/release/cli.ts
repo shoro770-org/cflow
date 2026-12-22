@@ -54,7 +54,13 @@ async function backup(): Promise<void> {
 }
 
 try {
-  const result = await releaseStep(sql, { backup });
+  const result = await releaseStep(sql, {
+    backup,
+    settings: {
+      "cflow.main_user_email": config.MAIN_USER_EMAIL,
+      "cflow.other_users": config.OTHER_USERS,
+    },
+  });
   await enableRoleLogins(sql, [config.DATABASE_URL, config.BACKUP_DATABASE_URL]);
   logger.log("release", {
     count: result.applied.length,

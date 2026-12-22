@@ -1,8 +1,7 @@
 import type { Sql } from "./client.js";
 
-// A deterministic description of the live schema (tables, columns, indexes, triggers, rights of the
-// application roles) for the repository
-// snapshot that TC-HOST-006 compares against. Regenerate with `pnpm --filter @cflow/server schema:snapshot`
+// A deterministic description of the live schema (tables, columns, indexes, triggers, keys, rights of
+// the application roles and row-level security) for the repository snapshot that TC-HOST-006 compares against. Regenerate with `pnpm --filter @cflow/server schema:snapshot`
 // when a migration changes the schema on purpose.
 export async function schemaSnapshot(sql: Sql): Promise<string[]> {
   const columns = await sql<{ line: string }[]>`
@@ -20,5 +19,28 @@ export async function schemaSnapshot(sql: Sql): Promise<string[]> {
     FROM information_schema.role_table_grants
     WHERE table_schema = 'public' AND grantee IN ('cflow_app', 'cflow_backup')
     GROUP BY grantee, table_name ORDER BY 1`;
-  return [...columns, ...indexes, ...triggers, ...grants].map((row) => row.line);
+  // Keys, references and row-level security: what keeps the data sets of two users apart (ADR 0023).
+  const keys = await sql<{ line: string }[]>`
+    SELECT 'key ' || conrelid::regclass || ' ' || pg_get_constraintdef(oid) AS line
+    FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND contype IN ('p', 'u', 'f') ORDER BY 1`;
+  const security = await sql<{ line: string }[]>`
+    SELECT 'row security ' || relname || CASE WHEN relrowsecurity THEN ' on' ELSE ' off' END AS line
+    FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' ORDER BY 1`;
+  const policies = await sql<{ line: string }[]>`
+    SELECT 'policy ' || tablename || '.' || policyname || ' ' || cmd || ' to ' || array_to_string(roles, ',')
+      || ' using ' || coalesce(qual, '-') || ' check ' || coalesce(with_check, '-') AS line
+    FROM pg_policies WHERE schemaname = 'public' ORDER BY 1`;
+  const views = await sql<{ line: string }[]>`
+    SELECT 'view ' || relname || ' ' || coalesce(array_to_string(reloptions, ','), '-') AS line
+    FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'v' ORDER BY 1`;
+  return [
+    ...columns,
+    ...indexes,
+    ...triggers,
+    ...grants,
+    ...keys,
+    ...security,
+    ...policies,
+    ...views,
+  ].map((row) => row.line.replace(/\s+/g, " "));
 }

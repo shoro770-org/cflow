@@ -357,6 +357,9 @@ describe("import staging and preview", { timeout: 120_000 }, () => {
       `TxnDate,Merchant,ChargeAmount,CardLabel\n05/03/2026,${DESC_CANARY},12.50,CARD-A\n`,
     );
     const a = await newAccount("cal");
+    // The other user has an account of their own with the same key (D-136).
+    await db.sql`INSERT INTO account (owner_id, key, provider_code, display_name)
+      SELECT id, ${a}, 'cal', 'Card' FROM app_user WHERE email = ${SPOUSE.email}`;
     const tmpBefore = tmpListing();
     const ledgerBefore = await ledgerState();
     // cancel after preview: nothing anywhere
@@ -364,7 +367,7 @@ describe("import staging and preview", { timeout: 120_000 }, () => {
     expect(first.statusCode).toBe(200);
     expect(first.json<PostBody>().preview.sample[0]?.description).toBe(DESC_CANARY);
     const { token } = first.json<PostBody>();
-    // The token is bound to the user: the other member sees it as expired.
+    // The token is bound to the user: the other user sees it as expired.
     expect((await getPreview(spouse, token)).statusCode).toBe(404);
     expect((await del(spouse, token)).statusCode).toBe(404);
     expect((await getPreview(owner, token)).statusCode).toBe(200);

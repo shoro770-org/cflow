@@ -12,6 +12,10 @@ const ConfigSchema = z.object({
   RELEASE_DATABASE_URL: z.string().min(1).optional(),
   // The role `cflow_backup`, which reads every owner's rows: the backup job only.
   BACKUP_DATABASE_URL: z.string().min(1).optional(),
+  // Read by the release that gives the existing data an owner (migration 0010, runbook section 7): whose data it
+  // is, and what happens to the other active users. Nothing is guessed: without them that release stops.
+  MAIN_USER_EMAIL: z.string().email().optional(),
+  OTHER_USERS: z.enum(["deactivate", "empty-ledger"]).optional(),
   // Public address of the app (exact redirect URI base). Required whenever sign-in is configured.
   PUBLIC_BASE_URL: z.string().url().optional(),
   // Sign in with Google (ADR 0004). The client secret comes only from the environment (ADR 0005).

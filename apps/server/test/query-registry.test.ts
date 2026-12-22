@@ -266,6 +266,7 @@ describe("TC-XC-001 column registry: every column of every view sorts and filter
       .split("\n")
       .filter((line) => line.trim() !== "");
     const scratch = await createThrowawayDb();
+    await scratch.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
     try {
       const [batch] = await scratch.sql<
         { id: string }[]

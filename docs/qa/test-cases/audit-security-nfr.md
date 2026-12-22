@@ -14,8 +14,8 @@ Consolidated from 14 to 4 case IDs (D-091): one registry-driven test over the ac
 Pri: P0 | Level: I | Req: NFR-AUD-01, NFR-AUD-01#1, NFR-AUD-01#2, NFR-AUD-01#3, NFR-AUD-01#4, NFR-EXT-01#2, FR-DATE-07, FR-CAT-05#11, FR-CAT-02#4, D-077 | Data: DS-CORE; two allow-listed identities (simulated)  
 Anchor: NFR-AUD-01, D-077 (registry test).  
 New failure: a kind of change leaves no entry, the wrong actor, or no previous value.  
-Steps: for each mutating action of the action registry (TC-EXT-001) perform one change: classification, flag, note, effective date, approval and unapproval, clear manual mark, re-apply, a rule, a category (cancel, replacement change, reactivation, rename, re-parent, delete), a template, a setting including the extra percentage and the language, an opening balance, an account nickname, import commit and undo, sign-in, sign-out, adding and removing an allow-listed user; as `owner`, then as `spouse` on C02 (Groceries -> Eating out -> Pharmacy).  
-Expect: each change leaves exactly one entry with actor, time, entity, previous and new values where a value exists, and the reason when given (empty stored as empty); bulk operations leave one entry per affected row plus one summary entry linked by an operation id; nothing is audited that does not change; the C02 history shows (owner, Groceries -> Eating out), (spouse, Eating out -> Pharmacy) in order; the actor is always the real user (an import's classification is attributed to the importing user, never "system" or empty); the extra-percentage entry holds both percentages; sign-in and user-management entries hold actor and action but no e-mail address or token in log text (TC-AUTH-002). A registry action without an audit expectation fails the test.
+Steps: for each mutating action of the action registry (TC-EXT-001) perform one change: classification, flag, note, effective date, approval and unapproval, clear manual mark, re-apply, a rule, a category (cancel, replacement change, reactivation, rename, re-parent, delete), a template, a setting including the extra percentage and the language, an opening balance, an account nickname, import commit and undo, sign-in, sign-out, adding and removing an allow-listed user; all by the user whose data set it is; on C02 twice (Groceries -> Eating out -> Pharmacy). Sign-in and sign-out also as `spouse`.  
+Expect: each change leaves exactly one entry with actor, time, entity, previous and new values where a value exists, and the reason when given (empty stored as empty); bulk operations leave one entry per affected row plus one summary entry linked by an operation id; nothing is audited that does not change; the C02 history shows Groceries -> Eating out, then Eating out -> Pharmacy, with the user; the actor is always the real user (an import's classification is attributed to the importing user, never "system" or empty); the extra-percentage entry holds both percentages; sign-in and user-management entries hold actor and action but no e-mail address or token in log text (TC-AUTH-002). A registry action without an audit expectation fails the test.
 
 **TC-AUD-004** The trail cannot be edited or deleted and holds no file data  
 Pri: P1 | Level: I | Req: NFR-AUD-01#2, NFR-AUD-01#5, NFR-AUD-01, FR-IMP-11#3 | Data: canary file  
@@ -24,11 +24,11 @@ New failure: an entry can be changed or removed, or a file name or content reach
 Expect: no UI or API edits or deletes entries; a direct update or delete as the application's own data-access identity is refused by the data layer; after the undo of a batch the entries of its removed transactions still exist; a scan of all entries after imports, undo and cancellation finds no file-name or file-content canary.
 
 **TC-AUD-009** Every entity has a history in order  
-Pri: P1 | Level: I | Req: FR-HIS-01#1, FR-HIS-01#2, NFR-AUD-01#1, D-077 | Data: DS-CORE (C02); 30 generated entries by both users  
+Pri: P1 | Level: I | Req: FR-HIS-01#1, FR-HIS-01#2, NFR-AUD-01#1, D-077 | Data: DS-CORE (C02); 30 generated entries  
 Anchor: FR-HIS-01#1.  
 New failure: a history misses a change or shows them out of order.  
-Steps: as `owner` on C02: change the category with a reason, the flag 0 -> 1, the note "check", the effective date, approve; as `spouse`: unapprove. Read the history of C02, and of a rule, a category, a template, the extra percentage, an opening balance and an account.  
-Expect: C02 shows six entries in time order with who, when, action, previous value, new value and the reason (only the first has one); classification, flag, notes, effective date and approval are covered and nothing else appears; each other item has a history with the same columns and its own changes. Sorting and filtering every history column is part of the column-registry test (TC-XC-001).
+Steps: as `owner` on C02: change the category with a reason, the flag 0 -> 1, the note "check", the effective date, approve, unapprove. Read the history of C02, and of a rule, a category, a template, the extra percentage, an opening balance and an account.  
+Expect: C02 shows six entries in time order with who, when, action, previous value, new value and the reason (only the first has one); classification, flag, notes, effective date and approval are covered and nothing else appears; each other item has a history with the same columns and its own changes. Sorting and filtering every history column is part of the column-registry test (TC-XC-001). When the history cannot be loaded, the screen says so; it never shows "no changes".
 
 **TC-AUD-011** Restoring a previous value  
 Pri: P1 | Level: I | Req: FR-HIS-02#1, FR-HIS-02#2, FR-HIS-02#3, FR-APR-06#1, FR-APR-06#3, FR-APR-01#4, FR-CAT-05, D-077 | Data: DS-CORE (C02 after TC-AUD-009 without the approval; C27 approved after one earlier category change); DS-APR P1 (approved, previously Unclassified); C02 changed Groceries -> Eating out and Groceries then cancelled with replacement (TC-CAT-010)  
@@ -83,6 +83,20 @@ Pri: P1 | Level: I | Req: NFR-PRIV-01#3 | Data: two users, a connection pool of 
 Anchor: NFR-PRIV-01#3, ADR 0023 decision 3.  
 New failure: a pooled connection keeps the owner of the previous request, so the next request reads that user's data.  
 Expect: a read and a command each see the owner of their own session; after a read, a command and a failed command, the same connection has no owner; a read cannot write; an import of one user does not wait for the lock of another user's import of the same provider, and a second import of the same user does.
+
+**TC-PRIV-010** The existing data moves to the named main user and no value changes  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#2 | Data: a shared invented ledger of two users in the schema before owners: three rows in two months (420.50; 99999999.99; 0.01), one approved by the second user, one in a category cancelled later, a rule, an account with an opening balance, a batch, audit entries  
+Anchor: ADR 0023 "Moving the existing data", D-136, D-137, R-001.  
+New failure: the release that adds the owner changes, drops or hands to the wrong user an existing row, or guesses whose data it is.  
+
+| Row | Release settings | Expect |
+|---|---|---|
+| a | no main user | the release stops; schema and every row as before |
+| b | a main user who is not an active user | the same |
+| c | a main user, nothing about the other active user | the same |
+| d | a move that changes one value of one row (a broken copy of the migration) | the comparison inside the release finds it and everything is rolled back |
+| e | main user, other users `empty-ledger` | every row of all nine tables belongs to the main user and is otherwise identical (ids, amounts, categories, approvals, who approved, history); per category and month the totals are Grocery 2026-01 420.50, Grocery 2026-02 99999999.99, Kiosk 2026-02 0.01; the other user keeps access and has starter rows only (6 categories, 2 rules, 5 settings); the guards are on; a second release asks for nothing |
+| f | main user, other users `deactivate` | the same rows for the main user; the other user is inactive and their sessions ended; one `user.remove` entry says so; nothing is deleted |
 
 **TC-PRIV-003** No financial data to third parties  
 Pri: P0 | Level: I | Req: NFR-PRIV-01, NFR-AI-01#3 | Data: full end-to-end run  
@@ -326,7 +340,7 @@ Expect: the produced off-site artifact contains no readable canary (not even fil
 Pri: P1 | Level: I | Req: NFR-BAK-01#3, D-052 | Data: simulated failure of the backup job; controllable clock  
 Anchor: NFR-BAK-01#3, D-052.  
 New failure: a failed backup or an old full copy goes unnoticed.  
-Expect: the settings or status page shows "last full copy downloaded N days ago" (or "never"); after a simulated failed daily backup a visible banner appears for both users and disappears after the next successful run; the banner contains no data and no file or account names.
+Expect: the settings or status page shows "last full copy downloaded N days ago" (or "never"); after a simulated failed daily backup a visible banner appears for every user and disappears after the next successful run; the banner contains no data and no file or account names.
 
 **TC-HOST-001** Gate: a restore drill has passed before the first real file  
 Pri: P1 | Level: I | Req: NFR-HOST-01#1, NFR-BAK-01#4, D-050 | Data: gate record  
@@ -457,3 +471,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).
 - 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).
 - 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).
+- 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).

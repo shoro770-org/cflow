@@ -14,13 +14,13 @@ In: database roles, owner on every row, the owner on every request, RLS with pro
 Out (later): a button that lets a user delete all their own data (on the ideas list; this slice has only the operator's command), sharing a data set, open sign-up, more than one server, an import queue, templates as data. Bank templates stay in M7. Other items of the security research (off-site backup, incident plan, library upgrades) are not part of this slice.
 
 ## Tasks
-One pull request each, stacked in this order. Do not deploy to production between M10-03 and M10-05: from M10-04 on new rows have an owner, and M10-05 is what hides other owners' rows.
+One pull request each, stacked in this order. Deploy to production only after the whole stack is merged: until M10-07 the full copy a user downloads still holds the whole database.
 
 - [x] M10-01 Record the direction: goal, PRD, D-136 to D-139, ADR 0023, this file.
 - [x] M10-02 Split the database roles; the tests run the app as `cflow_app`.
 - [x] M10-03 Set the owner on every request (reads and commands); import locks include the owner. No visible change.
-- [ ] M10-04 Owner on every row, composite keys, the move of the existing data to the named main user, starter data for a new user, release control totals.
-- [ ] M10-05 RLS on, start-up check of the role, isolation tests over every route.
+- [x] M10-04 Owner on every row, composite keys, RLS on, the move of the existing data to the named main user with a comparison inside the release, starter data for a new user. Two users on one data set end here: tests, cases and documents changed (TC-PRIV-010).
+- [ ] M10-05 Start-up check of the role, isolation tests over every route (RLS itself moved to M10-04, so no merge has owners without the policies).
 - [ ] M10-06 Operator and invitations; everyone else sees and manages only themselves.
 - [ ] M10-07 Personal copy, whole-database backup through the backup role, delete and restore of one user.
 - [ ] M10-08 Add an account or card.

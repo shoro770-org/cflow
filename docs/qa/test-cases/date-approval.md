@@ -111,7 +111,7 @@ Pri: P2 | Level: I | Req: FR-APR-03#3, FR-RUL-11, NFR-AUD-01 [QR-09] | Data: DS-
 Anchor: QR-09.  
 New failure: a re-apply changes a row approved during the run.  
 Steps: run re-apply on all rows while approving a period at the same time.  
-Expect: no approved row is changed by the re-apply; each row is changed-then-approved or approved-and-skipped; the summary and the final data agree. Two users saving the same transaction at once: the second save is rejected ("changed by someone else, reload") or last write wins with both changes audited in order; never a lost audit entry or a mixed state.
+Expect: no approved row is changed by the re-apply; each row is changed-then-approved or approved-and-skipped; the summary and the final data agree. The user saving the same transaction from two sessions at once: the second save is rejected ("changed elsewhere, reload") or last write wins with both changes audited in order; never a lost audit entry or a mixed state.
 
 ## Absorbed IDs (D-091)
 

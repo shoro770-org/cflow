@@ -28,8 +28,8 @@ afterEach(async () => {
   await Promise.all(dbs.splice(0).map((db) => db.drop()));
 });
 
-async function freshDb() {
-  const db = await createThrowawayDb();
+async function freshDb(options: { mainUser?: boolean } = {}) {
+  const db = await createThrowawayDb(options);
   dbs.push(db);
   return db;
 }
@@ -200,7 +200,7 @@ describe("backups", () => {
     // Destroy the store and restore into a clean, migrated database, timing the drill.
     await source.drop();
     dbs.splice(dbs.indexOf(source), 1);
-    const target = await freshDb();
+    const target = await freshDb({ mainUser: false });
     const started = performance.now();
     const counts = await restoreFullCopy(target.sql, await decryptBackup(artifact, identity));
     expect(performance.now() - started).toBeGreaterThan(0);
@@ -329,7 +329,7 @@ describe("gates", () => {
     const { t, objects, identity } = await setup(source);
     await trigger(t);
     const artifact = [...objects.values()][0] ?? new Uint8Array();
-    const scratch = await freshDb();
+    const scratch = await freshDb({ mainUser: false });
     const counts = await restoreFullCopy(scratch.sql, await decryptBackup(artifact, identity));
     const recordedAt = new Date("2026-03-02T09:00:00Z");
     await recordGate(source.sql, "restore_drill", { passed: true, counts }, recordedAt);
