@@ -141,7 +141,7 @@ Expect: repeated failed logins are throttled or locked per the documented policy
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: production-like CI job (production image, throwaway database); production checked read-only by the owner  
 Anchor: NFR-PRIV-01.  
 New failure: transport security headers are missing.  
-Expect: plain HTTP redirects to HTTPS or is refused; HSTS and the standard security headers present; no mixed content; TLS configuration passes a standard scan at the documented grade. [QR-14]
+Expect: plain HTTP redirects to HTTPS or is refused; HSTS and the standard security headers present; pages and data answers carry `Cache-Control: no-store`; no mixed content; TLS configuration passes a standard scan at the documented grade. [QR-14]
 
 **TC-SEC-008** Cross-site request protection [NOT AN ACCEPTANCE CRITERION IN V1: D-067; ADR 0022 parameters of D-069 are design guidance, run as engineering checks]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: -  
