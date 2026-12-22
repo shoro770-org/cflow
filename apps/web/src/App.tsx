@@ -53,6 +53,10 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const loading = signedIn === undefined && state.status === "loading";
   const displayName = state.status === "signedIn" ? state.user.displayName : null;
   const [language, setLanguage] = useState<Language>(initialLanguage);
+  // Read once: moving to another screen drops the parameter before the settings may have arrived.
+  const [languageFromUrl] = useState(() =>
+    isLanguage(new URLSearchParams(window.location.search).get("lng")),
+  );
   const [i18n] = useState(() => createI18n(language));
   const [directionSetting, setDirectionSetting] = useState<DirectionSetting>("auto");
   const direction = resolveDirection(language, directionSetting);
@@ -65,14 +69,10 @@ export function App({ signedIn }: { signedIn?: boolean }) {
     void fetch("/api/settings").then(async (response) => {
       if (!response.ok) return;
       const stored = (await response.json()) as { language: string; direction: DirectionSetting };
-      if (
-        new URLSearchParams(window.location.search).get("lng") === null &&
-        isLanguage(stored.language)
-      )
-        setLanguage(stored.language);
+      if (!languageFromUrl && isLanguage(stored.language)) setLanguage(stored.language);
       setDirectionSetting(stored.direction);
     });
-  }, [signedIn, signedInSession]);
+  }, [signedIn, signedInSession, languageFromUrl]);
 
   useEffect(() => {
     void i18n.changeLanguage(language);
