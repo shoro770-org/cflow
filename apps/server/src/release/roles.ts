@@ -36,3 +36,19 @@ export async function enableRoleLogins(
   }
   return enabled;
 }
+
+/**
+ * Refuses a server role that would skip row-level security (ADR 0023 decision 5): a superuser, a role that may
+ * bypass it, or the owner of a protected table. Run at start-up outside local development, before the server listens.
+ */
+export async function assertLimitedRole(sql: Sql): Promise<void> {
+  const [role] = await sql<{ bypass: boolean; owned: number }[]>`
+    SELECT r.rolsuper OR r.rolbypassrls AS bypass,
+      (SELECT count(*)::int FROM pg_class c
+        WHERE c.relrowsecurity AND pg_has_role(current_user, c.relowner, 'USAGE')) AS owned
+    FROM pg_roles r WHERE r.rolname = current_user`;
+  if (role === undefined || role.bypass || role.owned > 0)
+    throw new Error(
+      `DATABASE_URL must sign in as ${APP_ROLE}: this role is not limited to the data of one user (runbook section 7)`,
+    );
+}

@@ -59,11 +59,11 @@ New failure: a person who was not invited can reach data, or an invited user see
 Expect: there is no sign-up, no public sharing, no guest access; an account can exist only by an operator's invitation or the bootstrap setting; a deactivated user loses access at once (existing session rejected). The owner sees DS-CORE; the spouse, who has their own empty data set, sees none of it.
 
 **TC-PRIV-006** Two users with the same account key import the same file  
-Pri: P1 | Level: I | Req: NFR-PRIV-01#2, FR-IMP-12 | Data: one invented Max file, users `owner` and `spouse`, both with the account key `card-a`  
+Pri: P1 | Level: I | Req: NFR-PRIV-01#2, FR-IMP-12 | Data: one invented Cal-style file (imp-cal-a, 8 rows), users `owner` and `spouse`, both with the account key `card-a`  
 Anchor: NFR-PRIV-01#2, ADR 0023 decision 2, D-136.  
 New failure: the second user's rows are dropped as duplicates of the first user's, because the ids are equal.  
-Steps: both users import the file; the owner then changes a category, approves a row and undoes nothing; the spouse imports the file again and then undoes their own import.  
-Expect: each user has every row of the file with the same transaction ids; the spouse's second import adds 0 and reports every row as a duplicate; the owner's change, approval and totals are untouched by the spouse's import and undo; two imports of the same provider by two users do not wait for each other.
+Steps: both users import the file at the same time; the owner then writes a note and sets the ma'aser flag on one row; the spouse imports the file again and then undoes their own import.  
+Expect: each user has every row of the file with the same transaction ids; the spouse's second import adds 0 and reports every row as a duplicate; every row of the owner is untouched by the spouse's import and undo.
 
 **TC-PRIV-007** No route gives or changes another user's data (registry test over the route inventory)  
 Pri: P0 | Level: I | Req: NFR-PRIV-01#2, NFR-EXT-01#3 | Data: two users with different invented ledgers, texts and amounts that appear in only one of them  
@@ -76,7 +76,7 @@ Expect: no response holds a text, amount, id or name of the owner's data set; ev
 Pri: P0 | Level: I | Req: NFR-PRIV-01#3 | Data: two users with invented rows in every ledger table  
 Anchor: NFR-PRIV-01#3, ADR 0023 decisions 1, 2, 4 and 5.  
 New failure: a query without a filter returns another user's rows, or a new ledger table is added without a policy.  
-Expect: as the application's database role, `SELECT *` on every ledger table and view returns only the rows of the owner that is set, and none with no owner set; an insert or update with another owner's id is refused; a row that points at another owner's account, category, rule or batch is refused also for the role that owns the tables; every table with `owner_id` has row-level security on and an owner policy; the application's role owns no table, cannot bypass row-level security and has no right to change or delete an audit entry; in production the server refuses to start as a role that skips the policies.
+Expect: as the application's database role, `SELECT *` on every ledger table and view returns only the rows of the owner that is set, and none with no owner set; an insert or update with another owner's id is refused; a row that points at another owner's account, category, rule or batch is refused also for the role that owns the tables; every table with `owner_id` has row-level security on and an owner policy; the application's role owns no table, cannot bypass row-level security and has no right to change or delete an audit entry; outside local development the server refuses to start as a role that skips the policies.
 
 **TC-PRIV-009** The open data set ends with its request  
 Pri: P1 | Level: I | Req: NFR-PRIV-01#3 | Data: two users, a connection pool of one connection  
@@ -471,4 +471,5 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).
 - 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).
 - 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).
+- 2026-12-22: TC-PRIV-006 and TC-PRIV-008 worded as automated (M10-05).
 - 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).
