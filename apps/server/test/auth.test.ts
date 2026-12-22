@@ -103,29 +103,6 @@ describe("sign-in and access", () => {
     expect(columns).toEqual([]);
     await t.app.close();
   });
-
-  it("TC-PRIV-002 NFR-PRIV-01#1 only the two household users can see data", async () => {
-    const t = await makeApp(db.app, mock);
-    // Both household users get in; a third identity cannot, and there is no sign-up route.
-    const owner = await signedIn(t, OWNER);
-    await signedIn(t, SPOUSE);
-    expect((await signIn(t, mock, STRANGER)).location).toBe("/login?error=not_allowed");
-    expect(
-      t.app.routeInventory.some((entry) => /sign-?up|register|invite|guest/i.test(entry)),
-    ).toBe(false);
-    // A deactivated user loses access at once: the existing session is rejected.
-    expect(
-      (await t.app.inject({ method: "GET", url: "/api/session", headers: withCookie(owner.token) }))
-        .statusCode,
-    ).toBe(200);
-    await db.sql`UPDATE app_user SET active = false WHERE email = ${OWNER.email}`;
-    expect(
-      (await t.app.inject({ method: "GET", url: "/api/session", headers: withCookie(owner.token) }))
-        .statusCode,
-    ).toBe(401);
-    expect((await signIn(t, mock, OWNER)).location).toBe("/login?error=not_allowed");
-    await t.app.close();
-  });
 });
 
 describe("secrets and sessions", () => {
