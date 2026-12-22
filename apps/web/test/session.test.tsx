@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { App } from "../src/App.js";
 import { signedOutHere, useSession } from "../src/session/index.js";
 
 // The page a sign-out leaves behind can come back whole from the browser's memory (TC-E2E-001 runs the same in a
@@ -50,4 +51,22 @@ it("TC-E2E-001 NFR-PRIV-01#1 a page restored from the browser's memory asks the 
   await act(async () => refuse());
   expect(shown()).toBe("signedOut");
   expect(signedOutHere()).toBe(false);
+});
+
+it("TC-E2E-001 NFR-PRIV-01#1 no screen is built and nothing else is asked before the server says who is signed in", async () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", (url: string) => {
+    asked.push(url);
+    return new Promise(() => undefined);
+  });
+  window.history.replaceState({}, "", "/import?lng=en");
+  await act(async () => root.render(<App />));
+  expect(asked).toEqual(["/api/session"]);
+  expect(document.querySelector("[data-testid]")).toBeNull();
 });
