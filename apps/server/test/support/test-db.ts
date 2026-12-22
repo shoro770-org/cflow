@@ -49,9 +49,11 @@ export async function createThrowawayDb(options: { migrate?: boolean } = {}): Pr
   const name = `cflow_test_${randomBytes(6).toString("hex")}`;
   const admin = postgres(ADMIN_URL, { max: 1, onnotice: () => undefined });
   await admin.unsafe(`CREATE DATABASE ${name}`);
-  const sql = connect(urlOf(name));
-  const app = connect(urlOf(name, APP_ROLE));
-  const backup = connect(urlOf(name, BACKUP_ROLE));
+  // Idle connections are given back: the end-to-end stack holds a dozen of these databases at once, and their
+  // pools would otherwise fill the server's connection limit and refuse the next sign-in.
+  const sql = connect(urlOf(name), { idleSeconds: 2 });
+  const app = connect(urlOf(name, APP_ROLE), { idleSeconds: 2 });
+  const backup = connect(urlOf(name, BACKUP_ROLE), { idleSeconds: 2 });
   if (options.migrate ?? true) {
     await migrate(sql);
     await withRoleLock(() =>
