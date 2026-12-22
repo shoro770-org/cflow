@@ -269,6 +269,9 @@ describe("secrets and sessions", () => {
     expect(response.headers["x-frame-options"]).toBe("DENY");
     expect(response.headers["referrer-policy"]).toBe("no-referrer");
     const csp = String(response.headers["content-security-policy"]);
+    // The browser keeps no answer that can hold data, so nothing is left to show after a sign-out.
+    const data = await t.app.inject({ method: "GET", url: "/api/session" });
+    expect(data.headers["cache-control"]).toBe("no-store");
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).not.toMatch(/script-src[^;]*'unsafe-(inline|eval)'/);

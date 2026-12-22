@@ -10,7 +10,8 @@ migrations="apps/server/src/db/migrations"
 psql "$database_url" -v ON_ERROR_STOP=1 -q -c "CREATE TABLE IF NOT EXISTS schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
 previous=$(git ls-tree --name-only "$base_ref" "$migrations/" 2>/dev/null | grep -E '/[0-9]{4}_[a-z0-9_]+\.sql$' | sort || true)
 for file in $previous; do
-  git show "$base_ref:$file" | psql "$database_url" -v ON_ERROR_STOP=1 -q
+  # One transaction per migration, as the migration runner does.
+  git show "$base_ref:$file" | psql "$database_url" -v ON_ERROR_STOP=1 -q --single-transaction
   id=$(basename "$file" .sql)
   psql "$database_url" -v ON_ERROR_STOP=1 -q -c "INSERT INTO schema_migrations (id) VALUES ('$id')"
 done
@@ -19,6 +20,10 @@ echo "previous release schema: $(echo "$previous" | grep -c . || true) migration
 # Synthetic rows at the previous schema (only when its tables exist). Invented values only.
 if psql "$database_url" -tAc "SELECT to_regclass('app_user') IS NOT NULL" | grep -q t; then
   psql "$database_url" -v ON_ERROR_STOP=1 -q -c "INSERT INTO app_user (email, display_name) VALUES ('owner@example.test', 'Owner Display'), ('spouse@example.test', 'Spouse Display') ON CONFLICT DO NOTHING"
+  # From 0011 on, a ledger with users has an operator; the earlier migrations ran here before any user existed.
+  if echo "$previous" | grep -q '/0011_'; then
+    psql "$database_url" -v ON_ERROR_STOP=1 -q -c "UPDATE app_user SET role = 'operator' WHERE email = 'owner@example.test'"
+  fi
 fi
 
 docker run --rm --network host -e RELEASE_DATABASE_URL="$database_url" -e DATABASE_URL="$app_database_url" \

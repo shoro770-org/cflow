@@ -61,7 +61,10 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
   app.decorateRequest("session", null);
 
   // Security headers (ADR 0004): strict CSP without inline script, HSTS, no sniffing, no framing, no referrer.
-  app.addHook("onSend", async (_request, reply) => {
+  app.addHook("onSend", async (request, reply) => {
+    // Figures and pages are never kept by the browser: after a sign-out nothing is left to show again.
+    if (request.url.startsWith("/api/") || String(reply.getHeader("content-type")).includes("html"))
+      reply.header("cache-control", "no-store");
     reply.header(
       "content-security-policy",
       "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
