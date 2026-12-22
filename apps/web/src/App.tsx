@@ -99,7 +99,11 @@ export function App({ signedIn }: { signedIn?: boolean }) {
               <Route
                 path="/"
                 element={
-                  loading ? null : isSignedIn ? (
+                  // Not null: the router would then show the screen itself, before the server has said who is
+                  // signed in, and build it again (without a file chosen meanwhile) after the answer.
+                  loading ? (
+                    <></>
+                  ) : isSignedIn ? (
                     <Shell
                       onSwitchLanguage={setLanguage}
                       onSignOut={signedIn === undefined ? signOut : undefined}
