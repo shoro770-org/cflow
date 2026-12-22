@@ -13,6 +13,8 @@ export interface SettingsRouteDeps extends CommandDeps {
 }
 
 export const LANGUAGES = ["he", "en"] as const;
+/** `ask` until the user answers (D-139); only `on` and `off` can be chosen. */
+export const CHARITY_CHOICES = ["on", "off"] as const;
 export const DIRECTIONS = ["auto", "rtl", "ltr"] as const;
 /** 99,999,999.99 in agorot: the account opening balance limit in both signs (TC-AUD-014). */
 const MAX_OPENING_MINOR = 9_999_999_999n;
@@ -35,11 +37,17 @@ function openingBalance(value: unknown): bigint {
   return parsed.value;
 }
 
-export async function readSettings(sql: Sql): Promise<{ language: string; direction: string }> {
+export async function readSettings(
+  sql: Sql,
+): Promise<{ language: string; direction: string; charityTracking: string }> {
   const rows = await sql<{ key: string; value: string }[]>`
-    SELECT key, value FROM setting WHERE key IN ('ui_language', 'ui_direction')`;
+    SELECT key, value FROM setting WHERE key IN ('ui_language', 'ui_direction', 'charity_tracking')`;
   const at = (key: string, fallback: string) => rows.find((r) => r.key === key)?.value ?? fallback;
-  return { language: at("ui_language", "he"), direction: at("ui_direction", "auto") };
+  return {
+    language: at("ui_language", "he"),
+    direction: at("ui_direction", "auto"),
+    charityTracking: at("charity_tracking", "ask"),
+  };
 }
 
 export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRouteDeps): void {
@@ -47,11 +55,11 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
 
   app.get("/api/settings", async (request) => readAs(sql, request, readSettings));
 
-  app.patch<{ Body: { language?: unknown; direction?: unknown } }>(
+  app.patch<{ Body: { language?: unknown; direction?: unknown; charityTracking?: unknown } }>(
     "/api/settings",
     { config: { action: "setting.change" } },
     async (request) => {
-      const { language, direction } = request.body ?? {};
+      const { language, direction, charityTracking } = request.body ?? {};
       const wanted: [string, string][] = [];
       if (language !== undefined) {
         if (!(LANGUAGES as readonly unknown[]).includes(language)) throw bad();
@@ -61,13 +69,19 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
         if (!(DIRECTIONS as readonly unknown[]).includes(direction)) throw bad();
         wanted.push(["ui_direction", direction as string]);
       }
+      // Switching it hides or shows the charity screens; no transaction, flag or figure changes (D-139).
+      if (charityTracking !== undefined) {
+        if (!(CHARITY_CHOICES as readonly unknown[]).includes(charityTracking)) throw bad();
+        wanted.push(["charity_tracking", charityTracking as string]);
+      }
       if (wanted.length === 0) throw bad();
       await run(options, actorOf(request), "setting.change", async (tx) => {
         const audit = [];
         for (const [key, value] of wanted) {
           const [old] = await tx<{ value: string }[]>`
             SELECT value FROM setting WHERE key = ${key} FOR UPDATE`;
-          await tx`UPDATE setting SET value = ${tx.json(value)} WHERE key = ${key}`;
+          await tx`INSERT INTO setting (key, value) VALUES (${key}, ${tx.json(value)})
+                   ON CONFLICT (owner_id, key) DO UPDATE SET value = excluded.value`;
           if (old?.value !== value)
             audit.push({
               entityType: "setting",

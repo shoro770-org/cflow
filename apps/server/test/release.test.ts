@@ -140,6 +140,7 @@ describe("release", () => {
       "0009_roles",
       "0010_owner",
       "0011_operator",
+      "0012_charity_choice",
     ]);
     expect(result.before.counts).toEqual(before.counts);
     expect(result.unexpectedChanges).toEqual([]);

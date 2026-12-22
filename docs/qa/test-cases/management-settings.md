@@ -97,6 +97,13 @@ New failure: an account is created without the user's confirmed mapping, or acco
 Steps: upload imp-cal-a; read the preview; cancel in one run; in another confirm the mapping with the nickname "Cal main"; open the accounts list; import imp-cal-a's overlap file with the same identifier; import imp-cal-b with a different identifier.  
 Expect: (a) the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route than this one and the add form of TC-MGT-012. (b) Renaming "Cal main" to "Cal family" shows on every screen that shows the account and old transactions keep the same account; setting it inactive and active again works; each change is audited with previous and new value; no merge control or endpoint exists in V1 and a merge request is refused. (c) The accounts table shows provider, nickname and opening balance (default 0.00) for every account seen in imports; its columns are in the registry test (TC-XC-001).
 
+**TC-SET-010** Charity tracking is asked for a new user and changes no figure of an existing one  
+Pri: P1 | Level: I | Req: FR-SET-07#1, FR-SET-07#2 | Data: DS-CORE for `owner`, who was there before; `spouse` new  
+Anchor: FR-SET-07, D-139.  
+New failure: a new user gets charity figures they did not ask for, the existing user loses theirs, or the switch changes data.  
+Steps: read both users' setting; send `ask` and other unknown values; as `spouse` answer "off" twice; as `owner` switch off and on, comparing the charity months, all flags and categories and all other settings each time.  
+Expect: `owner` on, `spouse` asked; unknown values are refused; the answer of one user does not reach the other; every compared value is identical; one history entry per real change.
+
 **TC-MGT-012** A user adds an account or card before its first import  
 Pri: P1 | Level: I | Req: FR-MGT-07#4, FR-SET-06, NFR-AUD-01, NFR-PRIV-01 | Data: DS-CORE for `owner`; `spouse` with an empty data set  
 Anchor: FR-MGT-07#4, D-136.  
@@ -123,6 +130,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 ## Changelog
 
+- 2026-12-22: TC-SET-010 added, charity tracking as a choice (M10-09).
 - 2026-12-22: TC-MGT-012 added, add an account or card (M10-08); TC-MGT-009 names it.
 - 2026-12-17: Consolidation pass (D-089 to D-091): one level per case; MGT 11 to 6, SET 9 to 7, I18N 7 to 5; absorbed IDs listed above.
 

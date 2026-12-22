@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import type { DashboardSummary, Filter } from "@cflow/contracts";
 import { httpApi, type QueryApi } from "../table/api.js";
+import { useCharityTracking } from "../charity/tracking.js";
 import { CharityWidget } from "../charity/CharityWidget.js";
 import { httpCharityApi, type CharityApi } from "../charity/api.js";
 import { httpDashboardApi, type DashboardApi } from "./api.js";
@@ -62,6 +63,7 @@ export function Dashboard({
   const spec = useMemo(() => ({ filters }), [filters]);
   const specKey = JSON.stringify(filters);
   const filtered = Object.keys(state.filters).length > 0;
+  const charity = useCharityTracking() === "on";
 
   const summary = useLoaded((signal) => api.summary(spec, signal), specKey);
   const reserved = useLoaded(
@@ -221,7 +223,9 @@ export function Dashboard({
         ) : null}
       </Stack>
 
-      <CharityWidget api={charityApi} period={state.period} filtered={filtered} />
+      {charity ? (
+        <CharityWidget api={charityApi} period={state.period} filtered={filtered} />
+      ) : null}
 
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List>

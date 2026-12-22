@@ -89,17 +89,24 @@ async function sharedLedger(): Promise<Sql> {
   return sql;
 }
 
-/** Every row of every ledger table as text, without the owner. */
+/** Every row of every ledger table as text, without the owner and without the one setting that migration 0012 adds. */
 async function content(sql: Sql, where = ""): Promise<Record<string, string[]>> {
   const out: Record<string, string[]> = {};
   for (const table of LEDGER) {
     const rows = await sql.unsafe<{ j: string }[]>(
       `SELECT (to_jsonb(t) - 'owner_id')::text AS j FROM ${table} t ${where} ORDER BY 1`,
     );
-    out[table] = rows.map((row) => row.j);
+    out[table] = rows.map((row) => row.j).filter((j) => !j.includes('"key": "charity_tracking"'));
   }
   return out;
 }
+
+/** Charity tracking per user (D-139). */
+const tracking = async (sql: Sql) =>
+  (
+    await sql<{ email: string; value: string }[]>`SELECT u.email, s.value FROM setting s
+      JOIN app_user u ON u.id = s.owner_id WHERE s.key = 'charity_tracking' ORDER BY u.email`
+  ).map((row) => ({ ...row }));
 
 const totals = (sql: Sql) => sql<{ category: string; month: string; n: number; total: string }[]>`
   SELECT c.name AS category, to_char(t.original_date, 'YYYY-MM') AS month, count(*)::int AS n,
@@ -148,6 +155,11 @@ describe("the release that gives the existing data an owner", () => {
     await move(sql, both);
     expect(await content(sql, `WHERE owner_id = '${owner?.id ?? ""}'`)).toEqual(before);
     expect((await totals(sql)).map((row) => ({ ...row }))).toEqual(EXPECTED_TOTALS);
+    // Charity tracking stays on for the main user; the other one starts anew and is asked.
+    expect(await tracking(sql)).toEqual([
+      { email: OWNER, value: "on" },
+      { email: SPOUSE, value: "ask" },
+    ]);
     // The main user manages the others from now on.
     expect(
       (await sql`SELECT email, role FROM app_user ORDER BY email`).map((row) => ({ ...row })),

@@ -61,6 +61,7 @@ describe("settings", () => {
     expect((await call("owner", "GET", "/api/settings")).json()).toEqual({
       language: "he",
       direction: "auto",
+      charityTracking: "on",
     });
     const list = async (who: string) =>
       (
@@ -122,7 +123,7 @@ describe("settings", () => {
     // Change language and direction, then a no-op that leaves no entry.
     expect(
       (await call("owner", "PATCH", "/api/settings", { language: "en", direction: "rtl" })).json(),
-    ).toEqual({ language: "en", direction: "rtl" });
+    ).toEqual({ language: "en", direction: "rtl", charityTracking: "on" });
     await call("owner", "PATCH", "/api/settings", { language: "en" });
     const settingAudit = await auditOf("setting.change");
     expect(settingAudit.map((e) => [e.entity_id, e.changes[0]])).toEqual([
@@ -146,11 +147,13 @@ describe("settings", () => {
     expect((await call("spouse", "GET", "/api/settings")).json()).toEqual({
       language: "he",
       direction: "auto",
+      charityTracking: "ask",
     });
     expect(await list("spouse")).toEqual([]);
     expect((await call("owner", "GET", "/api/settings")).json()).toEqual({
       language: "en",
       direction: "rtl",
+      charityTracking: "on",
     });
     const after = await list("owner");
     expect(after.map((a) => a.openingBalance).slice(0, 3)).toEqual([
@@ -171,6 +174,46 @@ describe("settings", () => {
         }
       ).accounts.find((_, i) => i === 0)?.changedAt,
     ).not.toBeNull();
+  });
+
+  it("TC-SET-010 FR-SET-07#1 FR-SET-07#2 charity tracking is asked for a new user and changes no figure of an existing one", async () => {
+    const tracking = async (who: string) =>
+      ((await call(who, "GET", "/api/settings")).json() as { charityTracking: string })
+        .charityTracking;
+    const choose = async (who: string, charityTracking: unknown) =>
+      (await call(who, "PATCH", "/api/settings", { charityTracking })).statusCode;
+    const figures = async () => {
+      const month = await call("owner", "GET", "/api/charity");
+      expect(month.statusCode).toBe(200);
+      const rows = await db.sql`SELECT id, maaser_flag, category_id FROM transaction ORDER BY id`;
+      const settings = await db.sql`SELECT owner_id, key, value FROM setting
+        WHERE key NOT IN ('charity_tracking') ORDER BY owner_id, key`;
+      return { month: month.body, rows, settings };
+    };
+    const before = await figures();
+    const audits = (await auditOf("setting.change")).length;
+    expect(await tracking("owner")).toBe("on");
+    expect(await tracking("spouse")).toBe("ask");
+
+    // "ask" is the state before an answer, not an answer.
+    for (const value of ["ask", "yes", true, null])
+      expect(await choose("spouse", value), String(value)).toBe(400);
+    expect(await choose("spouse", "off")).toBe(200);
+    expect(await choose("spouse", "off")).toBe(200);
+    expect(await tracking("spouse")).toBe("off");
+    expect(await tracking("owner")).toBe("on");
+
+    // Off and on again: the same transactions, flags, settings and charity figures all along.
+    expect(await choose("owner", "off")).toBe(200);
+    expect(await figures()).toEqual(before);
+    expect(await choose("owner", "on")).toBe(200);
+    expect(await figures()).toEqual(before);
+    const entries = (await auditOf("setting.change")).slice(audits);
+    expect(entries.map((e) => [e.entity_id, e.changes[0]?.old, e.changes[0]?.new])).toEqual([
+      ["charity_tracking", "ask", "off"],
+      ["charity_tracking", "on", "off"],
+      ["charity_tracking", "off", "on"],
+    ]);
   });
 
   it("TC-MGT-012 FR-MGT-07#4 a user adds an account or card before its first import, audited, in their own data set", async () => {

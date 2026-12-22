@@ -41,6 +41,8 @@ const MAIN_USER_TRIGGERS = `
   CREATE FUNCTION test_main_user_data() RETURNS trigger LANGUAGE plpgsql AS $$
   BEGIN
     PERFORM cflow_starter_data(NEW.id);
+    -- As the release leaves the user who was there before (migration 0012).
+    UPDATE setting SET value = '"on"' WHERE owner_id = NEW.id AND key = 'charity_tracking';
     RETURN NULL;
   END $$;
   CREATE TRIGGER test_main_user_data AFTER INSERT ON app_user FOR EACH ROW

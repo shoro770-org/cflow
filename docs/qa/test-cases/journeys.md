@@ -14,7 +14,7 @@ Areas: AUTH, SEC, PRIV | Viewport: desktop; mobile
 Anchor: NFR-AUTH-01#1.  
 New failure: the sign-in screens let a stranger see data, or sign-out leaves a working session.  
 Steps: sign in as `owner`; open the dashboard; sign out; press back; sign in as the stranger; sign in as `spouse`; open January 2026 and the transactions.  
-Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data, also when the browser brings the whole earlier page back from its memory; the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136); the users page shows only `spouse` and no way to invite (TC-AUTH-007).
+Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data, also when the browser brings the whole earlier page back from its memory; the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` but the charity screen, which a new user is asked about (D-139), on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136); the users page shows only `spouse` and no way to invite (TC-AUTH-007).
 
 **TC-E2E-002** Import a provider file; the dashboard equals the oracle  
 Pri: P0 | Level: E | Req: FR-IMP-02#1, FR-IMP-05#1, FR-IMP-11#4, FR-DASH-01, FR-DASH-01#1, FR-DASH-04#1, NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CORE seeded without its Cal rows, then the Cal rows as a Cal-style file  
@@ -159,13 +159,13 @@ Anchor: NFR-BAK-01#3.
 New failure: the copy misses data or adds data.  
 Expect: the copy holds the 33 rows and the rules, categories, settings and history, with totals equal to the application's, and nothing else (no file blobs, no secrets); the settings page then shows "last full copy downloaded 0 days ago". The re-confirmation of the download is proven by TC-AUTH-005 (server level, fake clock, D-127).
 
-**TC-E2E-021** A new user adds a card and imports a first file  
-Pri: P1 | Level: E | Req: FR-MGT-07#4, FR-IMP-02#1, NFR-PRIV-01#1 | Data: `owner` has already imported imp-ovl-1 into an account with the key `cal-1`; `spouse` has an empty data set  
-Areas: MGT, IMP, PRIV | Viewport: desktop  
+**TC-E2E-021** A new user answers the charity question, adds a card and imports a first file  
+Pri: P1 | Level: E | Req: FR-MGT-07#4, FR-SET-07#1, FR-IMP-02#1, NFR-PRIV-01#1 | Data: `owner` has already imported imp-ovl-1 into an account with the key `cal-1`; `spouse` has an empty data set  
+Areas: MGT, SET, IMP, PRIV | Viewport: desktop  
 Anchor: FR-MGT-07#4, D-136.  
 New failure: a new user gets stuck without an account, or another user's import makes their rows duplicates.  
-Steps: sign in as `spouse`; choose imp-ovl-1 and Cal on the import screen; try to add a card with a long number as its nickname; add "My card"; continue; confirm; open March 2026; open the settings page and add "Second card" (Max).  
-Expect: the import screen says that there is no account yet and offers the form in place; the number is refused with a reason; the new card is chosen and the file still is; the preview shows 10 new, 0 duplicates, 0 not read; March 2026 shows expenses 930.00; the settings page lists both cards.
+Steps: sign in as `spouse`; answer "No, not now" to the charity question; reload; choose imp-ovl-1 and Cal on the import screen; try to add a card with a long number as its nickname; add "My card"; continue; confirm; open March 2026; open the settings page and add "Second card" (Max); switch charity tracking on.  
+Expect: after "no" the question does not return and no charity menu or figure shows, until the switch in the settings brings the charity screen; the import screen says that there is no account yet and offers the form in place; the number is refused with a reason; the new card is chosen and the file still is; the preview shows 10 new, 0 duplicates, 0 not read; March 2026 shows expenses 930.00; the settings page lists both cards.
 
 ## Not end to end (kept elsewhere)
 

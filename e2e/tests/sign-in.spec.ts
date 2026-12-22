@@ -48,7 +48,9 @@ test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stra
   await page.goto(JANUARY);
   await expect(page.getByTestId("dashboard-empty")).toBeVisible();
   await expect(page.getByTestId("tile-net-value")).toHaveText("0.00");
-  expect(await screensOf(page)).toEqual(screens);
+  // Charity tracking is a choice (D-139): a new user is asked and has no charity screen until they want it.
+  await expect(page.getByTestId("charity-question")).toBeVisible();
+  expect(await screensOf(page)).toEqual(screens.filter((screen) => screen !== "nav-charity"));
   await page.goto("/transactions");
   await expect(page.getByTestId("table-empty")).toBeVisible();
   await expect(page.getByTestId("table-row")).toHaveCount(0);
