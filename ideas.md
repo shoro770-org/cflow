@@ -29,6 +29,7 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 | 17 | Improve the app's design (not urgent). Example from the owner: the history migration screen, screenshot kept in the project files under `references/history-migration-screen-2026-12-22.png`. | 2026-12-22 |
 | 18 | A button that deletes all the information, including a warning and double confirmation. | 2026-12-22 |
 | 19 | Download a copy of the data, only of the signed-in account. Related: the user separation work started on 2026-12-22, which may already limit the existing full-copy download to one user's data. | 2026-12-22 |
+| 21 | Terms, privacy, security, cookies and accessibility (the app's pages or statements on these subjects). | 2026-12-22 |
 
 ## Code Factory (agent pipeline)
 
