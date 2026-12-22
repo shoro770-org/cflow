@@ -1,10 +1,11 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Sql } from "../../db/client.js";
-import { allowEverything, type Policy } from "../../command/index.js";
+import { readAs } from "../../db/owner.js";
+import { actorOf, allowEverything, type Policy } from "../../command/index.js";
 import { CommitRefusedError, commitImport, type AdoptionChoice } from "../commit.js";
 import { parseUpload } from "../parse-upload.js";
 import { DEFAULT_LIMITS, FileError, type ImportLimits } from "../types.js";
-import { sqlLedgerReader, type LedgerReader } from "./ledger-reader.js";
+import { sqlLedgerReader } from "./ledger-reader.js";
 import { buildPreview } from "./preview.js";
 import { StagingStore } from "./store.js";
 
@@ -19,8 +20,6 @@ export interface ImportRouteOptions {
   fail: (reply: FastifyReply, status: number, code: string, requestId: string) => FastifyReply;
   /** Permission seam of the command layer (default: every member may do everything, V1). */
   policy?: Policy;
-  /** Overrides the ledger reader (tests only). */
-  ledger?: LedgerReader;
 }
 
 /** A file name for the history record: visible text, bounded (it is shown, never used as a path). */
@@ -60,7 +59,6 @@ const SWEEP_MS = 60 * 1000;
 export function registerImportRoutes(app: FastifyInstance, options: ImportRouteOptions): void {
   const { sql, store, templates, fail } = options;
   const limits: ImportLimits = { ...DEFAULT_LIMITS, ...options.limits };
-  const ledger = options.ledger ?? sqlLedgerReader(sql);
 
   const sweep = setInterval(() => store.purgeExpired(), SWEEP_MS);
   sweep.unref();
@@ -88,11 +86,13 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
     // household's accounts. Nicknames only; account identifiers are never sent (FR-IMP-02, NFR-SEC-03).
     scope.get("/api/import/options", async (request, reply) => {
       if (request.session === null) return fail(reply, 401, "unauthenticated", request.id);
-      const providers = await sql<{ code: string; kind: "bank" | "card" }[]>`
-        SELECT code, kind FROM provider WHERE NOT history_only ORDER BY kind DESC, code`;
-      const accounts = await sql<{ key: string; displayName: string; provider: string }[]>`
-        SELECT key, display_name AS "displayName", provider_code AS provider
-        FROM account WHERE active ORDER BY display_name, key`;
+      const { providers, accounts } = await readAs(sql, request, async (db) => ({
+        providers: await db<{ code: string; kind: "bank" | "card" }[]>`
+          SELECT code, kind FROM provider WHERE NOT history_only ORDER BY kind DESC, code`,
+        accounts: await db<{ key: string; displayName: string; provider: string }[]>`
+          SELECT key, display_name AS "displayName", provider_code AS provider
+          FROM account WHERE active ORDER BY display_name, key`,
+      }));
       return {
         providers: providers.map((p) => ({ ...p, ready: templates(p.code) !== undefined })),
         accounts,
@@ -117,7 +117,11 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
           return fail(reply, 400, "invalid_request", request.id);
         }
         const template = templates(provider);
-        if (template === undefined || (await ledger.accountProvider(account)) !== provider) {
+        if (
+          template === undefined ||
+          (await readAs(sql, request, (db) => sqlLedgerReader(db).accountProvider(account))) !==
+            provider
+        ) {
           return fail(reply, 400, "invalid_request", request.id);
         }
         let parsed;
@@ -129,7 +133,9 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
           throw error;
         }
         const staged = { provider, accountKey: account, parsed };
-        const preview = await buildPreview(staged, ledger);
+        const preview = await readAs(sql, request, (db) =>
+          buildPreview(staged, sqlLedgerReader(db)),
+        );
         const { token, expiresAt } = store.put(
           { userId: session.userId, sessionId: session.sessionId },
           staged,
@@ -162,7 +168,7 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
         try {
           const result = await commitImport(
             { sql, policy: options.policy ?? allowEverything, now: options.now },
-            { userId: session.userId },
+            actorOf(request),
             staged,
             { fileName: fileName ?? null, templateSnapshot: templates(staged.provider) },
             adoptions,
@@ -191,7 +197,9 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
           ? store.get(request.params.token, session.userId)
           : undefined;
         if (staged === undefined) return fail(reply, 404, "expired", request.id);
-        return { preview: await buildPreview(staged, ledger) };
+        return {
+          preview: await readAs(sql, request, (db) => buildPreview(staged, sqlLedgerReader(db))),
+        };
       },
     );
 

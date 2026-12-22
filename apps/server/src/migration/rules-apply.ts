@@ -1,5 +1,6 @@
 import { normalizeDescription } from "@cflow/domain/identity";
 import { run, type Actor, type AuditDraft, type CommandDeps, type Tx } from "../command/index.js";
+import { lockOwned } from "../db/owner.js";
 import type { Sql } from "../db/client.js";
 import { insertRule, lockList } from "../rules/repository.js";
 import {
@@ -72,7 +73,7 @@ export function applyRulesMigration(
   input: Omit<RulesPlanInput, "existing">,
 ): Promise<RulesApplyResult> {
   return run(deps, actor, "rule.change", async (tx) => {
-    await tx`SELECT pg_advisory_xact_lock(hashtextextended('migration:rules', 0))`;
+    await lockOwned(tx, "migration:rules");
     const plan = planRulesMigration({ ...input, existing: await loadExistingState(tx) });
     if (plan.issues.length > 0) throw new MigrationBlockedError(plan.issues);
 

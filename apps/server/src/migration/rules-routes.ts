@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import { DEFAULT_LIMITS, FileError } from "../import/types.js";
 import { readLegacySheet } from "./legacy-reader.js";
 import { applyRulesMigration, loadExistingState, MigrationBlockedError } from "./rules-apply.js";
@@ -55,9 +56,6 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
   const maxBytes = DEFAULT_LIMITS.maxBytes;
   // Four files, each a third larger as base64.
   const bodyLimit = maxBytes * 6 + 4096;
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
   const error = (
     reply: FastifyReply,
     status: number,
@@ -134,7 +132,8 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
     async (request, reply) => {
       const input = await read(request.body, reply, request.id);
       if (input === null) return reply;
-      const plan = planRulesMigration({ ...input, existing: await loadExistingState(deps.sql) });
+      const existing = await readAs(deps.sql, request, (db) => loadExistingState(db));
+      const plan = planRulesMigration({ ...input, existing });
       return summary(plan);
     },
   );
@@ -146,7 +145,7 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
       const input = await read(request.body, reply, request.id);
       if (input === null) return reply;
       try {
-        const { plan } = await applyRulesMigration(deps, actor(request), input);
+        const { plan } = await applyRulesMigration(deps, actorOf(request), input);
         return summary(plan);
       } catch (caught) {
         if (caught instanceof MigrationBlockedError) {

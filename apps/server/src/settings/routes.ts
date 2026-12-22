@@ -1,7 +1,8 @@
 import { minorToDecimalString, toMinor, parseAmountText } from "@cflow/domain";
 import type { FastifyInstance } from "fastify";
-import { run, type CommandDeps } from "../command/index.js";
+import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 
 // Settings and account opening balances (M6-03, FR-SET-01/02/05/06, FR-APR-09 is the later extra-percentage
 // slice). Thin HTTP over the command layer: the server validates every value, changes it and audits it in one
@@ -29,11 +30,8 @@ export async function readSettings(sql: Sql): Promise<{ language: string; direct
 
 export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRouteDeps): void {
   const { sql } = options;
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
 
-  app.get("/api/settings", async () => readSettings(sql));
+  app.get("/api/settings", async (request) => readAs(sql, request, readSettings));
 
   app.patch<{ Body: { language?: unknown; direction?: unknown } }>(
     "/api/settings",
@@ -50,7 +48,7 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
         wanted.push(["ui_direction", direction as string]);
       }
       if (wanted.length === 0) throw bad();
-      await run(options, actor(request), "setting.change", async (tx) => {
+      await run(options, actorOf(request), "setting.change", async (tx) => {
         const audit = [];
         for (const [key, value] of wanted) {
           const [old] = await tx<{ value: string }[]>`
@@ -65,29 +63,33 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
         }
         return { result: null, audit };
       });
-      return readSettings(sql);
+      return readAs(sql, request, readSettings);
     },
   );
 
-  app.get("/api/accounts", async () => {
-    const rows = await sql<
-      {
-        id: string;
-        display_name: string;
-        provider_code: string;
-        provider_name: string;
-        opening_balance_minor: bigint;
-        active: boolean;
-        changed_at: Date | null;
-      }[]
-    >`
+  app.get("/api/accounts", async (request) => {
+    const rows = await readAs(
+      sql,
+      request,
+      (db) => db<
+        {
+          id: string;
+          display_name: string;
+          provider_code: string;
+          provider_name: string;
+          opening_balance_minor: bigint;
+          active: boolean;
+          changed_at: Date | null;
+        }[]
+      >`
       SELECT a.id, a.display_name, a.provider_code, p.name_he AS provider_name, a.opening_balance_minor,
              a.active,
              (SELECT max(e.occurred_at) FROM audit_entry e
                WHERE e.entity_type = 'account' AND e.entity_id = a.id::text
                  AND e.action = 'account.set_opening_balance') AS changed_at
       FROM account a JOIN provider p ON p.code = a.provider_code
-      ORDER BY lower(a.display_name), a.id`;
+      ORDER BY lower(a.display_name), a.id`,
+    );
     return {
       accounts: rows.map((r) => ({
         id: r.id,
@@ -114,7 +116,7 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
       const value = parsed.value;
       const found = await run(
         options,
-        actor(request),
+        actorOf(request),
         "account.set_opening_balance",
         async (tx) => {
           const [old] = await tx<{ opening_balance_minor: bigint }[]>`

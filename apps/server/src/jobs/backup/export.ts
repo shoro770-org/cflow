@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import type { Sql } from "../../db/client.js";
+import { setOwner } from "../../db/owner.js";
 import { decodeCsv, encodeCsv } from "./csv.js";
 
 // The full-copy format (ADR 0008): a ZIP of one CSV per table plus manifest.json. Built in memory, never stored
@@ -217,11 +218,13 @@ export interface Manifest {
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 const ident = (name: string) => `"${name}"`;
 
-export async function exportFullCopy(sql: Sql, now: Date): Promise<Uint8Array> {
+/** The full copy as the caller's database role sees it; with an owner, that owner's data set is the open one. */
+export async function exportFullCopy(sql: Sql, now: Date, ownerId?: string): Promise<Uint8Array> {
   const files: Record<string, Uint8Array> = {};
   const tables: Manifest["tables"] = {};
   // One snapshot for all tables, so a write during the export cannot leave a child row without its parent.
   await sql.begin("isolation level repeatable read read only", async (tx) => {
+    if (ownerId !== undefined) await setOwner(tx, ownerId);
     for (const table of EXPORT_TABLES) {
       const select = table.columns
         .map((column) => `${ident(column)}::text AS ${ident(column)}`)

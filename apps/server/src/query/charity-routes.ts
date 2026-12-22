@@ -7,6 +7,7 @@ import {
 } from "@cflow/contracts";
 import type { CharityMonth, CharityYear } from "@cflow/domain";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import {
   periodBounds,
   queryCharityDrill,
@@ -46,30 +47,32 @@ export function registerCharityRoutes(app: FastifyInstance, options: { sql: Sql 
     ) {
       throw badRequest();
     }
-    const settings = await readCharitySettings(sql);
-    // Never cut the ledger short: the last month reported is the later of `through` and the latest row.
-    const [latest] = await sql<{ month: string | null }[]>`
+    return readAs(sql, request, async (db) => {
+      const settings = await readCharitySettings(db);
+      // Never cut the ledger short: the last month reported is the later of `through` and the latest row.
+      const [latest] = await db<{ month: string | null }[]>`
       SELECT to_char(max(original_date), 'YYYY-MM') AS month FROM transaction`;
-    const last =
-      through !== undefined && (latest?.month == null || through > latest.month)
-        ? through
-        : latest?.month;
-    const sqlOptions = {
-      extraHundredths: settings.extraHundredths,
-      openingBalance: settings.openingBalance,
-      ...(last == null ? {} : { throughMonth: last }),
-    };
-    const [months, years] = await Promise.all([
-      queryCharityMonths(sql, sqlOptions),
-      queryCharityYears(sql, sqlOptions),
-    ]);
-    const body: CharityResponse = {
-      extraHundredths: settings.extraHundredths.toString(),
-      openingBalanceMinor: settings.openingBalance.toString(),
-      months: months.map((m) => ({ month: m.month, ...figures(m) })),
-      years: years.map((y) => ({ year: y.year, ...figures(y) })),
-    };
-    return body;
+      const last =
+        through !== undefined && (latest?.month == null || through > latest.month)
+          ? through
+          : latest?.month;
+      const sqlOptions = {
+        extraHundredths: settings.extraHundredths,
+        openingBalance: settings.openingBalance,
+        ...(last == null ? {} : { throughMonth: last }),
+      };
+      const [months, years] = await Promise.all([
+        queryCharityMonths(db, sqlOptions),
+        queryCharityYears(db, sqlOptions),
+      ]);
+      const body: CharityResponse = {
+        extraHundredths: settings.extraHundredths.toString(),
+        openingBalanceMinor: settings.openingBalance.toString(),
+        months: months.map((m) => ({ month: m.month, ...figures(m) })),
+        years: years.map((y) => ({ year: y.year, ...figures(y) })),
+      };
+      return body;
+    });
   });
 
   // The rows behind one figure of a month (`YYYY-MM`) or a year (`YYYY`), FR-CHR-09.
@@ -84,7 +87,9 @@ export function registerCharityRoutes(app: FastifyInstance, options: { sql: Sql 
       ) {
         throw badRequest();
       }
-      return queryCharityDrill(sql, period, figure as CharityDrillFigure);
+      return readAs(sql, request, (db) =>
+        queryCharityDrill(db, period, figure as CharityDrillFigure),
+      );
     },
   );
 }

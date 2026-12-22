@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { Limiter } from "../../auth/limiter.js";
 import { RECONFIRM_MS } from "../../auth/sessions.js";
-import { run, type Policy } from "../../command/index.js";
+import { actorOf, run, type Policy } from "../../command/index.js";
 import type { Config } from "../../config/index.js";
 import type { Sql } from "../../db/client.js";
 import type { AllowListLogger } from "../../logging/index.js";
@@ -94,16 +94,11 @@ export async function registerBackupRoutes(
         .send({ error: { code: "reconfirm_required", correlationId: request.id } });
     }
     const at = now();
-    const zip = await run(
-      { sql, policy, now },
-      { userId: session.userId },
-      "backup.download",
-      async (tx) => {
-        const bytes = await exportFullCopy(sql, at);
-        await tx`INSERT INTO backup_run (kind, started_at, finished_at, ok, size_bytes) VALUES ('download', ${at}, ${at}, true, ${bytes.length})`;
-        return { result: bytes, audit: [{ entityType: "backup", entityId: "full-copy" }] };
-      },
-    );
+    const zip = await run({ sql, policy, now }, actorOf(request), "backup.download", async (tx) => {
+      const bytes = await exportFullCopy(sql, at, session.ownerId);
+      await tx`INSERT INTO backup_run (kind, started_at, finished_at, ok, size_bytes) VALUES ('download', ${at}, ${at}, true, ${bytes.length})`;
+      return { result: bytes, audit: [{ entityType: "backup", entityId: "full-copy" }] };
+    });
     return reply
       .header("content-type", "application/zip")
       .header(

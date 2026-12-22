@@ -7,8 +7,9 @@ import {
 } from "@cflow/domain";
 import type { FastifyInstance } from "fastify";
 import { RECONFIRM_MS } from "../auth/sessions.js";
-import { run, type CommandDeps } from "../command/index.js";
+import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import { queryCharityMonths, queryCharityYears, readCharitySettings } from "../query/index.js";
 
 // The extra percentage setting (M6-03, FR-MGT-04, FR-CHR-03, FR-APR-09). A preview shows the required charity
@@ -66,8 +67,8 @@ export function registerCharitySettingsRoutes(
 ): void {
   const { sql, now } = options;
 
-  app.get("/api/settings/extra-percentage", async () => {
-    const { extraHundredths } = await readCharitySettings(sql);
+  app.get("/api/settings/extra-percentage", async (request) => {
+    const { extraHundredths } = await readAs(sql, request, readCharitySettings);
     return { percent: hundredthsToPercent(extraHundredths) };
   });
 
@@ -76,22 +77,24 @@ export function registerCharitySettingsRoutes(
     "/api/settings/extra-percentage/preview",
     async (request) => {
       const wanted = parsePercent(request.query.percent);
-      const saved = await readCharitySettings(sql);
-      const changedSettings = { ...saved, extraHundredths: wanted };
-      const [before, after, yearsBefore, yearsAfter] = await Promise.all([
-        queryCharityMonths(sql, saved),
-        queryCharityMonths(sql, changedSettings),
-        queryCharityYears(sql, saved),
-        queryCharityYears(sql, changedSettings),
-      ]);
-      return {
-        from: hundredthsToPercent(saved.extraHundredths),
-        to: hundredthsToPercent(wanted),
-        years: compare(yearsBefore, yearsAfter),
-        months: compare(before, after),
-        closingBefore: microToDecimalString(before.at(-1)?.closing ?? toMicro(0n)),
-        closingAfter: microToDecimalString(after.at(-1)?.closing ?? toMicro(0n)),
-      };
+      return readAs(sql, request, async (db) => {
+        const saved = await readCharitySettings(db);
+        const changedSettings = { ...saved, extraHundredths: wanted };
+        const [before, after, yearsBefore, yearsAfter] = await Promise.all([
+          queryCharityMonths(db, saved),
+          queryCharityMonths(db, changedSettings),
+          queryCharityYears(db, saved),
+          queryCharityYears(db, changedSettings),
+        ]);
+        return {
+          from: hundredthsToPercent(saved.extraHundredths),
+          to: hundredthsToPercent(wanted),
+          years: compare(yearsBefore, yearsAfter),
+          months: compare(before, after),
+          closingBefore: microToDecimalString(before.at(-1)?.closing ?? toMicro(0n)),
+          closingAfter: microToDecimalString(after.at(-1)?.closing ?? toMicro(0n)),
+        };
+      });
     },
   );
 
@@ -110,38 +113,33 @@ export function registerCharitySettingsRoutes(
       if (request.body?.acknowledged !== true) throw bad();
       const wanted = parsePercent(request.body?.percent);
       const from = parsePercent(request.body?.from);
-      const changed = await run(
-        options,
-        { userId: session.userId },
-        "setting.change",
-        async (tx) => {
-          const [old] = await tx<{ value: string | number }[]>`
+      const changed = await run(options, actorOf(request), "setting.change", async (tx) => {
+        const [old] = await tx<{ value: string | number }[]>`
             SELECT value FROM setting WHERE key = 'extra_percentage_hundredths' FOR UPDATE`;
-          const before = BigInt(old?.value ?? 1000);
-          if (before !== from) return { result: false, audit: [] };
-          await tx`UPDATE setting SET value = ${tx.json(Number(wanted))}
+        const before = BigInt(old?.value ?? 1000);
+        if (before !== from) return { result: false, audit: [] };
+        await tx`UPDATE setting SET value = ${tx.json(Number(wanted))}
                    WHERE key = 'extra_percentage_hundredths'`;
-          return {
-            result: true,
-            audit:
-              before === wanted
-                ? []
-                : [
-                    {
-                      entityType: "setting",
-                      entityId: "extra_percentage_hundredths",
-                      changes: [
-                        {
-                          field: "value",
-                          old: hundredthsToPercent(before),
-                          new: hundredthsToPercent(wanted),
-                        },
-                      ],
-                    },
-                  ],
-          };
-        },
-      );
+        return {
+          result: true,
+          audit:
+            before === wanted
+              ? []
+              : [
+                  {
+                    entityType: "setting",
+                    entityId: "extra_percentage_hundredths",
+                    changes: [
+                      {
+                        field: "value",
+                        old: hundredthsToPercent(before),
+                        new: hundredthsToPercent(wanted),
+                      },
+                    ],
+                  },
+                ],
+        };
+      });
       if (!changed)
         return reply.status(409).send({
           error: {

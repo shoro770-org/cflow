@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Sql } from "../../db/client.js";
-import { allowEverything, type Policy } from "../../command/index.js";
+import { readAs } from "../../db/owner.js";
+import { actorOf, allowEverything, type Policy } from "../../command/index.js";
 import { isConfirmation, previewUndo, undoImport, UndoError } from "../undo/index.js";
 
 export interface HistoryRouteOptions {
@@ -53,7 +54,10 @@ export function registerHistoryRoutes(app: FastifyInstance, options: HistoryRout
   app.get<{ Params: { id: string } }>("/api/import/history/:id", async (request, reply) => {
     if (request.session === null) return fail(reply, 401, "unauthenticated", request.id);
     if (!UUID.test(request.params.id)) return fail(reply, 404, "not_found", request.id);
-    const [b] = await sql<DetailRow[]>`
+    const [b] = await readAs(
+      sql,
+      request,
+      (db) => db<DetailRow[]>`
       SELECT id, kind, status, provider_code AS provider, file_name,
         to_char(committed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS committed_at,
         committed_by::text, rows_added, rows_duplicate, rows_unparseable,
@@ -62,7 +66,8 @@ export function registerHistoryRoutes(app: FastifyInstance, options: HistoryRout
         first_row, last_row, report,
         to_char(undone_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS undone_at,
         undone_by::text, undo_reason
-      FROM import_batch WHERE id = ${request.params.id}`;
+      FROM import_batch WHERE id = ${request.params.id}`,
+    );
     if (b === undefined) return fail(reply, 404, "not_found", request.id);
     return {
       batch: {
@@ -94,7 +99,7 @@ export function registerHistoryRoutes(app: FastifyInstance, options: HistoryRout
     async (request, reply) => {
       if (request.session === null) return fail(reply, 401, "unauthenticated", request.id);
       const preview = UUID.test(request.params.id)
-        ? await previewUndo(sql, request.params.id)
+        ? await readAs(sql, request, (db) => previewUndo(db, request.params.id))
         : undefined;
       if (preview === undefined) return fail(reply, 404, "not_found", request.id);
       return { preview };
@@ -119,7 +124,7 @@ export function registerHistoryRoutes(app: FastifyInstance, options: HistoryRout
       try {
         return await undoImport(
           { sql, policy: options.policy ?? allowEverything, now: options.now },
-          { userId: session.userId },
+          actorOf(request),
           request.params.id,
           {
             reason: typeof reason === "string" && reason.trim() !== "" ? reason.trim() : null,
