@@ -50,7 +50,8 @@ Sections, in order:
 Collapsed card titled "`spec.settings.opening_balances` (“Opening balances”) (`spec.prd.optional` (“optional”))" with the sentence "`spec.settings.not_needed_to_use_the_system` (“Not needed to use the system. All balances start at zero”)." Expanded:
 - **Opening charity balance**: amount field with a `spec.settings.owed_overpaid` (“Owed / overpaid”) choice (sign explicit in words), default 0.00. Helper: "`spec.settings.affects_the_cumulative_balance_of_all` (“Affects the cumulative balance of all later periods. You can change it any time”)." Changing it shows a small preview "`spec.settings.the_cumulative_balance_at_the_end` (“The cumulative balance at the end of the last period will change from”)-₪600 `spec.settings.to` (“to”)-₪900" (derived; level 2 confirm).
 - **Opening balance per account**: a table (all columns sortable/filterable): account/card nickname, provider, balance (default 0.00), last changed. Inline editable; each saves on blur with a toast. Helper: "`spec.settings.opening_balances_do_not_change_income` (“Opening balances do not change income, expenses or charity amounts. They will be used later for a cash-flow forecast”)." (FR-SET-06 AC).
-- An empty accounts list: "`spec.settings.accounts_appear_here_after_the_first` (“Accounts appear here after the first import”)."
+- An empty accounts list: "`settings.balances.empty` (“No accounts yet. Add the first one above.”)".
+- **Add an account or card** (FR-MGT-07, M10-08), a card above the balances: provider, nickname, optional opening balance. The hint asks not to write the card or account number, and a nickname with six digits or more in a row is refused with a reason. No field for the identifier in the provider's files: nothing reads it yet.
 
 ## 5. Flags (informational)
 The PRD defines one flag, the ma'aser flag (`col.ledger.flag` (“Ma'aser flag”)). This section explains it and shows how it is used; it has no switches in V1:

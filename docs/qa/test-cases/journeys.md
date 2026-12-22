@@ -159,6 +159,14 @@ Anchor: NFR-BAK-01#3.
 New failure: the copy misses data or adds data.  
 Expect: the copy holds the 33 rows and the rules, categories, settings and history, with totals equal to the application's, and nothing else (no file blobs, no secrets); the settings page then shows "last full copy downloaded 0 days ago". The re-confirmation of the download is proven by TC-AUTH-005 (server level, fake clock, D-127).
 
+**TC-E2E-021** A new user adds a card and imports a first file  
+Pri: P1 | Level: E | Req: FR-MGT-07#4, FR-IMP-02#1, NFR-PRIV-01#1 | Data: `owner` has already imported imp-ovl-1 into an account with the key `cal-1`; `spouse` has an empty data set  
+Areas: MGT, IMP, PRIV | Viewport: desktop  
+Anchor: FR-MGT-07#4, D-136.  
+New failure: a new user gets stuck without an account, or another user's import makes their rows duplicates.  
+Steps: sign in as `spouse`; choose imp-ovl-1 and Cal on the import screen; try to add a card with a long number as its nickname; add "My card"; continue; confirm; open March 2026; open the settings page and add "Second card" (Max).  
+Expect: the import screen says that there is no account yet and offers the form in place; the number is refused with a reason; the new card is chosen and the file still is; the preview shows 10 new, 0 duplicates, 0 not read; March 2026 shows expenses 930.00; the settings page lists both cards.
+
 ## Not end to end (kept elsewhere)
 
 Arithmetic variants (unit vectors), dedupe scenarios (integration), every column sortable and filterable (TC-XC-001 registry test), every action audited and authorized (TC-AUD-014, TC-EXT-001 registry tests), the visual RTL comparison and the accessibility scan (TC-I18N-001, TC-I18N-003, TC-I18N-005, TC-I18N-006, TC-SET-005, TC-PLAT-004: non-functional jobs, weekly, D-097), performance (TC-PERF-*, D-086), the 16-minute re-confirmation steps (TC-AUTH-005, server level with a fake clock, D-127).

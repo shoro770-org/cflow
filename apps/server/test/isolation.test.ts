@@ -345,6 +345,8 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
       "GET /api/settings": [[200, "/api/settings"]],
       "PATCH /api/settings": [[200, "/api/settings", { language: "en" }]],
       "GET /api/accounts": [[200, "/api/accounts"]],
+      // The new account opens in the sender's own data set (the owner's rows are compared below).
+      "POST /api/accounts": [[201, "/api/accounts", { provider: "cal", name: "My card" }]],
       "PUT /api/accounts/:id/opening-balance": [
         [404, `/api/accounts/${account?.id ?? ""}/opening-balance`, { openingBalance: "1.00" }],
       ],

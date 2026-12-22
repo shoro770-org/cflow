@@ -23,7 +23,7 @@ One pull request each, stacked in this order. Deploy to production only after M1
 - [x] M10-05 Start-up check of the role, isolation tests over every route (RLS itself moved to M10-04, so no merge has owners without the policies).
 - [x] M10-06 Operator and invitations; everyone else sees and manages only themselves.
 - [x] M10-07 Personal copy, whole-database backup through the backup role, delete and restore of one user.
-- [ ] M10-08 Add an account or card.
+- [x] M10-08 Add an account or card, on the settings page and in place on the import screen. The proposal also listed the identifiers in the provider's files; the form does not ask for them, because no code reads them and they are digits of a real card.
 - [ ] M10-09 Charity tracking as a choice for new users.
 - [ ] M10-10 Cap on files parsed at once and on uploads per user.
 

@@ -8,10 +8,10 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **200** (P0: 67, P1: 117, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 138, end-to-end 32, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 9, SET 7, XC 2.
+- Test cases: **202** (P0: 67, P1: 119, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 139, end-to-end 33, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 9, SET 7, XC 2.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
-- Acceptance criteria: **345**; with at least one case: **345** (100%); with at least one firm case: 338 (98%); covered only by blocked, proposed or manual cases: 7.
+- Acceptance criteria: **346**; with at least one case: **346** (100%); with at least one firm case: 339 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
 
 ## 2 Requirement and acceptance-criterion matrix
@@ -48,8 +48,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-DASH-10#2 | internal transfers are excluded (FR-CAT-04) and refunds are netted (D-018). | F | TC-DASH-001 |
 | **FR-IMP-01** | File upload | F | TC-ID-001, TC-IMP-001, TC-IMP-003, TC-IMP-015 |
 | FR-IMP-01#1 | both formats are accepted for every provider; unsupported types are rejected with a clear message and no da... | F | TC-ID-001, TC-IMP-001, TC-IMP-003, TC-IMP-015 |
-| **FR-IMP-02** | Provider selection | F | TC-E2E-002, TC-IMP-012, TC-IMP-081 |
-| FR-IMP-02#1 | upload cannot proceed without a confirmed provider; if auto-detect is wrong the user can change it before i... | F | TC-E2E-002, TC-IMP-012 |
+| **FR-IMP-02** | Provider selection | F | TC-E2E-002, TC-E2E-021, TC-IMP-012, TC-IMP-081 |
+| FR-IMP-02#1 | upload cannot proceed without a confirmed provider; if auto-detect is wrong the user can change it before i... | F | TC-E2E-002, TC-E2E-021, TC-IMP-012 |
 | **FR-IMP-03** | Per-provider template | F | TC-ID-001, TC-ID-020, TC-IMP-007, TC-IMP-008, TC-IMP-012, TC-IMP-015, TC-IMP-061, TC-IMP-066, TC-IMP-070, TC-IMP-071, TC-IMP-075, TC-IMP-078, TC-IMP-081 |
 | FR-IMP-03#1 | a trimmed sample file per provider imports into the unified format with correct date, amount sign/type and... | F | TC-ID-020, TC-IMP-007, TC-IMP-008, TC-IMP-012, TC-IMP-015, TC-IMP-066, TC-IMP-071 |
 | FR-IMP-03#2 | for every card template the mapped date is the purchase date; a card transaction's original date is never i... | F | TC-IMP-008 |
@@ -266,10 +266,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-MGT-05** | Retroactive correction tools | F | TC-E2E-007 |
 | **FR-MGT-06** | Change safety | F | TC-E2E-008, TC-E2E-009, TC-E2E-016 |
 | FR-MGT-06#1 | confirming dialog shows the number of affected rows/rules. | F | TC-E2E-008, TC-E2E-009, TC-E2E-016 |
-| **FR-MGT-07** | Accounts and cards | F | TC-E2E-016, TC-IMP-071, TC-MGT-009 |
+| **FR-MGT-07** | Accounts and cards | F | TC-E2E-016, TC-E2E-021, TC-IMP-071, TC-MGT-009, TC-MGT-012 |
 | FR-MGT-07#1 | an account is created from the first import that carries a new account or card identifier, after the user c... | F | TC-IMP-071, TC-MGT-009 |
 | FR-MGT-07#2 | the nickname can be changed; accounts are not merged in V1. | F | TC-MGT-009 |
 | FR-MGT-07#3 | account and card numbers are never displayed, in full or in part; only the nickname is shown. | F | TC-E2E-016 |
+| FR-MGT-07#4 | a user can add an account or card before its first import, with a provider, a nickname and an optional open... | F | TC-E2E-021, TC-MGT-012 |
 | **FR-MIG-01** | Import 2026 history | F | TC-E2E-018, TC-MIG-001, TC-MIG-017, TC-MIG-019, TC-MIG-025, TC-MIG-033, TC-MIG-034, TC-PRIV-005 |
 | FR-MIG-01#1 | transaction count and date range match the source. | F | TC-MIG-001, TC-MIG-017, TC-MIG-019 |
 | FR-MIG-01#2 | migration transfers the data as it is: each transaction keeps the classification it has in the sheet, and t... | F | TC-MIG-001, TC-MIG-034 |
@@ -314,7 +315,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-SET-03#1 | dates display per locale; amounts are displayed with as many decimals as needed, at least 2 and at most 6 (... | F | TC-E2E-002, TC-I18N-006, TC-SET-004, TC-SET-005 |
 | **FR-SET-04** | Mixed-direction text | F | TC-E2E-015, TC-IMP-030, TC-SET-005 |
 | FR-SET-04#1 | sample mixed descriptions render with correct order. | F | TC-E2E-015, TC-IMP-030, TC-SET-005 |
-| **FR-SET-06** | Optional opening balances | F | TC-CHR-018, TC-EXT-001, TC-IMP-071, TC-MGT-004, TC-MGT-009, TC-SET-007, TC-SET-009 |
+| **FR-SET-06** | Optional opening balances | F | TC-CHR-018, TC-EXT-001, TC-IMP-071, TC-MGT-004, TC-MGT-009, TC-MGT-012, TC-SET-007, TC-SET-009 |
 | FR-SET-06#1 | the opening balances cover both per-account balances and the opening charity balance; all default to zero a... | F | TC-CHR-018, TC-EXT-001, TC-MGT-004 |
 | FR-SET-06#2 | with no setting, every account's opening balance is zero and nothing in V1 depends on it. | F | TC-MGT-004 |
 | FR-SET-06#3 | an opening balance can be set and edited per bank account and per card and persists. | F | TC-IMP-071, TC-MGT-004, TC-MGT-009 |
@@ -409,8 +410,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-HIS-02#1 | restoring a field sets it to the chosen earlier value and writes a new audit entry. | F | TC-AUD-011, TC-E2E-019 |
 | FR-HIS-02#2 | restoring a value on an approved transaction follows FR-APR-06 (an explicit choice, audited). | F | TC-AUD-011 |
 | FR-HIS-02#3 | restoring a category that has since been cancelled is refused with a message (FR-CAT-05). | F | TC-AUD-011 |
-| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-BAK-007, TC-BAK-008, TC-E2E-001, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
-| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-E2E-001, TC-PRIV-001, TC-PRIV-002 |
+| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-BAK-007, TC-BAK-008, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
+| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-E2E-001, TC-E2E-021, TC-PRIV-001, TC-PRIV-002 |
 | NFR-PRIV-01#2 | a signed-in user can never read, change, count or infer another user's data through any route, also when th... | F | TC-PRIV-006, TC-PRIV-007, TC-PRIV-010 |
 | NFR-PRIV-01#3 | the database itself refuses another user's rows to the application, so a query that forgets to filter retur... | F | TC-PRIV-008, TC-PRIV-009 |
 | NFR-PRIV-01#4 | the full-copy download holds only the data of the user who downloads it. | F | TC-BAK-007, TC-BAK-008 |
@@ -439,7 +440,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-BAK-01#2 | the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only... | F | TC-BAK-005 |
 | NFR-BAK-01#3 | the application shows the age of the last full-copy download and a banner when the daily copy fails. | F | TC-BAK-006, TC-E2E-020 |
 | NFR-BAK-01#4 | V1 has no numeric recovery-point or recovery-time requirement (D-068); the daily encrypted copy, the tested... | F | TC-BAK-001, TC-HOST-001 |
-| **NFR-AUD-01** | Change traceability | F | TC-APR-004, TC-APR-022, TC-AUD-004, TC-AUD-009, TC-AUD-014, TC-AUTH-002, TC-CAT-020, TC-DATE-001, TC-DATE-022, TC-E2E-016, TC-E2E-019, TC-HIST-001, TC-MGT-009 |
+| **NFR-AUD-01** | Change traceability | F | TC-APR-004, TC-APR-022, TC-AUD-004, TC-AUD-009, TC-AUD-014, TC-AUTH-002, TC-CAT-020, TC-DATE-001, TC-DATE-022, TC-E2E-016, TC-E2E-019, TC-HIST-001, TC-MGT-009, TC-MGT-012 |
 | NFR-AUD-01#1 | the previous category of a transaction can be seen after a change. | F | TC-AUD-009, TC-AUD-014, TC-E2E-016, TC-E2E-019 |
 | NFR-AUD-01#2 | changes to classification, flags, notes, effective dates, approval state and import undo record who, when a... | F | TC-APR-004, TC-AUD-004, TC-AUD-014, TC-AUTH-002, TC-DATE-001, TC-DATE-022, TC-HIST-001 |
 | NFR-AUD-01#3 | where the user gave a reason (undo of an import, effective date change, override of an automatic category),... | F | TC-AUD-014 |
@@ -524,7 +525,7 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-07 | FR-RUL-05 |  | 3 cases; firm |
 | BR-08 | FR-CAT-04 | TC-CAT-006, TC-DASH-001 | 5 cases; firm |
 | BR-09 | superseded by BR-21 (D-020); stale text, see QR-27 |  | n/a |
-| BR-10 | FR-IMP-02, FR-IMP-03 |  | 14 cases; firm |
+| BR-10 | FR-IMP-02, FR-IMP-03 |  | 15 cases; firm |
 | BR-11 | FR-IMP-03 | TC-IMP-008 | 13 cases; firm |
 | BR-12 | FR-MIG-01, FR-MIG-02 | TC-MIG-017, TC-MIG-019 | 9 cases; firm |
 | BR-13 | FR-MGT-01, FR-MGT-02, FR-MIG-03 |  | 6 cases; firm |
@@ -537,7 +538,7 @@ Cases tagged `[PROPOSED]` or `[BLOCKED]` mirror the QA review findings QR-01..QR
 | BR-20 | FR-IMP-11 |  | 9 cases; firm |
 | BR-21 | FR-IMP-12 |  | 17 cases; firm |
 | BR-22 | FR-IMP-13 |  | 10 cases; firm |
-| BR-23 | FR-SET-06 |  | 7 cases; firm |
+| BR-23 | FR-SET-06 |  | 8 cases; firm |
 | BR-24 | FR-IMP-14 | TC-IMP-040, TC-MONEY-007 | 6 cases; firm |
 | BR-25 | FR-DATE-01, FR-DATE-03, FR-DATE-04 |  | 14 cases; firm |
 | BR-26 | FR-APR-03, FR-APR-04 | TC-APR-007 | 7 cases; firm |
