@@ -35,7 +35,16 @@ test("TC-E2E-003 temporary", async ({ page }) => {
   await signInAs(page, "owner");
   await expect(page.getByTestId("overview-title")).toBeVisible();
   let lost = 0;
-  for (let n = 0; n < 80; n += 1) {
+  let round = 0;
+  await page.route("**/api/**", async (route) => {
+    // From the 40th round on, answers come in any order.
+    if (round >= 40) await new Promise((resolve) => setTimeout(resolve, Math.random() * 400));
+    await route.continue().catch(() => undefined);
+  });
+  for (let n = 0; n < 100; n += 1) {
+    round = n;
+    await page.goto("/");
+    await expect(page.getByTestId("overview-title")).toBeVisible();
     log = [];
     await page.goto("/import?lng=en");
     await chooseFile(page, "a.csv", fixture("imp-ovl-2.csv"));
