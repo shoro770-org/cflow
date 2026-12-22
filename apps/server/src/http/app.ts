@@ -52,6 +52,8 @@ export interface AppOptions {
   now?: () => Date;
   // The permission seam of the command layer (NFR-EXT-01); V1 allows every household member everything.
   policy?: Policy;
+  // The connection of the backup job, as the role that reads every owner's rows; the job is off without it.
+  backupDb?: Sql;
   // Off-site storage for the backup job; built from the configuration when omitted.
   backupStore?: ObjectStore;
   // Import templates by provider code (data, FR-IMP-04); the import preview is off without them.
@@ -97,6 +99,7 @@ export async function buildApp({
   db,
   now = () => new Date(),
   policy = allowEverything,
+  backupDb,
   backupStore,
   importTemplates,
   importProviders,
@@ -168,7 +171,15 @@ export async function buildApp({
   app.get("/health", async () => ({ status: "ok" }));
 
   if (db !== undefined) {
-    await registerBackupRoutes(app, { config, sql: db, logger, now, policy, store: backupStore });
+    await registerBackupRoutes(app, {
+      config,
+      sql: db,
+      backupSql: backupDb,
+      logger,
+      now,
+      policy,
+      store: backupStore,
+    });
     registerUserRoutes(app, {
       sql: db,
       now,

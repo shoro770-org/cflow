@@ -8,12 +8,12 @@ How to restore cflow from an off-site backup (the off-site backup is deferred, D
 ## What you need
 - The encrypted backup object `cflow-<UTC timestamp>Z.zip.age` from the bucket (or a full-copy ZIP downloaded in the app).
 - The owner's age identity file (the private key, kept on paper and in the owner's password manager; never on the host, in GitHub or in chat). Only needed for an `.age` file.
-- A new, empty PostgreSQL database (a throwaway Neon project for a drill) and its connection string in `DATABASE_URL`.
+- A new, empty PostgreSQL database (a throwaway Neon project for a drill) and its connection string in `RELEASE_DATABASE_URL` (the role that will own the tables, ADR 0023).
 
 ## Steps
-1. Create the empty database; set `DATABASE_URL` to it (placeholders only in this file; the owner enters the real value).
+1. Create the empty database; set `RELEASE_DATABASE_URL` to it (placeholders only in this file; the owner enters the real value).
 2. Run: `pnpm --filter @cflow/server restore -- <file> --identity-file <identity file>`. The command applies all migrations (one transaction), checks the manifest (format version 2, checksums, columns, row counts), refuses a database that holds any user, ledger row or audit entry, replaces the rows the migrations seed (providers, reserved categories, system rules, default settings) with the copy's rows, restores every table of the copy in one database transaction, and prints the row counts per table.
-3. Point the application's `DATABASE_URL` at the restored database and start it. The two household users sign in with Google as before (their identity keys were restored).
+3. Point the application's `DATABASE_URL` (role `cflow_app`) and `RELEASE_DATABASE_URL` at the restored database and deploy (operations runbook section 7). The two household users sign in with Google as before (their identity keys were restored).
 4. Compare the printed counts with the manifest counts of the backup (`manifest.json` inside the ZIP).
 
 ## Restore drill (gate before the first real file)

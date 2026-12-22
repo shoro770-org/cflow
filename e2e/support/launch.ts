@@ -108,7 +108,7 @@ async function serve(port: number, setup: Setup): Promise<void> {
   const app = await buildApp({
     config,
     logSink: { write: () => undefined },
-    db: db.sql,
+    db: db.app,
     importTemplates: (provider) => (provider === "cal" ? CAL_TEMPLATE : undefined),
   });
   await app.listen({ port, host: "127.0.0.1" });

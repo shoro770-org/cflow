@@ -18,7 +18,7 @@ beforeAll(async () => {
   mock = await startMockOidc();
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email}), (${SPOUSE.email})`;
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   for (const [name, identity] of [
     ["owner", OWNER],
     ["spouse", SPOUSE],

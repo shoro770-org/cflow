@@ -54,7 +54,7 @@ afterAll(async () => {
 beforeEach(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
-  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: () => CAL_TEMPLATE });
+  t = await makeApp(db.app, mock, {}, undefined, { importTemplates: () => CAL_TEMPLATE });
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   csrf = (session.json() as { csrfToken: string }).csrfToken;

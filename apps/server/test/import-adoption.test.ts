@@ -63,12 +63,12 @@ beforeAll(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
   actor = { userId: (await db.sql<{ id: string }[]>`SELECT id FROM app_user`)[0]?.id ?? "" };
-  deps = { sql: db.sql, policy: allowEverything, now: () => new Date("2026-12-21T10:00:00Z") };
+  deps = { sql: db.app, policy: allowEverything, now: () => new Date("2026-12-21T10:00:00Z") };
   const [food] = await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Food', 'expense') RETURNING id`;
   await db.sql`INSERT INTO category (name, kind, parent_id) VALUES
     ('Groceries', 'expense', ${food?.id ?? ""}), ('Pharmacy', 'expense', ${food?.id ?? ""})`;
-  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: (p) => templates[p] });
+  t = await makeApp(db.app, mock, {}, undefined, { importTemplates: (p) => templates[p] });
   const result = await signIn(t, mock, OWNER, "10.0.0.1");
   const cookie = `__Host-session=${result.sessionToken ?? ""}`;
   const info = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });

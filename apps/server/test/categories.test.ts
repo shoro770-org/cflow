@@ -42,7 +42,7 @@ beforeAll(async () => {
     { id: string }[]
   >`INSERT INTO app_user (email) VALUES ('owner@example.test') RETURNING id`;
   actor = { userId: u?.id ?? "" };
-  deps = { sql: db.sql, policy: allowEverything, now: () => FIXED, rules };
+  deps = { sql: db.app, policy: allowEverything, now: () => FIXED, rules };
   const [b] = await db.sql<
     { id: string }[]
   >`INSERT INTO import_batch (kind) VALUES ('migration') RETURNING id`;

@@ -32,7 +32,7 @@ beforeAll(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
   await loadCore(db.sql);
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
 });
 afterAll(async () => {

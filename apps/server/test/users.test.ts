@@ -25,7 +25,7 @@ beforeEach(async () => {
 
 describe("user management", () => {
   it("TC-AUTH-002 NFR-AUTH-01#2 NFR-AUD-01#2 NFR-AUD-01#4 adding or removing an allow-listed account is audited", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const enter = async (identity: { sub: string; email: string }) => {
       const result = await signIn(t, mock, identity);
       const cookie = `__Host-session=${result.sessionToken ?? ""}`;

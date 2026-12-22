@@ -6,7 +6,12 @@ const ConfigSchema = z.object({
   HOST: z.string().min(1).default("0.0.0.0"),
   // Directory of the built web app; absent in development and tests.
   WEB_DIST_DIR: z.string().min(1).optional(),
+  // The running server connects as `cflow_app`, a role that owns no table (ADR 0023).
   DATABASE_URL: z.string().min(1).optional(),
+  // The role that owns the tables: migrations, the release step and a restore. The server never uses it.
+  RELEASE_DATABASE_URL: z.string().min(1).optional(),
+  // The role `cflow_backup`, which reads every owner's rows: the backup job only.
+  BACKUP_DATABASE_URL: z.string().min(1).optional(),
   // Public address of the app (exact redirect URI base). Required whenever sign-in is configured.
   PUBLIC_BASE_URL: z.string().url().optional(),
   // Sign in with Google (ADR 0004). The client secret comes only from the environment (ADR 0005).

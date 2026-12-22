@@ -91,7 +91,7 @@ beforeAll(async () => {
   rule["market"] = await addRule("expense", 3, "market", cat["groceries"]);
   rule["pharm"] = await addRule("expense", 4, "pharm", cat["pharmacy"]);
   rule["payroll"] = await addRule("income", 1, "payroll", cat["salary"], true);
-  t = await makeApp(db.sql, mock, {}, undefined, { importTemplates: (p) => templates[p] });
+  t = await makeApp(db.app, mock, {}, undefined, { importTemplates: (p) => templates[p] });
   const result = await signIn(t, mock, OWNER, "10.0.0.1");
   const cookie = `__Host-session=${result.sessionToken ?? ""}`;
   const info = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });

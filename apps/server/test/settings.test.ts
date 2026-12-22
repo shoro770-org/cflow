@@ -41,7 +41,7 @@ beforeAll(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email}), (${SPOUSE.email})`;
   await loadCore(db.sql);
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   sessions.owner = await enter(t, OWNER);
   sessions.spouse = await enter(t, SPOUSE);
 });
@@ -139,7 +139,7 @@ describe("settings", () => {
 
     // A restart (a new app on the same store) and the other user read the same values.
     await t.app.close();
-    t = await makeApp(db.sql, mock);
+    t = await makeApp(db.app, mock);
     sessions.spouse = await enter(t, SPOUSE);
     expect((await call("spouse", "GET", "/api/settings")).json()).toEqual({
       language: "en",

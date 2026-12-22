@@ -72,7 +72,7 @@ describe("action catalog, command layer and audit", () => {
     expect(new Set(ACTION_NAMES).size).toBe(ACTION_NAMES.length);
 
     // Every mutating route is registered with an action; a route without one fails registration.
-    const t = await makeApp(db.sql, mock, {}, (app: FastifyInstance) => {
+    const t = await makeApp(db.app, mock, {}, (app: FastifyInstance) => {
       expect(() => app.post("/api/test/unregistered", async () => ({ ok: true }))).toThrow(
         /no registered action/,
       );
@@ -109,11 +109,11 @@ describe("action catalog, command layer and audit", () => {
   });
 
   it("TC-EXT-002 NFR-EXT-01#1 a permission check attaches to each action without changing the feature", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const userId =
       (await db.sql<{ id: string }[]>`SELECT id FROM app_user WHERE email = ${OWNER.email}`)[0]
         ?.id ?? "";
-    const deps = (policy: Policy) => ({ sql: db.sql, policy, now: () => t.clock.now });
+    const deps = (policy: Policy) => ({ sql: db.app, policy, now: () => t.clock.now });
     // Every registry action: a deny hook refuses it with no change and no audit entry; the others keep working.
     for (const action of ACTION_NAMES) {
       const deny: Policy = { authorize: (_actor, name) => name !== action };
@@ -171,7 +171,7 @@ describe("action catalog, command layer and audit", () => {
     const app = await buildApp({
       config,
       logSink: { write: (l) => logs.push(l) },
-      db: db.sql,
+      db: db.app,
       now: () => clock.now,
       policy,
     });
@@ -179,7 +179,7 @@ describe("action catalog, command layer and audit", () => {
   }
 
   it("TC-AUD-004 NFR-AUD-01#2 NFR-AUD-01#5 the trail cannot be edited or deleted and holds no sensitive data", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const owner = await enter(t, OWNER);
     await t.app.inject({
       method: "POST",
@@ -209,7 +209,7 @@ describe("action catalog, command layer and audit", () => {
   it("TC-AUD-014 NFR-AUD-01 every action of the registry leaves one correct audit entry", async () => {
     // A registry action without an audit expectation fails.
     for (const name of ACTION_NAMES) expect(ACTIONS[name].audit.length, name).toBeGreaterThan(10);
-    const t: TestApp = await makeApp(db.sql, mock);
+    const t: TestApp = await makeApp(db.app, mock);
     const users = await db.sql<{ id: string; email: string }[]>`SELECT id, email FROM app_user`;
     const idOf = (email: string) => users.find((u) => u.email === email)?.id ?? "";
     // The actions that exist in F0 (sign-in and sign-out), as the owner and then as the spouse.

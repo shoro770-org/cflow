@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **195** (P0: 65, P1: 114, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 133, end-to-end 32, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 5, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 6, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 8, RUL 13, SEC 9, SET 7, XC 2.
+- Test cases: **196** (P0: 65, P1: 115, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 134, end-to-end 32, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 5, BAK 5, CAT 9, CHR 12, DASH 10, DATE 5, E2E 20, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 2, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 8, RUL 13, SEC 9, SET 7, XC 2.
 - Requirement ids in the PRD: **108**; with at least one case: **108** (100%); with at least one firm case: 108 (100%).
 - Acceptance criteria: **345**; with at least one case: **345** (100%); with at least one firm case: 338 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -417,8 +417,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **NFR-PRIV-02** | Data policy for sessions | F | TC-IMP-078, TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-004, TC-PRIV-005 |
 | NFR-PRIV-02#1 | no repository file, document or builder-session input contains real transactions, account or card numbers,... | F | TC-IMP-078, TC-MIG-025, TC-PRIV-004 |
 | NFR-PRIV-02#2 | the real history is loaded only by the owner, in the application. | F | TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-005 |
-| **NFR-SEC-01** | No shared static secret | F | TC-SEC-001, TC-SEC-002, TC-SEC-006 |
-| NFR-SEC-01#1 | security review confirms no secret in source or client bundle; credentials are rotatable. | F | TC-SEC-001, TC-SEC-002 |
+| **NFR-SEC-01** | No shared static secret | F | TC-HOST-007, TC-SEC-001, TC-SEC-002, TC-SEC-006 |
+| NFR-SEC-01#1 | security review confirms no secret in source or client bundle; credentials are rotatable. | F | TC-HOST-007, TC-SEC-001, TC-SEC-002 |
 | **NFR-SEC-02** | Secrets unreachable by AI | F | TC-AI-003, TC-SEC-003 |
 | NFR-SEC-02#1 | no credential appears in repository, logs, prompts, docs, or AI-readable config; an architecture review ver... | F | TC-SEC-003 |
 | **NFR-SEC-03** | Uploaded files | F | TC-E2E-004, TC-IMP-003, TC-IMP-050, TC-IMP-070, TC-SEC-005 |
@@ -451,7 +451,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **NFR-PLAT-01** | Web application, nothing to install | F | TC-PLAT-001, TC-PLAT-002 |
 | NFR-PLAT-01#1 | every V1 function works in a browser with no installation step on the user's device. | F | TC-PLAT-001 |
 | NFR-PLAT-01#2 | the supported browser list above (Chrome, current and previous major version, on desktop and on Android) is... | F | TC-PLAT-001, TC-PLAT-002 |
-| **NFR-HOST-01** | Free-first hosting with two gates | F | TC-HOST-001, TC-HOST-002, TC-HOST-003, TC-HOST-004, TC-HOST-005, TC-HOST-006, TC-PRIV-005 |
+| **NFR-HOST-01** | Free-first hosting with two gates | F | TC-HOST-001, TC-HOST-002, TC-HOST-003, TC-HOST-004, TC-HOST-005, TC-HOST-006, TC-HOST-007, TC-PRIV-005 |
 | NFR-HOST-01#1 | before the first real file, a restore drill has passed (a backup restored into a throwaway database). | F | TC-HOST-001 |
 | NFR-HOST-01#2 | before the first real file, the providers' current free-tier terms, privacy policy and data-processing term... | C | TC-HOST-002 |
 | NFR-HOST-01#3 | no real file is imported while either gate is not recorded as passed. | F | TC-HOST-003, TC-PRIV-005 |
