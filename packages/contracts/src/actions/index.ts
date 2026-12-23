@@ -19,6 +19,18 @@ export const ACTIONS = {
     audit:
       "one entry: actor, user entity; the identity binding is cleared and every session of that user ends",
   },
+  "user.bootstrap": {
+    audit:
+      "one entry in the new operator's own trail: the host setting made this user the operator while there was none",
+  },
+  "user.change_address": {
+    audit:
+      "operator command, one entry in the operator's trail: user entity; neither the old nor the new address",
+  },
+  "user.hand_over": {
+    audit:
+      "operator command, one entry in the previous operator's trail: the new operator's user entity",
+  },
   "user.revoke_sessions": {
     audit: "one entry: actor, user entity; every session of that user ends",
   },

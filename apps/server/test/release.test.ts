@@ -255,6 +255,7 @@ describe("release", () => {
       "0010_owner",
       "0011_operator",
       "0012_charity_choice",
+      "0015_user_access",
     ]);
     expect(result.before.counts).toEqual(before.counts);
     expect((await controlTotals(prod.sql)).counts["app_user"]).toBe(2);
@@ -313,7 +314,7 @@ describe("release", () => {
         "cflow.other_users": "deactivate",
       },
     });
-    expect(rehearsal.applied).toHaveLength(11);
+    expect(rehearsal.applied).toHaveLength(12);
     expect(rehearsal.before.counts).toEqual({ app_user: 2 });
     expect(rehearsal.after.counts).toMatchObject({ app_user: 2, audit_entry: 1, transaction: 0 });
     expect(await schemaSnapshot(target.sql)).toEqual(snapshotBefore);

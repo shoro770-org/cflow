@@ -149,7 +149,7 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
     try {
       const callbackUrl = new URL(request.url, config.PUBLIC_BASE_URL);
       const identity = await oidc.complete(callbackUrl, pending.transaction);
-      resolution = await resolveIdentity(sql, identity, config.BOOTSTRAP_EMAIL);
+      resolution = await resolveIdentity(sql, identity, config.BOOTSTRAP_EMAIL, now());
     } catch {
       // Provider errors, a cancelled consent, a bad state or token: a plain message, no details.
       logger.log("sign_in_failed", { requestId: request.id, reason: "provider_error" });
@@ -166,6 +166,8 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
       if (blocked > 0) return tooMany(reply, request, blocked);
       return reply.redirect("/login?error=not_allowed", 303);
     }
+    if (resolution.event !== undefined)
+      logger.log(resolution.event, { requestId: request.id, userId: resolution.userId });
     const session = await run(deps, { userId: resolution.userId }, "auth.sign_in", async (tx) => ({
       result: await createSession(tx, resolution.userId, now()),
       audit: [{ entityType: "user", entityId: resolution.userId }],

@@ -8,8 +8,11 @@ export const IDENTITIES = {
   stranger: { sub: "sub-stranger-e2e", email: "stranger@example.test", name: "Stranger Display" },
 };
 
-export async function signInAs(page: Page, who: keyof typeof IDENTITIES): Promise<void> {
-  const identity = IDENTITIES[who];
+export async function signInAs(
+  page: Page,
+  who: keyof typeof IDENTITIES | (typeof IDENTITIES)["owner"],
+): Promise<void> {
+  const identity = typeof who === "string" ? IDENTITIES[who] : who;
   const query = new URLSearchParams(identity).toString();
   await page.request.get(`${PROVIDER}/__identity?${query}`);
   await page.goto("/login");

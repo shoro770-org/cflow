@@ -92,6 +92,12 @@ describe("history of rules and categories", () => {
       ["2026-03-01T08:15:00.000Z", OWNER.email, "category.change"],
       ["2026-03-01T08:20:00.000Z", OWNER.email, "rule.change"],
     ]);
+    // A deleted user has no name and their stand-in address is not shown; the screen writes "deleted user".
+    await db.sql`WITH gone AS (
+        INSERT INTO app_user (email, active) VALUES ('user-x@removed.invalid', false) RETURNING id)
+      INSERT INTO audit_entry (occurred_at, actor_user_id, action, entity_type, entity_id)
+      SELECT '2026-03-01T08:25:00Z', id, 'rule.change', 'rule', ${ruleId} FROM gone`;
+    expect((await historyOf(`/api/rules/${ruleId}/history`)).at(-1)?.actorName).toBe("");
     // Added: every value is new; the target is also shown by its name.
     expect(changeOf(entries[0], "keyword")).toEqual({
       field: "keyword",

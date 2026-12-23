@@ -155,6 +155,8 @@ describe("user management", () => {
       canManage: boolean;
       maxActive: number;
     }
+    // What stands for a deleted user in another user's history is no user: it is not in the list.
+    await db.sql`INSERT INTO app_user (email, active) VALUES (${`user-${operator.id}@removed.invalid`}, false)`;
     const list = async (who: Who) => (await send(who, "GET", "/api/users")).json<List>();
     expect(await list(operator)).toMatchObject({
       canManage: true,
@@ -171,7 +173,7 @@ describe("user management", () => {
       (await db.sql`SELECT 1 FROM audit_entry WHERE action LIKE 'user.%'`).length;
     const before = await users();
     const nobody = "00000000-0000-4000-8000-0000000000ff";
-    for (const [method, url, payload] of [
+    const attempts = [
       ["POST", "/api/users", { email: NEWCOMER.email }],
       ["DELETE", `/api/users/${operator.id}`],
       ["DELETE", `/api/users/${member.id}`],
@@ -180,7 +182,14 @@ describe("user management", () => {
       ["POST", `/api/users/${member.id}/reset`],
       ["POST", `/api/users/${operator.id}/sessions/revoke`],
       ["POST", `/api/users/${nobody}/sessions/revoke`],
-    ] as const) {
+    ] as const;
+    // Every route that manages users is among them, so a new one cannot come without the check.
+    const tried = attempts.map(
+      ([method, url]) => `${method} ${url.replace(/[0-9a-f-]{36}/, ":id")}`,
+    );
+    const managing = [...t.app.actionRoutes].filter(([, action]) => action.startsWith("user."));
+    expect(new Set(tried)).toEqual(new Set(managing.map(([route]) => route)));
+    for (const [method, url, payload] of attempts) {
       const refused = await send(member, method, url, payload);
       expect(refused.statusCode, `${method} ${url}`).toBe(403);
       expect(refused.json<{ error: { code: string } }>().error.code).toBe("not_permitted");

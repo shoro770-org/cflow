@@ -6,7 +6,7 @@ import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { isActionName, type ActionName } from "@cflow/contracts";
 import { registerAuth } from "../auth/index.js";
 import { registerUserRoutes } from "../auth/users.js";
-import { allowEverything, NotPermittedError, type Policy } from "../command/index.js";
+import { NotPermittedError, operatorManagesUsers, type Policy } from "../command/index.js";
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
 import { registerBackupRoutes } from "../jobs/backup/routes.js";
@@ -57,7 +57,7 @@ export interface AppOptions {
   // With a database, sign-in and the session gate are active; tests inject a clock.
   db?: Sql;
   now?: () => Date;
-  // The permission seam of the command layer (NFR-EXT-01); V1 allows every household member everything.
+  // The permission seam of the command layer (NFR-EXT-01); managing users is the operator's.
   policy?: Policy;
   // The connection of the backup job, as the role that reads every owner's rows; the job is off without it.
   backupDb?: Sql;
@@ -109,7 +109,7 @@ export async function buildApp({
   logSink,
   db,
   now = () => new Date(),
-  policy = allowEverything,
+  policy = operatorManagesUsers,
   backupDb,
   backupStore,
   importTemplates,

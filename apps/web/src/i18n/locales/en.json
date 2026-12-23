@@ -341,7 +341,7 @@
     "title": "Users and full copy",
     "users": {
       "title": "Users",
-      "hint": "You invite people here. Each one gets a separate, empty data set, and nobody sees another person's data. Up to {{count}} active users. Changes need a Google sign-in within the last 15 minutes. The app sends no e-mail: tell the new user yourself.",
+      "hint": "You invite people here. Each one gets a separate, empty data set, and nobody sees another person's data. Up to {{count}} active users. Someone who was removed and is added again gets their earlier data back. Changes need a Google sign-in within the last 15 minutes. The app sends no e-mail: tell the new user yourself.",
       "ownTitle": "Your sign-in",
       "ownHint": "Only you see your data. The person who runs the app manages the other users.",
       "email": "Google e-mail of the new user",
@@ -351,6 +351,14 @@
       "signOutAll": "Sign out everywhere",
       "you": "You",
       "inactive": "Removed",
+      "deleted": "Deleted user",
+      "signIn": {
+        "invited": "Invited, has not signed in yet",
+        "open": "Sign-in was reset, waiting for a new sign-in",
+        "expired": "The reset has expired. Reset again to let them in."
+      },
+      "reactivated": "This person was on the list before and is back with their earlier data. They sign in with the Google account they used then. If they use another one now, reset their sign-in.",
+      "loadFailed": "The users could not be loaded. Refresh the page to try again.",
       "sessions": "Active sessions: {{count}}",
       "full": "The list already has {{count}} active users. Remove one first.",
       "exists": "This e-mail is already on the list.",
@@ -360,7 +368,7 @@
       "resetTitle": "Reset sign-in of {{name}}?",
       "removeTitle": "Remove {{name}}?",
       "signOutAllTitle": "Sign {{name}} out everywhere?",
-      "resetEffect": "Ends {{count}} active sessions. The next sign-in binds the account again.",
+      "resetEffect": "Ends {{count}} active sessions. For the next 24 hours, whoever signs in with Google as {{email}} gets all of this person's data. Continue only if this address still belongs to them.",
       "removeEffect": "Ends {{count}} active sessions and stops the user from signing in. Their data is not deleted.",
       "signOutAllEffect": "Ends {{count}} active sessions.",
       "resetConfirm": "Reset sign-in",

@@ -30,7 +30,8 @@ export class OidcFlow {
     }
     // Plain HTTP is accepted only outside production (the local mock provider of the tests).
     const insecure = this.config.NODE_ENV !== "production" ? [client.allowInsecureRequests] : [];
-    this.configuration ??= client.discovery(
+    if (this.configuration !== undefined) return this.configuration;
+    const discovery = client.discovery(
       new URL(OIDC_ISSUER),
       OIDC_CLIENT_ID,
       OIDC_CLIENT_SECRET,
@@ -39,7 +40,12 @@ export class OidcFlow {
         execute: insecure,
       },
     );
-    return this.configuration;
+    this.configuration = discovery;
+    // A failed call is not kept: the next sign-in asks the provider again.
+    discovery.catch(() => {
+      this.configuration = undefined;
+    });
+    return discovery;
   }
 
   async begin(reconfirm = false): Promise<{ url: URL; transaction: OidcTransaction }> {

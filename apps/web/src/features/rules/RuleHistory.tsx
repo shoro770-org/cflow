@@ -76,7 +76,7 @@ export function RuleHistory({ ruleId, api }: Props) {
               <Text size="sm" fw={600}>
                 {t("rules.history.head", {
                   kind: t(`rules.history.kind.${kind}`),
-                  actor: entry.actorName,
+                  actor: entry.actorName || t("access.users.deleted"),
                   when: when(entry.occurredAt),
                 })}
               </Text>

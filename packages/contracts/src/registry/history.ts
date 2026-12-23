@@ -1,5 +1,11 @@
 import { column, type ViewDef } from "./types.js";
 
+/** The address that stands for a deleted user whose name another user's history still needs (LIKE pattern). */
+export const DELETED_USER_EMAIL = "%@removed.invalid";
+
+const person = (alias: string) =>
+  `COALESCE(${alias}.display_name, CASE WHEN ${alias}.email NOT LIKE '${DELETED_USER_EMAIL}' THEN ${alias}.email END)`;
+
 // The import history view (FR-IMP-10, FR-IMP-13): one row per import batch, committed and undone. Aliases:
 // b import batch, p provider, cu committing user, uu undoing user. Every field of the history is a registered
 // column, so each one sorts and filters like any other table (FR-XC-01/02). The export date and time is the
@@ -56,7 +62,8 @@ export const HISTORY_VIEW: ViewDef = {
       labelKey: "col.history.committed_by",
       type: "enum",
       expr: "b.committed_by::text",
-      labelExpr: "COALESCE(cu.display_name, cu.email)",
+      labelExpr: person("cu"),
+      missingLabelKey: "access.users.deleted",
       defaultVisible: true,
     }),
     column({
@@ -120,7 +127,8 @@ export const HISTORY_VIEW: ViewDef = {
       labelKey: "col.history.undone_by",
       type: "enum",
       expr: "b.undone_by::text",
-      labelExpr: "COALESCE(uu.display_name, uu.email)",
+      labelExpr: person("uu"),
+      missingLabelKey: "access.users.deleted",
       defaultVisible: false,
     }),
     column({
