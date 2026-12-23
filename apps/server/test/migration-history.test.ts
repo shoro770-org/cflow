@@ -42,8 +42,8 @@ const ROWS = [
 const sheet = (rows: readonly string[]) => Buffer.from([HEADER, ...rows].join("\n"), "utf8");
 
 const accounts: Record<string, AccountMapping> = {
-  [CARD]: { accountKey: "card-a", create: { provider: "cal", displayName: "Card A" } },
-  [BANK]: { accountKey: "bank-b", create: { provider: "discount", displayName: "Bank B" } },
+  [CARD]: { create: { provider: "cal", displayName: "Card A" } },
+  [BANK]: { create: { provider: "discount", displayName: "Bank B" } },
 };
 
 async function load(rows: readonly string[], mapping = accounts) {
@@ -130,7 +130,7 @@ describe("history migration", { timeout: 60_000 }, () => {
       direction: "credit",
       type: "income",
       maaser_flag: true,
-      key: "bank-b",
+      key: "discount-1",
     });
     // Classified rows are approved by the actor; the unclassified row is not.
     for (const r of rows) {
@@ -196,7 +196,7 @@ describe("history migration", { timeout: 60_000 }, () => {
         },
       ],
       "cal",
-      "card-a",
+      "cal-1",
     );
     const stored = await db.sql<{ id: string }[]>`
       SELECT id FROM transaction WHERE description = 'Alpha Market' AND original_date = '2026-01-05'`;

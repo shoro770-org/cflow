@@ -81,7 +81,9 @@ export const ACTIONS = {
     audit: "one entry: provider, nickname and opening balance of the new account",
   },
   "account.set_opening_balance": { audit: "one entry: previous and new opening balance" },
-  "account.rename": { audit: "one entry: previous and new nickname" },
+  "account.change": {
+    audit: "one entry: previous and new nickname, and whether the account is in use",
+  },
   "backup.download": { audit: "one entry: actor and time of the full-copy download; no data" },
   "backup.run": {
     audit:

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
-import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { createThrowawayDb, MAIN_USER_ID, type ThrowawayDb } from "./support/test-db.js";
 import { loadCore } from "./support/ds-core.js";
 
 // M6-03: language, direction and account opening balances over HTTP. Synthetic data only.
@@ -41,7 +41,7 @@ beforeAll(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email}), (${SPOUSE.email})`;
   await loadCore(db.sql);
-  t = await makeApp(db.app, mock);
+  t = await makeApp(db.app, mock, {}, undefined, { importTemplates: () => undefined });
   sessions.owner = await enter(t, OWNER);
   sessions.spouse = await enter(t, SPOUSE);
 });
@@ -141,7 +141,7 @@ describe("settings", () => {
     // A restart (a new app on the same store) reads the same values. The settings are the user's own (D-136): the
     // other user still has the defaults and no account.
     await t.app.close();
-    t = await makeApp(db.app, mock);
+    t = await makeApp(db.app, mock, {}, undefined, { importTemplates: () => undefined });
     sessions.spouse = await enter(t, SPOUSE);
     sessions.owner = await enter(t, OWNER);
     expect((await call("spouse", "GET", "/api/settings")).json()).toEqual({
@@ -216,7 +216,7 @@ describe("settings", () => {
     ]);
   });
 
-  it("TC-MGT-012 FR-MGT-07#4 a user adds an account or card before its first import, audited, in their own data set", async () => {
+  it("TC-MGT-012 FR-MGT-07#2 FR-MGT-07#4 a user adds, renames and switches off an account or card, audited, in their own data set", async () => {
     const add = async (who: string, payload: object) => {
       const response = await call(who, "POST", "/api/accounts", payload);
       const body = response.json() as {
@@ -226,26 +226,47 @@ describe("settings", () => {
       return { status: response.statusCode, account: body.account, code: body.error?.code };
     };
     const rows = () =>
-      db.sql`SELECT owner_id, key, provider_code, display_name, opening_balance_minor, source_identifiers
+      db.sql`SELECT id, owner_id, key, provider_code, display_name, opening_balance_minor, active, source_identifiers
              FROM account ORDER BY owner_id, key`;
     const before = await rows();
 
-    // What breaks a rule is refused: no account and no audit entry. A long number is a card or account number.
-    for (const payload of [
-      { name: "My card" },
-      { provider: "cal" },
-      { provider: "cal", name: "   " },
-      { provider: "cal", name: "x".repeat(61) },
-      { provider: "cal", name: "My\u0007card" },
-      { provider: "nobody", name: "My card" },
-      { provider: "amex", name: "Only old rows have this provider" },
-      { provider: "cal", name: "My card", openingBalance: "1.234" },
-      { provider: "cal", name: "My card", openingBalance: "100000000.00" },
-      { provider: "cal", name: "My card", openingBalance: 5 },
-    ])
-      expect((await add("spouse", payload)).status, JSON.stringify(payload)).toBe(400);
-    for (const name of ["Card 0000000", "0000-0000-0000", "0 0 0 0 0 0"])
-      expect(await add("spouse", { provider: "cal", name })).toMatchObject({
+    // What breaks a rule is refused, with its own code: no account and no audit entry.
+    for (const [code, payload] of [
+      ["invalid_request", { name: "My card" }],
+      ["invalid_request", { provider: "cal" }],
+      ["name_invalid", { provider: "cal", name: " \u200F " }],
+      ["name_invalid", { provider: "cal", name: "x".repeat(61) }],
+      ["name_invalid", { provider: "cal", name: "My\u0007card" }],
+      ["name_invalid", { provider: "cal", name: "My\u0000card" }],
+      ["provider_unknown", { provider: "nobody", name: "My card" }],
+      ["provider_unknown", { provider: "cal\u0000", name: "My card" }],
+      ["provider_unknown", { provider: "amex", name: "Only old rows have this provider" }],
+      ["balance_invalid", { provider: "cal", name: "My card", openingBalance: "1.234" }],
+      ["balance_invalid", { provider: "cal", name: "My card", openingBalance: "100000000.00" }],
+      ["balance_invalid", { provider: "cal", name: "My card", openingBalance: 5 }],
+    ] as const)
+      expect(await add("spouse", payload), JSON.stringify(payload)).toMatchObject({
+        status: 400,
+        code,
+      });
+    // A card or account number, whatever stands between its digits and in whatever script they are.
+    const NUMBERS = [
+      "Card 0000000",
+      "0000-0000-0000",
+      "0 0 0 0 0 0",
+      "0000 - 0000 - 0000 - 0000",
+      "0000.0000.0000.0000",
+      "0000_0000",
+      "0000\u20130000",
+      "0000\u05BE0000",
+      "000/00000",
+      "000\u200F000",
+      "\u0660\u0661\u0662\u0663\u0664\u0665",
+      "\uFF10\uFF11\uFF12\uFF13\uFF14\uFF15",
+      "\u2460\u2461\u2462\u2463\u2464\u2465",
+    ];
+    for (const name of NUMBERS)
+      expect(await add("spouse", { provider: "cal", name }), name).toMatchObject({
         status: 400,
         code: "name_has_number",
       });
@@ -253,7 +274,7 @@ describe("settings", () => {
     expect(await auditOf("account.create")).toEqual([]);
 
     // The key is made by the server, counts per provider and skips the ones in use; each user has their own.
-    const first = await add("spouse", { provider: "cal", name: "  My   card " });
+    const first = await add("spouse", { provider: "cal", name: "  \u200EMy   card\u200F " });
     expect(first).toMatchObject({
       status: 201,
       account: { key: "cal-1", name: "My card", provider: "cal" },
@@ -267,6 +288,14 @@ describe("settings", () => {
       ["Second", "Third"].map((name) => add("spouse", { provider: "cal", name })),
     );
     expect(together.map((a) => a.account?.key).sort()).toEqual(["cal-2", "cal-3"]);
+    // The same nickname twice at the same moment, at the edge of what is allowed: one is opened.
+    const edge = {
+      provider: "max",
+      name: `12345 ${"x".repeat(54)}`,
+      openingBalance: "99999999.99",
+    };
+    const twins = await Promise.all([add("spouse", edge), add("spouse", edge)]);
+    expect(twins.map((a) => a.code ?? a.account?.key).sort()).toEqual(["max-1", "name_taken"]);
     const taken = new Set(before.map((r) => String(r.key)));
     const mine = await add("owner", { provider: "cal", name: "My card" });
     expect(mine.status).toBe(201);
@@ -280,6 +309,7 @@ describe("settings", () => {
         }
       ).accounts.map((a) => `${a.name} ${a.openingBalance}`);
     expect(await names("spouse")).toEqual([
+      `${edge.name} 99999999.99`,
       "Bank 24 -500.00",
       "My card 0.00",
       "Second 0.00",
@@ -287,7 +317,7 @@ describe("settings", () => {
     ]);
     expect(await names("owner")).not.toContain("Bank 24 -500.00");
     const audit = await auditOf("account.create");
-    expect(audit).toHaveLength(5);
+    expect(audit).toHaveLength(6);
     expect(audit[0]).toEqual({
       entity_id: first.account?.id,
       changes: [
@@ -296,6 +326,61 @@ describe("settings", () => {
         { field: "opening_balance_minor", old: null, new: "0" },
       ],
     });
+
+    // A mistake can be corrected: the nickname, by the same rules, and an account that should not be there.
+    const id = first.account?.id ?? "";
+    const change = async (who: string, payload: object, of = id) => {
+      const response = await call(who, "PATCH", `/api/accounts/${of}`, payload);
+      return response.statusCode === 200
+        ? 200
+        : (response.json() as { error: { code: string } }).error.code;
+    };
+    const unchanged = await rows();
+    for (const [code, payload, of] of [
+      ["invalid_request", {}],
+      ["invalid_request", { active: "no" }],
+      ["name_invalid", { name: "" }],
+      ["name_has_number", { name: NUMBERS[4] }],
+      ["name_taken", { name: "SECOND" }],
+      ["not_found", { name: "Mine" }, "%00"],
+      ["not_found", { name: "Mine" }, MAIN_USER_ID],
+    ] as [string, object, string?][])
+      expect(await change("spouse", payload, of), code).toBe(code);
+    expect(await change("owner", { name: "Mine", active: false })).toBe("not_found");
+    expect(await rows()).toEqual(unchanged);
+    expect(await auditOf("account.change")).toEqual([]);
+
+    const offered = async () =>
+      (
+        (await call("spouse", "GET", "/api/import/options")).json() as {
+          accounts: { key: string }[];
+        }
+      ).accounts.map((a) => a.key);
+    expect(await change("spouse", { name: "MY card" })).toBe(200);
+    expect(await change("spouse", { name: "MY card" })).toBe(200);
+    expect(await offered()).toContain("cal-1");
+    expect(await change("spouse", { active: false })).toBe(200);
+    // Switched off, it takes no new file but stays on the list with its key and company.
+    expect(await offered()).not.toContain("cal-1");
+    expect(await names("spouse")).toContain("MY card 0.00");
+    expect(await rows()).toEqual(
+      unchanged.map((r) => (r.id === id ? { ...r, display_name: "MY card", active: false } : r)),
+    );
+    expect(await change("spouse", { active: true })).toBe(200);
+    expect(await offered()).toContain("cal-1");
+    expect((await auditOf("account.change")).map((e) => [e.entity_id, e.changes])).toEqual([
+      [id, [{ field: "display_name", old: "My card", new: "MY card" }]],
+      [id, [{ field: "active", old: true, new: false }]],
+      [id, [{ field: "active", old: false, new: true }]],
+    ]);
+
+    // One user cannot open accounts without end.
+    await db.sql`INSERT INTO account (owner_id, key, provider_code, display_name)
+      SELECT (SELECT owner_id FROM account WHERE id = ${id}), 'many-' || n, 'cal', 'Many ' || n
+      FROM generate_series(1, 95) n`;
+    expect((await add("spouse", { provider: "cal", name: "One more" })).code).toBe(
+      "too_many_accounts",
+    );
   });
 
   it("TC-SET-007 FR-SET-06#4 opening balances never alter totals, categories or the charity base", async () => {

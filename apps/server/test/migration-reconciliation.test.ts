@@ -32,8 +32,8 @@ const ROWS = [
   `,28/01/2026,1185.75,Card bill,${BANK},${TRANSFER},${EXPENSE},,`,
 ];
 const accounts: Record<string, AccountMapping> = {
-  [CARD]: { accountKey: "card-a", create: { provider: "cal", displayName: "Card A" } },
-  [BANK]: { accountKey: "bank-b", create: { provider: "discount", displayName: "Bank B" } },
+  [CARD]: { create: { provider: "cal", displayName: "Card A" } },
+  [BANK]: { create: { provider: "discount", displayName: "Bank B" } },
 };
 async function load(rows: readonly string[], mapping = accounts) {
   const read = await readLegacySheet(Buffer.from([HEADER, ...rows].join("\n"), "utf8"), "csv");

@@ -1,8 +1,15 @@
 import { minorToDecimalString, toMinor, parseAmountText } from "@cflow/domain";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
-import { lockOwned, readAs } from "../db/owner.js";
+import { readAs } from "../db/owner.js";
+import {
+  lockAccounts,
+  nameTaken,
+  openAccount,
+  readNickname,
+  type AccountError,
+} from "./accounts.js";
 
 // Settings and account opening balances (M6-03, FR-SET-01/02/05/06, FR-APR-09 is the later extra-percentage
 // slice). Thin HTTP over the command layer: the server validates every value, changes it and audits it in one
@@ -19,21 +26,27 @@ export const DIRECTIONS = ["auto", "rtl", "ltr"] as const;
 /** 99,999,999.99 in agorot: the account opening balance limit in both signs (TC-AUD-014). */
 const MAX_OPENING_MINOR = 9_999_999_999n;
 
-/** The longest nickname of an account or card. */
-const MAX_NAME = 60;
-/** Six digits or more in a row, also with spaces or dashes between them: a card or account number, not a nickname. */
-const LONG_NUMBER = /\d(?:[\s-]?\d){5}/;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** Why an account is not opened or changed; the screens have a text for each code. */
+const REFUSALS: Record<AccountError | "balance_invalid", { status: number; message: string }> = {
+  name_invalid: { status: 400, message: "The nickname is empty, too long or not plain text" },
+  name_has_number: { status: 400, message: "The nickname looks like a card or account number" },
+  name_taken: { status: 409, message: "An account with this nickname already exists" },
+  provider_unknown: { status: 400, message: "There is no such provider" },
+  too_many_accounts: { status: 409, message: "There are too many accounts" },
+  balance_invalid: { status: 400, message: "The balance is not an amount in the allowed range" },
+};
 
 function bad(): Error {
   return Object.assign(new Error("invalid request"), { statusCode: 400 });
 }
 
-/** Two decimals at most, nothing rounded; the limit applies to both signs. */
-function openingBalance(value: unknown): bigint {
-  if (typeof value !== "string") throw bad();
+/** Two decimals at most, nothing rounded; the limit applies to both signs. Null when it is not such an amount. */
+function openingBalance(value: unknown): bigint | null {
+  if (typeof value !== "string") return null;
   const parsed = parseAmountText(value);
   if (!parsed.ok || (parsed.value < 0n ? -parsed.value : parsed.value) > MAX_OPENING_MINOR)
-    throw bad();
+    return null;
   return parsed.value;
 }
 
@@ -52,6 +65,14 @@ export async function readSettings(
 
 export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRouteDeps): void {
   const { sql } = options;
+  const refuse = (request: FastifyRequest, reply: FastifyReply, code: keyof typeof REFUSALS) =>
+    reply.status(REFUSALS[code].status).send({
+      error: { code, message: REFUSALS[code].message, correlationId: request.id },
+    });
+  const notFound = (request: FastifyRequest, reply: FastifyReply) =>
+    reply.status(404).send({
+      error: { code: "not_found", message: "Account not found", correlationId: request.id },
+    });
 
   app.get("/api/settings", async (request) => readAs(sql, request, readSettings));
 
@@ -131,64 +152,86 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
     };
   });
 
-  // A new account or card before its first import (FR-MGT-07). The key is part of every transaction id (ADR 0013),
-  // so the server makes it from the provider and a counter; it never holds a number of the real account.
+  // A new account or card before its first import (FR-MGT-07).
   app.post<{ Body: { provider?: unknown; name?: unknown; openingBalance?: unknown } }>(
     "/api/accounts",
     { config: { action: "account.create" } },
     async (request, reply) => {
       const { provider, name: text } = request.body ?? {};
       if (typeof provider !== "string" || typeof text !== "string") throw bad();
-      const name = text.trim().replace(/\s+/g, " ");
-      if (name === "" || name.length > MAX_NAME || /\p{C}/u.test(name)) throw bad();
-      const opening = openingBalance(request.body?.openingBalance ?? "0.00");
-      const refuse = (status: number, code: string, message: string) =>
-        reply.status(status).send({ error: { code, message, correlationId: request.id } });
-      if (LONG_NUMBER.test(name))
-        return refuse(400, "name_has_number", "The nickname looks like a card or account number");
-      type Outcome =
-        "provider" | "name" | { id: string; key: string; name: string; provider: string };
+      const nickname = readNickname(text);
+      if ("error" in nickname) return refuse(request, reply, nickname.error);
+      const { name } = nickname;
+      const openingMinor = openingBalance(request.body?.openingBalance ?? "0.00");
+      if (openingMinor === null) return refuse(request, reply, "balance_invalid");
+      type Outcome = { id: string; key: string } | { error: AccountError };
       const outcome = await run<Outcome>(
         options,
         actorOf(request),
         "account.create",
         async (tx) => {
-          await lockOwned(tx, "account:create");
-          const [known] = await tx<{ code: string }[]>`
-          SELECT code FROM provider WHERE code = ${provider} AND NOT history_only`;
-          if (known === undefined) return { result: "provider", audit: [] };
-          const present = await tx<{ key: string; display_name: string }[]>`
-          SELECT key, display_name FROM account`;
-          if (present.some((a) => a.display_name.toLowerCase() === name.toLowerCase()))
-            return { result: "name", audit: [] };
-          const keys = new Set(present.map((a) => a.key));
-          let number = 1;
-          while (keys.has(`${provider}-${number}`)) number += 1;
-          const key = `${provider}-${number}`;
-          const [created] = await tx<{ id: string }[]>`
-          INSERT INTO account (key, provider_code, display_name, opening_balance_minor)
-          VALUES (${key}, ${provider}, ${name}, ${opening.toString()}) RETURNING id`;
-          const id = created?.id ?? "";
+          await lockAccounts(tx);
+          const opened = await openAccount(
+            tx,
+            { provider, name, openingMinor },
+            { historyOnly: false },
+          );
+          return "error" in opened
+            ? { result: opened, audit: [] }
+            : { result: { id: opened.id, key: opened.key }, audit: [opened.audit] };
+        },
+      );
+      if ("error" in outcome) return refuse(request, reply, outcome.error);
+      return reply.status(201).send({ account: { ...outcome, name, provider } });
+    },
+  );
+
+  // Corrects a mistake without touching a transaction (FR-MGT-07#2): the nickname, and whether the account is in
+  // use. A switched-off account takes no new file; its rows and figures stay. The key and the company never change,
+  // because the transaction ids hold them, and there is no delete.
+  app.patch<{ Params: { id: string }; Body: { name?: unknown; active?: unknown } }>(
+    "/api/accounts/:id",
+    { config: { action: "account.change" } },
+    async (request, reply) => {
+      const { id } = request.params;
+      const { name: text, active } = request.body ?? {};
+      if (text === undefined && active === undefined) throw bad();
+      if (active !== undefined && typeof active !== "boolean") throw bad();
+      const nickname = text === undefined ? undefined : readNickname(text);
+      if (nickname !== undefined && "error" in nickname)
+        return refuse(request, reply, nickname.error);
+      if (!UUID.test(id)) return notFound(request, reply);
+      const outcome = await run<"changed" | "not_found" | "name_taken">(
+        options,
+        actorOf(request),
+        "account.change",
+        async (tx) => {
+          await lockAccounts(tx);
+          const [old] = await tx<{ display_name: string; active: boolean }[]>`
+            SELECT display_name, active FROM account WHERE id = ${id} FOR UPDATE`;
+          if (old === undefined) return { result: "not_found", audit: [] };
+          const next = {
+            name: nickname?.name ?? old.display_name,
+            active: active ?? old.active,
+          };
+          if (nickname !== undefined && (await nameTaken(tx, next.name, id)))
+            return { result: "name_taken", audit: [] };
+          const changes = [
+            { field: "display_name", old: old.display_name, new: next.name },
+            { field: "active", old: old.active, new: next.active },
+          ].filter((change) => change.old !== change.new);
+          if (changes.length === 0) return { result: "changed", audit: [] };
+          await tx`UPDATE account SET display_name = ${next.name}, active = ${next.active}
+                   WHERE id = ${id}`;
           return {
-            result: { id, key, name, provider },
-            audit: [
-              {
-                entityType: "account",
-                entityId: id,
-                changes: [
-                  { field: "provider_code", old: null, new: provider },
-                  { field: "display_name", old: null, new: name },
-                  { field: "opening_balance_minor", old: null, new: opening.toString() },
-                ],
-              },
-            ],
+            result: "changed",
+            audit: [{ entityType: "account", entityId: id, changes }],
           };
         },
       );
-      if (outcome === "provider") throw bad();
-      if (outcome === "name")
-        return refuse(409, "name_taken", "An account with this nickname already exists");
-      return reply.status(201).send({ account: outcome });
+      if (outcome === "not_found") return notFound(request, reply);
+      if (outcome === "name_taken") return refuse(request, reply, outcome);
+      return { ok: true };
     },
   );
 
@@ -197,6 +240,8 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
     { config: { action: "account.set_opening_balance" } },
     async (request, reply) => {
       const value = openingBalance(request.body?.openingBalance);
+      if (value === null) throw bad();
+      if (!UUID.test(request.params.id)) return notFound(request, reply);
       const found = await run(
         options,
         actorOf(request),
@@ -229,10 +274,7 @@ export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRo
           };
         },
       );
-      if (!found)
-        return reply.status(404).send({
-          error: { code: "not_found", message: "Account not found", correlationId: request.id },
-        });
+      if (!found) return notFound(request, reply);
       return { ok: true };
     },
   );

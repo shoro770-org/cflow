@@ -505,13 +505,22 @@
       "error": {
         "name_taken": "You already have an account with this nickname. Choose another one.",
         "name_has_number": "The nickname looks like a card or account number. Write a name without the number.",
-        "invalid_request": "Check the nickname (up to 60 characters) and the balance (at most two decimals).",
-        "failed": "The account could not be added. Try again."
-      }
+        "failed": "The account could not be added. Try again.",
+        "name_invalid": "Write a nickname of up to 60 characters.",
+        "balance_invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
+        "provider_unknown": "Choose a bank or card company from the list.",
+        "too_many_accounts": "You have reached the highest number of accounts. Nothing was added.",
+        "changeFailed": "The change could not be saved. Try again."
+      },
+      "addedLater": "\"{{name}}\" was added. Files of this company cannot be imported yet.",
+      "notReady": "Files of this company cannot be imported yet. You can already add the account.",
+      "listFailed": "The list of companies could not be loaded.",
+      "retry": "Try again",
+      "close": "Cancel"
     },
     "balances": {
-      "title": "Opening balances (optional)",
-      "hint": "Not needed to use the system; every balance starts at zero. Opening balances do not change income, expenses or charity amounts.",
+      "title": "Accounts and cards",
+      "hint": "You can rename an account, or switch off one that is no longer in use or was added by mistake: it takes no new files, and its transactions stay. Opening balances are optional; they do not change income, expenses or charity amounts.",
       "account": "Account",
       "provider": "Provider",
       "balance": "Opening balance",
@@ -520,7 +529,12 @@
       "empty": "No accounts yet. Add the first one above.",
       "invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
       "saved": "Saved",
-      "failed": "The balance could not be saved."
+      "failed": "The balance could not be saved.",
+      "rename": "Rename",
+      "renameOf": "Rename {{name}}",
+      "saveName": "Save",
+      "inUse": "In use",
+      "inUseOf": "{{name}} is in use"
     },
     "charityTracking": {
       "title": "Ma'aser (charity) tracking",
@@ -586,7 +600,8 @@
       "label": "Account / card",
       "placeholder": "Choose an account",
       "none": "You have no account or card of this provider yet. Add one to import this file.",
-      "add": "Add another account or card"
+      "add": "Add another account or card",
+      "added": "\"{{name}}\" was added and chosen."
     },
     "continue": "Continue",
     "needBoth": "Choose a file and a provider.",
@@ -642,7 +657,9 @@
       "floatNoise": "{{count}} amounts were normalized to two decimals.",
       "groups": "Identical-row groups",
       "groupsNote": "Identical rows are separate transactions. If the file was cut in the middle of a day, some may be missing.",
-      "groupRow": "{{description}}: {{inFile}} in the file, {{inLedger}} already stored, {{toAdd}} to add"
+      "groupRow": "{{description}}: {{inFile}} in the file, {{inLedger}} already stored, {{toAdd}} to add",
+      "severalAccounts": "This file holds rows of {{count}} different cards or accounts. All of them will go to the one you chose.",
+      "inOtherAccount": "New rows that another account of this company already holds: {{count}} (same date, amount and description). Importing them here counts them twice."
     },
     "cancel": "Cancel",
     "back": "Back",
@@ -1279,7 +1296,7 @@
     },
     "accounts": {
       "title": "Accounts",
-      "hint": "Map every account label found in the sheet to an account. The account key becomes part of every transaction id and can never change.",
+      "hint": "Choose an account for every label found in the sheet: a new one with a company and a nickname, or an existing one. Do not write the card or account number in the nickname. Two labels of one card: add the card in the settings first and choose it for both.",
       "rows": "{{count}} rows",
       "mode": "New or existing account",
       "new": "New account",
@@ -1287,9 +1304,7 @@
       "account": "Account",
       "choose": "Choose an account",
       "provider": "Provider",
-      "name": "Account name",
-      "key": "Account key",
-      "keyNote": "Letters, digits and dashes; permanent"
+      "name": "Account name"
     },
     "result": {
       "added": "Migrated: {{added}} transactions added, {{duplicate}} already existed, {{unparseable}} could not be placed.",
@@ -1326,7 +1341,9 @@
       "provider_unknown": "The provider of a new account does not exist.",
       "too_many_uploads": "You sent many files in a short time. You can send the next one at {{time}}.",
       "busy": "Other files are being read right now. Try again in {{seconds}} seconds.",
-      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds."
+      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds.",
+      "source_known": "This label already belongs to one of your accounts, of another company. Choose \"Existing account\".",
+      "source_migrated": "The rows of this label were already migrated into another account. Choose that account, or undo the migration first."
     },
     "toCompat": "To the compatibility check",
     "compat": {

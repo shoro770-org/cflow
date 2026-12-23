@@ -87,10 +87,10 @@ New failure: the check writes data, hides unmatched history, or acceptance passe
 Expect: the dry run writes nothing; it reports rows matched by ID (5), matched only by a looser comparison (0) with the differing fields, and unmatched (1: Alpha Market 99.00); the changed-descriptions variant reports the count of migrated rows that match no export row and creates no duplicates; the stored record holds pass/fail and counts only. Acceptance is refused while any provider with an available sample fails; providers without a sample (Q-007) do not block and are named in the acceptance record.
 
 **TC-MIG-033** The legacy history is loaded through the in-app upload, and only there  
-Pri: P1 | Level: I | Req: FR-MIG-01#7, NFR-PRIV-02#2, D-080 | Data: DS-LEGACY as a file; signed in as `owner`, and as an identity not on the allow-list  
+Pri: P1 | Level: I | Req: FR-MIG-01#7, FR-MGT-07#3, NFR-PRIV-02#2, D-080 | Data: DS-LEGACY as a file; signed in as `owner`, and as an identity not on the allow-list  
 Anchor: D-080, privacy boundary.  
-New failure: legacy rows can be loaded outside the signed-in application, bypassing the pipeline or the allow-list.  
-Expect: the upload runs the import pipeline in migration mode (same parsing, ID functions and audit); one batch per run in the import history (kind migration, actor owner), undoable as a whole with the explicit confirmation (TC-HIST-007); re-running adds nothing (TC-MIG-012) and rows outside 2026 are not imported (TC-MIG-019); no endpoint or script loads legacy rows without a signed-in allow-listed user; the non-allow-listed identity gets no screen and no data (TC-AUTH-001).
+New failure: legacy rows can be loaded outside the signed-in application, bypassing the pipeline or the allow-list; the digits of the source label end up in an account key or nickname; or one label goes under two accounts and its rows count twice.  
+Expect: the upload runs the import pipeline in migration mode (same parsing, ID functions and audit); one batch per run in the import history (kind migration, actor owner), undoable as a whole with the explicit confirmation (TC-HIST-007); re-running adds nothing (TC-MIG-012) and rows outside 2026 are not imported (TC-MIG-019); no endpoint or script loads legacy rows without a signed-in allow-listed user; the non-allow-listed identity gets no screen and no data (TC-AUTH-001). Accounts: the server makes the key of a new account, a body that sends one is refused, and the nickname follows the rules of TC-MGT-012; the wizard proposes no nickname; an account that the user added before with the form gets no row; a later preview names the account of each label, and a load that says "new" for such a label uses it; a label whose rows are in one account is refused for another, or for another company, with its own code and nothing saved.
 
 **TC-MIG-034** Legacy rows of a provider that no longer exists are migrated as history  
 Pri: P1 | Level: I | Req: FR-MIG-01#8, FR-MIG-01#2, FR-MIG-02#1, D-071, D-083 | Data: DS-LEGACY plus `legacy-sheet-dropped-provider.csv` (3 invented rows, provider label "Amex", account amex-1)  
@@ -149,4 +149,5 @@ Also absorbed from other areas: TC-ID-011 into TC-MIG-011; TC-DATE-016 into TC-M
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Round 2 (D-048, D-049, D-057, FR-MIG-07).
 - 2026-12-17: Round 4: TC-MIG-033 to TC-MIG-036 (D-080, D-082 to D-085).
+- 2026-12-23: TC-MIG-033 the account of a label: key, nickname and second run (review of M10-08).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 36 case IDs to 12; absorbed IDs listed above.
