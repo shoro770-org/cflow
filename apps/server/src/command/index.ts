@@ -12,12 +12,12 @@ export interface Actor {
 }
 
 /** The actor of a request: the session says who acts and whose data is open. */
-export const actorOf = (request: {
+export function actorOf(request: {
   session: { userId: string; ownerId: string } | null;
-}): Required<Actor> => ({
-  userId: request.session?.userId ?? "",
-  ownerId: request.session?.ownerId ?? "",
-});
+}): Required<Actor> {
+  if (request.session === null) throw new Error("A change needs a session");
+  return { userId: request.session.userId, ownerId: request.session.ownerId };
+}
 
 export const ownerOf = (actor: Actor): string => actor.ownerId ?? actor.userId;
 

@@ -3,6 +3,7 @@ import {
   Button,
   Drawer,
   Group,
+  Loader,
   Select,
   Stack,
   Switch,
@@ -59,8 +60,12 @@ export function TransactionDrawer({
   const [flag, setFlag] = useState(false);
   const [reason, setReason] = useState("");
   const [notes, setNotes] = useState("");
-  const [entries, setEntries] = useState<HistoryEntry[]>([]);
-  const [historyFailed, setHistoryFailed] = useState(false);
+  /** The history that was read last, and of which row: another row shows none of it. */
+  const [history, setHistory] = useState<{
+    of: string;
+    entries: HistoryEntry[];
+    failed: boolean;
+  } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [version, setVersion] = useState(0);
   const [approved, setApproved] = useState(false);
@@ -81,15 +86,13 @@ export function TransactionDrawer({
     if (id === null) return;
     const controller = new AbortController();
     api.history(id, controller.signal).then(
-      (loaded) => {
-        setEntries(loaded);
-        setHistoryFailed(false);
+      (entries) => {
+        if (!controller.signal.aborted) setHistory({ of: id, entries, failed: false });
       },
       () => {
         // A request cancelled by closing the row or by a newer request is not a failure.
         if (controller.signal.aborted) return;
-        setEntries([]);
-        setHistoryFailed(true);
+        setHistory({ of: id, entries: [], failed: true });
       },
     );
     return () => controller.abort();
@@ -237,16 +240,20 @@ export function TransactionDrawer({
               {message.text}
             </Text>
           )}
-          <TransactionHistory
-            entries={entries}
-            failed={historyFailed}
-            current={{
-              category: String(row["category"] ?? ""),
-              maaser_flag: row["flag"] === true,
-              notes: typeof row["notes"] === "string" ? row["notes"] : null,
-            }}
-            onRestore={(entry, field) => void restore(entry, field)}
-          />
+          {history?.of === id ? (
+            <TransactionHistory
+              entries={history.entries}
+              failed={history.failed}
+              current={{
+                category: String(row["category"] ?? ""),
+                maaser_flag: row["flag"] === true,
+                notes: typeof row["notes"] === "string" ? row["notes"] : null,
+              }}
+              onRestore={(entry, field) => void restore(entry, field)}
+            />
+          ) : (
+            <Loader size="sm" />
+          )}
         </Stack>
       )}
     </Drawer>

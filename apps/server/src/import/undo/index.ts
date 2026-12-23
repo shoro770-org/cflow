@@ -140,7 +140,7 @@ export interface UndoResult {
 
 /**
  * Removes the rows of one batch (FR-IMP-13, D-075) as the action `import.undo`. The batch is locked with the
- * same per-provider advisory lock as the commit, so a concurrent import and undo serialize (QR-09). Refused:
+ * same advisory lock as the commit (data set and provider), so a concurrent import and undo serialize (QR-09). Refused:
  * unknown batch, a batch already undone (nothing changes, no audit entry), a missing confirmation, or a
  * confirmation that does not match the rows as they are now (a stale warning).
  */

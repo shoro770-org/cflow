@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "../src/App.js";
 import { signedOutHere, useSession } from "../src/session/index.js";
 
-// The page a sign-out leaves behind can come back whole from the browser's memory (TC-E2E-001 runs the same in a
-// real browser). It must show nothing until the server has said again who is signed in.
+// The page a sign-out leaves behind can come back whole from the browser's memory. The browser of the journeys
+// never does that (Playwright starts it without that memory), so this is the only test of it. It must show nothing until the server has said again who is signed in.
 let root: Root;
 let answer: () => Promise<Response>;
 const signedIn = () =>

@@ -7,7 +7,9 @@ export const OWNER_SETTING = "cflow.owner_id";
 
 type Tx = Parameters<Parameters<Sql["begin"]>[1]>[0];
 
+/** Opens a data set for the rest of the transaction. An empty owner is a mistake of the caller, never "nobody". */
 export async function setOwner(tx: Tx, ownerId: string): Promise<void> {
+  if (ownerId === "") throw new Error("A data set is opened by its owner's id");
   await tx`SELECT set_config(${OWNER_SETTING}, ${ownerId}, true)`;
 }
 
@@ -19,11 +21,11 @@ export async function ensureStarterData(tx: Tx, ownerId: string): Promise<void> 
 
 /**
  * Serializes work of one kind inside the open data set until the transaction ends. The owner is part of the lock,
- * so two users never wait for each other.
+ * so two users never wait for each other. Without an open data set it fails: a lock on nothing would protect nothing.
  */
 export async function lockOwned(tx: Tx, name: string): Promise<void> {
   await tx`SELECT pg_advisory_xact_lock(
-    hashtextextended(current_setting(${OWNER_SETTING}, true) || ':' || ${name}, 0))`;
+    hashtextextended(current_setting(${OWNER_SETTING})::uuid || ':' || ${name}, 0))`;
 }
 
 /** Runs read-only work on the data of one owner, in one database transaction on one snapshot: a change that commits
