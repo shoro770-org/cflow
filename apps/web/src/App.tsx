@@ -1,5 +1,5 @@
-import { DirectionProvider, MantineProvider } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { DirectionContext, MantineProvider } from "@mantine/core";
+import { useEffect, useMemo, useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import {
@@ -98,9 +98,20 @@ export function App({ signedIn }: { signedIn?: boolean }) {
     document.documentElement.lang = language === "qps" ? "he" : language;
   }, [i18n, language, direction]);
 
+  // Mantine's own provider reads the direction once, so a stored direction that arrives later would need the whole
+  // screen built again, without a file chosen meanwhile. The direction is this component's, and it only passes down.
+  const directionForMantine = useMemo(
+    () => ({
+      dir: direction,
+      setDirection: setDirectionSetting,
+      toggleDirection: () => setDirectionSetting(direction === "rtl" ? "ltr" : "rtl"),
+    }),
+    [direction],
+  );
+
   return (
     <I18nextProvider i18n={i18n}>
-      <DirectionProvider initialDirection={direction} detectDirection={false} key={direction}>
+      <DirectionContext.Provider value={directionForMantine}>
         <MantineProvider defaultColorScheme="light" theme={THEME}>
           <CharityTrackingContext.Provider value={charity}>
             <BrowserRouter>
@@ -173,7 +184,7 @@ export function App({ signedIn }: { signedIn?: boolean }) {
             </BrowserRouter>
           </CharityTrackingContext.Provider>
         </MantineProvider>
-      </DirectionProvider>
+      </DirectionContext.Provider>
     </I18nextProvider>
   );
 }

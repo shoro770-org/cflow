@@ -1,9 +1,14 @@
 import { parentPort, workerData } from "node:worker_threads";
-import { parseCore, type ParseRequest } from "./parse-core.js";
+import { parseCore, readTables, type ParseRequest, type TablesRequest } from "./parse-core.js";
 import { FileError } from "./types.js";
 
+export type WorkerRequest =
+  ({ kind: "rows" } & ParseRequest) | ({ kind: "tables" } & TablesRequest);
+
+const request = workerData as WorkerRequest;
+
 // Worker entry: only a result or a bare error code goes back, never a message, stack or content.
-parseCore(workerData as ParseRequest).then(
+(request.kind === "rows" ? parseCore(request) : readTables(request)).then(
   (result) => parentPort?.postMessage({ ok: true, result }),
   (error: unknown) =>
     parentPort?.postMessage({

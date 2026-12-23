@@ -25,6 +25,7 @@ import {
 } from "./api.js";
 import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js";
 import { AddAccount } from "../../settings/AddAccount.js";
+import type { Retry } from "../../format/retry.js";
 import { useApproval } from "../approval/useApproval.js";
 
 type Step = "file" | "preview" | "report";
@@ -67,6 +68,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const [result, setResult] = useState<CommitResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [retry, setRetry] = useState<Retry>();
   const [previewLost, setPreviewLost] = useState(readHeld);
   const picker = useRef<HTMLInputElement>(null);
   // The report offers to approve the whole import (FR-APR-02, docs/ux/screens/approval.md section 2).
@@ -125,6 +127,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       setStep("preview");
       writeHeld(true);
     } catch (error) {
+      setRetry(error instanceof ImportApiError ? error.retry : undefined);
       setErrorKey(
         error instanceof ImportApiError ? `import.file.${error.code}` : "import.file.network",
       );
@@ -207,7 +210,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       </Stepper>
       {errorKey !== null ? (
         <Alert color="red" data-testid="import-error" role="alert">
-          {t(errorKey)}
+          {/* A code without a text of its own still gets a sentence, never the bare key. */}
+          {t([errorKey, "import.file.failed"], retry ?? {})}
         </Alert>
       ) : null}
       {previewLost && step === "file" ? (

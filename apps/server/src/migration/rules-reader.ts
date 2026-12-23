@@ -1,6 +1,6 @@
-import { loadLegacyTable, text } from "./legacy-reader.js";
+import { text } from "./legacy-reader.js";
 import { FLAG_YES_WORD } from "./vocabulary.js";
-import type { Cell, ImportLimits } from "../import/types.js";
+import type { Cell } from "../import/types.js";
 
 // M8-02 inputs (migration-spec section 2): the legacy Settings tab's rule block (keyword, category, ma'aser
 // "yes"; data from row 2) and the sub-to-parent mapping (sub category, parent category; data from row 2). Each
@@ -78,22 +78,4 @@ export function interpretMapping(
     else rows.push({ line, sub, parent });
   }
   return { rows, errors };
-}
-
-export async function readLegacyRules(
-  bytes: Uint8Array,
-  extension: string,
-  limits?: Partial<ImportLimits>,
-) {
-  const table = await loadLegacyTable(bytes, extension, limits);
-  return interpretRules(table.rows, table.lines);
-}
-
-export async function readLegacyMapping(
-  bytes: Uint8Array,
-  extension: string,
-  limits?: Partial<ImportLimits>,
-) {
-  const table = await loadLegacyTable(bytes, extension, limits);
-  return interpretMapping(table.rows, table.lines);
 }

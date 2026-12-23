@@ -17,10 +17,10 @@ New failure: one format of one provider does not reach the preview, or the XLSX 
 Expect: the previews have the counts of fixtures/README 6 (8, 5, 8, 3, 3, 3 rows; 0 unparseable); every XLSX twin gives the same counts, dates, amounts and transaction IDs as its CSV.
 
 **TC-IMP-003** Rejected uploads leave no trace  
-Pri: P1 | Level: I | Req: FR-IMP-01#1, FR-IMP-15#1, NFR-SEC-03#1, D-073 | Data: DS-GEN item 4 (.txt, .pdf, .exe renamed .csv, .xls renamed .xlsx, empty file); generated CSV and XLSX files of exactly 20,000 data rows (about 2 MB) and of 10 MB with fewer rows; the same one byte or one row over the documented limits (not lower than the PRD minimums)  
+Pri: P1 | Level: I | Req: FR-IMP-01#1, FR-IMP-15#1, NFR-SEC-03#1, D-073 | Data: DS-GEN item 4 (.txt, .pdf, .exe renamed .csv, .xls renamed .xlsx, empty file); generated CSV and XLSX files of exactly 20,000 data rows (about 2 MB) and of 10 MB with fewer rows; the same one byte or one row over the documented limits (not lower than the PRD minimums); sheets with one stray value in the last row, the last column or the far corner; an xlsx archive with a part of 100 MB that declares 1,000 bytes  
 Anchor: FR-IMP-15#1, NFR-SEC-03#1.  
 New failure: a bad or oversized file changes the ledger or history, or its name reaches a message.  
-Expect: each unsupported or over-limit file is refused with a clear message naming the problem class or the limit (never the file name or content), within bounded time and memory; ledger, history, audit, held uploads and logs unchanged (residue scan: TC-IMP-050). The 20,000-row file and the 10 MB file are accepted and previewed (import time: TC-PERF-003); a file just under both limits is accepted afterwards.
+Expect: each unsupported or over-limit file is refused with a clear message naming the problem class or the limit (never the file name or content), within bounded time and memory; ledger, history, audit, held uploads and logs unchanged (residue scan: TC-IMP-050). The 20,000-row file and the 10 MB file are accepted and previewed (import time: TC-PERF-003); a file just under both limits is accepted afterwards. A stray value is refused as too many rows or columns, also in the legacy sheet, and an archive is never unpacked beyond what it declares.
 
 **TC-IMP-008** Parsing vectors per provider  
 Pri: P0 | Level: U | Req: FR-IMP-08#8, FR-IMP-03#1, FR-IMP-03#2, FR-IMP-03#5, FR-IMP-08#1, FR-IMP-09#1, FR-IMP-15#4, BR-11, BR-31 | Data: imp-discount-a, imp-poalei-a, imp-cal-a, imp-isracard-real, imp-max-real, imp-variants-cal, imp-install2-m1; generated rows  
@@ -216,6 +216,7 @@ Expect:
 | Outcome | Expect |
 |---|---|
 | success | the description canary only as the description of the imported rows; the file-name canary only in the history record; no file, blob or temp copy |
+| a fourth preview of one user | the oldest of the four is gone; the previews of other users stay |
 | cancel after preview | no canary anywhere, not even the file name; held uploads 0 |
 | failed upload (corrupt) | error without file name or content; no canary; held uploads 0 |
 | confirm at 14 min 59 s | succeeds |
@@ -280,3 +281,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-16: Owner decisions applied (credits by category kind, card purchase date); real provider structures (section G).
 - 2026-12-17: Round 4: TC-IMP-078 to TC-IMP-081 (D-073).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 80 case IDs to 25; vector tables, one level per case, priorities re-rated; absorbed IDs listed above.
+- 2026-12-22: TC-IMP-003 stray values and archives that declare less than they hold; TC-IMP-050 three previews per user (review of M10-10).

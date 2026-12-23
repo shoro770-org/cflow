@@ -67,9 +67,8 @@ export function registerTemplateRoutes(app: FastifyInstance, options: TemplateRo
   app.post<{ Body: { template?: unknown; ext?: unknown; sample?: unknown } | null }>(
     "/api/templates/test",
     {
-      config: { action: "template.validate" },
+      config: { action: "template.validate", upload: "files" },
       bodyLimit: limits.maxBytes * 2 + 4096,
-      onRequest: options.uploads.limit("files"),
     },
     async (request, reply) => {
       if (request.session === null) return fail(reply, 401, "unauthenticated", request.id);
@@ -83,8 +82,8 @@ export function registerTemplateRoutes(app: FastifyInstance, options: TemplateRo
       const bytes = Buffer.from(sample, "base64");
       try {
         checkFile(bytes, ext, limits);
-        const result = await options.uploads.read(request.session.userId, () =>
-          parseUpload({ bytes, extension: ext, template, limits }),
+        const result = await options.uploads.read(request, (gone) =>
+          parseUpload({ bytes, extension: ext, template, limits }, gone),
         );
         return {
           rows: result.rows.slice(0, SAMPLE_PREVIEW_ROWS).map((row) => ({

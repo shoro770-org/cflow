@@ -451,6 +451,16 @@ describe("import staging and preview", { timeout: 120_000 }, () => {
     store.purgeExpired();
     expect(store.size).toBe(0);
     expect(store.get(idle.token, "u1")).toBeUndefined();
+    // a user holds three previews: a fourth takes the place of the user's own oldest
+    const others = store.put({ userId: "u2", sessionId: "s2" }, staged);
+    const mine = Array.from({ length: 4 }, () => store.put(owner1, staged).token);
+    expect(mine.map((token) => store.get(token, "u1") !== undefined)).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(store.get(others.token, "u2")).toBe(staged);
     // the same rule through the endpoint, on the application clock
     const a = await newAccount("cal");
     const res = (await post(owner, "cal", a, fixture("imp-cal-a"))).json<PostBody>();

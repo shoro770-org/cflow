@@ -11,7 +11,8 @@ import { readLegacySheet } from "../src/migration/legacy-reader.js";
 const fixture = (name: string): Buffer =>
   readFileSync(fileURLToPath(new URL(`../../../docs/qa/fixtures/${name}`, import.meta.url)));
 
-describe("legacy sheet reader", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("legacy sheet reader", { timeout: 60_000 }, () => {
   it("TC-MIG-019 sheet quirks are read, rows outside the year are counted, unreadable rows are listed", async () => {
     const read = await readLegacySheet(fixture("legacy-sheet-mini.csv"), "csv");
 

@@ -105,9 +105,8 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
     scope.post<{ Querystring: { provider?: string; account?: string; ext?: string } }>(
       "/api/import/preview",
       {
-        config: { action: "import.stage" },
+        config: { action: "import.stage", upload: "files" },
         bodyLimit: limits.maxBytes + 1,
-        onRequest: options.uploads.limit("files"),
       },
       async (request, reply) => {
         const session = request.session;
@@ -133,8 +132,8 @@ export function registerImportRoutes(app: FastifyInstance, options: ImportRouteO
         }
         let parsed;
         try {
-          parsed = await options.uploads.read(session.userId, () =>
-            parseUpload({ bytes: body, extension: ext, template, limits }),
+          parsed = await options.uploads.read(request, (gone) =>
+            parseUpload({ bytes: body, extension: ext, template, limits }, gone),
           );
         } catch (error) {
           // A refused file keeps nothing: no staging entry, no copy, only a code (FR-IMP-11).

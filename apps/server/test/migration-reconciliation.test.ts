@@ -58,7 +58,8 @@ afterAll(async () => {
   await db?.drop();
 });
 
-describe("reconciliation report", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("reconciliation report", { timeout: 60_000 }, () => {
   it("TC-MIG-005 a clean migration shows every category and month with difference 0.00, and the separate lines", async () => {
     const { report, batchId } = await load(ROWS);
     const rec = report.reconciliation;

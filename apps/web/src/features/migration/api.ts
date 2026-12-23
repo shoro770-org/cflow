@@ -1,5 +1,6 @@
 // Client of the migration endpoints (M8-02, M8-03, M8-04). Files go up as base64 inside one JSON body; the
 // server answers with counts, line numbers, reason codes and names only, never a description or a keyword.
+import { retryOf, type Retry } from "../../format/retry.js";
 
 export interface RulesPlanSummary {
   counts: {
@@ -136,6 +137,8 @@ export class MigrationApiError extends Error {
     readonly code: string,
     readonly status: number,
     readonly rows: { file?: string; line: number; code: string }[] = [],
+    /** When the server takes the file again. */
+    readonly retry?: Retry,
   ) {
     super(code);
   }
@@ -175,7 +178,12 @@ async function fail(response: Response): Promise<never> {
   const body = (await response.json().catch(() => ({}))) as {
     error?: { code?: string; rows?: { file?: string; line: number; code: string }[] };
   };
-  throw new MigrationApiError(body.error?.code ?? "failed", response.status, body.error?.rows);
+  throw new MigrationApiError(
+    body.error?.code ?? "failed",
+    response.status,
+    body.error?.rows,
+    retryOf(response),
+  );
 }
 
 export function httpMigrationApi(csrfToken: string): MigrationApi {

@@ -1,6 +1,8 @@
 // Client of the import endpoints (M2-04, M2-05). The screen talks to this interface only. The file goes up as a
 // raw body (no multipart, nothing written to disk on the server); its name is sent only with the commit, where
 // it becomes the history label, and is never put into an error text (FR-IMP-11).
+import { retryOf, type Retry } from "../../format/retry.js";
+
 export interface ProviderOption {
   code: string;
   kind: "bank" | "card";
@@ -124,6 +126,8 @@ export class ImportApiError extends Error {
   constructor(
     readonly code: string,
     readonly status: number,
+    /** When the server takes the file again. */
+    readonly retry?: Retry,
   ) {
     super(code);
   }
@@ -138,7 +142,7 @@ export interface ImportApi {
 
 async function fail(response: Response): Promise<never> {
   const body = (await response.json().catch(() => ({}))) as { error?: { code?: string } };
-  throw new ImportApiError(body.error?.code ?? "failed", response.status);
+  throw new ImportApiError(body.error?.code ?? "failed", response.status, retryOf(response));
 }
 
 /** The lower-case extension after the last dot, as the preview endpoint expects it (the type check is server-side). */
