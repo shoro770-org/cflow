@@ -107,8 +107,9 @@ describe("DataTable totals", () => {
     const container = document.createElement("div");
     document.body.appendChild(container);
     const i18n = createI18n("en");
+    const root = createRoot(container);
     await act(async () => {
-      createRoot(container).render(
+      root.render(
         <I18nextProvider i18n={i18n}>
           <MantineProvider env="test">
             <DataTable view={LEDGER_VIEW} api={api} />
@@ -157,5 +158,7 @@ describe("DataTable totals", () => {
     const groups = byId("group-subtotals").textContent ?? "";
     expect(groups).toContain("-1,098.07");
     expect(groups).toContain("-1,098.08");
+    // A popover that is still closing holds a timer, which would fire after the test environment is gone.
+    await act(async () => root.unmount());
   });
 });
