@@ -211,7 +211,7 @@ it("TC-MGT-012 FR-MGT-07#2 the list renames an account and switches it off", asy
 it("TC-MGT-012 FR-MGT-07#4 on the import screen a new account is chosen only under its own company", async () => {
   answers["/api/import/options"] = {
     providers: PROVIDERS.map((p) => ({ ...p, ready: true })),
-    accounts: [],
+    accounts: [{ key: "cal-0", displayName: "Old card", provider: "cal" }],
   };
   let arrive: () => void = () => undefined;
   write = (_url, body) =>
@@ -224,9 +224,11 @@ it("TC-MGT-012 FR-MGT-07#4 on the import screen a new account is chosen only und
   await type(id("add-account-name"), "Max card");
   await click(id("add-account-save"));
   await company("cal");
+  await click(id("import-add-account"));
   expect((find(id("add-account-name")) as HTMLInputElement).value).toBe("");
   await act(async () => arrive());
-  expect(maybe(id("import-account"))).toBeNull();
+  expect((find(id("import-account")) as HTMLInputElement).value).toBe("");
+  expect(maybe(id("import-account-added"))).toBeNull();
   await type(id("add-account-name"), "Cal card");
   await click(id("add-account-save"));
   await act(async () => arrive());
