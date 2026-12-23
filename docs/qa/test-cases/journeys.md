@@ -13,8 +13,8 @@ Pri: P1 | Level: E | Req: NFR-AUTH-01#1, NFR-PRIV-01#1, NFR-EXT-01#3 | Data: sim
 Areas: AUTH, SEC, PRIV | Viewport: desktop; mobile  
 Anchor: NFR-AUTH-01#1.  
 New failure: the sign-in screens let a stranger see data, or sign-out leaves a working session.  
-Steps: sign in as `owner`; open the dashboard; sign out; press back; sign in as the stranger; sign in as `spouse`; open January 2026 and the transactions.  
-Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data, also when the browser brings the whole earlier page back from its memory; the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` but the charity screen, which a new user is asked about (D-139), on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136); the users page shows only `spouse` and no way to invite (TC-AUTH-007).
+Steps: sign in as `owner`; open the dashboard; sign out; press back; sign in as the stranger; sign in as `spouse`; open January 2026 and the transactions; as `owner` invite a new person on the users page; sign in as that person.  
+Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data, also when the browser brings the whole earlier page back from its memory; the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` but the charity screen, which a new user is asked about (D-139), on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136); the users page shows only `spouse` and no way to invite (TC-AUTH-007); `owner` sees the invited address marked as not signed in yet and is asked before a removal; the invited person signs in to an empty data set.
 
 **TC-E2E-002** Import a provider file; the dashboard equals the oracle  
 Pri: P0 | Level: E | Req: FR-IMP-02#1, FR-IMP-05#1, FR-IMP-11#4, FR-DASH-01, FR-DASH-01#1, FR-DASH-04#1, NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CORE seeded without its Cal rows, then the Cal rows as a Cal-style file  
@@ -209,3 +209,4 @@ The screen-only cases that waited for the journeys are absorbed here. Retired ID
 
 - 2026-12-17: First version: 20 journeys (D-092), Chrome only (D-094 to D-098); absorbs the screen-only cases listed above (QA lead).
 - 2026-12-20: Owner decisions (D-127): TC-E2E-010 expects 120.00 for the range; the 16-minute steps of TC-E2E-012 and TC-E2E-020 move to TC-AUTH-005; TC-CHR-035 listed as an end-to-end case kept in `charity.md`.
+- 2026-12-23: TC-E2E-001 also invites a person on the users page (review of M10-06).

@@ -166,7 +166,10 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                     <Route index element={<ImportPage csrfToken={csrfToken} />} />
                     <Route path="history" element={<ImportHistory csrfToken={csrfToken} />} />
                   </Route>
-                  <Route path="settings/users" element={<Access csrfToken={csrfToken} />} />
+                  <Route
+                    path="settings/users"
+                    element={<Access csrfToken={csrfToken} onOwnSessionsEnded={signOut} />}
+                  />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

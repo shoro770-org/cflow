@@ -40,10 +40,11 @@ export function TransactionHistory({ entries, failed = false, current, onRestore
   const actionName = (name: string) =>
     t(`tx.history.action.${name}`, { defaultValue: t("tx.history.action.other") });
   const actions = [...new Set(entries.map((e) => e.action))];
-  const actors = [...new Set(entries.map((e) => e.actorName))];
+  const nameOf = (e: HistoryEntry) => e.actorName || t("access.users.deleted");
+  const actors = [...new Set(entries.map(nameOf))];
   const shown = entries
     .filter(
-      (e) => (action === ALL || e.action === action) && (actor === ALL || e.actorName === actor),
+      (e) => (action === ALL || e.action === action) && (actor === ALL || nameOf(e) === actor),
     )
     .sort((a, b) => (order === "newest" ? -1 : 1) * a.occurredAt.localeCompare(b.occurredAt));
 
@@ -106,7 +107,7 @@ export function TransactionHistory({ entries, failed = false, current, onRestore
           </Text>
           <Text size="sm" c="dimmed">
             {formatIsoDate(entry.occurredAt.slice(0, 10), i18n.language === "en" ? "en" : "he-IL")}{" "}
-            {t("tx.edit.by")} {entry.actorName}
+            {t("tx.edit.by")} {nameOf(entry)}
           </Text>
           {/* The source and the approval state have no line of their own: the action title already says
               "approved" or "approval removed", and neither field has a label in the catalog. */}

@@ -8,8 +8,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **204** (P0: 67, P1: 121, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 141, end-to-end 33, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 10, SET 8, XC 2.
+- Test cases: **205** (P0: 67, P1: 122, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 142, end-to-end 33, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 7, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 10, SET 8, XC 2.
 - Requirement ids in the PRD: **109**; with at least one case: **109** (100%); with at least one firm case: 109 (100%).
 - Acceptance criteria: **349**; with at least one case: **349** (100%); with at least one firm case: 342 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
@@ -413,8 +413,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-HIS-02#1 | restoring a field sets it to the chosen earlier value and writes a new audit entry. | F | TC-AUD-011, TC-E2E-019 |
 | FR-HIS-02#2 | restoring a value on an approved transaction follows FR-APR-06 (an explicit choice, audited). | F | TC-AUD-011 |
 | FR-HIS-02#3 | restoring a category that has since been cancelled is refused with a message (FR-CAT-05). | F | TC-AUD-011 |
-| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-BAK-007, TC-BAK-008, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
-| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-E2E-001, TC-E2E-021, TC-PRIV-001, TC-PRIV-002 |
+| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-AUTH-008, TC-BAK-007, TC-BAK-008, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
+| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-AUTH-008, TC-E2E-001, TC-E2E-021, TC-PRIV-001, TC-PRIV-002 |
 | NFR-PRIV-01#2 | a signed-in user can never read, change, count or infer another user's data through any route, also when th... | F | TC-PRIV-006, TC-PRIV-007, TC-PRIV-010 |
 | NFR-PRIV-01#3 | the database itself refuses another user's rows to the application, so a query that forgets to filter retur... | F | TC-PRIV-008, TC-PRIV-009 |
 | NFR-PRIV-01#4 | the full-copy download holds only the data of the user who downloads it. | F | TC-BAK-007, TC-BAK-008 |
@@ -462,9 +462,9 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-HOST-01#3 | no real file is imported while either gate is not recorded as passed. | F | TC-HOST-003, TC-PRIV-005 |
 | NFR-HOST-01#4 | V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061). | C | TC-HOST-004, TC-HOST-005 |
 | NFR-HOST-01#5 | a new version goes to production only when the owner presses the deploy button (automatic deploy is off), f... | C | TC-HOST-005 |
-| **NFR-AUTH-01** | Sign-in | F | TC-AUTH-001, TC-AUTH-002, TC-AUTH-004, TC-AUTH-005, TC-AUTH-006, TC-E2E-001, TC-E2E-017, TC-PRIV-001 |
+| **NFR-AUTH-01** | Sign-in | F | TC-AUTH-001, TC-AUTH-002, TC-AUTH-004, TC-AUTH-005, TC-AUTH-006, TC-AUTH-008, TC-E2E-001, TC-E2E-017, TC-PRIV-001 |
 | NFR-AUTH-01#1 | a Google account that is not on the allow-list gets a "not authorized" page and no data. | F | TC-AUTH-001, TC-E2E-001 |
-| NFR-AUTH-01#2 | adding or removing an allow-listed account is an audited action. | F | TC-AUTH-002 |
+| NFR-AUTH-01#2 | adding or removing an allow-listed account is an audited action. | F | TC-AUTH-002, TC-AUTH-008 |
 | NFR-AUTH-01#3 | unauthenticated requests return no data (NFR-PRIV-01). | F | TC-PRIV-001 |
 | NFR-AUTH-01#4 | a user stays signed in for 8 hours without use and at most 30 days in a row (D-069). | F | TC-AUTH-004 |
 | NFR-AUTH-01#5 | for sensitive actions (undo of an import, user management, backup download, change of the extra percentage,... | F | TC-AUTH-005, TC-E2E-017 |

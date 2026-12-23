@@ -7,6 +7,7 @@ account.owner_id uuid not null
 account.provider_code text not null
 account.source_identifiers ARRAY not null
 app_user.active boolean not null
+app_user.binding_open_until timestamp with time zone
 app_user.created_at timestamp with time zone not null
 app_user.display_name text
 app_user.email text not null
@@ -244,16 +245,18 @@ grant cflow_backup.setting SELECT
 grant cflow_backup.transaction SELECT
 grant PUBLIC.schema public USAGE
 grant cflow_app.app_user(active) UPDATE
+grant cflow_app.app_user(binding_open_until) UPDATE
 grant cflow_app.app_user(display_name) INSERT,UPDATE
 grant cflow_app.app_user(email) INSERT
 grant cflow_app.app_user(google_sub) INSERT,UPDATE
-grant cflow_app.app_user(role) INSERT
 grant cflow_app.schema public USAGE
 grant cflow_backup.schema public USAGE
 function account_guard runs as the caller
 function audit_entry_append_only runs as the caller
 function backup_run_guard runs as the caller
 function category_guard runs as the caller
+function cflow_break_glass runs as its owner
+function cflow_make_member runs as its owner
 function cflow_owner runs as the caller
 function cflow_starter_data runs as the caller
 function import_batch_guard runs as the caller

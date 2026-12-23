@@ -9,14 +9,17 @@ export interface Actor {
   userId: string;
   /** Whose data set is open (ADR 0023). Defaults to the user's own; a data set shared with them comes later. */
   ownerId?: string;
+  /** Manages the other users (ADR 0023 decision 8); gives no access to their data. */
+  isOperator?: boolean;
 }
 
 /** The actor of a request: the session says who acts and whose data is open. */
 export const actorOf = (request: {
-  session: { userId: string; ownerId: string } | null;
+  session: { userId: string; ownerId: string; isOperator?: boolean } | null;
 }): Required<Actor> => ({
   userId: request.session?.userId ?? "",
   ownerId: request.session?.ownerId ?? "",
+  isOperator: request.session?.isOperator === true,
 });
 
 export const ownerOf = (actor: Actor): string => actor.ownerId ?? actor.userId;
@@ -32,11 +35,23 @@ export interface AuditDraft {
 
 export type Tx = Parameters<Parameters<Sql["begin"]>[1]>[0];
 
-/** The permission seam: V1 lets every household member do everything; a later policy plugs in here. */
+/** The one place that says who may do what (ADR 0004, NFR-EXT-01). `targetUserId`: the user the action is about. */
 export interface Policy {
-  authorize(actor: Actor, action: ActionName): Promise<boolean> | boolean;
+  authorize(actor: Actor, action: ActionName, targetUserId?: string): Promise<boolean> | boolean;
 }
 
+/**
+ * The rule of the application: in their own data set every user may do everything, and managing users belongs to
+ * the operator. A new `user.*` action is the operator's unless it is excepted here.
+ */
+export const operatorManagesUsers: Policy = {
+  authorize: (actor, action, targetUserId) =>
+    !action.startsWith("user.") ||
+    actor.isOperator === true ||
+    (action === "user.revoke_sessions" && targetUserId === actor.userId),
+};
+
+/** For work without a request (tests, set-up). */
 export const allowEverything: Policy = { authorize: () => true };
 
 export class NotPermittedError extends Error {
@@ -58,9 +73,11 @@ export async function run<T>(
   actor: Actor,
   action: ActionName,
   change: (tx: Tx) => Promise<{ result: T; audit: readonly AuditDraft[] }>,
+  targetUserId?: string,
 ): Promise<T> {
   if (!Object.hasOwn(ACTIONS, action)) throw new Error("Unknown action");
-  if (!(await deps.policy.authorize(actor, action))) throw new NotPermittedError(action);
+  if (!(await deps.policy.authorize(actor, action, targetUserId)))
+    throw new NotPermittedError(action);
   const occurredAt = deps.now();
   return (await deps.sql.begin(async (tx) => {
     await setOwner(tx, ownerOf(actor));

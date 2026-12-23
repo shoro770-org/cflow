@@ -29,5 +29,5 @@ export function enumValueLabel(
   serverLabel: string | null | undefined,
 ): string {
   if (col.valueLabelKey !== undefined) return t(`${col.valueLabelKey}.${value}`);
-  return serverLabel ?? value;
+  return serverLabel ?? (col.missingLabelKey === undefined ? value : t(col.missingLabelKey));
 }

@@ -31,6 +31,8 @@ export interface ColumnDef {
    *  labelExpr, so the label follows the interface language. Boolean columns: the prefix of `<prefix>.true` and
    *  `<prefix>.false`, the value as text instead of yes/no. */
   readonly valueLabelKey?: string;
+  /** Enum columns: i18n key of the text for a value that the server has no label for (a deleted user). */
+  readonly missingLabelKey?: string;
   /** True for derived values (signed effect, running balance); they are still filterable and sortable. */
   readonly computed?: boolean;
   /** The column follows the date basis selector (original or effective date, M5). */

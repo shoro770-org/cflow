@@ -15,7 +15,7 @@ Only in the host's secret settings (Render), never in chat or the repository:
 | `BACKUP_DATABASE_URL` | connection string of the role `cflow_backup`; only when the off-site backup is set up (D-114). The backup job runs inside the server, so from then on the server holds a login that reads every user's rows (ADR 0023, open point) |
 | `PUBLIC_BASE_URL` | the exact public address of the app (host-provided address, D-061) |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Google OAuth client (section 4) |
-| `BOOTSTRAP_EMAIL` | the first user's e-mail; also the owner's break-glass way in (ADR 0004) |
+| `BOOTSTRAP_EMAIL` | the first user's e-mail in a new installation. Works only while there is no active operator, and then makes this user the operator (ADR 0004). Remove it after the first sign-in |
 | `MAX_ACTIVE_USERS` | how many users may be active at once; empty or absent means 10 |
 | `ALLOW_RELEASE_WITHOUT_BACKUP` | `true` while the off-site backup (R2 or B2, task F-08) is deferred; without it a production release refuses to start when the backup is not configured |
 
@@ -134,12 +134,29 @@ Both run on a computer with the repository and `RELEASE_DATABASE_URL` set to the
 
 Removing a user in the application (Settings, users) only stops the sign-in and deletes nothing.
 
+## 10. A lost or changed Google account, and another operator
+Everybody keeps their data; only the way in changes. The commands run like those of section 9 (repository, `RELEASE_DATABASE_URL`).
+
+| What happened | What to do |
+|---|---|
+| Someone has a new Google account with the SAME address | In the application, Settings, users: **Reset sign-in**. For 24 hours whoever signs in with that address gets this person's data, so first make sure the address is still theirs. After 24 hours it closes; reset again. |
+| Someone has a new address | `pnpm --filter @cflow/server user -- change-address <old e-mail> <new e-mail>`. Their sessions end; they sign in with the new address within 24 hours. Do not invite the new address: that opens an empty data set. |
+| They were already invited at the new address | Remove that user in the application and delete it (section 9) if it holds nothing worth keeping, then change the address as above. |
+| The operator's own Google account is new | The same command with the operator's own address, also when only the account changed and the address did not (write it twice). The application does not let operators reset themselves. |
+| A removed person comes back | Same address: add them again in the application, their data is still there. New address: change the address first, then add them at the new one. |
+| A deleted person is restored, with a new address | Restore at the address that the copy holds (section 9), then change the address. |
+| Someone else should be the operator | `pnpm --filter @cflow/server user -- hand-over <e-mail>`. They must have signed in before. The previous operator stays an ordinary user with their own data. |
+| There is no active operator at all | In Render set `BOOTSTRAP_EMAIL` to the Google address of the person who should manage the users, deploy, sign in, remove the setting and deploy again. |
+
+An invitation counts for the address exactly as Google knows it: if an invited person is refused, compare the spelling with the address in their Google account.
+
 ## Changelog
 - 2026-12-17: First draft (builder, F-07).
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
 - 2026-12-20: First production deploy up: `/health` is ok and owner sign-in works; deferrals recorded (builder).
 - 2026-12-22: Settings are checked before a release changes anything; one transaction for the whole release; dry run; the full way back to a version from before M10 (sections 1, 2, 3, 7, 8).
 - 2026-12-22: Section 9, delete or restore one user (M10-07).
+- 2026-12-23: Section 10, a lost or changed Google account and another operator; `BOOTSTRAP_EMAIL` only while there is no operator.
 - 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).
 - 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).

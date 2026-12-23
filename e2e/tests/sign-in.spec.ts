@@ -60,4 +60,28 @@ test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stra
   await expect(page.getByTestId("user-row")).toHaveCount(1);
   await expect(page.getByTestId("user-row")).toContainText("Spouse Display");
   await expect(page.getByTestId("user-add")).toHaveCount(0);
+
+  // The operator invites someone on the page, who then signs in to an empty data set. A person of its own per run,
+  // because the runs share one stack.
+  const id = `friend-${testInfo.project.name}-${testInfo.retry}`;
+  const friend = { sub: `sub-${id}`, email: `${id}@example.test`, name: "Friend Display" };
+  await page.getByTestId("sign-out").click();
+  await page.context().setExtraHTTPHeaders({
+    "x-forwarded-for": `10.2.${testInfo.retry + 1}.${testInfo.project.name === "mobile" ? 2 : 1}`,
+  });
+  await signInAs(page, "owner");
+  await expect(page.getByTestId("overview-title")).toBeVisible();
+  await page.goto("/settings/users");
+  await page.getByTestId("user-email").fill(friend.email);
+  await page.getByTestId("user-add").click();
+  const row = page.getByTestId("user-row").filter({ hasText: friend.email });
+  await expect(row.getByTestId("user-sign-in")).toBeVisible();
+  await row.getByTestId("user-remove").click();
+  await expect(page.getByTestId("confirm-dialog")).toContainText(friend.email);
+  await page.getByTestId("confirm-cancel").click();
+  await page.getByTestId("sign-out").click();
+  await signInAs(page, friend);
+  await expect(page.getByTestId("user-name")).toHaveText("Friend Display");
+  await page.goto(JANUARY);
+  await expect(page.getByTestId("dashboard-empty")).toBeVisible();
 });

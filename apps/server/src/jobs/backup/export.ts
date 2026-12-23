@@ -38,7 +38,16 @@ export const NOT_EXPORTED = ["auth_session", "backup_run", "schema_migrations"] 
 export const EXPORT_TABLES: readonly ExportTable[] = [
   {
     name: "app_user",
-    columns: ["id", "email", "google_sub", "display_name", "role", "active", "created_at"],
+    columns: [
+      "id",
+      "email",
+      "google_sub",
+      "display_name",
+      "role",
+      "active",
+      "created_at",
+      "binding_open_until",
+    ],
     orderBy: "created_at, id",
   },
   {
@@ -255,7 +264,7 @@ function personalRows(table: ExportTable): string | undefined {
   return `SELECT ${columnText(table.columns)} FROM (
       SELECT * FROM app_user WHERE id = cflow_owner()
       UNION ALL
-      SELECT u.id, 'user-' || u.id || '@removed.invalid', NULL, u.display_name, 'member', false, o.created_at
+      SELECT u.id, 'user-' || u.id || '@removed.invalid', NULL, u.display_name, 'member', false, o.created_at, NULL::timestamptz
       FROM app_user u, app_user o WHERE o.id = cflow_owner() AND u.id <> o.id AND u.id IN (${authors})
     ) people ORDER BY created_at, id`;
 }

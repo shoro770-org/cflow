@@ -2,10 +2,11 @@ import { Alert, Button, Drawer, Group, Loader, SimpleGrid, Stack, Text } from "@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import type { ViewRow } from "@cflow/contracts";
+import { HISTORY_VIEW, type ViewRow } from "@cflow/contracts";
 import { formatIsoDate } from "../../../format/index.js";
 import { rangePeriod } from "../../../dashboard/period.js";
 import { writeState } from "../../../dashboard/screenState.js";
+import { enumValueLabel } from "../../../table/chips.js";
 import type { BatchDetails, HistoryApi } from "./api.js";
 
 // The details of one import (FR-IMP-10, docs/ux/screens/import-history-undo.md section 2): the file's range and
@@ -47,8 +48,11 @@ export function BatchDrawer({
   }, [load]);
 
   const label = (column: string) => {
-    const value = row?.[`${column}__label`] ?? row?.[column];
-    return value === null || value === undefined ? "" : String(value);
+    const value = row?.[column];
+    const col = HISTORY_VIEW.columns.find((c) => c.id === column);
+    if (value === null || value === undefined || col === undefined) return "";
+    const text = row?.[`${column}__label`];
+    return enumValueLabel(col, t, String(value), typeof text === "string" ? text : null);
   };
   const date = (value: string | null) => (value === null ? "" : formatIsoDate(value, locale));
   // Commit and undo times are stored in UTC and shown as such, like the history list (D-073).

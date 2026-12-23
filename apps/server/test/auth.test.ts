@@ -67,6 +67,18 @@ describe("sign-in and access", () => {
     await t.app.close();
   });
 
+  it("TC-AUTH-001 NFR-AUTH-01#1 a provider that did not answer once does not block sign-in until a restart", async () => {
+    const first = await startMockOidc();
+    const port = Number(new URL(first.issuer).port);
+    const t = await makeApp(db.app, first);
+    await first.close();
+    expect((await signIn(t, first, OWNER)).location).toBe("status:500");
+    const again = await startMockOidc(first.clientId, port);
+    expect((await signIn(t, again, OWNER)).location).toBe("/");
+    await t.app.close();
+    await again.close();
+  });
+
   it("TC-PRIV-001 NFR-PRIV-01#1 NFR-AUTH-01#3 unauthenticated requests return no data", async () => {
     const t = await makeApp(db.app, mock, {}, (app: FastifyInstance) => {
       app.get("/api/test/data", async () => ({ amount: "CANARY-AMOUNT-1" }));

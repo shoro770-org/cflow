@@ -28,7 +28,7 @@ Pri: P1 | Level: I | Req: FR-HIS-01#1, FR-HIS-01#2, NFR-AUD-01#1, D-077 | Data: 
 Anchor: FR-HIS-01#1.  
 New failure: a history misses a change or shows them out of order.  
 Steps: as `owner` on C02: change the category with a reason, the flag 0 -> 1, the note "check", the effective date, approve, unapprove. Read the history of C02, and of a rule, a category, a template, the extra percentage, an opening balance and an account.  
-Expect: C02 shows six entries in time order with who, when, action, previous value, new value and the reason (only the first has one); classification, flag, notes, effective date and approval are covered and nothing else appears; each other item has a history with the same columns and its own changes. Sorting and filtering every history column is part of the column-registry test (TC-XC-001). When the history cannot be loaded, the screen says so; it never shows "no changes".
+Expect: C02 shows six entries in time order with who, when, action, previous value, new value and the reason (only the first has one); classification, flag, notes, effective date and approval are covered and nothing else appears; each other item has a history with the same columns and its own changes. Sorting and filtering every history column is part of the column-registry test (TC-XC-001). When the history cannot be loaded, the screen says so; it never shows "no changes". A change by a deleted user is shown as such, never with a stand-in address.
 
 **TC-AUD-011** Restoring a previous value  
 Pri: P1 | Level: I | Req: FR-HIS-02#1, FR-HIS-02#2, FR-HIS-02#3, FR-APR-06#1, FR-APR-06#3, FR-APR-01#4, FR-CAT-05, D-077 | Data: DS-CORE (C02 after TC-AUD-009 without the approval; C27 approved after one earlier category change); DS-APR P1 (approved, previously Unclassified); C02 changed Groceries -> Eating out and Groceries then cancelled with replacement (TC-CAT-010)  
@@ -56,7 +56,7 @@ Expect: no transaction, category, rule, setting, amount or description is return
 Pri: P1 | Level: I | Req: NFR-PRIV-01#1 | Data: DS-CORE  
 Anchor: NFR-PRIV-01#1, D-136.  
 New failure: a person who was not invited can reach data, or an invited user sees data that is not theirs.  
-Expect: there is no sign-up, no public sharing, no guest access; an account can exist only by an operator's invitation or the bootstrap setting; a deactivated user loses access at once (existing session rejected). The owner sees DS-CORE; the spouse, who has their own empty data set, sees none of it.
+Expect: there is no sign-up, no public sharing, no guest access; an account can exist only by an operator's invitation or the bootstrap setting; that setting makes its user the operator (new, a member or removed) only while there is no active operator, with an audit entry, and does nothing otherwise, also for another Google account with the same address; a deactivated user loses access at once (existing session rejected). The owner sees DS-CORE; the spouse, who has their own empty data set, sees none of it.
 
 **TC-PRIV-006** Two users with the same account key import the same file  
 Pri: P1 | Level: I | Req: NFR-PRIV-01#2, FR-IMP-12 | Data: one invented Cal-style file (imp-cal-a, 8 rows), users `owner` and `spouse`, both with the account key `card-a`  
@@ -385,7 +385,7 @@ Expect: the documented environments are Local, CI and Production only; the appli
 Pri: P0 | Level: I | Req: NFR-AUTH-01#1, NFR-PRIV-01#1 | Data: simulated identity provider (no real Google credentials in tests)  
 Anchor: NFR-AUTH-01#1, NFR-PRIV-01#1.  
 New failure: an identity outside the allow-list gets a session or data.  
-Expect: a sign-in by an identity not on the allow-list ends on a "not authorized" page; no session is created; no transaction, category, rule or setting is returned to it by any page or endpoint; the attempt is logged without the e-mail or any financial data.
+Expect: a sign-in by an identity not on the allow-list ends on a "not authorized" page; no session is created; no transaction, category, rule or setting is returned to it by any page or endpoint; the attempt is logged without the e-mail or any financial data. A provider that did not answer once does not block later sign-ins.
 
 **TC-AUTH-002** Adding or removing an allow-listed account is audited  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#2, NFR-AUD-01#2, NFR-AUD-01#4 | Data: two allow-listed identities  
@@ -398,7 +398,19 @@ Pri: P1 | Level: I | Req: NFR-EXT-01#3 | Data: the operator, one member, one add
 Anchor: NFR-EXT-01#3, ADR 0023 decision 8, D-136.  
 New failure: any signed-in user can invite, remove or reset others, or read who else uses the application.  
 Steps: as the member read the user list and try to invite, remove, reset and sign out the operator, themselves and an unknown id; as the operator invite the new address; as the member end their own sessions.  
-Expect: the operator's list holds everyone and the limit of active users; the member's list holds only themselves; each attempt of the member is refused with the same answer whether the user exists or not, changes nothing and leaves no audit entry; the invited user signs in as a member; the member can end their own sessions.
+Expect: the operator's list holds everyone and the limit of active users; the member's list holds only themselves; each attempt of the member is refused with the same answer whether the user exists or not, changes nothing and leaves no audit entry; the invited user signs in as a member; the member can end their own sessions. The attempts cover every route whose action manages users. The stand-in of a deleted user is not in the list. On the screen each person is shown with their address, also in the question before a reset or a removal, with a mark when they have not signed in yet or a reset has expired; the page does not say who runs the application before the server has answered; someone who ends all their own sessions leaves the page.
+
+**TC-AUTH-008** A user with a new Google account gets back to their own data, and nobody else does  
+Pri: P1 | Level: I | Req: NFR-AUTH-01#2, NFR-PRIV-01#1 | Data: the operator and one member, with two Google identities each  
+Anchor: NFR-PRIV-01#1, NFR-AUTH-01#2, D-136.  
+New failure: a changed Google address locks a person, or the operator, out of their own data for good; or a forgotten reset hands a person's data to whoever holds the address later.  
+Steps and expect, by row:  
+(a) reset: the next Google account with the address gets the data set within 24 hours, and is refused after that until a new reset;  
+(b) the operator cannot reset or remove themselves, however their id is written;  
+(c) the operator command changes the address of a user, the operator included: the old sessions and the old account stop working, the new address opens the same data set, one audit entry without an address; an address that another user has is refused;  
+(d) removed and added again at the same address: the same data set, always as a member, and the answer says so;  
+(e) removed and invited at another address with the same Google account: a new, empty data set; the old one stays closed;  
+(f) the operator's role is handed over to one active user who has signed in; two operators who remove each other at the same moment leave one; signing another user out needs a Google sign-in within the last 15 minutes, signing oneself out does not.
 
 ## Round 4: privacy, hosting, sign-in (D-072, D-064, D-069)
 
@@ -497,5 +509,6 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).
 - 2026-12-22: TC-BAK-008 added, delete and restore of one user; TC-BAK-007 worded as automated (M10-07).
 - 2026-12-22: TC-AUTH-007 added, the operator (ADR 0023, M10-06).
+- 2026-12-23: TC-AUTH-008 added, getting back in with a new Google account; rows in TC-AUTH-001, TC-AUTH-007, TC-PRIV-002 and TC-AUD-009 (review of M10-06).
 - 2026-12-22: TC-PRIV-006 and TC-PRIV-008 worded as automated (M10-05).
 - 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).
