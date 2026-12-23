@@ -99,6 +99,10 @@ export interface Preview {
   }[];
   adoption: AdoptionPreview;
   warnings: {
+    /** The file names several cards or accounts; all of its rows go to the chosen one. */
+    severalAccounts?: { accounts: number };
+    /** New rows that another account of the same provider already holds. */
+    inOtherAccount?: { rows: number };
     sameDayOtherBatch?: { rows: number; dates: string[] };
     lateArrival?: {
       rows: number;

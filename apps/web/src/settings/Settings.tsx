@@ -23,13 +23,16 @@ import {
   useCharityTracking,
   type CharityTracking,
 } from "../charity/tracking.js";
+import { AccountName } from "./AccountName.js";
 import { AddAccount } from "./AddAccount.js";
 import { ExtraPercentage } from "./ExtraPercentage.js";
 
 interface AccountItem {
   id: string;
   name: string;
+  providerCode: string;
   provider: string;
+  active: boolean;
   openingBalance: string;
   changedAt: string | null;
 }
@@ -185,8 +188,14 @@ export function Settings({
           <Title order={3}>{t("settings.addAccount.title")}</Title>
           <AddAccount
             csrfToken={csrfToken}
-            onAdded={(account) => {
-              note("added", t("settings.addAccount.added", { name: account.name }));
+            onStart={() => note("added", null)}
+            onAdded={(account, ready) => {
+              note(
+                "added",
+                t(ready ? "settings.addAccount.added" : "settings.addAccount.addedLater", {
+                  name: account.name,
+                }),
+              );
               void load();
             }}
           />
@@ -216,8 +225,14 @@ export function Settings({
               <Table.Tbody>
                 {(accounts ?? []).map((account) => (
                   <Table.Tr key={account.id} data-testid="balance-row">
-                    <Table.Td>{account.name}</Table.Td>
-                    <Table.Td>{account.provider}</Table.Td>
+                    <Table.Td>
+                      <AccountName account={account} csrfToken={csrfToken} onChanged={load} />
+                    </Table.Td>
+                    <Table.Td>
+                      {t(`import.provider.${account.providerCode}`, {
+                        defaultValue: account.provider,
+                      })}
+                    </Table.Td>
                     <Table.Td>
                       <TextInput
                         aria-label={t("settings.balances.balance")}

@@ -12,6 +12,9 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 | 3 | HOOKS: on every PR, surface the critical items (security, infrastructure changes, communication with third parties) so the owner knows where to focus. If nothing critical is found and the PR is a small technical change, say so explicitly. | 2026-12-16 |
 | 5 | In the context of agent management: define which test cases get written and run, and when (at which stage/trigger), according to what was discussed in the podcast. Status: mostly done (lean-testing, test selection ADR 0020); the podcast check (#6) remains. | 2026-12-17 |
 | 6 | Go through the podcast and write down all the important points from it. | 2026-12-17 |
+| 20 | A security agent, a quality agent and a privacy agent that review as part of every PR. Related: #3 (surface critical items on every PR) and #12 step 7 (multi-agent review in the Code Factory). | 2026-12-22 |
+| 22 | URGENT. Many of the things done through Claude Duet did not go through the regular processes, including writing unit tests and end-to-end tests. Related: #16 (failures in how we worked). | 2026-12-22 |
+| 23 | URGENT. A code review of everything that was done in Claude Duet. Related: #22 (that work skipped the regular processes) and #20 (review agents on every PR). | 2026-12-22 |
 
 ## Release and documentation
 
@@ -26,6 +29,9 @@ Rules for sessions that maintain this file: see `docs/guidelines/ideas-list.md`.
 |---|------|-------|
 | 4 | All user-facing texts must be translatable: code contains only keys, and the texts live in managed Hebrew and English text files. Relevant to architecture and product. Status: partly done (i18n module exists; M6 completes the pseudo-locale check). | 2026-12-16 |
 | 17 | Improve the app's design (not urgent). Example from the owner: the history migration screen, screenshot kept in the project files under `references/history-migration-screen-2026-12-22.png`. | 2026-12-22 |
+| 18 | A button that deletes all the information, including a warning and double confirmation. | 2026-12-22 |
+| 19 | Download a copy of the data, only of the signed-in account. Related: the user separation work started on 2026-12-22, which may already limit the existing full-copy download to one user's data. | 2026-12-22 |
+| 21 | Terms, privacy, security, cookies and accessibility (the app's pages or statements on these subjects). | 2026-12-22 |
 
 ## Code Factory (agent pipeline)
 

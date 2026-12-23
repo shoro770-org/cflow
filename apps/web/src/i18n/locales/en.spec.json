@@ -333,7 +333,6 @@
       "installments_are_recorded_as_separate_transactions": "Installments are recorded as separate transactions. Their effective date is set automatically to the billing date and affects only cash-flow views. Charity counts by the purchase date",
       "matches_to_history": "Matches to history",
       "mode_with_automatic_detection": "mode with automatic detection",
-      "new_account": "New account",
       "no_choose_another": "No, choose another",
       "not_yet_matched": "not yet matched",
       "of_them_22_unclassified": "of them 22 unclassified",
@@ -560,7 +559,6 @@
       "why_this_category": "Why this category"
     },
     "settings": {
-      "accounts_appear_here_after_the_first": "Accounts appear here after the first import",
       "affects_the_cumulative_balance_of_all": "Affects the cumulative balance of all later periods. You can change it any time",
       "by_language": "By language",
       "changing_the_surcharge_percent_from_10": "Changing the surcharge percent from 10% to 12",

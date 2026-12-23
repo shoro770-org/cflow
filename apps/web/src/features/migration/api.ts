@@ -29,7 +29,8 @@ export interface HistoryPreview {
   outsideYear: Record<string, number>;
   skippedLines: number;
   errors: { line: number; code: string }[];
-  sources: { label: string; rows: number }[];
+  /** `accountKey`: the account that an earlier run connected to this label. */
+  sources: { label: string; rows: number; accountKey: string | null }[];
   classified: number;
   unclassified: number;
   internalTransfers: number;
@@ -37,10 +38,9 @@ export interface HistoryPreview {
   unknownCategories: string[];
 }
 
-export interface AccountChoice {
-  accountKey: string;
-  create?: { provider: string; displayName: string };
-}
+/** An account that exists, by its key, or the details of a new one, whose key the server makes. */
+export type AccountChoice =
+  { accountKey: string } | { create: { provider: string; displayName: string } };
 
 export interface ReconciliationCell {
   category: string;
@@ -139,6 +139,8 @@ export class MigrationApiError extends Error {
     readonly rows: { file?: string; line: number; code: string }[] = [],
     /** When the server takes the file again. */
     readonly retry?: Retry,
+    /** The source label whose account mapping was refused. */
+    readonly source?: string,
   ) {
     super(code);
   }
@@ -176,13 +178,18 @@ async function encode(file: File): Promise<{ ext: string; data: string }> {
 
 async function fail(response: Response): Promise<never> {
   const body = (await response.json().catch(() => ({}))) as {
-    error?: { code?: string; rows?: { file?: string; line: number; code: string }[] };
+    error?: {
+      code?: string;
+      rows?: { file?: string; line: number; code: string }[];
+      source?: string;
+    };
   };
   throw new MigrationApiError(
     body.error?.code ?? "failed",
     response.status,
     body.error?.rows,
     retryOf(response),
+    body.error?.source,
   );
 }
 

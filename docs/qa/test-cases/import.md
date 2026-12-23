@@ -165,6 +165,7 @@ Expect:
 | b | ident-3 after ident-2 | the group "Coffee Kiosk Nu 18.00, 2026-03-02": 3 in the file, 2 in the ledger, 1 to add |
 | c | imp-sameday-cal after imp-cal-a | 2 of 3 new rows fall on dates (2026-03-05, 2026-03-07) holding another batch, with the warning that descriptions may differ between exports; 2026-03-20 not counted; no warning without such rows; migrated history (imp-adoption-cal after DS-LEGACY) counts as another batch |
 | d | m2 after m1 | "1 row dated in earlier months" (January, latest imported date 2026-02-05), by month, "0 of them in months with approved transactions"; after approving January: "1 of them" |
+| e | ovl-2 with one row of another card, for a second Max card, after ovl-1 on the first | new 10, duplicates 0; "rows of 2 different cards", without showing which; "5 new rows that another account of this company already holds"; no such warning in rows a to d; the same file for a switched-off account is refused |
 
 **TC-IMP-030** Bad rows are reported by line and reason; good rows still import  
 Pri: P0 | Level: I | Req: FR-IMP-05, FR-IMP-08#1, FR-IMP-08#7, FR-IMP-09, FR-IMP-09#1, FR-IMP-09#2, FR-IMP-15#4, FR-SET-04#1, NFR-MONEY-01#2, NFR-MONEY-01#6, D-088 | Data: imp-bad; imp-bad reduced to its 5 bad rows; imp-precision; DS-GEN (0-byte .csv, header-only .csv, .xlsx with an empty sheet); generated rows named below  
@@ -282,3 +283,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-17: Round 4: TC-IMP-078 to TC-IMP-081 (D-073).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 80 case IDs to 25; vector tables, one level per case, priorities re-rated; absorbed IDs listed above.
 - 2026-12-22: TC-IMP-003 stray values and archives that declare less than they hold; TC-IMP-050 three previews per user (review of M10-10).
+- 2026-12-23: TC-IMP-028 row e, a file of several cards and rows that another card already holds (review of M10-08).

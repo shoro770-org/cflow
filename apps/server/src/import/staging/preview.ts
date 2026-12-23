@@ -1,3 +1,4 @@
+import { normalizeDescription } from "@cflow/domain/identity";
 import type { RowErrorCode } from "../types.js";
 import type { LedgerReader } from "./ledger-reader.js";
 import { computeAdoption, type AdoptionPlan, type AdoptionPreview } from "./adoption.js";
@@ -60,6 +61,13 @@ export interface Preview {
    */
   readonly adoption: AdoptionPreview;
   readonly warnings: {
+    /**
+     * The file's rows name more than one card or account, and all of them go to the chosen one. A count only: the
+     * file's identifiers are never shown (FR-MGT-07#3).
+     */
+    readonly severalAccounts?: { readonly accounts: number };
+    /** New rows that another account of this provider already holds: same date, direction, amount and description. */
+    readonly inOtherAccount?: { readonly rows: number };
     /** New rows on dates that already hold rows of the account (descriptions may differ between exports). */
     readonly sameDayOtherBatch?: { readonly rows: number; readonly dates: readonly string[] };
     /** New rows dated in months before the latest imported date (ADR 0019 improvement 5). */
@@ -113,8 +121,27 @@ export async function buildPreviewWithPlan(
     }));
 
   const warnings: { -readonly [K in keyof Preview["warnings"]]: Preview["warnings"][K] } = {};
+  const named = new Set(parsed.rows.map((r) => r.account?.trim() ?? "").filter((a) => a !== ""));
+  if (named.size > 1) warnings.severalAccounts = { accounts: named.size };
   if (fresh.length > 0) {
     const dates = [...new Set(fresh.map((r) => r.row.originalDate))];
+    const amounts = [...new Set(fresh.map((r) => r.row.amountMinor.toString()))];
+    const others = new Set(
+      (await ledger.rowsOfOtherAccounts(provider, accountKey, dates, amounts)).map((r) =>
+        JSON.stringify([r.date, r.direction, r.amountMinor, r.description]),
+      ),
+    );
+    const elsewhere = fresh.filter(({ row }) =>
+      others.has(
+        JSON.stringify([
+          row.originalDate,
+          row.direction,
+          row.amountMinor.toString(),
+          normalizeDescription(row.description),
+        ]),
+      ),
+    ).length;
+    if (elsewhere > 0) warnings.inOtherAccount = { rows: elsewhere };
     const sameDay = await ledger.datesWithRows(accountKey, dates);
     const hits = fresh.filter((r) => sameDay.has(r.row.originalDate));
     if (hits.length > 0) {

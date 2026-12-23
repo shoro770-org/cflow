@@ -266,10 +266,10 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | **FR-MGT-05** | Retroactive correction tools | F | TC-E2E-007 |
 | **FR-MGT-06** | Change safety | F | TC-E2E-008, TC-E2E-009, TC-E2E-016 |
 | FR-MGT-06#1 | confirming dialog shows the number of affected rows/rules. | F | TC-E2E-008, TC-E2E-009, TC-E2E-016 |
-| **FR-MGT-07** | Accounts and cards | F | TC-E2E-016, TC-E2E-021, TC-IMP-071, TC-MGT-009, TC-MGT-012 |
+| **FR-MGT-07** | Accounts and cards | F | TC-E2E-016, TC-E2E-021, TC-IMP-071, TC-MGT-009, TC-MGT-012, TC-MIG-033 |
 | FR-MGT-07#1 | an account is created from the first import that carries a new account or card identifier, after the user c... | F | TC-IMP-071, TC-MGT-009 |
-| FR-MGT-07#2 | the nickname can be changed; accounts are not merged in V1. | F | TC-MGT-009 |
-| FR-MGT-07#3 | account and card numbers are never displayed, in full or in part; only the nickname is shown. | F | TC-E2E-016 |
+| FR-MGT-07#2 | the nickname can be changed; accounts are not merged in V1. | F | TC-MGT-009, TC-MGT-012 |
+| FR-MGT-07#3 | account and card numbers are never displayed, in full or in part; only the nickname is shown. | F | TC-E2E-016, TC-MIG-033 |
 | FR-MGT-07#4 | a user can add an account or card before its first import, with a provider, a nickname and an optional open... | F | TC-E2E-021, TC-MGT-012 |
 | **FR-MIG-01** | Import 2026 history | F | TC-E2E-018, TC-MIG-001, TC-MIG-017, TC-MIG-019, TC-MIG-025, TC-MIG-033, TC-MIG-034, TC-PRIV-005 |
 | FR-MIG-01#1 | transaction count and date range match the source. | F | TC-MIG-001, TC-MIG-017, TC-MIG-019 |
@@ -414,8 +414,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-HIS-02#2 | restoring a value on an approved transaction follows FR-APR-06 (an explicit choice, audited). | F | TC-AUD-011 |
 | FR-HIS-02#3 | restoring a category that has since been cancelled is refused with a message (FR-CAT-05). | F | TC-AUD-011 |
 | **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-BAK-007, TC-BAK-008, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
-| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-E2E-001, TC-E2E-021, TC-PRIV-001, TC-PRIV-002 |
-| NFR-PRIV-01#2 | a signed-in user can never read, change, count or infer another user's data through any route, also when th... | F | TC-PRIV-006, TC-PRIV-007, TC-PRIV-010 |
+| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-E2E-001, TC-PRIV-001, TC-PRIV-002 |
+| NFR-PRIV-01#2 | a signed-in user can never read, change, count or infer another user's data through any route, also when th... | F | TC-E2E-021, TC-PRIV-006, TC-PRIV-007, TC-PRIV-010 |
 | NFR-PRIV-01#3 | the database itself refuses another user's rows to the application, so a query that forgets to filter retur... | F | TC-PRIV-008, TC-PRIV-009 |
 | NFR-PRIV-01#4 | the full-copy download holds only the data of the user who downloads it. | F | TC-BAK-007, TC-BAK-008 |
 | **NFR-PRIV-02** | Data policy for sessions | F | TC-IMP-078, TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-004, TC-PRIV-005 |
