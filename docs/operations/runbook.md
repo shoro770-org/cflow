@@ -146,8 +146,21 @@ This order is rehearsed with invented data in the production-like CI job, with a
 ## 9. Delete or restore one user (operator commands)
 Both run on a computer with the repository and `RELEASE_DATABASE_URL` set to the role that owns the tables; there is no button for them in the application. Each is one database transaction: it finishes completely or changes nothing. While it runs (seconds), other users wait. Take a Neon restore point (note the time) first.
 
-- Delete: `pnpm --filter @cflow/server owner -- delete <e-mail> --yes-delete-everything`. Removes the user and every row of their data set, the audit trail included. This cannot be undone without a copy. Backups made before still hold the data until they are deleted. If another user's history names this user as the author of a change, an empty row stays, without name, e-mail or Google id. The operator cannot be deleted.
-- Restore: invite the user again if needed, then `pnpm --filter @cflow/server owner -- restore <e-mail> <file> [--identity-file <file>]`, with the user's own copy or a backup of the whole database. It REPLACES what the user has now by what is in the file.
+The address in `RELEASE_DATABASE_URL` holds the most powerful password of the database. Paste it at a prompt, so that it stays out of the shell history, and close the window afterwards: `read -rs RELEASE_DATABASE_URL && export RELEASE_DATABASE_URL` (macOS, Linux) or `$env:RELEASE_DATABASE_URL = Read-Host` (PowerShell).
+
+**Delete**
+1. Remove the user in the application (Settings, users). That ends their sessions, so nothing is saved while they are deleted; the command refuses an active user.
+2. `pnpm --filter @cflow/server owner -- delete <e-mail> --yes-delete-everything`. Removes the user and every row of their data set, the audit trail included. This cannot be undone without a copy. If another user's history names this user as the author of a change, an empty row stays, without name, e-mail or Google id. The operator cannot be deleted. If the command says that rows were saved during the deletion, run it again with the user id that it printed.
+3. Write down the user id and the date that the command prints, outside the database (with the backup key, for example), and nothing else. Copies and backups made before still hold the data, and a restore of one brings the user back ([restore runbook](../runbooks/restore.md) step 3). Off-site backups are kept for up to 12 months ([ADR 0008](../architecture/adr/0008-backups-and-recovery.md)), so that is how long a deleted user's data can still exist there; copies kept by hand exist until someone deletes them. The note can go after that.
+
+**Restore**
+1. Invite the user again if needed, with the same e-mail address as in the copy. Someone who comes back with another Google address cannot be restored yet.
+2. `pnpm --filter @cflow/server owner -- restore <e-mail> <file> [--identity-file <file>]`, with the user's own copy or a backup of the whole database. If the user has data now, the command changes nothing and prints the date of the copy and the number of rows now and in the copy.
+3. If that is what you want, run it again with `--yes-replace`: everything the user has now, the audit trail included, is replaced by what is in the file. An entry in the user's trail and one in the operator's say so.
+
+A copy that a user hands over is not proof of anything: whoever holds the file can change it, also the amounts and the name of who made a change. The restore keeps such a file inside that user's own data.
+
+A message that starts with `failed:` holds no data of a user and can be passed on. `the application is busy` means that nothing was changed: run it again.
 
 Removing a user in the application (Settings, users) only stops the sign-in and deletes nothing.
 
@@ -175,6 +188,7 @@ The server limits how many files one person sends in ten minutes, and reads one 
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
 - 2026-12-20: First production deploy up: `/health` is ok and owner sign-in works; deferrals recorded (builder).
 - 2026-12-22: Settings are checked before a release changes anything; one transaction for the whole release; dry run; the full way back to a version from before M10 (sections 1, 2, 3, 7, 8).
+- 2026-12-22: Section 9: remove before deleting, note the deletion, confirm a restore that replaces data (review of M10-07).
 - 2026-12-22: Section 9, delete or restore one user (M10-07).
 - 2026-12-23: Section 10, a lost or changed Google account and another operator; `BOOTSTRAP_EMAIL` only while there is no operator.
 - 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).

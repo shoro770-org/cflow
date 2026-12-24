@@ -3,12 +3,14 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import type { Sql } from "../../db/client.js";
 import { setOwner } from "../../db/owner.js";
 import { decodeCsv, encodeCsv } from "./csv.js";
+import { OperatorError } from "./operator-command.js";
 
 // The full-copy format (ADR 0008): a ZIP of one CSV per table plus manifest.json. Built in memory, never stored
 // by the app. It is a tested contract: the same code powers the in-app download, the encrypted off-site copy,
 // the restore importer and the restore drill. Version 3 says whose each ledger row is (ADR 0023); versions 1 and
 // 2 are from before that and are not restored.
 export const FORMAT_VERSION = 3;
+const FORMAT_WITHOUT_OWNER = 2;
 
 export interface ExportTable {
   name: string;
@@ -233,7 +235,7 @@ export interface Manifest {
   format: "cflow-full-copy";
   version: number;
   createdAt: string;
-  /** One user's own copy, or everything (the backup job). Both restore in the same way. */
+  /** One user's own copy, or everything (the backup job). */
   scope: "whole-database" | "one-user";
   tables: Record<string, { rows: number; sha256: string }>;
 }
@@ -270,16 +272,56 @@ function personalRows(table: ExportTable): string | undefined {
 }
 
 /**
+ * The registry as this database has it. The pre-release backup runs the new code on the schema of the previous
+ * release: a column or table that a pending migration adds is not there yet, so the file is what the previous
+ * release would have written, and that release restores it. Read from the catalog, not from the information schema:
+ * a column that the role may not read has to fail, not to disappear from the backup.
+ */
+async function presentTables(tx: Sql): Promise<ExportTable[]> {
+  const rows = await tx<{ name: string }[]>`
+    SELECT c.relname || '.' || a.attname AS name FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid
+    WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped`;
+  const present = new Set(rows.map((row) => row.name));
+  return EXPORT_TABLES.map((table) => {
+    const has = (column: string) => present.has(`${table.name}.${column}`);
+    return {
+      ...table,
+      columns: table.columns.filter(has),
+      orderBy: table.orderBy.split(", ").filter(has).join(", "),
+    };
+  }).filter((table) => table.columns.length > 0);
+}
+
+/** Row-level security hides rows without an error, so a role that is limited to one user would back up nothing. */
+async function assertSeesEveryRow(tx: Sql, tables: readonly ExportTable[]): Promise<void> {
+  const hidden = await tx`
+    SELECT 1 FROM unnest(${tables.map((table) => table.name)}::text[]) AS t (name)
+    WHERE row_security_active(t.name) AND NOT EXISTS (
+      SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = t.name AND p.qual = 'true'
+        AND p.permissive = 'PERMISSIVE' AND p.cmd IN ('SELECT', 'ALL') AND current_user = ANY (p.roles))`;
+  if (hidden.length > 0)
+    throw new OperatorError(
+      "this database role does not see every user's rows: BACKUP_DATABASE_URL must sign in as cflow_backup",
+      "role_is_limited",
+    );
+}
+
+/**
  * The full copy. Without an owner: the whole database (the backup job, as the role that may read it). With an owner:
  * the copy of that one user, as the running server's role sees their data set.
  */
 export async function exportFullCopy(sql: Sql, now: Date, ownerId?: string): Promise<Uint8Array> {
   const files: Record<string, Uint8Array> = {};
   const tables: Manifest["tables"] = {};
+  let registry = EXPORT_TABLES;
   // One snapshot for all tables, so a write during the export cannot leave a child row without its parent.
   await sql.begin("isolation level repeatable read read only", async (tx) => {
     if (ownerId !== undefined) await setOwner(tx, ownerId);
-    for (const table of EXPORT_TABLES) {
+    else {
+      registry = await presentTables(tx as unknown as Sql);
+      await assertSeesEveryRow(tx as unknown as Sql, registry);
+    }
+    for (const table of registry) {
       const rows = await tx.unsafe<Record<string, string | null>[]>(
         (ownerId === undefined ? undefined : personalRows(table)) ??
           `SELECT ${columnText(table.columns)} FROM ${ident(table.name)} ORDER BY ${table.orderBy}`,
@@ -292,9 +334,14 @@ export async function exportFullCopy(sql: Sql, now: Date, ownerId?: string): Pro
       tables[table.name] = { rows: rows.length, sha256: sha256(csv) };
     }
   });
+  // Every user has at least their reserved categories.
+  if ((tables["app_user"]?.rows ?? 0) > 0 && (tables["category"]?.rows ?? 0) === 0)
+    throw new OperatorError("the backup has users but no ledger", "empty_backup");
   const manifest: Manifest = {
     format: "cflow-full-copy",
-    version: FORMAT_VERSION,
+    version: registry.some((table) => table.columns.includes("owner_id"))
+      ? FORMAT_VERSION
+      : FORMAT_WITHOUT_OWNER,
     createdAt: now.toISOString(),
     scope: ownerId === undefined ? "whole-database" : "one-user",
     tables,
@@ -303,14 +350,28 @@ export async function exportFullCopy(sql: Sql, now: Date, ownerId?: string): Pro
   return zipSync(files);
 }
 
-export class RestoreError extends Error {}
+export class RestoreError extends OperatorError {}
+
+/** A copy can be altered: only a complete JSON value may go in as it is, because a fragment could add fields to the
+ * row around it, the owner included. */
+function isJsonText(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** One CSV row as a JSON object for jsonb_populate_recordset: JSON columns keep their exact text (no number is
  * re-parsed), every other value is the database's own text form. */
 function recordJson(table: ExportTable, row: readonly (string | null)[]): string {
   const fields = table.columns.map((column, index) => {
     const value = row[index] ?? null;
-    const json = value !== null && table.json?.includes(column) ? value : JSON.stringify(value);
+    const isJson = value !== null && table.json?.includes(column) === true;
+    if (isJson && !isJsonText(value))
+      throw new RestoreError(`${table.name}.csv holds a broken value in ${column}`);
+    const json = isJson ? value : JSON.stringify(value);
     return `${JSON.stringify(column)}:${json}`;
   });
   return `{${fields.join(",")}}`;
@@ -343,8 +404,16 @@ export async function insertRows(
  * seed; the seeded rows are replaced by the copy's. Everything happens in one database transaction: a failure
  * leaves the database as it was.
  */
-export async function restoreFullCopy(sql: Sql, zip: Uint8Array): Promise<Record<string, number>> {
-  const parsed = readFullCopy(zip);
+export async function restoreFullCopy(
+  sql: Sql,
+  zip: Uint8Array,
+  options: { oneUser?: boolean } = {},
+): Promise<Record<string, number>> {
+  const { rows: parsed, scope } = readFullCopy(zip);
+  if (scope === "one-user" && options.oneUser !== true)
+    throw new RestoreError(
+      "this file holds ONE user, everyone else is missing from it: add --one-user to restore it as a whole database",
+    );
   const counts: Record<string, number> = {};
   await sql.begin(async (tx) => {
     // A clean target: only the rows the migrations seed. Any user, ledger row or audit entry means live data.
@@ -390,16 +459,49 @@ export async function restoreFullCopy(sql: Sql, zip: Uint8Array): Promise<Record
   return counts;
 }
 
-/** The rows of a copy per table, after the manifest, the checksums, the columns and the row counts were checked. */
-export function readFullCopy(zip: Uint8Array): Map<string, (string | null)[][]> {
-  const files = unzipSync(zip);
-  const manifestFile = files["manifest.json"];
-  if (manifestFile === undefined) throw new RestoreError("manifest.json is missing");
-  const manifest = JSON.parse(strFromU8(manifestFile)) as Manifest;
-  if (manifest.format !== "cflow-full-copy" || manifest.version !== FORMAT_VERSION) {
-    throw new RestoreError("unsupported full-copy format");
+export interface FullCopy {
+  createdAt: string;
+  scope: Manifest["scope"];
+  /** The rows per table, in the column order of the registry. */
+  rows: Map<string, (string | null)[][]>;
+}
+
+function readManifest(files: Record<string, Uint8Array>): Manifest {
+  const file = files["manifest.json"];
+  if (file === undefined) throw new RestoreError("manifest.json is missing");
+  try {
+    return JSON.parse(strFromU8(file)) as Manifest;
+  } catch {
+    throw new RestoreError("manifest.json is broken");
   }
-  const parsed = new Map<string, (string | null)[][]>();
+}
+
+function unzip(zip: Uint8Array): Record<string, Uint8Array> {
+  try {
+    return unzipSync(zip);
+  } catch {
+    throw new RestoreError("the file is not a full copy (ZIP)");
+  }
+}
+
+/**
+ * Opens a copy and checks its manifest, checksums, columns and row counts. The checksums find damage, not intent:
+ * whoever holds a copy can change it and correct them.
+ */
+export function readFullCopy(zip: Uint8Array): FullCopy {
+  const files = unzip(zip);
+  const manifest = readManifest(files);
+  if (manifest.format === "cflow-full-copy" && manifest.version < FORMAT_VERSION)
+    throw new RestoreError(
+      `this copy has format ${manifest.version}, from before every row had an owner: docs/runbooks/restore.md, "A copy from before the owner"`,
+    );
+  if (manifest.format !== "cflow-full-copy" || manifest.version !== FORMAT_VERSION)
+    throw new RestoreError("unsupported full-copy format");
+  if (manifest.scope !== "one-user" && manifest.scope !== "whole-database")
+    throw new RestoreError("the manifest does not say what the copy holds");
+  const createdAt = new Date(manifest.createdAt);
+  if (Number.isNaN(createdAt.getTime())) throw new RestoreError("the manifest has no date");
+  const rows: FullCopy["rows"] = new Map();
   for (const table of EXPORT_TABLES) {
     const file = files[`${table.name}.csv`];
     const expected = manifest.tables[table.name];
@@ -413,7 +515,7 @@ export function readFullCopy(zip: Uint8Array): Map<string, (string | null)[][]> 
       throw new RestoreError(`${table.name}.csv does not have the expected columns`);
     if (csv.rows.length !== expected.rows)
       throw new RestoreError(`${table.name}.csv has the wrong row count`);
-    parsed.set(table.name, csv.rows);
+    rows.set(table.name, csv.rows);
   }
-  return parsed;
+  return { createdAt: createdAt.toISOString(), scope: manifest.scope, rows };
 }

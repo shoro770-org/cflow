@@ -1,4 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { IDLE_MS, ABSOLUTE_MS, revokeAllSessions } from "../src/auth/sessions.js";
@@ -261,6 +264,16 @@ describe("secrets and sessions", () => {
     // The browser keeps no answer that can hold data, so nothing is left to show after a sign-out.
     const data = await t.app.inject({ method: "GET", url: "/api/session" });
     expect(data.headers["cache-control"]).toBe("no-store");
+    // The same for the page itself, at the root and at the address of a screen.
+    const web = mkdtempSync(join(tmpdir(), "cflow-web-"));
+    writeFileSync(join(web, "index.html"), "<!doctype html>");
+    const pages = await makeApp(db.app, mock, { WEB_DIST_DIR: web });
+    for (const url of ["/", "/transactions"]) {
+      const page = await pages.app.inject({ method: "GET", url });
+      expect([url, page.statusCode, page.headers["cache-control"]]).toEqual([url, 200, "no-store"]);
+    }
+    await pages.app.close();
+    rmSync(web, { recursive: true });
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).not.toMatch(/script-src[^;]*'unsafe-(inline|eval)'/);

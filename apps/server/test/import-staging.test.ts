@@ -184,12 +184,18 @@ async function dumpAllText(): Promise<string> {
 }
 
 const tmpListing = () => readdirSync(tmpdir()).sort();
-/** Other test files use the temp directory at the same time, so the scan looks at what is new there: no copy of an upload. */
+/**
+ * Other test files use the temp directory at the same time, so the scan looks at what is new there: no copy of an
+ * upload. A copy would belong to the user that runs the server; the files of others (the container runtime of the CI
+ * machine writes some) can be unreadable.
+ */
 function expectNoTempCopy(before: readonly string[]): void {
   for (const name of tmpListing().filter((entry) => !before.includes(entry))) {
     expect(name).not.toContain("canary");
     const path = join(tmpdir(), name);
-    if (statSync(path).isFile()) expect(readFileSync(path, "utf8")).not.toContain(DESC_CANARY);
+    const file = statSync(path, { throwIfNoEntry: false });
+    if (file?.isFile() === true && file.uid === process.getuid?.())
+      expect(readFileSync(path, "utf8")).not.toContain(DESC_CANARY);
   }
 }
 

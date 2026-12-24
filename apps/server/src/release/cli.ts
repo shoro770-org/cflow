@@ -54,7 +54,8 @@ async function backup(): Promise<void> {
     publicKey: BACKUP_AGE_PUBLIC_KEY,
     now: () => new Date(),
   });
-  if (!result.ok) throw new Error("Pre-release backup failed: refusing to release");
+  if (!result.ok)
+    throw new Error(`Pre-release backup failed (${result.failure ?? "?"}): refusing to release`);
 }
 
 try {

@@ -14,15 +14,15 @@ Areas: AUTH, SEC, PRIV | Viewport: desktop; mobile
 Anchor: NFR-AUTH-01#1.  
 New failure: the sign-in screens let a stranger see data, or sign-out leaves a working session.  
 Steps: sign in as `owner`; open the dashboard; sign out; press back; sign in as the stranger; sign in as `spouse`; open January 2026 and the transactions; as `owner` invite a new person on the users page; sign in as that person.  
-Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data, also when the browser brings the whole earlier page back from its memory; the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` but the charity screen, which a new user is asked about (D-139), on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136); the users page shows only `spouse` and no way to invite (TC-AUTH-007); `owner` sees the invited address marked as not signed in yet and is asked before a removal; the invited person signs in to an empty data set.
+Expect: `owner` reaches the dashboard (January 2026 net 8,914.25); after sign-out the back button shows no data: the page is asked from the server again (the test browser never brings a whole page back from its memory; for that the component test of the session sends the event by hand); the stranger sees the "not authorized" page and no data; `spouse` has the same screens as `owner` but the charity screen, which a new user is asked about (D-139), on an empty data set of their own: January 2026 says there is no data, net 0.00, no transaction and no count of open work (D-136); the users page shows only `spouse` and no way to invite (TC-AUTH-007); `owner` sees the invited address marked as not signed in yet and is asked before a removal; the invited person signs in to an empty data set.
 
 **TC-E2E-002** Import a provider file; the dashboard equals the oracle  
 Pri: P0 | Level: E | Req: FR-IMP-02#1, FR-IMP-05#1, FR-IMP-11#4, FR-DASH-01, FR-DASH-01#1, FR-DASH-04#1, NFR-MONEY-01#5, FR-SET-03#1, D-053 | Data: DS-CORE seeded without its Cal rows, then the Cal rows as a Cal-style file  
 Areas: IMP, DASH, MONEY | Viewport: desktop  
 Anchor: FR-IMP-05#1, FR-DASH-01.  
 New failure: the screens show a number that differs from what the server stored, or the import steps are wired wrongly.  
-Steps: upload without a provider and try Continue; choose Cal; read the preview; reload the preview; confirm; press back; open the dashboard for January and February; open the matrix.  
-Expect: Continue refused without a provider; the preview shows the counts of TC-IMP-028 and reload keeps or restarts it with a message; back after confirm does not re-submit; January income 11,000.00, expenses 2,085.75, net 8,914.25; February Health -35.00 with a visible minus, expenses 1,580.40; matrix cells as fixtures/README 2.3; amounts with two decimals, derived figures per D-053; each figure equals the oracle.
+Steps: upload without a provider and try Continue; choose Cal; read the preview; reload the preview; confirm; press back; open the dashboard for January and February; open the matrix. Screen part (component test): choose a file, then close the file picker without a choice.  
+Expect: Continue refused without a provider; the closed picker keeps the file chosen before; the preview shows the counts of TC-IMP-028 and reload keeps or restarts it with a message; back after confirm does not re-submit; January income 11,000.00, expenses 2,085.75, net 8,914.25; February Health -35.00 with a visible minus, expenses 1,580.40; matrix cells as fixtures/README 2.3; amounts with two decimals, derived figures per D-053; each figure equals the oracle.
 
 **TC-E2E-003** Re-import an overlapping file  
 Pri: P1 | Level: E | Req: FR-IMP-06#1, FR-IMP-06#5, FR-IMP-12#4 | Data: imp-ovl-1, imp-ovl-2  
@@ -210,3 +210,4 @@ The screen-only cases that waited for the journeys are absorbed here. Retired ID
 - 2026-12-17: First version: 20 journeys (D-092), Chrome only (D-094 to D-098); absorbs the screen-only cases listed above (QA lead).
 - 2026-12-20: Owner decisions (D-127): TC-E2E-010 expects 120.00 for the range; the 16-minute steps of TC-E2E-012 and TC-E2E-020 move to TC-AUTH-005; TC-CHR-035 listed as an end-to-end case kept in `charity.md`.
 - 2026-12-23: TC-E2E-001 also invites a person on the users page (review of M10-06).
+- 2026-12-23: TC-E2E-001 says what "back" proves in the test browser; TC-E2E-002 has the closed file picker as a screen part (review of M10).

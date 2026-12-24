@@ -55,6 +55,7 @@ export function Access({
   const [backup, setBackup] = useState<BackupState | null>(null);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
   const [pending, setPending] = useState<{ kind: UserAction; user: UserItem } | null>(null);
 
   const load = useCallback(async () => {
@@ -109,7 +110,8 @@ export function Access({
 
   async function download() {
     setMessage(null);
-    const response = await fetch("/api/backup/download");
+    setCopying(true);
+    const response = await fetch("/api/backup/download").finally(() => setCopying(false));
     if (response.status === 403) return reconfirm();
     if (!response.ok) return setMessage(t("access.copy.failed"));
     const url = URL.createObjectURL(await response.blob());
@@ -272,7 +274,7 @@ export function Access({
             {days === null ? t("access.copy.never") : t("access.copy.age", { count: days })}
           </Text>
           <Group>
-            <Button data-testid="copy-download" onClick={() => void download()}>
+            <Button data-testid="copy-download" loading={copying} onClick={() => void download()}>
               {t("access.copy.download")}
             </Button>
           </Group>
