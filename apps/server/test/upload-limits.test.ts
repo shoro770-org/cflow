@@ -224,6 +224,10 @@ describe("uploads", { timeout: 60_000 }, () => {
     const base = await t.app.listen({ port: 0, host: "127.0.0.1" });
     const line = t.app.uploads?.line;
     if (line === undefined) throw new Error("no line");
+    const [user] = await db.sql<
+      { id: string }[]
+    >`SELECT id FROM app_user WHERE email = ${OWNER.email}`;
+    const ownerId = user?.id ?? "";
     let finish = () => {};
     const reading = line.read(
       line.enter("someone-else"),
@@ -238,11 +242,21 @@ describe("uploads", { timeout: 60_000 }, () => {
     const url = `${base}/api/import/preview?provider=cal&account=cal-1&ext=csv`;
     const closing = new AbortController();
     const closed = fetch(url, { method: "POST", headers, body: FILE, signal: closing.signal });
-    const held = async () => (await upload(t, owner, "/api/import/preview", {})).code;
-    while ((await held()) !== "previous_upload") await pause(5);
+    // Asked of the line itself: a request that asks would take the place for a moment and refuse the one under test.
+    const held = () => {
+      try {
+        line.leave(line.enter(ownerId));
+        return false;
+      } catch {
+        return true;
+      }
+    };
+    while (!held()) await pause(5);
+    const tried = async () => (await upload(t, owner, "/api/import/preview", {})).code;
+    expect(await tried()).toBe("previous_upload");
     closing.abort();
     await expect(closed).rejects.toThrow();
-    while ((await held()) === "previous_upload") await pause(5);
+    while (held()) await pause(5);
 
     const stalled = request(url, {
       method: "POST",
@@ -250,9 +264,10 @@ describe("uploads", { timeout: 60_000 }, () => {
     });
     const cut = new Promise((resolve) => stalled.once("error", resolve));
     stalled.write("TxnDate");
-    while ((await held()) !== "previous_upload") await pause(5);
+    while (!held()) await pause(5);
     await cut;
-    expect(await held()).toBe("invalid_request");
+    while (held()) await pause(5);
+    expect(await tried()).toBe("invalid_request");
     finish();
     await reading;
     expect((await upload(t, owner)).status).toBe(200);
