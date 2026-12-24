@@ -118,7 +118,7 @@ Before:
    - `deactivate`: they can no longer sign in and their sessions end. Nothing of theirs is deleted and the user can be invited again later;
    - `empty-ledger`: they keep their access and start with an empty data set of their own.
 
-Deploy. The release adds the owner, compares every existing row before and after inside the same database transaction (count and a hash over all columns of all nine tables) and rolls everything back when anything differs. The log then lists the row count of each table before and after (`release_rows_before`, `release_rows_after`). With `deactivate`, `audit_entry` grows by one for each user; with `empty-ledger`, `category`, `rule` and `setting` grow by the starter rows of each user; `setting` also grows by one for each user (the charity choice).
+Deploy. The release adds the owner, compares every existing row before and after inside the same database transaction (count and a hash over all columns of all nine tables) and rolls everything back when anything differs. The log then lists the row count of each table before and after (`release_rows_before`, `release_rows_after`). With `deactivate`, `audit_entry` grows by one for each user; with `empty-ledger`, `category`, `rule` and `setting` grow by the starter rows of each user; `setting` also grows by two for each user (the charity choice, and whether all income counts).
 
 After:
 1. Sign in as the main user and compare with what you wrote down in step 1.

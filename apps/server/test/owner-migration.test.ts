@@ -210,7 +210,7 @@ describe("the release that gives the existing data an owner", () => {
     expect(moved.after.counts).toEqual({
       ...moved.before.counts,
       audit_entry: (moved.before.counts["audit_entry"] ?? 0) + 1,
-      setting: (moved.before.counts["setting"] ?? 0) + 1, // the charity choice (0012)
+      setting: (moved.before.counts["setting"] ?? 0) + 2, // the charity choice and what counts (0012)
     });
     const after = await content(second, `WHERE owner_id = '${main?.id ?? ""}'`);
     expect({ ...after, audit_entry: [] }).toEqual({ ...shared, audit_entry: [] });

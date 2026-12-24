@@ -17,10 +17,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Minor } from "@cflow/domain";
 import { formatAmount } from "../../format/index.js";
-import type { Retry } from "../../format/retry.js";
+import { failureKeys, failureValues, FailureNotice, RowProblems } from "./problems.js";
+import { CleanupReport, PlanIssues } from "./RulesReport.js";
 import {
   httpMigrationApi,
-  MigrationApiError,
   type Acceptance,
   type AccountChoice,
   type CompatChecks,
@@ -36,21 +36,6 @@ import {
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
 
-/** The text of a failed step: its own, that of a file which cannot be read (as on the import screen), or a plain one. */
-function failureText(caught: unknown): [string[], Partial<Retry>] {
-  const plain = "migration.error.failed";
-  if (!(caught instanceof MigrationApiError)) return [[plain], {}];
-  const { code, status, retry } = caught;
-  const keys = [
-    code === "compat_check_failed" ? "migration.compat.blocked" : `migration.error.${code}`,
-    ...(status === 422 ? [`import.file.${code}`] : []),
-    // A refused new account: the reasons of the form that adds one.
-    ...(status === 409 ? [`settings.addAccount.error.${code}`] : []),
-    plain,
-  ];
-  return [keys, retry ?? {}];
-}
-
 interface Mapping {
   mode: "existing" | "new";
   key: string;
@@ -61,7 +46,7 @@ interface Mapping {
 // Migration wizard (route /migration, docs/ux/screens/migration.md): explanation, rules and categories,
 // transactions, reconciliation. Files are chosen here and held in the browser only; nothing is written before
 // the owner presses a migrate button, and both migrate steps are safe to run again (FR-MIG-05). Error texts
-// name the problem class only, never a file name or content.
+// name the file by its label, never by its name, and never show content of a row (problems.tsx).
 export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: MigrationApi }) {
   const { t } = useTranslation();
   const client = useMemo(() => api ?? httpMigrationApi(csrfToken), [api, csrfToken]);
@@ -70,7 +55,6 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
   const [options, setOptions] = useState<MigrationOptions | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
-  const [errorRows, setErrorRows] = useState<{ file?: string; line: number; code: string }[]>([]);
 
   const [expenseRules, setExpenseRules] = useState<File | null>(null);
   const [incomeRules, setIncomeRules] = useState<File | null>(null);
@@ -92,13 +76,9 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
   async function guard(work: () => Promise<void>) {
     setBusy(true);
     setFailure(null);
-    setErrorRows([]);
     try {
       await work();
     } catch (caught) {
-      if (caught instanceof MigrationApiError) {
-        setErrorRows(caught.rows);
-      }
       setFailure(caught);
     } finally {
       setBusy(false);
@@ -194,27 +174,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
         <Stepper.Step label={t("migration.steps.reconciliation")} />
         <Stepper.Step label={t("migration.steps.compat")} />
       </Stepper>
-      {failure !== null ? (
-        <Alert color="red" role="alert" data-testid="migration-error">
-          <Text size="sm">
-            {failure instanceof MigrationApiError && failure.source !== undefined ? (
-              <>
-                <bdi>{failure.source}</bdi>
-                {": "}
-              </>
-            ) : null}
-            {t(...failureText(failure))}
-          </Text>
-          {errorRows.length > 0 ? (
-            <Text size="xs">
-              {errorRows
-                .slice(0, 20)
-                .map((r) => `${r.file === undefined ? "" : `${r.file} `}${r.line}: ${r.code}`)
-                .join(" · ")}
-            </Text>
-          ) : null}
-        </Alert>
-      ) : null}
+      {failure !== null ? <FailureNotice failure={failure} /> : null}
 
       {step === 0 ? (
         <Stack gap="sm" data-testid="migration-intro">
@@ -394,10 +354,12 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             </Alert>
           ) : null}
           {result !== null && result.report.unparseable.length > 0 ? (
-            <Text size="sm" data-testid="migration-unparseable">
-              {t("migration.result.unparseable")}{" "}
-              {result.report.unparseable.map((u) => `${u.line}: ${u.code}`).join(" · ")}
-            </Text>
+            <Alert color="yellow" data-testid="migration-unparseable">
+              <Stack gap="sm">
+                <Text size="sm">{t("migration.result.unparseable")}</Text>
+                <RowProblems rows={result.report.unparseable} />
+              </Stack>
+            </Alert>
           ) : null}
           {report === null ? (
             <Text>{t("migration.report.none")}</Text>
@@ -475,7 +437,7 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
       <Text size="sm">{t("migration.compat.intro")}</Text>
       {failed !== null ? (
         <Alert color="red" role="alert" data-testid="migration-compat-error">
-          {t(...failureText(failed))}
+          {t(failureKeys(failed), failureValues(failed))}
         </Alert>
       ) : null}
       {checks !== null && accounts.length === 0 ? <Text>{t("migration.compat.none")}</Text> : null}
@@ -579,45 +541,9 @@ function RulesSummary({ plan, done }: { plan: RulesPlanSummary; done: boolean })
           subs: plan.counts.subsCreated,
         })}
       </Text>
-      {plan.issues.length > 0 ? (
-        <Alert color="red" data-testid="migration-rules-issues">
-          <Text size="sm" fw={600}>
-            {t("migration.rules.issues")}
-          </Text>
-          {plan.issues.map((i, n) => (
-            <Text size="sm" key={n}>
-              {t(`migration.issue.${i.code}`, { defaultValue: i.code })}
-              {": "}
-              {i.name}
-            </Text>
-          ))}
-        </Alert>
-      ) : null}
-      {plan.cleanup.length > 0 ? (
-        <>
-          <Text fw={600}>{t("migration.cleanup.title", { count: plan.cleanup.length })}</Text>
-          <Table data-testid="migration-cleanup">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>{t("migration.cleanup.list")}</Table.Th>
-                <Table.Th>{t("migration.cleanup.position")}</Table.Th>
-                <Table.Th>{t("migration.cleanup.reason")}</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {plan.cleanup.map((c) => (
-                <Table.Tr key={`${c.list}-${c.position}`}>
-                  <Table.Td>{t(`migration.list.${c.list}`)}</Table.Td>
-                  <Table.Td>{c.position}</Table.Td>
-                  <Table.Td>
-                    {t(`migration.cleanup.code.${c.code}`, { of: c.duplicateOf ?? "" })}
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </>
-      ) : null}
+      <Text size="sm">{t("migration.rules.order")}</Text>
+      {plan.issues.length > 0 ? <PlanIssues plan={plan} /> : null}
+      {plan.cleanup.length > 0 ? <CleanupReport plan={plan} /> : null}
     </Stack>
   );
 }
@@ -646,13 +572,14 @@ function HistorySummary({ preview }: { preview: HistoryPreview }) {
         <Text size="sm">{t("migration.history.outside", { count: outside })}</Text>
       ) : null}
       {preview.errors.length > 0 ? (
-        <Text size="sm" c="red">
-          {t("migration.history.unreadable", { count: preview.errors.length })}{" "}
-          {preview.errors
-            .slice(0, 20)
-            .map((e) => `${e.line}: ${e.code}`)
-            .join(" · ")}
-        </Text>
+        <Alert color="yellow" data-testid="migration-history-unreadable">
+          <Stack gap="sm">
+            <Text size="sm">
+              {t("migration.history.unreadable", { count: preview.errors.length })}
+            </Text>
+            <RowProblems rows={preview.errors} />
+          </Stack>
+        </Alert>
       ) : null}
     </Stack>
   );

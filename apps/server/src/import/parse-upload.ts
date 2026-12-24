@@ -1,6 +1,6 @@
 import { Worker } from "node:worker_threads";
 import { checkFile } from "./file-check.js";
-import type { ParseRequest, TableFile } from "./parse-core.js";
+import { ofFile, type ParseRequest, type TableFile } from "./parse-core.js";
 import type { WorkerRequest } from "./parse-worker.js";
 import {
   DEFAULT_LIMITS,
@@ -12,7 +12,8 @@ import {
 } from "./types.js";
 
 type WorkerMessage =
-  { ok: true; result: unknown } | { ok: false; code: FileErrorCode; column?: string };
+  | { ok: true; result: unknown }
+  | { ok: false; code: FileErrorCode; column?: string; file?: number };
 
 const WORKER_URL = new URL("./parse-worker.ts", import.meta.url);
 
@@ -37,7 +38,13 @@ export async function parseTables(
   signal?: AbortSignal,
 ): Promise<RawTable[]> {
   const limits: ImportLimits = { ...DEFAULT_LIMITS, ...overrides };
-  for (const file of files) checkFile(file.bytes, file.extension, limits);
+  for (const [index, file] of files.entries()) {
+    try {
+      checkFile(file.bytes, file.extension, limits);
+    } catch (error) {
+      throw ofFile(error, index);
+    }
+  }
   return (await inWorker({ kind: "tables", files, limits }, limits, signal)) as RawTable[];
 }
 
@@ -61,13 +68,15 @@ function inWorker(
       signal?.removeEventListener("abort", stop);
       void worker.terminate().then(action, action);
     };
-    const refuse = (code: FileErrorCode, column?: string) =>
-      finish(() => reject(new FileError(code, column)));
+    const refuse = (code: FileErrorCode, column?: string, file?: number) =>
+      finish(() => reject(new FileError(code, column, file)));
     // Nobody waits for the answer any more.
     const stop = () => refuse("parse_failed");
     const timer = setTimeout(() => refuse("parse_timeout"), limits.parseTimeoutMs);
     worker.once("message", (message: WorkerMessage) =>
-      message.ok ? finish(() => resolve(message.result)) : refuse(message.code, message.column),
+      message.ok
+        ? finish(() => resolve(message.result))
+        : refuse(message.code, message.column, message.file),
     );
     worker.once("error", (error: NodeJS.ErrnoException) =>
       refuse(error.code === "ERR_WORKER_OUT_OF_MEMORY" ? "resource_limit" : "parse_failed"),

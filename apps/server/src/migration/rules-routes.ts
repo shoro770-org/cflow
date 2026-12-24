@@ -15,7 +15,8 @@ import { interpretMapping, interpretRules } from "./rules-reader.js";
 // the mapping (and, optionally, the data sheet so that income categories can be told from expense ones). The
 // preview writes nothing and leaves no audit entry; the run writes in one transaction. Both are admin work
 // under the catalog action `rule.change`. Files travel as base64 inside one JSON body (no multipart, no
-// temporary file); only counts, positions, codes and category names come back, never a rule's keyword.
+// temporary file); counts, positions, codes and category names come back, and the keyword of a rule only where the
+// report or a problem points at that rule. The keywords are not kept in the audit entry of the run.
 
 export interface MigrationRouteDeps extends CommandDeps {
   sql: Sql;
@@ -35,6 +36,8 @@ interface Body {
   dataSheet?: FileField;
 }
 
+/** The order in which the files are read. */
+const FILES = ["expenseRules", "incomeRules", "mapping", "dataSheet"] as const;
 const EXTENSION = /^[a-z0-9]{1,5}$/;
 const bad = (): Error => Object.assign(new Error("invalid request"), { statusCode: 400 });
 
@@ -114,17 +117,40 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
       };
     } catch (caught) {
       if (caught instanceof FileError) {
-        error(reply, 422, caught.code, requestId);
+        // The refusal names the file: the person chose up to four.
+        const file = caught.file === undefined ? undefined : FILES[caught.file];
+        error(reply, 422, caught.code, requestId, file === undefined ? {} : { file });
         return null;
       }
       throw caught;
     }
   }
 
-  const summary = (plan: RulesPlan) => ({
+  /** The rules that the clean-up report and the problems point at, as the person wrote them. */
+  const namedRules = (plan: RulesPlan, input: Omit<RulesPlanInput, "existing">) =>
+    (["expense", "income"] as const).flatMap((list) => {
+      const named = new Set(
+        [
+          ...plan.cleanup.flatMap((c) => (c.list === list ? [c.position, c.duplicateOf] : [])),
+          ...plan.issues.map((i) => (i.list === list ? i.position : undefined)),
+        ].filter((position) => position !== undefined),
+      );
+      return (list === "expense" ? input.expenseRules : input.incomeRules)
+        .filter((r) => named.has(r.position))
+        .map(({ position, line, keyword, category }) => ({
+          list,
+          position,
+          line,
+          keyword,
+          category,
+        }));
+    });
+
+  const summary = (plan: RulesPlan, input: Omit<RulesPlanInput, "existing">) => ({
     counts: plan.counts,
     cleanup: plan.cleanup,
     issues: plan.issues,
+    rules: namedRules(plan, input),
     createParents: plan.createParents,
     createSubs: plan.createSubs,
   });
@@ -139,7 +165,7 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
       if (input === null) return reply;
       const existing = await readAs(deps.sql, request, (db) => loadExistingState(db));
       const plan = planRulesMigration({ ...input, existing });
-      return summary(plan);
+      return summary(plan, input);
     },
   );
 
@@ -153,7 +179,7 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
       if (input === null) return reply;
       try {
         const { plan } = await applyRulesMigration(deps, actorOf(request), input);
-        return summary(plan);
+        return summary(plan, input);
       } catch (caught) {
         if (caught instanceof MigrationBlockedError) {
           return error(reply, 409, "migration_blocked", request.id, { issues: caught.issues });

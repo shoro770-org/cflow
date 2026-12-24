@@ -82,6 +82,8 @@ export interface PlanIssue {
   readonly name: string;
   readonly list?: RuleListName;
   readonly position?: number;
+  /** For a parent of both kinds: its new sub categories, each with the kind it got. */
+  readonly subs?: readonly { name: string; kind: "income" | "expense" }[];
 }
 
 export interface PlannedRule {
@@ -221,6 +223,8 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
   const createSubs: { name: string; parent: string; kind: "income" | "expense" }[] = [];
   const parentKinds = new Map<string, Set<"income" | "expense">>();
   let subsAlreadyPresent = 0;
+  // Subs of both kinds, by lower-case name: they are in the mapping, so their rules are not of an unknown category.
+  const conflicting = new Map<string, string>();
   const reportedSubs = new Set<string>();
   for (const row of input.mapping) {
     if (reservedKeyOfSheetName(row.sub) !== null) continue;
@@ -253,6 +257,7 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
     const kind = kindOfSub(row.sub, row.parent);
     if (kind === "conflict") {
       issues.push({ code: "sub_kind_conflict", name: row.sub });
+      conflicting.set(lower(row.sub), row.sub);
       continue;
     }
     createSubs.push({ name: row.sub, parent: row.parent, kind });
@@ -268,7 +273,12 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
   });
   for (const [parent, kinds] of parentKinds) {
     if (kinds.size > 1) {
-      issues.push({ code: "parent_kind_conflict", name: parent });
+      const subs = createSubs.filter((s) => s.parent === parent);
+      issues.push({
+        code: "parent_kind_conflict",
+        name: parent,
+        subs: subs.map(({ name, kind }) => ({ name, kind })),
+      });
       continue;
     }
     const kind = [...kinds][0] as "income" | "expense";
@@ -294,6 +304,11 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
     ["income", income.kept],
   ] as const) {
     for (const row of kept) {
+      const conflict = conflicting.get(lower(row.category));
+      if (conflict !== undefined) {
+        issues.push({ code: "sub_kind_conflict", name: conflict, list, position: row.position });
+        continue;
+      }
       if (!resolvable(row.category)) {
         const ambiguous =
           activeSubs.filter((c) => lower(c.name) === lower(row.category)).length > 1;

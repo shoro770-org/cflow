@@ -40,11 +40,14 @@ export class FileError extends Error {
   readonly code: FileErrorCode;
   /** The template's column label, for column errors. It is template data, not file content. */
   readonly column: string | undefined;
-  constructor(code: FileErrorCode, column?: string) {
+  /** Which file it is, counted from 0, when several are read together and the refusal is about one of them. */
+  readonly file: number | undefined;
+  constructor(code: FileErrorCode, column?: string, file?: number) {
     super(code);
     this.name = "FileError";
     this.code = code;
     this.column = column;
+    this.file = file;
   }
 }
 

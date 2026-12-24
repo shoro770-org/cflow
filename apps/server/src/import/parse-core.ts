@@ -1,7 +1,13 @@
 import { checkFile } from "./file-check.js";
 import { parseSpreadsheet } from "./table.js";
 import { mapTable, validateTemplate } from "./template.js";
-import { DEFAULT_LIMITS, type ImportLimits, type ParseResult, type RawTable } from "./types.js";
+import {
+  DEFAULT_LIMITS,
+  FileError,
+  type ImportLimits,
+  type ParseResult,
+  type RawTable,
+} from "./types.js";
 
 export interface ParseRequest {
   readonly bytes: Uint8Array;
@@ -35,17 +41,27 @@ export interface TablesRequest {
   readonly limits: ImportLimits;
 }
 
+/** The refusal of one of several files, with its place among them. */
+export const ofFile = (error: unknown, index: number): FileError =>
+  error instanceof FileError
+    ? new FileError(error.code, error.column, index)
+    : new FileError("parse_failed", undefined, index);
+
 /** Reads files that have no template, one after the other. Runs inside the worker. */
 export async function readTables({ files, limits }: TablesRequest): Promise<RawTable[]> {
   const tables: RawTable[] = [];
-  for (const { bytes, extension } of files) {
-    const kind = checkFile(bytes, extension, limits);
-    tables.push(
-      await parseSpreadsheet(bytes, kind, {
-        delimiter: undefined,
-        maxRows: limits.maxDataRows + 1_000,
-      }),
-    );
+  for (const [index, { bytes, extension }] of files.entries()) {
+    try {
+      const kind = checkFile(bytes, extension, limits);
+      tables.push(
+        await parseSpreadsheet(bytes, kind, {
+          delimiter: undefined,
+          maxRows: limits.maxDataRows + 1_000,
+        }),
+      );
+    } catch (error) {
+      throw ofFile(error, index);
+    }
   }
   return tables;
 }

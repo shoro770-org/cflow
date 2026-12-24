@@ -15,5 +15,6 @@ const request = workerData as WorkerRequest;
       ok: false,
       code: error instanceof FileError ? error.code : "parse_failed",
       column: error instanceof FileError ? error.column : undefined,
+      file: error instanceof FileError ? error.file : undefined,
     }),
 );
