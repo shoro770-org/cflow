@@ -107,9 +107,10 @@ describe("rules and mapping migration", () => {
       counts: { rulesRead: { expense: number; income: number }; rulesAdded: number };
       cleanup: { list: string; position: number; code: string; duplicateOf?: number }[];
       issues: unknown[];
+      rules: { list: string; position: number; line: number; keyword: string }[];
     };
 
-    // 17 source rules, 13 stored; exactly four report lines (no keyword text in the report).
+    // 17 source rules, 13 stored; exactly four report lines.
     expect(body.counts.rulesRead).toEqual({ expense: 15, income: 2 });
     expect(body.counts.rulesAdded).toBe(13);
     expect(body.issues).toEqual([]);
@@ -119,6 +120,18 @@ describe("rules and mapping migration", () => {
       { list: "expense", position: 10, code: "empty_keyword" },
       { list: "expense", position: 11, code: "exact_duplicate", duplicateOf: 5 },
     ]);
+
+    // The report points at each rule by its text and its row in the file; the audit entry keeps no keyword.
+    expect(body.rules.map((r) => [r.list, r.position, r.line, r.keyword])).toEqual([
+      ["expense", 1, 2, "bit"],
+      ["expense", 2, 3, "paybox"],
+      ["expense", 5, 6, "course"],
+      ["expense", 10, 11, ""],
+      ["expense", 11, 12, "course"],
+    ]);
+    const [entry] = await db.sql<{ details: { cleanup: object[] } }[]>`
+      SELECT details FROM audit_entry WHERE entity_type = 'migration'`;
+    expect(entry?.details.cleanup).toEqual(body.cleanup);
 
     // The legacy order after the two seeded whole-word rules; the second "shop" (Groceries) is kept.
     const expense = await stored("expense");
@@ -219,6 +232,29 @@ describe("rules and mapping migration", () => {
     });
     expect(await db.sql`SELECT count(*)::int AS n FROM rule`).toEqual([{ n: 2 }]);
 
+    // A sub category of both lists is in the mapping: its rules are listed under that problem, not as unknown.
+    const mixed = await post(
+      "/api/migration/rules/preview",
+      upload({
+        expenseRules: field("keyword,category,flag\nplumber,Lake house,\nladder,Repairs,"),
+        incomeRules: field("keyword,category,flag\ntenant,Lake house,\nlease,Rent paid in,"),
+        mapping: field("sub,parent\nLake house,Second home\nRepairs,Estate\nRent paid in,Estate"),
+      }),
+    );
+    expect((mixed.json() as { issues: object[] }).issues).toEqual([
+      { code: "sub_kind_conflict", name: "Lake house" },
+      {
+        code: "parent_kind_conflict",
+        name: "Estate",
+        subs: [
+          { name: "Repairs", kind: "expense" },
+          { name: "Rent paid in", kind: "income" },
+        ],
+      },
+      { code: "sub_kind_conflict", name: "Lake house", list: "expense", position: 1 },
+      { code: "sub_kind_conflict", name: "Lake house", list: "income", position: 1 },
+    ]);
+
     // An unreadable row is listed by file and line, with no row text.
     const unreadable = await post(
       "/api/migration/rules/preview",
@@ -231,5 +267,13 @@ describe("rules and mapping migration", () => {
         rows: [{ file: "incomeRules", line: 2, code: "flag_invalid" }],
       },
     });
+
+    // A file that cannot be read at all is named by its place in the form.
+    const empty = await post(
+      "/api/migration/rules/preview",
+      upload({ mapping: { ext: "csv", data: "" } }),
+    );
+    expect(empty.statusCode).toBe(422);
+    expect(empty.json()).toMatchObject({ error: { code: "empty_file", file: "mapping" } });
   });
 });

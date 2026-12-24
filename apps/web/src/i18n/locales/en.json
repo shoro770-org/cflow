@@ -1253,25 +1253,36 @@
       "apply": "Migrate rules and categories",
       "done": "Rules and categories were migrated.",
       "counts": "Rules read: {{expense}} expense, {{income}} income. Rules to add: {{added}}. Parent categories to create: {{parents}}. Sub categories to create: {{subs}}.",
-      "issues": "Problems that block the migration:"
+      "issues": "A few things in the files need a fix before the migration. After the fix, choose the files again and press \"Preview\".",
+      "order": "The rules are migrated in the order of your file, because the order decides the category: when several rules match a transaction, the first one in the list wins. For example, if \"market\" comes before \"market pharmacy\", a transaction of the market pharmacy gets the category of \"market\". You can change the order later on the rules screen.",
+      "at": "row {{line}} \"{{keyword}}\"",
+      "more": "and {{more}} more"
     },
     "issue": {
-      "unknown_category": "A rule names a category that is in no mapping row",
-      "category_ambiguous": "The category name is ambiguous",
-      "sub_in_two_parents": "The sub category is under two parents",
-      "sub_kind_conflict": "The sub category is both income and expense",
-      "parent_kind_conflict": "The parent category mixes income and expense",
-      "charity_rule_flagged": "A charity rule carries the ma'aser flag"
+      "unknown_category": "The rules name a category that is not in the category mapping. Add a row for it in the mapping file, or correct its name in the rules:",
+      "category_ambiguous": "There is more than one category with this name in cflow. Rename one of them on the categories screen:",
+      "sub_in_two_parents": "The sub category is under two parent categories in the mapping. Leave it under one of them:",
+      "sub_kind_conflict": "The same category is used by both the expense rules and the income rules, and a category in cflow is one of the two. If the income is refunds of that expense, move those rules to the expense rules file. If it is real income, give it a category with another name, and use that name in the income rules, in the mapping and in the transactions sheet:",
+      "parent_kind_conflict": "The parent category holds both expenses and income, and a parent category in cflow is one of the two. Split it into two parent categories in the mapping file:",
+      "charity_rule_flagged": "A charity rule is marked for ma'aser. Clear column C of that rule:",
+      "other": "There is a problem with this category in the rules or in the mapping:"
     },
     "cleanup": {
-      "title": "{{count}} rules were removed. All others are migrated in the original order.",
-      "list": "List",
-      "position": "Position",
-      "reason": "Reason",
+      "title": "Rules that need no migration: {{count}}",
+      "why": {
+        "exact_duplicate": "Duplicates: {{count}}. The same rule is written more than once, so it is migrated once. Nothing is lost.",
+        "replaced_by_system_rule": "Payment apps: {{count}}. cflow already has a built-in rule for this word. It leaves the transaction unclassified, so that you choose what the payment was for, and it matches the whole word only.",
+        "empty_keyword": "Rows without a keyword: {{count}}. They have nothing to look for in a transaction, so they do nothing."
+      },
+      "keyword": "Rule (keyword)",
+      "category": "Category",
+      "place": "Where in the file",
+      "reason": "Why",
+      "at": "{{file}}, row {{line}}",
       "code": {
-        "empty_keyword": "Empty keyword",
-        "exact_duplicate": "Exact duplicate of #{{of}}",
-        "replaced_by_system_rule": "Replaced by a built-in rule"
+        "empty_keyword": "No keyword",
+        "exact_duplicate": "Same as row {{line}}: \"{{keyword}}\"",
+        "replaced_by_system_rule": "Has a built-in rule in cflow"
       }
     },
     "list": {
@@ -1283,7 +1294,7 @@
       "counts": "{{rows}} transactions, from {{from}} to {{to}}.",
       "classes": "Classified (arrive approved): {{classified}}. Unclassified (arrive pending): {{unclassified}}. Internal transfers: {{transfers}}. With notes: {{notes}}.",
       "outside": "{{count}} rows are dated outside 2026 and are not imported.",
-      "unreadable": "{{count}} rows cannot be read (line: reason):",
+      "unreadable": "{{count}} rows cannot be read and will not be migrated. You can fix them in the sheet and choose it again, or go on without them.",
       "errorsNote": "Unreadable rows are listed in the report and left out; the rest is migrated.",
       "load": "Migrate {{count}} transactions"
     },
@@ -1309,7 +1320,7 @@
     "result": {
       "added": "Migrated: {{added}} transactions added, {{duplicate}} already existed, {{unparseable}} could not be placed.",
       "already": "The migration was already done. 0 transactions added, {{count}} exist.",
-      "unparseable": "Rows not placed (line: reason):"
+      "unparseable": "These rows were not migrated. After you fix them in the sheet you can run the migration again; what was already migrated is not added twice."
     },
     "report": {
       "none": "No migration has run yet.",
@@ -1334,11 +1345,65 @@
       "internal_transfer": "Internal transfer"
     },
     "error": {
-      "failed": "The step did not finish. Nothing was saved by this step unless a success message is shown.",
-      "unreadable_rows": "Some rows in the files cannot be read (file, line: reason).",
-      "migration_blocked": "The rules and mapping have problems that must be fixed first. Nothing was written.",
-      "account_unusable": "A mapped account does not exist and no details were given to create it.",
-      "provider_unknown": "The provider of a new account does not exist."
+      "failed": "The step did not finish because of a fault. Check the internet connection and try again. Nothing was saved by this step unless a success message is shown.",
+      "unreadable_rows": "Some rows in the files need a fix, so nothing was migrated yet. After the fix, choose the file again and press \"Preview\".",
+      "migration_blocked": "The rules or the mapping have problems to fix first, so nothing was migrated. Press \"Preview\" to see them.",
+      "account_unusable": "One of the chosen accounts does not exist. Choose another existing account for it, or \"New account\" with a provider and a name.",
+      "provider_unknown": "The provider chosen for the new account does not exist here. Choose a provider from the list.",
+      "file_changed": "A file was changed or moved after it was chosen. Choose it again.",
+      "unauthenticated": "Your sign-in has ended. Refresh the page, sign in and choose the files again.",
+      "csrf": "Your sign-in has ended. Refresh the page, sign in and choose the files again.",
+      "not_permitted": "You do not have permission to do this.",
+      "invalid_request": "Some of the details that were sent are not valid. Check that the file is csv or xlsx and that the account details are right, and try again.",
+      "empty_file": "The file is empty. Export it again and choose the new file.",
+      "too_large": "The file is too large. The limit is 10 MB.",
+      "too_many_rows": "The file has too many rows. The limit is 20,000.",
+      "unsupported_type": "The file is not a csv or xlsx file. Open it in the spreadsheet program and save it as csv or xlsx.",
+      "invalid_encoding": "The letters in the file could not be read. Save it again as xlsx, or as csv with UTF-8 encoding.",
+      "parse_failed": "The file is damaged or saved in a way that cannot be read. Export it again as csv or xlsx.",
+      "parse_timeout": "Reading the file took too long. Try a file with fewer rows.",
+      "resource_limit": "The file is too heavy to read. Try a file with fewer rows."
+    },
+    "problem": {
+      "column": "Column {{letter}} ({{name}})",
+      "rows": "rows: {{lines}}.",
+      "rowsMore": "rows: {{lines}} and {{more}} more.",
+      "manyRows": "When many rows have a problem, the columns are usually in another order, or the exported tab holds other tables too. Copy only these columns to a new tab, starting at cell A1, and export that tab.",
+      "layout": {
+        "rules": "The file needs three columns in this order: A keyword, B category, C ma'aser. Row 1 is the header and the rules start in row 2.",
+        "mapping": "The file needs two columns in this order: A sub category, B parent category. Row 1 is the header and the data starts in row 2.",
+        "sheet": "The columns of the sheet are, in this order: A identifier (not read), B date, C amount, D description, E card or account, F category, G expense or income, H ma'aser, I notes. Row 1 is the header."
+      },
+      "columnName": {
+        "category": "category",
+        "maaser": "ma'aser",
+        "sub": "sub category",
+        "parent": "parent category",
+        "date": "date",
+        "amount": "amount",
+        "description": "description",
+        "source": "card or account",
+        "direction": "expense or income"
+      },
+      "code": {
+        "category_empty": "The category is missing. Write a category, or delete the row.",
+        "flag_invalid": "The value here is not recognized. Only \"{{yes}}\" or an empty cell is accepted.",
+        "sub_empty": "The sub category is missing. Write it, or delete the row.",
+        "parent_empty": "The parent category is missing. Write which parent category the sub category belongs to.",
+        "date_invalid": "There is no such date in the calendar, like 31/02/2026. Correct it.",
+        "date_pattern_mismatch": "The date is missing or written another way. Write it as day/month/year with two digits for the day and the month, like 05/03/2026.",
+        "amount_not_a_number": "The amount is missing or is not a number. Write only a number, like 1,234.50.",
+        "amount_precision": "The amount has more than two digits after the decimal point. Leave two, like 12.35.",
+        "amount_too_large": "The amount is too large. The limit is 99,999,999.99.",
+        "amount_sign_ambiguous": "The amount is negative. Write it without a minus, and say whether it is an expense or income in column G.",
+        "description_empty": "The description is missing. Write the name of the business or a short description.",
+        "source_empty": "The card or the account is missing. Write it the way the other rows do.",
+        "direction_invalid": "Only \"{{expense}}\" or \"{{income}}\" is accepted here.",
+        "account_unmapped": "No account was chosen for this card or account. Go back to the transactions step and choose one.",
+        "category_unknown": "cflow has no category with this name. Migrate the rules and categories first, or choose a matching category in the transactions step.",
+        "category_direction_mismatch": "The category belongs to income, but column G says expense. Correct one of the two.",
+        "other": "The row could not be read. Compare it with a row that has no problem."
+      }
     },
     "toCompat": "To the compatibility check",
     "compat": {

@@ -46,7 +46,7 @@ Expect:
 Pri: P0 | Level: I | Req: FR-MIG-03#1, FR-MIG-03#2, D-082 | Data: legacy-rules.csv; DS-LEGACY descriptions  
 Anchor: FR-MIG-03.  
 New failure: a rule is lost, reordered or silently dropped, or the migrated rules classify history differently from the sheet.  
-Expect: 17 source rules -> 13 stored (11 expense, 2 income) in the original relative order, behind the 2 seeded whole-word payment-app rules (positions 1 and 2, TC-RUL-038); the clean-up report has exactly four lines: removals of expense position 10 (empty keyword) and 11 (exact duplicate of "course" at 5), and replacements of positions 1 ("bit") and 2 ("paybox") by the seeded rules; the second "shop" rule (position 13, Groceries) is kept; rules are editable afterwards. Classifying the 24 legacy descriptions (by direction) with the stored rules equals the sheet's category for 23 rows; L14 (hand-classified, no rule matches) is listed as "manual in source" and excluded; L12 is Unclassified by the seeded "bit" rule, as in the sheet.
+Expect: 17 source rules -> 13 stored (11 expense, 2 income) in the original relative order, behind the 2 seeded whole-word payment-app rules (positions 1 and 2, TC-RUL-038); the clean-up report has exactly four lines: removals of expense position 10 (empty keyword) and 11 (exact duplicate of "course" at 5), and replacements of positions 1 ("bit") and 2 ("paybox") by the seeded rules; the second "shop" rule (position 13, Groceries) is kept; rules are editable afterwards. Classifying the 24 legacy descriptions (by direction) with the stored rules equals the sheet's category for 23 rows; L14 (hand-classified, no rule matches) is listed as "manual in source" and excluded; L12 is Unclassified by the seeded "bit" rule, as in the sheet. The screen words it for the person: each rule of the report by its keyword and its row in the file (a duplicate with the rule it repeats), the number of rules per reason; a sub category that both lists use blocks once, with the rules that name it, and those rules are not also reported as of an unknown category; rows that cannot be read share one line per problem with the file, the column, the row ranges and the fix; no reason code reaches the screen, and no keyword the audit entry.
 
 **TC-MIG-011** Later provider exports recognize migrated rows by ID  
 Pri: P0 | Level: I | Req: FR-MIG-04#1, FR-MIG-04#2, FR-MIG-04#3, FR-IMP-12#1, FR-IMP-12#3, FR-IMP-12#8, FR-IMP-12#9 | Data: DS-LEGACY migrated; imp-legacy-overlap-cal (CARD-A -> cal-1), imp-legacy-overlap-cal-refund, imp-legacy-overlap-discount (disc-main)  
@@ -149,5 +149,6 @@ Also absorbed from other areas: TC-ID-011 into TC-MIG-011; TC-DATE-016 into TC-M
 - 2026-12-15: Initial draft (QA lead).
 - 2026-12-16: Round 2 (D-048, D-049, D-057, FR-MIG-07).
 - 2026-12-17: Round 4: TC-MIG-033 to TC-MIG-036 (D-080, D-082 to D-085).
+- 2026-12-24: TC-MIG-008: what the screen says about rules that are not migrated and about problems (fixed defect: raw reason codes and bare rule numbers).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 36 case IDs to 12; absorbed IDs listed above.
 - 2026-12-24: TC-MIG-019 also uploads the templates of the wizard.

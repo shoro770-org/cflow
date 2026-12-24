@@ -25,7 +25,8 @@ Each file in the list of files to prepare has a link `migration.template.downloa
 
 ### ② Rules and categories
 - Preview counts: expense rules (about 300), income rules (few), parent categories (about 19), sub categories.
-- **Clean-up report** (FR-MIG-03): table of removed rules (exact duplicates, and the empty-keyword rule), each listed with the position and the reason ("`spec.migration.exact_duplicate_of` (“Exact duplicate of”) #14", `spec.migration.empty_keyword` (“Empty keyword”)). Sortable and filterable. Text "`spec.migration.7_rules_were_removed_all_others` (“7 rules were removed. All others are migrated in the original order”)."
+- **Why the order matters**: `migration.rules.order` says that the rules keep the order of the file because the first matching rule wins, with an example.
+- **Clean-up report** (FR-MIG-03), `migration.cleanup.title` (“Rules that need no migration”): first one sentence per reason with its count (`migration.cleanup.why.*`: duplicates, payment apps that a built-in rule covers, rows without a keyword) that says what happens instead, and “nothing is lost” only where that is true; then a table with the rule's keyword, its category, its file and row, and the reason. A duplicate shows the row and keyword of the rule it repeats. No alarming wording such as “removed” (owner, 2026-12-24).
 - The migrated rules remain editable afterwards (FR-MIG-03 note); link `spec.migration.to_the_classification_rules` (“To the classification rules”).
 - Primary [`spec.migration.continue` (“Continue”)] (nothing is written yet) or [`spec.migration.migrate_rules_and_categories` (“Migrate rules and categories”)] if the wizard writes per step. UXD-15: one save at the end of the previews.
 
@@ -57,7 +58,9 @@ Table of differences: {col.ledger.category} Category | {period.month} Month | {s
 | State | Behavior |
 |---|---|
 | Not started | Intro + [`spec.migration.start` (“Start”)]; Overview shows a link on first visit with no data |
-| Preview with problems | Rows that cannot be read are listed with row and reason (same table as import) |
+| Preview with problems | Rows that cannot be read are listed by file, then by problem. Each problem is one line: the column (the letter the spreadsheet shows, and its name), the rows as ranges, what is accepted there and how to fix it. Below them: the column order the file needs and, from 10 rows on, the likely cause (`migration.problem.manyRows`). A reason code never reaches the screen |
+| A whole file refused | The file by its label, what is wrong with it and what to do (`migration.error.*`) |
+| Rules or mapping blocked | Each problem once, with its fix, the categories it concerns and the rules that name them, by row and keyword (`migration.issue.*`). A parent category of both kinds shows its sub categories by kind |
 | Running | Progress with stepwise text, cancel disabled once writing starts |
 | Completed with zero differences | Success state |
 | Completed with differences | Warning state with list |
@@ -70,5 +73,6 @@ Stepper is status only; each step is a heading; tables standard; the differences
 ## Changelog
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
+- 2026-12-24: Step ② and section 2: problems and the clean-up report in plain words, with the rule itself, its row and the fix (owner request).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
 - 2026-12-24: Templates (header row only) to download next to each file the wizard asks for, the rule of each column with example rows, and a short explanation of each file (owner requests).
