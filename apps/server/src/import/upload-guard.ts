@@ -32,7 +32,7 @@ export interface UploadLimits extends LineLimits {
 }
 
 export const UPLOAD_LIMITS: UploadLimits = {
-  files: 10,
+  files: 30,
   sheets: 30,
   windowMs: 10 * 60_000,
   maxWaiting: 5,

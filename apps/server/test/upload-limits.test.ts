@@ -125,12 +125,12 @@ describe("uploads", { timeout: 60_000 }, () => {
     const later = (seconds: number) => {
       t.clock.now = new Date(t.clock.now.getTime() + seconds * 1000);
     };
-    // Half a minute apart: the first two at 0:00, the tenth at 4:00.
-    for (let n = 1; n <= 8; n += 1) {
-      later(30);
+    // Ten seconds apart: the first two at 0:00, the thirtieth at 4:40.
+    for (let n = 1; n <= 28; n += 1) {
+      later(10);
       expect((await broken()).status, String(n)).toBe(400);
     }
-    later(60);
+    later(20);
     const refused = { status: 429, code: "too_many_uploads", retryAfter: "300" };
     expect(await upload(t, owner)).toEqual(refused);
     expect(await upload(t, owner, "/api/templates/test", sample)).toEqual(refused);
@@ -148,8 +148,8 @@ describe("uploads", { timeout: 60_000 }, () => {
     expect(await broken()).toEqual({ ...refused, retryAfter: "1" });
     later(1);
     expect([(await broken()).status, (await broken()).status]).toEqual([400, 400]);
-    expect(await broken()).toEqual({ ...refused, retryAfter: "30" });
-    later(30);
+    expect(await broken()).toEqual({ ...refused, retryAfter: "10" });
+    later(10);
     expect((await broken()).status).toBe(400);
     await t.app.close();
   });

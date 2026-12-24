@@ -126,6 +126,7 @@ After:
 4. Compare once more with step 1, and look at the history of a transaction that the second user changed: it says "Deleted user".
 5. Remove `MAIN_USER_EMAIL` and `OTHER_USERS` from Render; they are not read again.
 6. Copies made before step 3 still name the second user, and the one of "Before" step 3 holds their address. Delete those that are no longer needed, once the new version has proved itself.
+7. Once on a real phone: sign out, press back, and see that no figure appears. The test browser cannot show this case.
 
 To go back (within the restore window of Neon, 6 hours on the free plan). Everything entered after the noted time is lost, and a second user who was deleted is back. Do the steps in this order:
 1. In Neon, restore the database to the time noted in step 4.
@@ -154,7 +155,7 @@ The address in `RELEASE_DATABASE_URL` holds the most powerful password of the da
 3. Write down the user id and the date that the command prints, outside the database (with the backup key, for example), and nothing else. Copies and backups made before still hold the data, and a restore of one brings the user back ([restore runbook](../runbooks/restore.md) step 3). Off-site backups are kept for up to 12 months ([ADR 0008](../architecture/adr/0008-backups-and-recovery.md)), so that is how long a deleted user's data can still exist there; copies kept by hand exist until someone deletes them. The note can go after that.
 
 **Restore**
-1. Invite the user again if needed, with the same e-mail address as in the copy. Someone who comes back with another Google address cannot be restored yet.
+1. Invite the user again if needed, with the same e-mail address as in the copy. For someone who comes back with another Google address, see section 10.
 2. `pnpm --filter @cflow/server owner -- restore <e-mail> <file> [--identity-file <file>]`, with the user's own copy or a backup of the whole database. If the user has data now, the command changes nothing and prints the date of the copy and the number of rows now and in the copy.
 3. If that is what you want, run it again with `--yes-replace`: everything the user has now, the audit trail included, is replaced by what is in the file. An entry in the user's trail and one in the operator's say so.
 
@@ -194,4 +195,5 @@ The server limits how many files one person sends in ten minutes, and reads one 
 - 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).
 - 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).
+- 2026-12-24: One look on a real phone after the release (section 8); a changed Google address (section 9 points to section 10).
 - 2026-12-24: The list before the first other person (section 5, D-141); the second current user is deleted after the release (section 8, D-143); the backup login stays off the server (sections 1 and 6, D-144); the manual copy covers one user; test users (section 4); upload limits (section 11).

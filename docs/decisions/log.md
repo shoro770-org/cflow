@@ -1260,7 +1260,7 @@ Decision: A user may upload 30 provider files in ten minutes instead of 10, beca
 Critical question: 30 files in ten minutes instead of 10?
 Owner's answer: "I accept" (owner chat 2026-12-24, translated).
 Basis: owner, explicit
-Rationale / consequences: The number changes together with the code when the fix branches of the M10 review are joined; until then NFR-SEC-03, ADR 0022 and TC-SEC-011 still say 10.
+Rationale / consequences: NFR-SEC-03, ADR 0022 and TC-SEC-011 say 30 since the fix branches of the M10 review were joined.
 
 ### D-146: Four digits in a nickname stay allowed
 Status: accepted   Date: 2026-12-24

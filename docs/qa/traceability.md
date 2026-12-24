@@ -413,8 +413,8 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-HIS-02#1 | restoring a field sets it to the chosen earlier value and writes a new audit entry. | F | TC-AUD-011, TC-E2E-019 |
 | FR-HIS-02#2 | restoring a value on an approved transaction follows FR-APR-06 (an explicit choice, audited). | F | TC-AUD-011 |
 | FR-HIS-02#3 | restoring a category that has since been cancelled is refused with a message (FR-CAT-05). | F | TC-AUD-011 |
-| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-BAK-007, TC-BAK-008, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
-| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-E2E-001, TC-PRIV-001, TC-PRIV-002 |
+| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-AUTH-008, TC-BAK-007, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
+| NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-AUTH-008, TC-E2E-001, TC-PRIV-001, TC-PRIV-002 |
 | NFR-PRIV-01#2 | a signed-in user can never read, change, count or infer another user's data through any route, also when th... | F | TC-E2E-021, TC-PRIV-006, TC-PRIV-007, TC-PRIV-010 |
 | NFR-PRIV-01#3 | the database itself refuses another user's rows to the application, so a query that forgets to filter retur... | F | TC-PRIV-008, TC-PRIV-009 |
 | NFR-PRIV-01#4 | the full-copy download holds only the data of the user who downloads it. | F | TC-BAK-007 |
@@ -429,7 +429,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-SEC-03#1 | malformed or oversized files are rejected without side effects. | F | TC-E2E-004, TC-IMP-003, TC-SEC-005 |
 | NFR-SEC-03#2 | no uploaded file persists after processing, including on parse failure. | F | TC-IMP-050 |
 | NFR-SEC-03#3 | after processing, the only file-derived data kept is the import-history metadata of FR-IMP-10 (which includ... | F | TC-IMP-050, TC-IMP-070 |
-| NFR-SEC-03#4 | a user uploads at most 10 provider files in 10 minutes, and the server reads one file at a time with a shor... | F | TC-SEC-011 |
+| NFR-SEC-03#4 | a user uploads at most 30 provider files in 10 minutes, and the server reads one file at a time with a shor... | F | TC-SEC-011 |
 | **NFR-PERF-01** | Performance | F | TC-PERF-001, TC-PERF-002, TC-PERF-003, TC-PERF-004, TC-PERF-005 |
 | NFR-PERF-01#1 | measured on a representative dataset. | F | TC-PERF-001, TC-PERF-002, TC-PERF-005 |
 | **NFR-MONEY-01** | Exact amounts, no rounding | F | TC-CHR-010, TC-CHR-024, TC-E2E-002, TC-E2E-011, TC-IMP-030, TC-IMP-077, TC-MONEY-001, TC-MONEY-002, TC-PERF-005, TC-SET-004 |
