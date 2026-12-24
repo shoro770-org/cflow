@@ -2,6 +2,7 @@ import { Alert, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { Retry } from "../../format/retry.js";
 import { MigrationApiError } from "./api.js";
+import { WORDS } from "./templates.js";
 
 // What the migration wizard says when something is wrong with a file (docs/ux/screens/migration.md section 2):
 // which file, column and rows, what is accepted there and how to fix it. Rows with the same problem share one
@@ -13,14 +14,6 @@ export interface RowProblem {
   readonly line: number;
   readonly code: string;
 }
-
-// The words the sheet's own cells hold, as escapes (docs/guidelines/english-only.md). The server reads the same
-// ones (apps/server/src/migration/vocabulary.ts).
-export const WORDS = {
-  yes: "\u05DB\u05DF",
-  expense: "\u05D4\u05D5\u05E6\u05D0\u05D4",
-  income: "\u05D4\u05DB\u05E0\u05E1\u05D4",
-};
 
 type Layout = "rules" | "mapping" | "sheet";
 type Column = readonly [letter: string, name: string];

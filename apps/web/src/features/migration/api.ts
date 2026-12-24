@@ -6,6 +6,7 @@ import { retryOf, type Retry } from "../../format/retry.js";
 export interface RulesPlanSummary {
   counts: {
     rulesRead: { expense: number; income: number };
+    mappingRead: number;
     rulesAdded: number;
     rulesAlreadyPresent: number;
     parentsCreated: number;

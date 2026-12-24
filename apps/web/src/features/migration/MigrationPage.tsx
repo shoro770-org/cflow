@@ -33,6 +33,7 @@ import {
   type ReconciliationReport,
   type RulesPlanSummary,
 } from "./api.js";
+import { EmptyFiles, FileLayout, TemplateLink } from "./TemplateHelp.js";
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
 
@@ -184,11 +185,20 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
           <Text>{t("migration.intro.rerun")}</Text>
           <Text fw={600}>{t("migration.intro.bring")}</Text>
           <ul>
-            <li>{t("migration.intro.fileExpense")}</li>
-            <li>{t("migration.intro.fileIncome")}</li>
-            <li>{t("migration.intro.fileMapping")}</li>
-            <li>{t("migration.intro.fileSheet")}</li>
+            <li>
+              {t("migration.intro.fileExpense")} <TemplateLink file="expense" />
+            </li>
+            <li>
+              {t("migration.intro.fileIncome")} <TemplateLink file="income" />
+            </li>
+            <li>
+              {t("migration.intro.fileMapping")} <TemplateLink file="mapping" />
+            </li>
+            <li>
+              {t("migration.intro.fileSheet")} <TemplateLink file="sheet" />
+            </li>
           </ul>
+          <Text size="sm">{t("migration.template.note")}</Text>
           {last !== null ? (
             <Alert color="blue" data-testid="migration-already">
               {t("migration.already", {
@@ -215,32 +225,57 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
         <Stack gap="sm" data-testid="migration-rules-step">
           <FileInput
             label={t("migration.file.expense")}
+            description={
+              <>
+                {t("migration.fileHint.rules")} <TemplateLink file="expense" />
+              </>
+            }
             value={expenseRules}
             onChange={setExpenseRules}
             accept=".csv,.xlsx"
             data-testid="migration-file-expense"
           />
+          <FileLayout file="expense" />
           <FileInput
             label={t("migration.file.income")}
+            description={
+              <>
+                {t("migration.fileHint.rules")} <TemplateLink file="income" />
+              </>
+            }
             value={incomeRules}
             onChange={setIncomeRules}
             accept=".csv,.xlsx"
             data-testid="migration-file-income"
           />
+          <FileLayout file="income" />
           <FileInput
             label={t("migration.file.mapping")}
+            description={
+              <>
+                {t("migration.fileHint.mapping")} <TemplateLink file="mapping" />
+              </>
+            }
             value={mapping}
             onChange={setMapping}
             accept=".csv,.xlsx"
             data-testid="migration-file-mapping"
           />
+          <FileLayout file="mapping" />
           <FileInput
             label={t("migration.file.sheetOptional")}
+            description={
+              <>
+                {t("migration.fileHint.sheetOptional", { step: t("migration.steps.transactions") })}{" "}
+                <TemplateLink file="sheet" />
+              </>
+            }
             value={sheet}
             onChange={setSheet}
             accept=".csv,.xlsx"
             data-testid="migration-file-sheet-rules"
           />
+          <FileLayout file="sheet" open={false} />
           <Group>
             <Button
               variant="default"
@@ -252,7 +287,9 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
               {t("migration.rules.preview")}
             </Button>
             <Button
-              disabled={plan === null || plan.issues.length > 0 || busy || rulesDone}
+              disabled={
+                plan === null || nothingRead(plan) || plan.issues.length > 0 || busy || rulesDone
+              }
               onClick={() => void runRules("apply")}
               data-testid="migration-rules-apply"
             >
@@ -275,6 +312,11 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
         <Stack gap="sm" data-testid="migration-transactions-step">
           <FileInput
             label={t("migration.file.sheet")}
+            description={
+              <>
+                {t("migration.fileHint.sheet")} <TemplateLink file="sheet" />
+              </>
+            }
             value={sheet}
             onChange={(file) => {
               setSheet(file);
@@ -283,6 +325,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             accept=".csv,.xlsx"
             data-testid="migration-file-sheet"
           />
+          <FileLayout file="sheet" />
           <Group>
             <Button
               disabled={sheet === null || busy}
@@ -293,7 +336,8 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
               {t("migration.history.preview")}
             </Button>
           </Group>
-          {preview !== null && options !== null ? (
+          {preview?.rowsRead === 0 ? <EmptyFiles files={["sheet"]} advice="sheet" /> : null}
+          {preview !== null && preview.rowsRead > 0 && options !== null ? (
             <>
               <HistorySummary preview={preview} />
               {preview.unknownCategories.length > 0 ? (
@@ -322,7 +366,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
               {blocking ? <Alert color="yellow">{t("migration.history.errorsNote")}</Alert> : null}
               <Group>
                 <Button
-                  disabled={accountChoices === null || !aliasesDone || busy}
+                  disabled={preview.rows === 0 || accountChoices === null || !aliasesDone || busy}
                   loading={busy}
                   onClick={() => void load()}
                   data-testid="migration-history-load"
@@ -527,11 +571,23 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
   );
 }
 
+const nothingRead = ({ counts }: RulesPlanSummary): boolean =>
+  counts.rulesRead.expense + counts.rulesRead.income + counts.mappingRead === 0;
+
 function RulesSummary({ plan, done }: { plan: RulesPlanSummary; done: boolean }) {
   const { t } = useTranslation();
+  const { rulesRead, mappingRead } = plan.counts;
+  const empty = [
+    ...(rulesRead.expense === 0 ? (["expense"] as const) : []),
+    ...(rulesRead.income === 0 ? (["income"] as const) : []),
+    ...(mappingRead === 0 ? (["mapping"] as const) : []),
+  ];
+  const emptyFiles = <EmptyFiles files={empty} advice="rules" />;
+  if (nothingRead(plan)) return emptyFiles;
   return (
     <Stack gap="xs" data-testid="migration-rules-summary">
       {done ? <Alert color="green">{t("migration.rules.done")}</Alert> : null}
+      {emptyFiles}
       <Text size="sm" data-testid="migration-rules-counts">
         {t("migration.rules.counts", {
           expense: plan.counts.rulesRead.expense,

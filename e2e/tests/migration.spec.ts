@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { mappingFile, rulesFile, sheetFile } from "../support/legacy.js";
 import { signInAs } from "../support/sign-in.js";
@@ -23,6 +24,23 @@ test("TC-E2E-018 FR-MIG-01#7 FR-MIG-02#1 migrate the legacy dataset in the wizar
   await signInAs(page, "owner");
   await page.goto("/migration?lng=en");
   await page.getByTestId("migration-start").click();
+
+  // Each file the step asks for has its template beside it: a header row and nothing to delete.
+  for (const [file, header] of [
+    ["expense", "Keyword,Category,Ma'aser"],
+    ["income", "Keyword,Category,Ma'aser"],
+    ["mapping", "Sub category,Parent category"],
+    [
+      "sheet",
+      "Id,Date,Amount,Description,Card or account,Category,Expense or income,Ma'aser,Notes",
+    ],
+  ] as const) {
+    const started = page.waitForEvent("download");
+    await page.getByTestId(`migration-template-${file}`).click();
+    const download = await started;
+    expect(download.suggestedFilename()).toMatch(/\.csv$/);
+    expect(readFileSync(await download.path(), "utf8")).toBe(`\uFEFF${header}\r\n`);
+  }
 
   // Step 2: rules and categories, preview first, then migrate.
   const files = page.locator('input[type="file"]');
