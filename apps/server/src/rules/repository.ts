@@ -184,12 +184,23 @@ export async function viewOf(q: Q, id: string): Promise<RuleView> {
 }
 
 /**
+ * True when all income of the open data set counts for ma'aser unless marked otherwise (FR-SET-07#4): every user
+ * who starts with migration 0012. False for the user of before, whose own marks alone decide.
+ */
+export async function readIncomeCounts(q: Q): Promise<boolean> {
+  const [row] = await q<{ value: boolean }[]>`
+    SELECT value FROM setting WHERE key = 'income_counts_for_maaser'`;
+  return row?.value === true;
+}
+
+/**
  * The stored rules and the category states in the engine's shape (packages/domain `classify`): what the next
  * classification run uses (FR-RUL-03#1). Import classification (M3-03) and re-apply (M3-06) read through it.
  */
 export async function loadClassifier(q: Q): Promise<{
   rules: ClassifyRule[];
   categories: Map<string, ClassifyCategory>;
+  incomeCounts: boolean;
 }> {
   const rules = await q<RuleRow[]>`
     SELECT id, list, position, keyword, match_mode, is_system, target_category_id, maaser_flag
@@ -197,6 +208,7 @@ export async function loadClassifier(q: Q): Promise<{
   const cats = await q<{ id: string; kind: ClassifyCategory["kind"]; status: string }[]>`
     SELECT id, kind, status FROM category`;
   return {
+    incomeCounts: await readIncomeCounts(q),
     rules: rules.map((r) => ({
       id: r.id,
       list: r.list,

@@ -21,6 +21,7 @@ import {
 import {
   saveCharityTracking,
   useCharityTracking,
+  useIncomeCounts,
   type CharityTracking,
 } from "../charity/tracking.js";
 import { AccountName } from "./AccountName.js";
@@ -56,6 +57,8 @@ export function Settings({
 }) {
   const { t } = useTranslation();
   const charity = useCharityTracking();
+  const incomeCounts = useIncomeCounts();
+  const [savingCharity, setSavingCharity] = useState(false);
   const [language, setLanguage] = useState<Language>("he");
   const [direction, setDirection] = useState<DirectionSetting>("auto");
   const [accounts, setAccounts] = useState<AccountItem[] | null>(null);
@@ -165,21 +168,38 @@ export function Settings({
           <Title order={3}>{t("settings.charityTracking.title")}</Title>
           <Switch
             label={t("settings.charityTracking.label")}
-            description={t("settings.charityTracking.hint")}
+            description={t(
+              incomeCounts ? "settings.charityTracking.hintAll" : "settings.charityTracking.hint",
+            )}
             checked={charity === "on"}
-            disabled={charity === undefined}
+            disabled={charity === undefined || savingCharity}
             data-testid="setting-charity"
             onChange={(event) => {
               const choice = event.currentTarget.checked ? "on" : "off";
-              note("charity", null);
+              note("charity", t("settings.charityTracking.saving"));
+              setSavingCharity(true);
               void saveCharityTracking(csrfToken, choice).then((saved) => {
+                setSavingCharity(false);
                 if (saved === null) return note("charity", t("charity.choice.failed"));
                 onCharity(saved);
-                note("charity", t("settings.balances.saved"));
+                note(
+                  "charity",
+                  t(
+                    saved === "off"
+                      ? "settings.balances.saved"
+                      : incomeCounts
+                        ? "settings.charityTracking.switchedOnAll"
+                        : "settings.charityTracking.switchedOn",
+                  ),
+                );
               });
             }}
           />
-          {messages.charity ? <Text role="status">{messages.charity}</Text> : null}
+          {messages.charity ? (
+            <Text role="status" data-testid="charity-message">
+              {messages.charity}
+            </Text>
+          ) : null}
         </Stack>
       </Card>
       {charity === "on" ? <ExtraPercentage csrfToken={csrfToken} /> : null}

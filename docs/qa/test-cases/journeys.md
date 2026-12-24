@@ -160,12 +160,12 @@ New failure: the copy misses data or adds data.
 Expect: the copy holds the 33 rows and the rules, categories, settings and history, with totals equal to the application's, and nothing else (no file blobs, no secrets); the settings page then shows "last full copy downloaded 0 days ago". The re-confirmation of the download is proven by TC-AUTH-005 (server level, fake clock, D-127).
 
 **TC-E2E-021** A new user answers the charity question, adds a card and imports a first file  
-Pri: P1 | Level: E | Req: FR-MGT-07#4, FR-SET-07#1, FR-IMP-02#1, NFR-PRIV-01#2 | Data: `owner` has already imported imp-ovl-1 into an account with the key `cal-1`; `spouse` has an empty data set  
+Pri: P1 | Level: E | Req: FR-MGT-07#4, FR-SET-07#1, FR-IMP-02#1, NFR-PRIV-01#2 | Data: `owner` has already imported imp-ovl-1 into an account with the key `cal-1`; `spouse` has an empty data set (a retry signs in as `newcomer`, who has one too)  
 Areas: MGT, SET, IMP, PRIV | Viewport: desktop  
 Anchor: FR-MGT-07#4, D-136.  
 New failure: a new user gets stuck without an account, or another user's import makes their rows duplicates.  
 Steps: sign in as `spouse`; answer "No, not now" to the charity question; reload; choose imp-ovl-1 and Cal on the import screen; try to add a card with a long number as its nickname; add "My card"; continue; confirm; open March 2026; open the settings page and add "Second card" (Max); switch charity tracking on.  
-Expect: after "no" the question does not return and no charity menu or figure shows, until the switch in the settings brings the charity screen; the import screen says that there is no account yet and offers the form in place; the number is refused with a reason; the new card is chosen and the file still is; the preview shows 10 new, 0 duplicates, 0 not read; March 2026 shows expenses 930.00; the settings page lists both cards.
+Expect: after "no" the question does not return and no charity menu or figure shows, until the switch in the settings brings the charity screen and an extra percentage of 0; the import screen says that there is no account yet and offers the form in place; the number is refused with a reason; the new card is chosen and the file still is; the preview shows 10 new, 0 duplicates, 0 not read; March 2026 shows expenses 930.00; the settings page lists both cards.
 
 ## Not end to end (kept elsewhere)
 

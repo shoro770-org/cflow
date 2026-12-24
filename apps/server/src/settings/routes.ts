@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
+import { readIncomeCounts } from "../rules/repository.js";
 import {
   lockAccounts,
   nameTaken,
@@ -61,6 +62,14 @@ export async function readSettings(
     direction: at("ui_direction", "auto"),
     charityTracking: at("charity_tracking", "ask"),
   };
+}
+
+/** What the menu and the ma'aser flag on the screens depend on; the session answer carries it (FR-SET-07). */
+export async function readCharityChoice(
+  sql: Sql,
+): Promise<{ charityTracking: string; incomeCounts: boolean }> {
+  const { charityTracking } = await readSettings(sql);
+  return { charityTracking, incomeCounts: await readIncomeCounts(sql) };
 }
 
 export function registerSettingsRoutes(app: FastifyInstance, options: SettingsRouteDeps): void {

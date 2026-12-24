@@ -9,6 +9,7 @@ import {
   getTarget,
   insertRule,
   lockList,
+  readIncomeCounts,
   setPosition,
   shift,
   updateRule,
@@ -74,7 +75,7 @@ async function checkTarget(
   categoryId: string,
   maaserFlag: boolean,
   targetChanges: boolean,
-): Promise<void> {
+): Promise<{ kind: string }> {
   const target = await getTarget(tx, categoryId);
   if (target === undefined) throw new RuleError("category_not_found", "Category not found");
   if (target.parent_id === null) {
@@ -104,6 +105,7 @@ async function checkTarget(
       "A rule that targets the charity category cannot set the ma'aser flag: donations never count toward the ma'aser base",
     );
   }
+  return target;
 }
 
 function requireConfirmFor(system: readonly RuleRow[], confirm: boolean | undefined): void {
@@ -164,8 +166,16 @@ export function createRule(
 ): Promise<RuleView> {
   return run(deps, actor, ACTION, async (tx) => {
     const keyword = cleanKeyword(input.keyword);
-    const maaserFlag = input.maaserFlag ?? false;
-    await checkTarget(tx, input.list, input.targetCategoryId, maaserFlag, true);
+    const target = await checkTarget(
+      tx,
+      input.list,
+      input.targetCategoryId,
+      input.maaserFlag ?? false,
+      true,
+    );
+    // Nothing said about the flag: income counts where all income does (FR-SET-07#4).
+    const maaserFlag =
+      input.maaserFlag ?? (target.kind === "income" && (await readIncomeCounts(tx)));
     const rows = await lockList(tx, input.list);
     const position = input.position ?? rows.length + 1;
     checkPosition(position, rows.length + 1);
@@ -206,11 +216,20 @@ export function updateRuleFields(
     const row = await getRule(tx, input.ruleId, true);
     if (row === undefined) throw new RuleError("not_found", "Rule not found");
     const before = fieldsOf(row);
+    const retargeted =
+      input.targetCategoryId !== undefined && input.targetCategoryId !== before.targetCategoryId;
+    // Nothing said about the flag: a rule that moves from the internal transfer to income counts, as a new one does.
+    const becomesIncome =
+      input.maaserFlag === undefined &&
+      retargeted &&
+      (await getTarget(tx, input.targetCategoryId ?? ""))?.kind === "income" &&
+      (await getTarget(tx, before.targetCategoryId))?.kind !== "income" &&
+      (await readIncomeCounts(tx));
     const after: RuleFields = {
       keyword: input.keyword === undefined ? before.keyword : cleanKeyword(input.keyword),
       wholeWord: input.wholeWord ?? before.wholeWord,
       targetCategoryId: input.targetCategoryId ?? before.targetCategoryId,
-      maaserFlag: input.maaserFlag ?? before.maaserFlag,
+      maaserFlag: becomesIncome || (input.maaserFlag ?? before.maaserFlag),
     };
     const fields = (Object.keys(AUDIT_FIELD) as (keyof RuleFields)[]).filter(
       (f) => after[f] !== before[f],

@@ -404,8 +404,10 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: opening balances never alter income/expense totals, category totals or the charity base.
   - AC: the opening charity balance is entered as a non-negative amount together with an explicit choice, "still owed" or "overpaid", matching the sign convention of FR-CHR-10.
 - **FR-SET-07 Charity tracking is a choice.** Whether the charity screens and figures (FR-CHR) are shown is a setting of each user (D-139).
-  - AC: a new user is asked until they answer, and tracking is off until they switch it on.
+  - AC: a new user is asked until they answer, and tracking is off until they switch it on. The extra percentage (FR-CHR-03) starts at 0 for them and is an option in the settings.
   - AC: switching it off or on changes no transaction, flag, setting or figure; the user who was there before keeps it on.
+  - AC: the question and the switch say which income counts; the balance always runs from the first month of the ledger, also over months in which tracking was off.
+  - AC: while tracking is off, or not answered yet, the ma'aser flag shows on no screen. Underneath, all income of a new user counts: every credit that is income and not an internal transfer carries the flag, whether it came by import, rule, classification, history migration or a change by hand, so switching tracking on finds all their income, the past included. From then on a flag the user takes off stays off. A legacy sheet that marks any row decides by its own marks. For the user who was there before only their own marks count, with tracking on or off, and no figure of theirs changes.
 - **FR-SET-05 Settings are data.** All settings are stored and editable in the app (FR-MGT-04), not hardcoded.
 
 ### 4.9 Effective (cash-flow) date (FR-DATE)

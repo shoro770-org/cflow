@@ -7,7 +7,21 @@ INSERT INTO setting (owner_id, key, value)
               THEN '"on"'::jsonb ELSE '"ask"'::jsonb END
   FROM app_user u WHERE EXISTS (SELECT 1 FROM setting s WHERE s.owner_id = u.id);
 
--- The starter rows of 0010 with one more setting.
+-- The extra percentage on top of ma'aser is an option for a new user, so it starts at 0. Whoever used the
+-- application before keeps the stored value.
+UPDATE setting e SET value = '0'::jsonb
+  FROM setting c
+  WHERE e.key = 'extra_percentage_hundredths'
+    AND c.owner_id = e.owner_id AND c.key = 'charity_tracking' AND c.value = '"ask"'::jsonb;
+
+-- Whether all income counts for ma'aser unless marked otherwise. A new user: yes, also while tracking is off and the
+-- flag is hidden, so switching it on later finds all their income. The user of before: no, their own marks decide.
+INSERT INTO setting (owner_id, key, value)
+  SELECT owner_id, 'income_counts_for_maaser', to_jsonb(value = '"ask"'::jsonb)
+  FROM setting WHERE key = 'charity_tracking';
+
+-- The starter rows of 0010 with two more settings and no extra percentage. The categories and the two
+-- payment-app rules are the same.
 CREATE OR REPLACE FUNCTION cflow_starter_data(for_owner uuid) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
   r record;
@@ -33,11 +47,12 @@ BEGIN
     FROM (VALUES (1, 'bit'), (2, 'paybox')) AS s (position, keyword)
     CROSS JOIN category c WHERE c.owner_id = for_owner AND c.reserved_key = 'unclassified';
   INSERT INTO setting (owner_id, key, value) VALUES
-    (for_owner, 'extra_percentage_hundredths', '1000'::jsonb),
+    (for_owner, 'extra_percentage_hundredths', '0'::jsonb),
     (for_owner, 'ui_language', '"he"'::jsonb),
     (for_owner, 'ui_direction', '"auto"'::jsonb),
     (for_owner, 'opening_charity_balance_minor', '"0"'::jsonb),
     (for_owner, 'currency', '"ILS"'::jsonb),
-    (for_owner, 'charity_tracking', '"ask"'::jsonb);
+    (for_owner, 'charity_tracking', '"ask"'::jsonb),
+    (for_owner, 'income_counts_for_maaser', 'true'::jsonb);
 END;
 $$;
