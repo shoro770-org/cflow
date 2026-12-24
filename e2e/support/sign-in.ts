@@ -5,6 +5,8 @@ export const PROVIDER = "http://127.0.0.1:4181";
 export const IDENTITIES = {
   owner: { sub: "sub-owner-e2e", email: "owner@example.test", name: "Owner Display" },
   spouse: { sub: "sub-spouse-e2e", email: "spouse@example.test", name: "Spouse Display" },
+  // Another new user of the ledger on port 4193: the second attempt of TC-E2E-021.
+  newcomer: { sub: "sub-newcomer-e2e", email: "newcomer@example.test", name: "New Display" },
   stranger: { sub: "sub-stranger-e2e", email: "stranger@example.test", name: "Stranger Display" },
 };
 

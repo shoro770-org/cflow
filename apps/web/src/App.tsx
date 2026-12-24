@@ -14,12 +14,7 @@ import { signedOutHere, useSession } from "./session/index.js";
 import { Dashboard } from "./dashboard/Dashboard.js";
 import { Templates } from "./templates/Templates.js";
 import { Charity } from "./charity/Charity.js";
-import {
-  CharityOff,
-  CharityQuestion,
-  CharityTrackingContext,
-  type CharityTracking,
-} from "./charity/tracking.js";
+import { CharityOff, CharityQuestion, CharityTrackingContext } from "./charity/tracking.js";
 import { Categories } from "./categories/Categories.js";
 import { Transactions } from "./dashboard/Transactions.js";
 import { LoginScreen } from "./shell/LoginScreen.js";
@@ -54,7 +49,7 @@ function StartSignIn() {
 
 // `signedIn` is a fixed answer for tests that render a screen directly; without it the app asks the server.
 export function App({ signedIn }: { signedIn?: boolean }) {
-  const { state, signOut } = useSession(signedIn === undefined);
+  const { state, signOut, setCharityTracking } = useSession(signedIn === undefined);
   const isSignedIn = signedIn ?? state.status === "signedIn";
   const loading = signedIn === undefined && state.status === "loading";
   const displayName = state.status === "signedIn" ? state.user.displayName : null;
@@ -68,9 +63,8 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const direction = resolveDirection(language, directionSetting);
   const signedInSession = state.status === "signedIn";
   const csrfToken = state.status === "signedIn" ? state.csrfToken : "";
-  const [charity, setCharity] = useState<CharityTracking | undefined>(
-    signedIn === undefined ? undefined : "on",
-  );
+  const fromSession = state.status === "signedIn" ? state.charityTracking : undefined;
+  const charity = signedIn === undefined ? fromSession : "on";
 
   // The household's stored language and direction apply when a session starts (FR-SET-05); an explicit
   // ?lng= in the URL (tests, pseudo-locale) wins over the stored language.
@@ -78,18 +72,13 @@ export function App({ signedIn }: { signedIn?: boolean }) {
     if (signedIn !== undefined || !signedInSession) return;
     const read = async () => {
       const response = await fetch("/api/settings");
-      // Settings that cannot be read hide nothing.
-      if (!response.ok) return setCharity("on");
-      const stored = (await response.json()) as {
-        language: string;
-        direction: DirectionSetting;
-        charityTracking: CharityTracking;
-      };
-      setCharity(stored.charityTracking);
+      if (!response.ok) return;
+      const stored = (await response.json()) as { language: string; direction: DirectionSetting };
       if (!languageFromUrl && isLanguage(stored.language)) setLanguage(stored.language);
       setDirectionSetting(stored.direction);
     };
-    read().catch(() => setCharity("on"));
+    // Settings that cannot be read leave the page in the language and direction it has.
+    read().catch(() => undefined);
   }, [signedIn, signedInSession, languageFromUrl]);
 
   useEffect(() => {
@@ -138,7 +127,9 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                         onSwitchLanguage={setLanguage}
                         onSignOut={signedIn === undefined ? signOut : undefined}
                         displayName={displayName}
-                        notice={<CharityQuestion csrfToken={csrfToken} onAnswer={setCharity} />}
+                        notice={
+                          <CharityQuestion csrfToken={csrfToken} onAnswer={setCharityTracking} />
+                        }
                       />
                     ) : signedIn === undefined && !signedOutHere() ? (
                       <StartSignIn />
@@ -165,7 +156,7 @@ export function App({ signedIn }: { signedIn?: boolean }) {
                     element={
                       <Settings
                         csrfToken={csrfToken}
-                        onCharity={setCharity}
+                        onCharity={setCharityTracking}
                         onApply={(next) => {
                           setLanguage(next.language);
                           setDirectionSetting(next.direction);

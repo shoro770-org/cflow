@@ -24,6 +24,7 @@ test("TC-E2E-001 NFR-AUTH-01#1 NFR-PRIV-01#1 NFR-EXT-01#3 sign in, refuse a stra
   await page.goto(JANUARY);
   await expect(page.getByTestId("tile-net-value")).toHaveText("8,914.25");
   const screens = await screensOf(page);
+  expect(screens).toContain("nav-charity");
 
   // Sign out; pressing back shows no data and no session. This browser asks the server for the page again; a page
   // that comes back whole from the browser's memory is the component test (apps/web/test/session.test.tsx).

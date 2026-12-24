@@ -547,7 +547,7 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
         [200, "/api/settings/extra-percentage/preview?percent=5"],
       ],
       "PUT /api/settings/extra-percentage": [
-        [200, "/api/settings/extra-percentage", { percent: "5", from: "10", acknowledged: true }],
+        [200, "/api/settings/extra-percentage", { percent: "5", from: "0", acknowledged: true }],
       ],
       "GET /api/migration/compat-checks": [[200, "/api/migration/compat-checks"]],
       "POST /api/migration/compat-check": [

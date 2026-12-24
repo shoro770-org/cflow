@@ -101,11 +101,13 @@ async function content(sql: Sql, where = ""): Promise<Record<string, string[]>> 
   return out;
 }
 
-/** Charity tracking per user (D-139). */
-const tracking = async (sql: Sql) =>
+/** Charity tracking and the extra percentage per user (D-139). */
+const charity = async (sql: Sql) =>
   (
-    await sql<{ email: string; value: string }[]>`SELECT u.email, s.value FROM setting s
-      JOIN app_user u ON u.id = s.owner_id WHERE s.key = 'charity_tracking' ORDER BY u.email`
+    await sql<{ email: string; tracking: string; extra: number }[]>`
+      SELECT u.email, t.value AS tracking, e.value AS extra FROM app_user u
+      JOIN setting t ON t.owner_id = u.id AND t.key = 'charity_tracking'
+      JOIN setting e ON e.owner_id = u.id AND e.key = 'extra_percentage_hundredths' ORDER BY u.email`
   ).map((row) => ({ ...row }));
 
 const totals = (sql: Sql) => sql<{ category: string; month: string; n: number; total: string }[]>`
@@ -155,10 +157,11 @@ describe("the release that gives the existing data an owner", () => {
     await move(sql, both);
     expect(await content(sql, `WHERE owner_id = '${owner?.id ?? ""}'`)).toEqual(before);
     expect((await totals(sql)).map((row) => ({ ...row }))).toEqual(EXPECTED_TOTALS);
-    // Charity tracking stays on for the main user; the other one starts anew and is asked.
-    expect(await tracking(sql)).toEqual([
-      { email: OWNER, value: "on" },
-      { email: SPOUSE, value: "ask" },
+    // Charity tracking stays on for the main user, with the stored extra percentage; the other one starts anew,
+    // is asked, and has no extra.
+    expect(await charity(sql)).toEqual([
+      { email: OWNER, tracking: "on", extra: 750 },
+      { email: SPOUSE, tracking: "ask", extra: 0 },
     ]);
     // The main user manages the others from now on.
     expect(

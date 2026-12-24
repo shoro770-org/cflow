@@ -180,6 +180,12 @@ describe("settings", () => {
     const tracking = async (who: string) =>
       ((await call(who, "GET", "/api/settings")).json() as { charityTracking: string })
         .charityTracking;
+    const inSession = async (who: string) =>
+      ((await call(who, "GET", "/api/session")).json() as { charityTracking: string })
+        .charityTracking;
+    const extra = async (who: string) =>
+      ((await call(who, "GET", "/api/settings/extra-percentage")).json() as { percent: string })
+        .percent;
     const choose = async (who: string, charityTracking: unknown) =>
       (await call(who, "PATCH", "/api/settings", { charityTracking })).statusCode;
     const figures = async () => {
@@ -194,6 +200,9 @@ describe("settings", () => {
     const audits = (await auditOf("setting.change")).length;
     expect(await tracking("owner")).toBe("on");
     expect(await tracking("spouse")).toBe("ask");
+    expect([await inSession("owner"), await inSession("spouse")]).toEqual(["on", "ask"]);
+    // The extra percentage on top of ma'aser is an option: a new user starts without it.
+    expect([await extra("owner"), await extra("spouse")]).toEqual(["10", "0"]);
 
     // "ask" is the state before an answer, not an answer.
     for (const value of ["ask", "yes", true, null])
@@ -202,6 +211,7 @@ describe("settings", () => {
     expect(await choose("spouse", "off")).toBe(200);
     expect(await tracking("spouse")).toBe("off");
     expect(await tracking("owner")).toBe("on");
+    expect([await inSession("owner"), await inSession("spouse")]).toEqual(["on", "off"]);
 
     // Off and on again: the same transactions, flags, settings and charity figures all along.
     expect(await choose("owner", "off")).toBe(200);

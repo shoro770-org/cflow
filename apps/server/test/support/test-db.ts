@@ -44,6 +44,7 @@ const MAIN_USER_TRIGGERS = `
     PERFORM cflow_starter_data(NEW.id);
     -- As the release leaves the user who was there before (migration 0012).
     UPDATE setting SET value = '"on"' WHERE owner_id = NEW.id AND key = 'charity_tracking';
+    UPDATE setting SET value = '1000' WHERE owner_id = NEW.id AND key = 'extra_percentage_hundredths';
     RETURN NULL;
   END $$;
   CREATE TRIGGER test_main_user_data AFTER INSERT ON app_user FOR EACH ROW

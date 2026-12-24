@@ -15,11 +15,13 @@ test.use({
 
 test("TC-E2E-021 FR-MGT-07#4 FR-SET-07#1 NFR-PRIV-01#2 a new user answers the charity question, adds a card and imports a first file", async ({
   page,
-}) => {
-  await signInAs(page, "spouse");
+}, testInfo) => {
+  // The first attempt leaves its answer and its cards behind, so a retry is another new user.
+  await signInAs(page, testInfo.retry === 0 ? "spouse" : "newcomer");
   await expect(page.getByTestId("overview-title")).toBeVisible();
 
-  // Asked once whether to track charity: "no" removes the question for good and leaves no charity figure.
+  // Asked once whether to track charity: "no" removes the question for good and leaves no charity figure. The menu
+  // is drawn only after the answer about the session, which holds the choice (apps/web/test/charity-choice.test.tsx).
   await page.getByTestId("charity-no").click();
   await expect(page.getByTestId("charity-question")).toHaveCount(0);
   await page.reload();
@@ -69,6 +71,7 @@ test("TC-E2E-021 FR-MGT-07#4 FR-SET-07#1 NFR-PRIV-01#2 a new user answers the ch
   // The switch moves once the server has saved the choice.
   await page.getByRole("switch", { name: "Show the charity screen and figures" }).click();
   await expect(page.getByTestId("setting-charity")).toBeChecked();
+  await expect(page.getByTestId("extra-percent-input")).toHaveValue("0");
   await page.getByTestId("nav-charity").click();
   await expect(page).toHaveURL(/\/charity/);
   await expect(page.getByTestId("charity-off")).toHaveCount(0);
