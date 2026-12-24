@@ -1190,13 +1190,13 @@
       "expense": "Expense rules",
       "income": "Income rules",
       "mapping": "Category mapping",
-      "sheetOptional": "Old transactions sheet (optional in this step)",
-      "sheet": "Old transactions sheet"
+      "sheetOptional": "The transactions themselves, from the old sheet (optional here)",
+      "sheet": "The transactions themselves, from the old sheet"
     },
     "fileHint": {
       "rules": "Three columns in this order: keyword, category, and ma'aser (the sheet's word for \"yes\", or empty). Every row needs a category.",
       "mapping": "Two columns: a sub category and its parent category. Every category the rules use must be listed here, unless cflow already has it.",
-      "sheetOptional": "This is the file with the transactions themselves, and they move only in the next step. Here it only helps tell which categories are income and which are expense. Without it, a category that no rule uses follows the other categories under the same parent, and if that does not settle it, it is created as an expense.",
+      "sheetOptional": "This is the file that lists all the transactions. They do not move here but in the \"{{step}}\" step, and a file chosen now is already filled in there. Here it only helps tell which categories are income and which are expense. Without it, a category that no rule uses follows the other categories under the same parent, and if that does not settle it, it is created as an expense.",
       "sheet": "The file with the transactions themselves: one row per transaction, all providers in one tab. Only 2026 transactions are migrated."
     },
     "rules": {

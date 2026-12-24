@@ -285,7 +285,8 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             label={t("migration.file.sheetOptional")}
             description={
               <>
-                {t("migration.fileHint.sheetOptional")} <TemplateLink file="sheet" />
+                {t("migration.fileHint.sheetOptional", { step: t("migration.steps.transactions") })}{" "}
+                <TemplateLink file="sheet" />
               </>
             }
             value={sheet}
