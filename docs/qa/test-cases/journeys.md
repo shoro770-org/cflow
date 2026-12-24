@@ -143,7 +143,7 @@ Pri: P1 | Level: E | Req: FR-MIG-01#7, FR-MIG-02#1, FR-MIG-07#5 | Data: DS-LEGAC
 Areas: MIG | Viewport: desktop  
 Anchor: FR-MIG-02#1.  
 New failure: the migration screens show a reconciliation that differs from the oracle, or adoption pairs are not shown side by side.  
-Expect: the wizard hands over its example file next to each file it asks for; the upload shows 24 rows and the reconciliation report with zero differences and the separate lines (TC-MIG-005); the adoption preview shows the 2 pairs with their differing fields and 1 new row.
+Expect: the wizard hands over a template with a header row only next to each file it asks for; the upload shows 24 rows and the reconciliation report with zero differences and the separate lines (TC-MIG-005); the adoption preview shows the 2 pairs with their differing fields and 1 new row.
 
 **TC-E2E-019** The audit trail after journeys 6 to 9  
 Pri: P1 | Level: E | Req: FR-HIS-01#1, FR-HIS-02#1, NFR-AUD-01#1 | Data: the state after TC-E2E-006 to TC-E2E-009 (run in one session)  

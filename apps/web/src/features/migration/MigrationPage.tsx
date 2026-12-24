@@ -32,7 +32,7 @@ import {
   type ReconciliationReport,
   type RulesPlanSummary,
 } from "./api.js";
-import { TemplateLink } from "./TemplateLink.js";
+import { FileLayout, TemplateLink } from "./TemplateHelp.js";
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
 const slug = (label: string): string =>
@@ -257,6 +257,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             accept=".csv,.xlsx"
             data-testid="migration-file-expense"
           />
+          <FileLayout file="expense" />
           <FileInput
             label={t("migration.file.income")}
             description={
@@ -269,6 +270,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             accept=".csv,.xlsx"
             data-testid="migration-file-income"
           />
+          <FileLayout file="income" />
           <FileInput
             label={t("migration.file.mapping")}
             description={
@@ -281,6 +283,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             accept=".csv,.xlsx"
             data-testid="migration-file-mapping"
           />
+          <FileLayout file="mapping" />
           <FileInput
             label={t("migration.file.sheetOptional")}
             description={
@@ -294,6 +297,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             accept=".csv,.xlsx"
             data-testid="migration-file-sheet-rules"
           />
+          <FileLayout file="sheet" open={false} />
           <Group>
             <Button
               variant="default"
@@ -341,6 +345,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
             accept=".csv,.xlsx"
             data-testid="migration-file-sheet"
           />
+          <FileLayout file="sheet" />
           <Group>
             <Button
               disabled={sheet === null || busy}

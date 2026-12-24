@@ -1184,7 +1184,56 @@
     "toRules": "To the classification rules",
     "template": {
       "download": "Download template",
-      "note": "The rows in a template are invented examples: replace them with your own and keep the header row."
+      "note": "A template holds a header row only; fill in the rows below it. What to write in each column, with example rows, is shown beside each file in the next steps."
+    },
+    "layout": {
+      "title": "What to write in the file: {{file}}",
+      "column": {
+        "keyword": "Keyword",
+        "category": "Category",
+        "flag": "Ma'aser",
+        "sub": "Sub category",
+        "parent": "Parent category",
+        "id": "Id",
+        "date": "Date",
+        "amount": "Amount",
+        "description": "Description",
+        "source": "Provider",
+        "sheetCategory": "Category",
+        "direction": "Expense/income",
+        "notes": "Notes"
+      },
+      "rule": {
+        "keyword": "Text that appears in the transaction's description. A rule without a keyword is not migrated.",
+        "category": "Required. The same name as in the category mapping. One category cannot be in both the expense rules and the income rules.",
+        "flag": "\"{{yes}}\" (yes) if it counts for ma'aser, otherwise leave empty. No other value is accepted.",
+        "sub": "Required. Each sub category belongs to one parent category only.",
+        "parent": "Required. One parent category holds only expenses or only income.",
+        "id": "Can stay empty.",
+        "date": "Required. Day/month/year, with two digits for the day and the month. Only 2026 transactions are migrated.",
+        "amount": "Required. A number without a minus sign, for an expense too, with up to two decimals.",
+        "description": "Required. The merchant's name or what the transaction is.",
+        "source": "Required. The bank or card, written the same way in all of its rows.",
+        "sheetCategory": "The same name as in the category mapping. Empty: the transaction waits to be classified.",
+        "direction": "Required. \"{{expense}}\" (expense) or \"{{income}}\" (income). A refund is \"{{income}}\".",
+        "notes": "Optional."
+      },
+      "example": {
+        "market": "Example supermarket",
+        "category": "Example category",
+        "school": "Example kindergarten",
+        "schoolCategory": "Example education",
+        "salary": "Example salary",
+        "salaryCategory": "Example pay",
+        "gift": "Example gift from grandma",
+        "giftCategory": "Example gifts",
+        "parent": "Example household",
+        "incomeParent": "Example income",
+        "bank": "Example bank",
+        "card": "Example card",
+        "kiosk": "Example kiosk",
+        "note": "Example note"
+      }
     },
     "file": {
       "expense": "Expense rules",
@@ -1194,8 +1243,8 @@
       "sheet": "The transactions themselves, from the old sheet"
     },
     "fileHint": {
-      "rules": "Three columns in this order: keyword, category, and ma'aser (the sheet's word for \"yes\", or empty). Every row needs a category.",
-      "mapping": "Two columns: a sub category and its parent category. Every category the rules use must be listed here, unless cflow already has it.",
+      "rules": "The list of keywords and the category of each. One row per rule.",
+      "mapping": "Which parent category each sub category belongs to. Every category the rules use must be listed here, unless cflow already has it.",
       "sheetOptional": "This is the file that lists all the transactions. They do not move here but in the \"{{step}}\" step, and a file chosen now is already filled in there. Here it only helps tell which categories are income and which are expense. Without it, a category that no rule uses follows the other categories under the same parent, and if that does not settle it, it is created as an expense.",
       "sheet": "The file with the transactions themselves: one row per transaction, all providers in one tab. Only 2026 transactions are migrated."
     },

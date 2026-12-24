@@ -21,7 +21,7 @@ Three short statements:
 - "`spec.migration.everything_is_carried_over_as_is` (“Everything is carried over as is. Nothing is reclassified”)."
 - "`spec.migration.classified_transactions_are_migrated_as_approved` (“Classified transactions are migrated as approved. Transactions not classified in the sheet stay unclassified and pending”)."
 Plus: "`spec.migration.you_can_run_it_again_without` (“You can run it again without duplicating data”)." Primary [`spec.migration.start` (“Start”)].
-Each file in the list of files to prepare has a link `migration.template.download` (“Download template”), and so does each file field of steps ② and ③. A template holds invented rows in the layout the wizard reads; `migration.template.note` says to replace them and keep the header row. Under each file field one short text (`migration.fileHint.*`) says what the file holds; for the optional transactions sheet of step ② it also says what the file does there (tells income categories from expense ones, moves no transaction), names the step that moves the transactions by its title, says that the chosen file is carried over to it, and what happens without it.
+Each file in the list of files to prepare has a link `migration.template.download` (“Download template”), and so does each file field of steps ② and ③. A template holds the header row only, so there is nothing to delete and no example can be migrated by mistake (owner, 2026-12-24). Under each file field a table shows what to write in each column (`migration.layout.rule.*`: what is required, the allowed values, the formats) and two to four rows that are plainly examples; it is closed for the optional file of step ②. Under each file field one short text (`migration.fileHint.*`) says what the file holds; for the optional transactions sheet of step ② it also says what the file does there (tells income categories from expense ones, moves no transaction), names the step that moves the transactions by its title, says that the chosen file is carried over to it, and what happens without it.
 
 ### ② Rules and categories
 - Preview counts: expense rules (about 300), income rules (few), parent categories (about 19), sub categories.
@@ -71,4 +71,4 @@ Stepper is status only; each step is a heading; tables standard; the differences
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
-- 2026-12-24: Example files to download next to each file the wizard asks for, and a short explanation of each file (owner requests).
+- 2026-12-24: Templates (header row only) to download next to each file the wizard asks for, the rule of each column with example rows, and a short explanation of each file (owner requests).

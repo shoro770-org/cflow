@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { mappingFile, rulesFile, sheetFile } from "../support/legacy.js";
 import { signInAs } from "../support/sign-in.js";
@@ -19,11 +18,6 @@ const csv = (name: string, text: string) => ({
   buffer: Buffer.from(text, "utf8"),
 });
 
-const TEMPLATES = join(
-  import.meta.dirname,
-  "../../apps/web/src/i18n/locales/he/migration-templates",
-);
-
 test("TC-E2E-018 FR-MIG-01#7 FR-MIG-02#1 migrate the legacy dataset in the wizard", async ({
   page,
 }) => {
@@ -31,18 +25,18 @@ test("TC-E2E-018 FR-MIG-01#7 FR-MIG-02#1 migrate the legacy dataset in the wizar
   await page.goto("/migration?lng=en");
   await page.getByTestId("migration-start").click();
 
-  // Each file the step asks for has its example file beside it.
-  for (const [file, name] of [
-    ["expense", "1-expense-rules.csv"],
-    ["income", "2-income-rules.csv"],
-    ["mapping", "3-category-mapping.csv"],
-    ["sheet", "4-history-sheet.csv"],
+  // Each file the step asks for has its template beside it: a header row and nothing to delete.
+  for (const [file, header] of [
+    ["expense", "Keyword,Category,Ma'aser"],
+    ["income", "Keyword,Category,Ma'aser"],
+    ["mapping", "Sub category,Parent category"],
+    ["sheet", "Id,Date,Amount,Description,Provider,Category,Expense/income,Ma'aser,Notes"],
   ] as const) {
     const started = page.waitForEvent("download");
     await page.getByTestId(`migration-template-${file}`).click();
     const download = await started;
-    expect(download.suggestedFilename()).toBe(name);
-    expect(readFileSync(await download.path())).toEqual(readFileSync(join(TEMPLATES, name)));
+    expect(download.suggestedFilename()).toMatch(/\.csv$/);
+    expect(readFileSync(await download.path(), "utf8")).toBe(`\uFEFF${header}\r\n`);
   }
 
   // Step 2: rules and categories, preview first, then migrate.
