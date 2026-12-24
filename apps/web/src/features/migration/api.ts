@@ -134,6 +134,15 @@ export interface Acceptance {
   canAccept: boolean;
 }
 
+/** The file fields of the wizard, by the names the server knows. */
+export type SheetField = "expenseRules" | "incomeRules" | "mapping" | "dataSheet";
+
+export interface StepReport {
+  step: string;
+  move: "open" | "next" | "back" | "skip" | "files";
+  files: SheetField[];
+}
+
 export interface RulesFiles {
   expenseRules: File;
   incomeRules: File;
@@ -172,6 +181,8 @@ export interface MigrationApi {
     accounts: Record<string, AccountChoice>;
     categoryAliases: Record<string, string>;
   }): Promise<HistoryResult>;
+  /** For the server's log only: sent and forgotten, it never disturbs the wizard. */
+  reportStep?(report: StepReport): void;
 }
 
 const extensionOf = (name: string): string => {
@@ -261,6 +272,15 @@ export function httpMigrationApi(csrfToken: string): MigrationApi {
         accounts,
         categoryAliases,
       })) as HistoryResult;
+    },
+    reportStep(report) {
+      void fetch("/api/migration/step", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "x-csrf-token": csrfToken, "content-type": "application/json" },
+        body: JSON.stringify(report),
+        keepalive: true,
+      }).catch(() => undefined);
     },
   };
 }

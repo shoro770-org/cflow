@@ -11,7 +11,7 @@ import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/i
 import { lockOwned } from "../db/owner.js";
 import { identifyRows } from "../import/staging/identify.js";
 import type { ParsedRow } from "../import/types.js";
-import type { LegacyRow, LegacySheetRead } from "./legacy-reader.js";
+import type { LegacyRow, LegacyRowErrorCode, LegacySheetRead } from "./legacy-reader.js";
 import {
   reconcile,
   type ReconciliationReport,
@@ -65,7 +65,7 @@ export interface HistoryLoadReport {
   readonly outsideYear: Readonly<Record<string, number>>;
   readonly skippedLines: number;
   /** Unreadable rows: the reader's errors plus the rows this step could not place. */
-  readonly unparseable: readonly { line: number; code: string }[];
+  readonly unparseable: readonly { line: number; code: LegacyRowErrorCode | HistoryErrorCode }[];
   readonly perAccount: readonly { accountKey: string; added: number; duplicate: number }[];
   readonly approved: number;
   readonly unapproved: number;
@@ -289,7 +289,8 @@ export async function loadLegacyHistory(
       row.maaserFlag || (incomeCounts && isCountedIncome(type, kind));
 
     // Each row is placed or listed with a reason code; none is dropped silently (FR-MIG-01).
-    const unparseable: { line: number; code: string }[] = read.errors.map((e) => ({ ...e }));
+    const unparseable: { line: number; code: LegacyRowErrorCode | HistoryErrorCode }[] =
+      read.errors.map((e) => ({ ...e }));
     interface Placed {
       row: LegacyRow;
       account: MappedAccount;

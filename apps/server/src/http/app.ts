@@ -28,6 +28,7 @@ import { registerRuleRoutes } from "../rules/routes.js";
 import { registerReapplyRoutes } from "../rules/reapply-routes.js";
 import { registerAcceptanceRoutes } from "../migration/acceptance.js";
 import { registerCompatibilityRoutes } from "../migration/compat-check.js";
+import { MigrationLog } from "../migration/log.js";
 import { registerMigrationHistoryRoutes } from "../migration/history-routes.js";
 import { registerMigrationRulesRoutes } from "../migration/rules-routes.js";
 import { registerApprovalRoutes } from "../approval/routes.js";
@@ -36,7 +37,7 @@ import { registerTransactionRoutes } from "../transactions/routes.js";
 import { registerSettingsRoutes } from "../settings/routes.js";
 import { registerCharitySettingsRoutes } from "../settings/charity-routes.js";
 import { registerCharityRoutes, registerQueryRoutes } from "../query/index.js";
-import { createLogger, type LogSink } from "../logging/index.js";
+import { createLogger, failureFields, type LogSink } from "../logging/index.js";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -185,7 +186,12 @@ export async function buildApp({
     const status =
       typeof error.statusCode === "number" && error.statusCode < 500 ? error.statusCode : 500;
     const code = status === 500 ? "internal_error" : "invalid_request";
-    logger.log("request_error", { requestId: request.id, status, code });
+    logger.log("request_error", {
+      requestId: request.id,
+      status,
+      code,
+      ...(status === 500 ? failureFields(error) : {}),
+    });
     return reply.status(status).send(errorBody(code, request.id));
   });
 
@@ -214,6 +220,9 @@ export async function buildApp({
         );
   app.decorate("uploads", uploads);
   if (db !== undefined && uploads !== null) {
+    // Before the line of the uploads, so that the log has the uploads that it refuses.
+    const log = new MigrationLog(logger, now);
+    log.register(app);
     // After the session check above, before any route: hooks run in the order they are added.
     app.addHook("onRequest", uploads.enter);
     app.addHook("onSend", uploads.leave);
@@ -239,8 +248,8 @@ export async function buildApp({
     registerCategoryRoutes(app, { sql: db, policy, now, rules: dbRuleStore });
     registerRuleRoutes(app, { sql: db, policy, now });
     registerReapplyRoutes(app, { sql: db, policy, now });
-    registerMigrationRulesRoutes(app, { sql: db, policy, now, uploads });
-    registerMigrationHistoryRoutes(app, { sql: db, policy, now, uploads });
+    registerMigrationRulesRoutes(app, { sql: db, policy, now, uploads, log });
+    registerMigrationHistoryRoutes(app, { sql: db, policy, now, uploads, log });
     registerApprovalRoutes(app, { sql: db, policy, now });
     registerTransactionRoutes(app, { sql: db, policy, now });
     // The templates editor (M6-02) works in memory over the stored templates; Max is the first one (M2-03).
@@ -259,6 +268,7 @@ export async function buildApp({
         reply.status(status).send(errorBodyFor(code, requestId)),
     });
     registerCompatibilityRoutes(app, {
+      log,
       uploads,
       sql: db,
       policy,
@@ -278,6 +288,7 @@ export async function buildApp({
     });
     registerSettingsRoutes(app, { sql: db, policy, now });
     registerHistoryRoutes(app, {
+      log,
       sql: db,
       now,
       policy,

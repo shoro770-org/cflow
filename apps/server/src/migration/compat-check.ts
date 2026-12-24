@@ -7,6 +7,7 @@ import { parseUpload } from "../import/parse-upload.js";
 import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
+import type { MigrationLog } from "./log.js";
 import { DEFAULT_LIMITS, FileError, type ImportLimits, type ParsedRow } from "../import/types.js";
 
 // The owner-run compatibility check (M8-05, FR-MIG-07, D-057, D-085, ADR 0021 section 6): a dry run of the
@@ -92,6 +93,7 @@ export interface CompatibilityRouteDeps extends CommandDeps {
   sql: Sql;
   /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
   uploads: UploadGuard;
+  log: MigrationLog;
   /** The template of a provider code; undefined while the provider has none (M7 providers come later). */
   templates: (provider: string) => unknown;
   limits?: Partial<ImportLimits>;
@@ -163,7 +165,7 @@ export function registerCompatibilityRoutes(
     scope.post<{ Querystring: { provider?: string; account?: string; ext?: string } }>(
       "/api/migration/compat-check",
       {
-        config: { action: "migration.check", upload: "files" },
+        config: { action: "migration.check", upload: "files", migration: "compat_check" },
         bodyLimit: limits.maxBytes + 1,
       },
       async (request, reply) => {
@@ -171,6 +173,9 @@ export function registerCompatibilityRoutes(
         if (session === null) return fail(reply, 401, "unauthenticated", request.id);
         const { provider, account, ext } = request.query;
         const body: unknown = request.body;
+        const trace = deps.log.of(request);
+        trace.at("reading");
+        trace.received("export", ext, Buffer.isBuffer(body) ? body.length : 0);
         if (
           typeof provider !== "string" ||
           typeof account !== "string" ||
@@ -195,9 +200,14 @@ export function registerCompatibilityRoutes(
           );
         } catch (error) {
           // A refused file keeps nothing: only a code comes back (FR-IMP-11).
-          if (error instanceof FileError) return fail(reply, 422, error.code, request.id);
+          if (error instanceof FileError) {
+            trace.problem("export", error.code);
+            return fail(reply, 422, error.code, request.id);
+          }
           throw error;
         }
+        trace.at("checking");
+        for (const { line, code } of parsed.errors) trace.problem("export", code, line);
         const result = await readAs(sql, request, (db) =>
           checkCompatibility({
             provider,
@@ -206,6 +216,14 @@ export function registerCompatibilityRoutes(
             ledger: sqlLedgerReader(db),
           }),
         );
+        trace.at("saving");
+        trace.count({
+          rowsKept: parsed.rows.length,
+          duplicate: result.counts.matchedById,
+          added: result.counts.newInExport,
+          missing: result.counts.missingFromExport,
+          differing: result.counts.looseA + result.counts.looseB + result.counts.ambiguousGroups,
+        });
         // The record: pass/fail and counts, with one audit entry (the dry run itself writes nothing else).
         await run(deps, actorOf(request), "migration.check", async (tx) => {
           const [row] = await tx<{ id: string }[]>`

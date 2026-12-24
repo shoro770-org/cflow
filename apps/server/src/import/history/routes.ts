@@ -2,12 +2,15 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Sql } from "../../db/client.js";
 import { readAs } from "../../db/owner.js";
 import { actorOf, allowEverything, type Policy } from "../../command/index.js";
+import type { MigrationLog } from "../../migration/log.js";
 import { isConfirmation, previewUndo, undoImport, UndoError } from "../undo/index.js";
 
 export interface HistoryRouteOptions {
   sql: Sql;
   now: () => Date;
   policy?: Policy;
+  /** The undo of a migration is a step of its attempt. */
+  log: MigrationLog;
   /** Writes the standard error body (ADR 0006). */
   fail: (reply: FastifyReply, status: number, code: string, requestId: string) => FastifyReply;
 }
@@ -108,7 +111,7 @@ export function registerHistoryRoutes(app: FastifyInstance, options: HistoryRout
 
   app.post<{ Params: { id: string }; Body: { reason?: unknown; confirm?: unknown } | null }>(
     "/api/import/history/:id/undo",
-    { config: { action: "import.undo" } },
+    { config: { action: "import.undo", migration: "undo" } },
     async (request, reply) => {
       const session = request.session;
       if (session === null) return fail(reply, 401, "unauthenticated", request.id);
@@ -121,8 +124,17 @@ export function registerHistoryRoutes(app: FastifyInstance, options: HistoryRout
       ) {
         return fail(reply, 400, "invalid_request", request.id);
       }
+      const trace = options.log.of(request);
+      const [migration] = await readAs(
+        sql,
+        request,
+        (db) =>
+          db`SELECT 1 FROM import_batch WHERE id = ${request.params.id} AND kind = 'migration'`,
+      );
+      if (migration !== undefined) trace.isMigration();
+      trace.at("saving");
       try {
-        return await undoImport(
+        const result = await undoImport(
           { sql, policy: options.policy ?? allowEverything, now: options.now },
           actorOf(request),
           request.params.id,
@@ -131,6 +143,8 @@ export function registerHistoryRoutes(app: FastifyInstance, options: HistoryRout
             confirm: isConfirmation(confirm) ? confirm : undefined,
           },
         );
+        trace.count({ count: result.removed });
+        return result;
       } catch (error) {
         if (error instanceof UndoError) {
           return fail(reply, STATUS_FOR[error.code] ?? 400, error.code, request.id);

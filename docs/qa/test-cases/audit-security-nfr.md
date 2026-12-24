@@ -168,7 +168,8 @@ Expect: error pages and bodies contain a generic message and a correlation id, n
 Pri: P0 | Level: I | Req: FR-IMP-11#3, FR-IMP-10#7 | Data: full end-to-end run with canaries  
 Anchor: FR-IMP-11#3, FR-IMP-10#7.  
 New failure: a log line carries a description, amount, file name or token.  
-Expect: scanning all log output: no description, note, amount, file name, account/card label with a canary, no credential, no session token; only ids, counts, row numbers and reason codes.
+Steps: also go through the history migration once with every kind of trouble (a whole tab in place of the rules, a file that cannot be read, a rule of an unknown category twice, a sheet without titles, a refused account, the load, the compatibility check, the undo, a failure inside the database), with canaries in every cell, title, category, nickname, file name and undo reason. Give each field a value of another kind.  
+Expect: scanning all log output: no description, note, amount, file name, account/card label with a canary, no credential, no session token; only ids, counts, row numbers and reason codes. The fields are exactly the closed list, and a value of another shape is dropped. For the migration the lines give one attempt from start to end: the filled fields, each file's size and columns, each problem once with its row numbers and whether the last try had it, the stage reached and how it ended; the number of the request is the one in the error answer; an unexpected failure shows its kind and place without its message; after an hour without a request a new attempt starts.
 
 ## Extensibility and AI-readiness (TC-EXT, TC-AI)
 
@@ -524,3 +525,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).
 - 2026-12-24: TC-BAK-008 cites its own requirement (NFR-BAK-02, D-142); TC-HOST-002 also covers the owner's check before the first other person (D-141).
 - 2026-12-22: TC-SEC-011 extended to every upload route, the exact time to try again, lost connections and the screens; TC-SEC-006: the stated time is right (review of M10-10).
+- 2026-12-24: TC-SEC-010 extended to the history migration (ADR 0006).

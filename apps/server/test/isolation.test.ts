@@ -594,6 +594,8 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
     "POST /api/auth/logout": "ends the caller's own session",
     "POST /jobs/backup":
       "needs the token of the scheduler, a session does not open it (TC-BAK-001)",
+    "POST /api/migration/step":
+      "takes no id and stores nothing: it writes the caller's own step to the log (TC-SEC-010)",
     "GET /api/users": "who may see and manage whom is TC-AUTH-007",
     "POST /api/users": "TC-AUTH-007",
     "DELETE /api/users/:id": "TC-AUTH-007",

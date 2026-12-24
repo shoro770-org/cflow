@@ -84,7 +84,7 @@ export function registerAcceptanceRoutes(app: FastifyInstance, deps: AcceptanceR
 
   app.post(
     "/api/migration/accept",
-    { config: { action: "migration.accept" } },
+    { config: { action: "migration.accept", migration: "accept" } },
     async (request, reply) => {
       const session = request.session;
       if (session === null) return fail(reply, 401, "unauthenticated", request.id);

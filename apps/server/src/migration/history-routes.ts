@@ -2,10 +2,12 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
+import { parseTables } from "../import/parse-upload.js";
 import { FileError } from "../import/types.js";
 import { HistoryLoadRefusedError, loadLegacyHistory, type AccountMapping } from "./history-load.js";
 import type { UploadGuard } from "../import/upload-guard.js";
-import { LEGACY_BODY_LIMIT, readLegacySheet, type LegacySheetRead } from "./legacy-reader.js";
+import { interpretLegacyTable, LEGACY_BODY_LIMIT, type LegacySheetRead } from "./legacy-reader.js";
+import type { MigrationLog, MigrationTrace } from "./log.js";
 import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
 // HTTP surface of the history migration (M8-03 and M8-04, FR-MIG-01, FR-MIG-02, FR-MIG-05). The owner uploads
@@ -17,6 +19,7 @@ export interface MigrationHistoryRouteDeps extends CommandDeps {
   sql: Sql;
   /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
   uploads: UploadGuard;
+  log: MigrationLog;
 }
 
 interface Body {
@@ -30,7 +33,13 @@ const EXTENSION = /^[a-z0-9]{1,5}$/;
 const ACCOUNT_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const bad = (): Error => Object.assign(new Error("invalid request"), { statusCode: 400 });
 
-async function readSheet(body: Body | undefined, gone: AbortSignal): Promise<LegacySheetRead> {
+async function readSheet(
+  body: Body | undefined,
+  gone: AbortSignal,
+  trace: MigrationTrace,
+): Promise<LegacySheetRead> {
+  trace.at("reading");
+  trace.receivedIn({ dataSheet: body?.dataSheet });
   const field = body?.dataSheet;
   if (
     field === undefined ||
@@ -40,7 +49,16 @@ async function readSheet(body: Body | undefined, gone: AbortSignal): Promise<Leg
   ) {
     throw bad();
   }
-  return readLegacySheet(Buffer.from(field.data, "base64"), field.ext, { gone });
+  const file = { bytes: Buffer.from(field.data, "base64"), extension: field.ext };
+  try {
+    const [table] = await parseTables([file], {}, gone);
+    trace.table("dataSheet", table);
+    trace.at("checking");
+    return interpretLegacyTable(table?.rows ?? [], table?.lines ?? []);
+  } catch (caught) {
+    if (caught instanceof FileError) trace.problem("dataSheet", caught.code);
+    throw caught;
+  }
 }
 
 function parseAccounts(value: unknown): Record<string, AccountMapping> {
@@ -75,6 +93,14 @@ function parseAliases(value: unknown): Record<string, string> {
   }
   return out;
 }
+
+/** The rows of the sheet by what became of them, for the log. */
+const sheetCounts = (read: LegacySheetRead) => ({
+  rowsRead: read.rowsRead,
+  rowsKept: read.rows.length,
+  otherYears: Object.values(read.outsideYear).reduce((sum, rows) => sum + rows, 0),
+  skippedLines: read.skippedLines.length,
+});
 
 export function registerMigrationHistoryRoutes(
   app: FastifyInstance,
@@ -142,10 +168,13 @@ export function registerMigrationHistoryRoutes(
 
   app.post<{ Body: Body }>(
     "/api/migration/history/preview",
-    { config, bodyLimit },
+    { config: { ...config, migration: "history_preview" }, bodyLimit },
     async (request, reply) => {
+      const trace = deps.log.of(request);
       try {
-        const read = await deps.uploads.read(request, (gone) => readSheet(request.body, gone));
+        const read = await deps.uploads.read(request, (gone) =>
+          readSheet(request.body, gone, trace),
+        );
         const dates = read.rows.map((r) => r.originalDate).sort();
         const names = [...new Set(read.rows.map((r) => r.categoryName).filter((n) => n !== null))];
         const { known, holders } = await readAs(deps.sql, request, async (db) => ({
@@ -158,6 +187,24 @@ export function registerMigrationHistoryRoutes(
         const knownNames = new Set(known.map((k) => k.name));
         const isUnclassified = (name: string | null) =>
           name === null || name === SHEET_UNCLASSIFIED;
+        const unknown = (name: string | null) =>
+          !isUnclassified(name) && name !== SHEET_INTERNAL_TRANSFER && !knownNames.has(name ?? "");
+        for (const { line, code } of read.errors) trace.problem("dataSheet", code, line);
+        for (const { line, categoryName } of read.rows)
+          if (unknown(categoryName)) trace.problem("dataSheet", "category_unknown", line);
+        const sources = read.sources.map((s) => ({
+          ...s,
+          accountKey: holders.find((h) => h.labels.includes(s.label))?.key ?? null,
+        }));
+        const unclassified = read.rows.filter((r) => isUnclassified(r.categoryName)).length;
+        const unknownCategories = names.filter(unknown);
+        trace.count({
+          ...sheetCounts(read),
+          unclassified,
+          unknownCategories: unknownCategories.length,
+          sources: sources.length,
+          sourcesKnown: sources.filter((s) => s.accountKey !== null).length,
+        });
         return {
           rowsRead: read.rowsRead,
           rows: read.rows.length,
@@ -166,19 +213,14 @@ export function registerMigrationHistoryRoutes(
           outsideYear: read.outsideYear,
           skippedLines: read.skippedLines.length,
           errors: read.errors,
-          sources: read.sources.map((s) => ({
-            ...s,
-            accountKey: holders.find((h) => h.labels.includes(s.label))?.key ?? null,
-          })),
-          classified: read.rows.filter((r) => !isUnclassified(r.categoryName)).length,
-          unclassified: read.rows.filter((r) => isUnclassified(r.categoryName)).length,
+          sources,
+          classified: read.rows.length - unclassified,
+          unclassified,
           internalTransfers: read.rows.filter((r) => r.categoryName === SHEET_INTERNAL_TRANSFER)
             .length,
           withNotes: read.rows.filter((r) => r.notes !== null).length,
           // Names the ledger does not have yet: the rules and mapping step must run first.
-          unknownCategories: names.filter(
-            (n) => n !== SHEET_UNCLASSIFIED && n !== SHEET_INTERNAL_TRANSFER && !knownNames.has(n),
-          ),
+          unknownCategories,
         };
       } catch (caught) {
         if (caught instanceof FileError) return error(reply, 422, caught.code, request.id);
@@ -189,19 +231,42 @@ export function registerMigrationHistoryRoutes(
 
   app.post<{ Body: Body }>(
     "/api/migration/history/load",
-    { config, bodyLimit },
+    { config: { ...config, migration: "history_load" }, bodyLimit },
     async (request, reply) => {
+      const trace = deps.log.of(request);
       const accounts = parseAccounts(request.body?.accounts);
       const categoryAliases = parseAliases(request.body?.categoryAliases);
       const fileName = request.body?.fileName;
+      const choices = Object.values(accounts);
+      const accountsNew = choices.filter((choice) => "create" in choice).length;
+      trace.count({
+        accountsNew,
+        accountsExisting: choices.length - accountsNew,
+        renamedCategories: Object.keys(categoryAliases).length,
+      });
       try {
-        const read = await deps.uploads.read(request, (gone) => readSheet(request.body, gone));
-        return await loadLegacyHistory(deps, actorOf(request), {
+        const read = await deps.uploads.read(request, (gone) =>
+          readSheet(request.body, gone, trace),
+        );
+        trace.count(sheetCounts(read));
+        trace.at("saving");
+        const result = await loadLegacyHistory(deps, actorOf(request), {
           read,
           accounts,
           categoryAliases,
           fileName: typeof fileName === "string" ? fileName.slice(0, 200) : null,
         });
+        const { unparseable, reconciliation } = result.report;
+        for (const { line, code } of unparseable) trace.problem("dataSheet", code, line);
+        trace.count({
+          added: result.added,
+          duplicate: result.duplicate,
+          unparseable: result.unparseable,
+          missing: reconciliation.missingFromLedger,
+          differing: reconciliation.differingFromStored,
+          differences: reconciliation.differences,
+        });
+        return result;
       } catch (caught) {
         if (caught instanceof FileError) return error(reply, 422, caught.code, request.id);
         if (caught instanceof HistoryLoadRefusedError)
