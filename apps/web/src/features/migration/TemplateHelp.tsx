@@ -1,4 +1,4 @@
-import { Anchor, Table, Text } from "@mantine/core";
+import { Alert, Anchor, Table, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { TEMPLATE_NAMES, templateCsv, templateLayout, type TemplateFile } from "./templates.js";
 
@@ -31,35 +31,46 @@ export function TemplateLink({ file }: { file: TemplateFile }) {
   );
 }
 
+/** From this many columns on, a table laid out like the file hides its last ones on an ordinary screen. */
+const MANY_COLUMNS = 5;
+
 /** What to write in each column of a file, and example rows. Closed where the file is optional. */
 export function FileLayout({ file, open = true }: { file: TemplateFile; open?: boolean }) {
   const { t } = useTranslation();
   const { columns, examples } = templateLayout(file, t);
+  // Laid out like the file itself, or with one line per column where the file is wide.
+  const wide = columns.length >= MANY_COLUMNS;
+  const head = wide
+    ? [
+        t("migration.layout.head.column"),
+        t("migration.layout.head.rule"),
+        ...examples.map((_, n) => t("migration.layout.head.example", { number: n + 1 })),
+      ]
+    : columns.map((column) => column.name);
+  const body = wide
+    ? columns.map((column, n) => [column.name, column.rule, ...examples.map((row) => row[n] ?? "")])
+    : [columns.map((column) => column.rule), ...examples];
+  const isExample = (line: number, cell: number) => (wide ? cell > 1 : line > 0);
   return (
     <details open={open} data-testid={`migration-layout-${file}`}>
       <Text component="summary" size="sm">
         {t("migration.layout.title", { file: t(`migration.file.${file}`) })}
       </Text>
-      <Table.ScrollContainer minWidth={columns.length * 130}>
+      <Table.ScrollContainer minWidth={head.length * 110}>
         <Table fz="xs" withTableBorder withColumnBorders>
           <Table.Thead>
             <Table.Tr>
-              {columns.map((column) => (
-                <Table.Th key={column.name}>{column.name}</Table.Th>
+              {head.map((name) => (
+                <Table.Th key={name}>{name}</Table.Th>
               ))}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            <Table.Tr>
-              {columns.map((column) => (
-                <Table.Td key={column.name}>{column.rule}</Table.Td>
-              ))}
-            </Table.Tr>
-            {examples.map((row, line) => (
+            {body.map((cells, line) => (
               <Table.Tr key={line}>
-                {row.map((cell, index) => (
-                  <Table.Td key={index} c="dimmed">
-                    {cell}
+                {cells.map((text, cell) => (
+                  <Table.Td key={cell} {...(isExample(line, cell) ? { c: "dimmed" } : {})}>
+                    {text}
                   </Table.Td>
                 ))}
               </Table.Tr>
@@ -68,5 +79,29 @@ export function FileLayout({ file, open = true }: { file: TemplateFile; open?: b
         </Table>
       </Table.ScrollContainer>
     </details>
+  );
+}
+
+/** Files that hold a header row and nothing below it, such as a template that was not filled in. */
+export function EmptyFiles({
+  files,
+  advice,
+}: {
+  files: TemplateFile[];
+  advice: "rules" | "sheet";
+}) {
+  const { t } = useTranslation();
+  if (files.length === 0) return null;
+  return (
+    <Alert color="yellow" data-testid="migration-empty-files">
+      {files.map((file) => (
+        <Text size="sm" key={file}>
+          {t("migration.empty.file", { file: t(`migration.file.${file}`) })}
+        </Text>
+      ))}
+      <Text size="sm">
+        {t(`migration.empty.${advice}`, { button: t("migration.rules.preview") })}
+      </Text>
+    </Alert>
   );
 }

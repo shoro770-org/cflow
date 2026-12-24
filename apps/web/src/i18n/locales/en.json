@@ -1182,12 +1182,22 @@
     "skipRules": "Continue without migrating rules",
     "toQueue": "To the work queue",
     "toRules": "To the classification rules",
+    "empty": {
+      "file": "{{file}}: the file holds a header row only, with no rows below it.",
+      "rules": "If you have something to migrate from it, fill it in, choose it again and press \"{{button}}\". If not, you can go on without it.",
+      "sheet": "Fill it in, choose it again and press \"{{button}}\"."
+    },
     "template": {
       "download": "Download template",
       "note": "A template holds a header row only; fill in the rows below it. What to write in each column, with example rows, is shown beside each file in the next steps."
     },
     "layout": {
       "title": "What to write in the file: {{file}}",
+      "head": {
+        "column": "Column",
+        "rule": "What to write",
+        "example": "Example {{number}}"
+      },
       "column": {
         "keyword": "Keyword",
         "category": "Category",
@@ -1198,9 +1208,9 @@
         "date": "Date",
         "amount": "Amount",
         "description": "Description",
-        "source": "Provider",
+        "source": "Card or account",
         "sheetCategory": "Category",
-        "direction": "Expense/income",
+        "direction": "Expense or income",
         "notes": "Notes"
       },
       "rule": {
@@ -1213,7 +1223,7 @@
         "date": "Required. Day/month/year, with two digits for the day and the month. Only 2026 transactions are migrated.",
         "amount": "Required. A number without a minus sign, for an expense too, with up to two decimals.",
         "description": "Required. The merchant's name or what the transaction is.",
-        "source": "Required. The bank or card, written the same way in all of its rows.",
+        "source": "Required. The card or account, written the same way in all of its rows.",
         "sheetCategory": "The same name as in the category mapping. Empty: the transaction waits to be classified.",
         "direction": "Required. \"{{expense}}\" (expense) or \"{{income}}\" (income). A refund is \"{{income}}\".",
         "notes": "Optional."

@@ -12,10 +12,13 @@ export const TEMPLATE_NAMES: Record<TemplateFile, string> = {
   sheet: "transactions.csv",
 };
 
-// The only words the reader accepts in these cells, in every language of the page (the server's vocabulary.ts).
-const YES = "\u05DB\u05DF";
-const EXPENSE = "\u05D4\u05D5\u05E6\u05D0\u05D4";
-const INCOME = "\u05D4\u05DB\u05E0\u05E1\u05D4";
+// The words the sheet's own cells hold, in every language of the page, as escapes (docs/guidelines/english-only.md).
+// The server reads the same ones (apps/server/src/migration/vocabulary.ts).
+export const WORDS = {
+  yes: "\u05DB\u05DF",
+  expense: "\u05D4\u05D5\u05E6\u05D0\u05D4",
+  income: "\u05D4\u05DB\u05E0\u05E1\u05D4",
+};
 
 const RULE_COLUMNS = ["keyword", "category", "flag"] as const;
 const COLUMNS = {
@@ -43,15 +46,14 @@ export interface TemplateLayout {
 }
 
 export function templateLayout(file: TemplateFile, t: Translate): TemplateLayout {
-  const words = { yes: YES, expense: EXPENSE, income: INCOME };
   const e = (name: string): string => t(`migration.layout.example.${name}`, {});
   const examples: Record<TemplateFile, string[][]> = {
     expense: [
       [e("market"), e("category"), ""],
-      [e("school"), e("schoolCategory"), YES],
+      [e("school"), e("schoolCategory"), WORDS.yes],
     ],
     income: [
-      [e("salary"), e("salaryCategory"), YES],
+      [e("salary"), e("salaryCategory"), WORDS.yes],
       [e("gift"), e("giftCategory"), ""],
     ],
     mapping: [
@@ -61,15 +63,35 @@ export function templateLayout(file: TemplateFile, t: Translate): TemplateLayout
       [e("giftCategory"), e("incomeParent")],
     ],
     sheet: [
-      ["", "01/03/2026", "8000", e("salary"), e("bank"), e("salaryCategory"), INCOME, YES, ""],
-      ["", "05/03/2026", "120.50", e("market"), e("card"), e("category"), EXPENSE, "", e("note")],
-      ["", "07/03/2026", "45", e("kiosk"), e("card"), "", EXPENSE, "", ""],
+      [
+        "",
+        "01/03/2026",
+        "8000",
+        e("salary"),
+        e("bank"),
+        e("salaryCategory"),
+        WORDS.income,
+        WORDS.yes,
+        "",
+      ],
+      [
+        "",
+        "05/03/2026",
+        "120.50",
+        e("market"),
+        e("card"),
+        e("category"),
+        WORDS.expense,
+        "",
+        e("note"),
+      ],
+      ["", "07/03/2026", "45", e("kiosk"), e("card"), "", WORDS.expense, "", ""],
     ],
   };
   return {
     columns: COLUMNS[file].map((column) => ({
       name: t(`migration.layout.column.${column}`, {}),
-      rule: t(`migration.layout.rule.${column}`, words),
+      rule: t(`migration.layout.rule.${column}`, WORDS),
     })),
     examples: examples[file],
   };

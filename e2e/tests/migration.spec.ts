@@ -30,7 +30,10 @@ test("TC-E2E-018 FR-MIG-01#7 FR-MIG-02#1 migrate the legacy dataset in the wizar
     ["expense", "Keyword,Category,Ma'aser"],
     ["income", "Keyword,Category,Ma'aser"],
     ["mapping", "Sub category,Parent category"],
-    ["sheet", "Id,Date,Amount,Description,Provider,Category,Expense/income,Ma'aser,Notes"],
+    [
+      "sheet",
+      "Id,Date,Amount,Description,Card or account,Category,Expense or income,Ma'aser,Notes",
+    ],
   ] as const) {
     const started = page.waitForEvent("download");
     await page.getByTestId(`migration-template-${file}`).click();

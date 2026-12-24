@@ -104,6 +104,7 @@ export interface RulesPlan {
   readonly issues: readonly PlanIssue[];
   readonly counts: {
     readonly rulesRead: { readonly expense: number; readonly income: number };
+    readonly mappingRead: number;
     readonly rulesAdded: number;
     readonly rulesAlreadyPresent: number;
     readonly parentsCreated: number;
@@ -363,6 +364,7 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
     issues,
     counts: {
       rulesRead: { expense: input.expenseRules.length, income: input.incomeRules.length },
+      mappingRead: input.mapping.length,
       rulesAdded: rules.length,
       rulesAlreadyPresent: alreadyPresent,
       parentsCreated: createParents.length,

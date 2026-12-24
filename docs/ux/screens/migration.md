@@ -59,6 +59,7 @@ Table of differences: {col.ledger.category} Category | {period.month} Month | {s
 |---|---|
 | Not started | Intro + [`spec.migration.start` (“Start”)]; Overview shows a link on first visit with no data |
 | Preview with problems | Rows that cannot be read are listed by file, then by problem. Each problem is one line: the column (the letter the spreadsheet shows, and its name), the rows as ranges, what is accepted there and how to fix it. Below them: the column order the file needs and, from 10 rows on, the likely cause (`migration.problem.manyRows`). A reason code never reaches the screen |
+| A file with a header row only | The file by its label, that it has no rows yet, and to fill it in and choose it again or, for the rules and the mapping, to go on without it (`migration.empty.*`). Nothing can be migrated from it |
 | A whole file refused | The file by its label, what is wrong with it and what to do (`migration.error.*`) |
 | Rules or mapping blocked | Each problem once, with its fix, the categories it concerns and the rules that name them, by row and keyword (`migration.issue.*`). A parent category of both kinds shows its sub categories by kind |
 | Running | Progress with stepwise text, cancel disabled once writing starts |

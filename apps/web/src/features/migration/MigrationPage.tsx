@@ -33,7 +33,7 @@ import {
   type ReconciliationReport,
   type RulesPlanSummary,
 } from "./api.js";
-import { FileLayout, TemplateLink } from "./TemplateHelp.js";
+import { EmptyFiles, FileLayout, TemplateLink } from "./TemplateHelp.js";
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
 const slug = (label: string): string =>
@@ -287,7 +287,9 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
               {t("migration.rules.preview")}
             </Button>
             <Button
-              disabled={plan === null || plan.issues.length > 0 || busy || rulesDone}
+              disabled={
+                plan === null || nothingRead(plan) || plan.issues.length > 0 || busy || rulesDone
+              }
               onClick={() => void runRules("apply")}
               data-testid="migration-rules-apply"
             >
@@ -334,7 +336,8 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
               {t("migration.history.preview")}
             </Button>
           </Group>
-          {preview !== null && options !== null ? (
+          {preview?.rowsRead === 0 ? <EmptyFiles files={["sheet"]} advice="sheet" /> : null}
+          {preview !== null && preview.rowsRead > 0 && options !== null ? (
             <>
               <HistorySummary preview={preview} />
               {preview.unknownCategories.length > 0 ? (
@@ -363,7 +366,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
               {blocking ? <Alert color="yellow">{t("migration.history.errorsNote")}</Alert> : null}
               <Group>
                 <Button
-                  disabled={accountChoices === null || !aliasesDone || busy}
+                  disabled={preview.rows === 0 || accountChoices === null || !aliasesDone || busy}
                   loading={busy}
                   onClick={() => void load()}
                   data-testid="migration-history-load"
@@ -568,11 +571,23 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
   );
 }
 
+const nothingRead = ({ counts }: RulesPlanSummary): boolean =>
+  counts.rulesRead.expense + counts.rulesRead.income + counts.mappingRead === 0;
+
 function RulesSummary({ plan, done }: { plan: RulesPlanSummary; done: boolean }) {
   const { t } = useTranslation();
+  const { rulesRead, mappingRead } = plan.counts;
+  const empty = [
+    ...(rulesRead.expense === 0 ? (["expense"] as const) : []),
+    ...(rulesRead.income === 0 ? (["income"] as const) : []),
+    ...(mappingRead === 0 ? (["mapping"] as const) : []),
+  ];
+  const emptyFiles = <EmptyFiles files={empty} advice="rules" />;
+  if (nothingRead(plan)) return emptyFiles;
   return (
     <Stack gap="xs" data-testid="migration-rules-summary">
       {done ? <Alert color="green">{t("migration.rules.done")}</Alert> : null}
+      {emptyFiles}
       <Text size="sm" data-testid="migration-rules-counts">
         {t("migration.rules.counts", {
           expense: plan.counts.rulesRead.expense,
