@@ -77,7 +77,8 @@ const RAW = /[a-z]+_[a-z]+|migration\.[a-z]|\{\{/;
 
 const planOf = (part: Partial<RulesPlanSummary>): RulesPlanSummary => ({
   counts: {
-    rulesRead: { expense: 0, income: 0 },
+    rulesRead: { expense: 1, income: 1 },
+    mappingRead: 1,
     rulesAdded: 0,
     rulesAlreadyPresent: 0,
     parentsCreated: 0,
@@ -279,6 +280,49 @@ describe("TC-MIG-008 the screen explains a file that cannot be read", () => {
       "bitGiftsExpense rules, row 2Has a built-in rule in cflow",
       'CourseCoursesExpense rules, row 13Same as row 6: "course"',
     ]);
+  });
+
+  it("TC-MIG-008 a template that was not filled in is named, and there is nothing to migrate from it", async () => {
+    const nothing = planOf({});
+    const api = {
+      status: async () => ({ last: null }),
+      options: async () => ({ providers: [], accounts: [], categories: [] }),
+      rules: async () => ({
+        ...nothing,
+        counts: { ...nothing.counts, rulesRead: { expense: 0, income: 0 }, mappingRead: 0 },
+      }),
+      historyPreview: async () => ({
+        rowsRead: 0,
+        rows: 0,
+        sources: [],
+        unknownCategories: [],
+        errors: [],
+      }),
+    } as unknown as MigrationApi;
+    const choose = (n: number) =>
+      act(async () => {
+        const input = document.querySelectorAll<HTMLInputElement>('input[type="file"]')[n];
+        if (input === undefined) throw new Error("No file input");
+        Object.defineProperty(input, "files", { value: [new File(["a"], "invented.csv")] });
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    await show(<MigrationPage csrfToken="c" api={api} />);
+    await click("migration-start");
+    for (const n of [0, 1, 2]) await choose(n);
+    await click("migration-rules-preview");
+    expect(texts("migration-empty-files")[0]).toMatch(
+      /^Expense rules: .*header row only.*Income rules: .*Category mapping: .*"Preview".*without it\.$/s,
+    );
+    expect(texts("migration-rules-counts")).toEqual([]);
+    expect(
+      document.querySelector<HTMLButtonElement>('[data-testid="migration-rules-apply"]')?.disabled,
+    ).toBe(true);
+
+    await click("migration-to-transactions");
+    await choose(0);
+    await click("migration-history-preview");
+    expect(texts("migration-empty-files")).toHaveLength(1);
+    expect(texts("migration-history-load")).toEqual([]);
   });
 
   it("TC-MIG-008 row numbers are shortened to ranges", () => {

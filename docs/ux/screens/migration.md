@@ -21,6 +21,7 @@ Three short statements:
 - "`spec.migration.everything_is_carried_over_as_is` (“Everything is carried over as is. Nothing is reclassified”)."
 - "`spec.migration.classified_transactions_are_migrated_as_approved` (“Classified transactions are migrated as approved. Transactions not classified in the sheet stay unclassified and pending”)."
 Plus: "`spec.migration.you_can_run_it_again_without` (“You can run it again without duplicating data”)." Primary [`spec.migration.start` (“Start”)].
+Each file in the list of files to prepare has a link `migration.template.download` (“Download template”), and so does each file field of steps ② and ③. A template holds the header row only, so there is nothing to delete and no example can be migrated by mistake (owner, 2026-12-24). Under each file field a table shows what to write in each column (`migration.layout.rule.*`: what is required, the allowed values, the formats) and two to four rows that are plainly examples; it is closed for the optional file of step ②. Under each file field one short text (`migration.fileHint.*`) says what the file holds; for the optional transactions sheet of step ② it also says what the file does there (tells income categories from expense ones, moves no transaction), names the step that moves the transactions by its title, says that the chosen file is carried over to it, and what happens without it.
 
 ### ② Rules and categories
 - Preview counts: expense rules (about 300), income rules (few), parent categories (about 19), sub categories.
@@ -58,6 +59,7 @@ Table of differences: {col.ledger.category} Category | {period.month} Month | {s
 |---|---|
 | Not started | Intro + [`spec.migration.start` (“Start”)]; Overview shows a link on first visit with no data |
 | Preview with problems | Rows that cannot be read are listed by file, then by problem. Each problem is one line: the column (the letter the spreadsheet shows, and its name), the rows as ranges, what is accepted there and how to fix it. Below them: the column order the file needs and, from 10 rows on, the likely cause (`migration.problem.manyRows`). A reason code never reaches the screen |
+| A file with a header row only | The file by its label, that it has no rows yet, and to fill it in and choose it again or, for the rules and the mapping, to go on without it (`migration.empty.*`). Nothing can be migrated from it |
 | A whole file refused | The file by its label, what is wrong with it and what to do (`migration.error.*`) |
 | Rules or mapping blocked | Each problem once, with its fix, the categories it concerns and the rules that name them, by row and keyword (`migration.issue.*`). A parent category of both kinds shows its sub categories by kind |
 | Running | Progress with stepwise text, cancel disabled once writing starts |
@@ -74,3 +76,4 @@ Stepper is status only; each step is a heading; tables standard; the differences
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-24: Step ② and section 2: problems and the clean-up report in plain words, with the rule itself, its row and the fix (owner request).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-24: Templates (header row only) to download next to each file the wizard asks for, the rule of each column with example rows, and a short explanation of each file (owner requests).

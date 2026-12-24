@@ -1,7 +1,8 @@
 import { Alert, Stack, Table, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { RulesPlanSummary } from "./api.js";
-import { groupBy, WORDS } from "./problems.js";
+import { groupBy } from "./problems.js";
+import { WORDS } from "./templates.js";
 
 // What the preview of the rules step tells about the rules themselves (docs/ux/screens/migration.md, step 2): why
 // the order matters, which rules need no migration and why, and what has to be fixed first. A rule is always shown
