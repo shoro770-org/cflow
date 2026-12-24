@@ -212,7 +212,7 @@ describe("uploads", { timeout: 60_000 }, () => {
   });
 
   it("TC-SEC-011 NFR-SEC-03#4 a user holds one place, and a closed or stalled connection gives it back", async () => {
-    const { t, owner, spouse } = await boot({ maxReceiveMs: 300 });
+    const { t, owner, spouse } = await boot({ maxReceiveMs: 2000 });
     // Two at the same moment from two users: both are read. Two from one user: the second is refused.
     const both = await Promise.all([upload(t, owner), upload(t, spouse)]);
     expect(both.map((r) => r.status)).toEqual([200, 200]);

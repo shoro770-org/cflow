@@ -79,11 +79,8 @@ const ENTRY: HistoryEntry = {
 
 describe("the history of a transaction on the screen", () => {
   it("TC-AUD-009 screen part: a change by a deleted user says so", async () => {
-    const entry = { id: "1", occurredAt: "2026-03-01T08:00:00Z", actorId: "u", actorName: "" };
-    const { text } = await open(async () => [
-      { ...entry, action: "transaction.note", reason: null, changes: [] },
-    ]);
-    expect(text).toContain("access.users.deleted");
+    const [shown] = await open({ id: "t1_a", history: async () => [{ ...ENTRY, actorName: "" }] });
+    expect(shown?.text).toContain("access.users.deleted");
   });
 
   it("TC-AUD-009 screen part: a history that cannot be loaded says so instead of showing no changes", async () => {

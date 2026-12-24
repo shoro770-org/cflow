@@ -23,10 +23,11 @@ export async function runBackup(
   deps: BackupDeps,
 ): Promise<{ ok: boolean; sizeBytes: number | null; failure?: string }> {
   const startedAt = deps.now();
-  const run = await deps.sql<{ id: string }[]>`
-    INSERT INTO backup_run (kind, started_at) VALUES ('scheduled', ${startedAt}) RETURNING id`;
-  const id = run[0]?.id;
+  let id: string | undefined;
   try {
+    const run = await deps.sql<{ id: string }[]>`
+      INSERT INTO backup_run (kind, started_at) VALUES ('scheduled', ${startedAt}) RETURNING id`;
+    id = run[0]?.id;
     const encrypted = await encryptBackup(
       await exportFullCopy(deps.sql, startedAt),
       deps.publicKey,
@@ -35,8 +36,12 @@ export async function runBackup(
     await deps.sql`UPDATE backup_run SET ok = true, finished_at = ${deps.now()}, size_bytes = ${encrypted.length} WHERE id = ${id ?? ""}`;
     return { ok: true, sizeBytes: encrypted.length };
   } catch (error) {
-    await deps.sql`UPDATE backup_run SET ok = false, finished_at = ${deps.now()} WHERE id = ${id ?? ""}`;
-    return { ok: false, sizeBytes: null, failure: errorKind(error) };
+    const kind = errorKind(error);
+    // A role that may not even record a run (42501), such as the server's own, is not the role of the backup.
+    if (id === undefined)
+      return { ok: false, sizeBytes: null, failure: kind === "42501" ? "role_is_limited" : kind };
+    await deps.sql`UPDATE backup_run SET ok = false, finished_at = ${deps.now()} WHERE id = ${id}`;
+    return { ok: false, sizeBytes: null, failure: kind };
   }
 }
 

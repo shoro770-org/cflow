@@ -39,7 +39,8 @@ GRANT SELECT, INSERT, UPDATE ON backup_run TO cflow_backup;
 
 CREATE FUNCTION backup_run_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  RAISE EXCEPTION 'the server records downloads only, not off-site backups';
+  RAISE EXCEPTION 'the server records downloads only, not off-site backups'
+    USING ERRCODE = 'insufficient_privilege';
 END;
 $$;
 CREATE TRIGGER backup_run_guard BEFORE INSERT ON backup_run FOR EACH ROW

@@ -316,6 +316,8 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
     token: string;
     entry: string;
     ownToken: string;
+    /** The extra percentage that the trying user has now. */
+    extra: string;
   }): Record<string, Attempt[]> => {
     const { parent, sub, second, cancelled, rule, account, batch, tx } = OWNERS;
     const own = OTHERS;
@@ -547,7 +549,11 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
         [200, "/api/settings/extra-percentage/preview?percent=5"],
       ],
       "PUT /api/settings/extra-percentage": [
-        [200, "/api/settings/extra-percentage", { percent: "5", from: "0", acknowledged: true }],
+        [
+          200,
+          "/api/settings/extra-percentage",
+          { percent: "5", from: late.extra, acknowledged: true },
+        ],
       ],
       "GET /api/migration/compat-checks": [[200, "/api/migration/compat-checks"]],
       "POST /api/migration/compat-check": [
@@ -670,14 +676,16 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
       await json(other, "PATCH", "/api/settings", { direction: "rtl" });
       expect((await call(other, "GET", "/api/backup/download")).statusCode).toBe(200);
       // First with an owner who has no data: what the test user sees then is all they may ever see.
-      const nothing = { token: "", entry: "", ownToken: "" };
+      // The main user of before the release keeps 10; a new user starts at 0 (D-147).
+      const [ownersExtra, extra] = operator === "owner" ? ["10", "0"] : ["0", "10"];
+      const nothing = { token: "", entry: "", ownToken: "", extra };
       const without = await readAll(other, attemptsWith({ ...nothing, token: "x".repeat(43) }));
 
       await seed(owner, OWNERS, "canary", 10_000_019, { migration: true });
       await json(owner, "PATCH", "/api/settings", { language: "en", direction: "ltr" });
       await json(owner, "PUT", "/api/settings/extra-percentage", {
         percent: "25",
-        from: "10",
+        from: ownersExtra,
         acknowledged: true,
       });
       await json(owner, "POST", "/api/approval/approve", {
@@ -692,7 +700,7 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
       const { token: ownToken } = await stageFile(other);
       const [entry] = await db.sql<{ id: string }[]>`SELECT id::text FROM audit_entry
         WHERE owner_id = ${owner.userId} AND entity_type = 'transaction' AND entity_id = ${SHARED_TX}`;
-      const attempts = attemptsWith({ token, ownToken, entry: entry?.id ?? "" });
+      const attempts = attemptsWith({ token, ownToken, entry: entry?.id ?? "", extra });
       const inventory = t.app.routeInventory.filter((route) => !route.startsWith("HEAD "));
       expect([...Object.keys(attempts), ...Object.keys(NOT_TRIED)].sort()).toEqual(
         [...inventory].sort(),
@@ -789,7 +797,12 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
     const definers = await db.sql`
       SELECT proname FROM pg_proc WHERE prosecdef AND pronamespace = 'public'::regnamespace
         AND has_function_privilege('cflow_app', oid, 'EXECUTE')`;
-    expect(definers).toHaveLength(0);
+    // On purpose (migration 0015): the server may not choose a role itself, so two functions do it under their own
+    // conditions (no active operator; a removed user). They touch app_user only, never a ledger table.
+    expect(definers.map((row) => row["proname"] as string).sort()).toEqual([
+      "cflow_break_glass",
+      "cflow_make_member",
+    ]);
 
     // Every one of them as the server's role: the open data set only, and nothing without one.
     const count = (sql: Sql, relation: string, where = "") =>
