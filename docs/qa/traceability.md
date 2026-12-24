@@ -10,8 +10,8 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 - Test cases: **205** (P0: 67, P1: 122, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 142, end-to-end 33, manual 9.
 - Cases per area: AI 3, APR 6, AUD 4, AUTH 7, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 10, SET 8, XC 2.
-- Requirement ids in the PRD: **109**; with at least one case: **109** (100%); with at least one firm case: 109 (100%).
-- Acceptance criteria: **349**; with at least one case: **349** (100%); with at least one firm case: 342 (98%); covered only by blocked, proposed or manual cases: 7.
+- Requirement ids in the PRD: **110**; with at least one case: **110** (100%); with at least one firm case: 110 (100%).
+- Acceptance criteria: **352**; with at least one case: **352** (100%); with at least one firm case: 344 (98%); covered only by blocked, proposed or manual cases: 8.
 - Business rules BR-01..BR-28: all mapped in section 4.
 
 ## 2 Requirement and acceptance-criterion matrix
@@ -255,7 +255,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-CHR-10#3 | the dashboard shows both the period figures and the running balance carried in from before the period. | F | TC-E2E-011 |
 | FR-CHR-10#4 | the carried balance is derived from the ledger (no manual balance edits), except for an optional manual ope... | F | TC-CHR-021 |
 | FR-CHR-10#5 | setting an opening charity balance changes the running balance of every later period by exactly that amount. | F | TC-CHR-018, TC-SET-009 |
-| FR-CHR-10#6 | the first tracked period is the month of the earliest transaction in the ledger (D-073). | F | TC-CHR-018 |
+| FR-CHR-10#6 | the first tracked period is the month of the earliest transaction in the ledger (D-073), also when the user... | F | TC-CHR-018 |
 | **FR-MGT-01** | Categories | F | TC-CAT-001, TC-E2E-009 |
 | FR-MGT-01#1 | changes take effect in the dashboard without a restart or redeploy. | F | TC-CAT-001, TC-E2E-009 |
 | **FR-MGT-02** | Rules | F | TC-RUL-002 |
@@ -413,11 +413,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-HIS-02#1 | restoring a field sets it to the chosen earlier value and writes a new audit entry. | F | TC-AUD-011, TC-E2E-019 |
 | FR-HIS-02#2 | restoring a value on an approved transaction follows FR-APR-06 (an explicit choice, audited). | F | TC-AUD-011 |
 | FR-HIS-02#3 | restoring a category that has since been cancelled is refused with a message (FR-CAT-05). | F | TC-AUD-011 |
-| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-AUTH-008, TC-BAK-007, TC-BAK-008, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
+| **NFR-PRIV-01** | Privacy | F | TC-AUTH-001, TC-AUTH-008, TC-BAK-007, TC-E2E-001, TC-E2E-021, TC-MGT-012, TC-PRIV-001, TC-PRIV-002, TC-PRIV-003, TC-PRIV-006, TC-PRIV-007, TC-PRIV-008, TC-PRIV-009, TC-PRIV-010, TC-SEC-006, TC-SEC-007, TC-SEC-008, TC-SEC-009 |
 | NFR-PRIV-01#1 | access requires authentication; unauthenticated requests return no data. | F | TC-AUTH-001, TC-AUTH-008, TC-E2E-001, TC-E2E-021, TC-PRIV-001, TC-PRIV-002 |
 | NFR-PRIV-01#2 | a signed-in user can never read, change, count or infer another user's data through any route, also when th... | F | TC-PRIV-006, TC-PRIV-007, TC-PRIV-010 |
 | NFR-PRIV-01#3 | the database itself refuses another user's rows to the application, so a query that forgets to filter retur... | F | TC-PRIV-008, TC-PRIV-009 |
-| NFR-PRIV-01#4 | the full-copy download holds only the data of the user who downloads it. | F | TC-BAK-007, TC-BAK-008 |
+| NFR-PRIV-01#4 | the full-copy download holds only the data of the user who downloads it. | F | TC-BAK-007 |
 | **NFR-PRIV-02** | Data policy for sessions | F | TC-IMP-078, TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-004, TC-PRIV-005 |
 | NFR-PRIV-02#1 | no repository file, document or builder-session input contains real transactions, account or card numbers,... | F | TC-IMP-078, TC-MIG-025, TC-PRIV-004 |
 | NFR-PRIV-02#2 | the real history is loaded only by the owner, in the application. | F | TC-MIG-017, TC-MIG-025, TC-MIG-033, TC-PRIV-005 |
@@ -444,6 +444,9 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-BAK-01#2 | the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only... | F | TC-BAK-005 |
 | NFR-BAK-01#3 | the application shows the age of the last full-copy download and a banner when the daily copy fails. | F | TC-BAK-006, TC-E2E-020 |
 | NFR-BAK-01#4 | V1 has no numeric recovery-point or recovery-time requirement (D-068); the daily encrypted copy, the tested... | F | TC-BAK-001, TC-HOST-001 |
+| **NFR-BAK-02** | Delete and restore one user | F | TC-BAK-008 |
+| NFR-BAK-02#1 | deleting a user removes every row of their data set, the audit trail included, for good; where another user... | F | TC-BAK-008 |
+| NFR-BAK-02#2 | one user's data can be restored from their own copy or from a backup of the whole database, and no row of a... | F | TC-BAK-008 |
 | **NFR-AUD-01** | Change traceability | F | TC-APR-004, TC-APR-022, TC-AUD-004, TC-AUD-009, TC-AUD-014, TC-AUTH-002, TC-CAT-020, TC-DATE-001, TC-DATE-022, TC-E2E-016, TC-E2E-019, TC-HIST-001, TC-MGT-009, TC-MGT-012 |
 | NFR-AUD-01#1 | the previous category of a transaction can be seen after a change. | F | TC-AUD-009, TC-AUD-014, TC-E2E-016, TC-E2E-019 |
 | NFR-AUD-01#2 | changes to classification, flags, notes, effective dates, approval state and import undo record who, when a... | F | TC-APR-004, TC-AUD-004, TC-AUD-014, TC-AUTH-002, TC-DATE-001, TC-DATE-022, TC-HIST-001 |
@@ -462,6 +465,7 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | NFR-HOST-01#3 | no real file is imported while either gate is not recorded as passed. | F | TC-HOST-003, TC-PRIV-005 |
 | NFR-HOST-01#4 | V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061). | C | TC-HOST-004, TC-HOST-005 |
 | NFR-HOST-01#5 | a new version goes to production only when the owner presses the deploy button (automatic deploy is off), f... | C | TC-HOST-005 |
+| NFR-HOST-01#6 | nobody except the owner is invited before the owner has gone through the list "before the first other perso... | C | TC-HOST-002 |
 | **NFR-AUTH-01** | Sign-in | F | TC-AUTH-001, TC-AUTH-002, TC-AUTH-004, TC-AUTH-005, TC-AUTH-006, TC-AUTH-008, TC-E2E-001, TC-E2E-017, TC-PRIV-001 |
 | NFR-AUTH-01#1 | a Google account that is not on the allow-list gets a "not authorized" page and no data. | F | TC-AUTH-001, TC-E2E-001 |
 | NFR-AUTH-01#2 | adding or removing an allow-listed account is an audited action. | F | TC-AUTH-002, TC-AUTH-008 |
@@ -500,6 +504,7 @@ These ACs cannot yet gate a milestone with a firm automated test. For each, the 
 | NFR-HOST-01#2 | TC-HOST-002 | manual by nature | owner run in the private environment (acceptance-plan.md) |
 | NFR-HOST-01#4 | TC-HOST-004, TC-HOST-005 | manual by nature | owner run in the private environment (acceptance-plan.md) |
 | NFR-HOST-01#5 | TC-HOST-005 | manual by nature | owner run in the private environment (acceptance-plan.md) |
+| NFR-HOST-01#6 | TC-HOST-002 | manual by nature | owner run in the private environment (acceptance-plan.md) |
 
 ### 3.3 Requirements whose cases are mostly conditional
 

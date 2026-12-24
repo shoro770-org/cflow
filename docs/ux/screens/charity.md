@@ -36,6 +36,7 @@ Drill-down panel (opens on card/row click): the list of transactions behind the 
 
 | State | Behavior |
 |---|---|
+| Tracking not answered yet or off (FR-SET-07, D-139) | No menu entry and no figures. The page's address says that tracking is off and leads to the setting. The question to a new user is in [settings](settings.md) section 3 |
 | No flagged income in period | Hero `spec.charity.there_is_no_base_for_this` (“There is no base for this period yet”) and the explanation of how to flag income via rules; remaining = carried balance only |
 | Overpaid | Hero label changes to `charity.overpaid` (“Overpaid”) with the amount; progress bar full |
 | **Negative month (D-058)** | When flagged expenses exceed flagged income, base and required are negative, exactly and with no floor. The hero shows the plain facts: `spec.charity.the_base_for_the_period_is` (“The base for the period is negative”) with the exact negative required amount and the sentence "`spec.charity.the_negative_amount_reduces_what_is` (“The negative amount reduces what is left to donate in later periods”)." The progress bar is hidden for that period (no meaningful ratio); the cumulative balance absorbs it. |
@@ -53,3 +54,4 @@ Cards are buttons (`Enter` opens drill-down); toggle year/month with `←/→` v
 - 2026-12-17: Hero includes the carried balance; period-only remaining shown separately (D-108).
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-24: The state for a user who does not track charity (D-139).

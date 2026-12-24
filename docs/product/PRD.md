@@ -22,7 +22,7 @@ V1 success criteria:
 ## 2. Users and usage
 
 - Many users, one data set each (D-136, which supersedes the shared view of D-013). A user sees and changes only their own accounts, transactions, categories, rules, settings, imports and history. The product owner is the only user for now; others join by invitation. In this document "the household" means the user and their own data set.
-- One user is the operator: invites and removes users and runs releases and backups. The operator role gives no view of another user's financial data in the app (NFR-PRIV-01).
+- One user is the operator: invites and removes users and runs releases and backups. The operator role gives no view of another user's financial data in the app; what the person who runs the service can reach outside the app is stated in NFR-PRIV-01.
 - Sharing a data set with another person (view or edit) is Later (section 3.2); the design leaves room for it (NFR-EXT-01, ADR 0023).
 - Web application used in a browser (a website) on desktop-sized screens first; sign-in, the dashboard and the charity widget are also viewable on phone-sized screens (NFR-USE-01, D-096); nothing to install and no installable app (NFR-PLAT-01). Typical use: periodic (e.g. monthly) upload of exports, then review of unclassified items, then reading the dashboard and the charity status.
 - Hebrew, right-to-left UI in V1; language and direction are a setting so English/LTR can be added later.
@@ -52,6 +52,8 @@ V1 success criteria:
 - Per-provider setting to set the effective date of EVERY card row from its billing date (so the cash-flow view shows card spending when the money leaves the bank). Off in V1 (D-055).
 - AI as a central driver and main motivation of the project: analysis, smart conclusions and suggestions based on the household's data. Includes AI suggesting a category for transactions that match no rule (today they are simply "unclassified", with no guessing). HARD CONSTRAINT: no AI ever has access to credentials. What financial data may be sent to an AI provider (what is sent, anonymization, hosting) must be decided before this is built (R-008). V1 design constraint: NFR-AI-01.
 - Sharing a data set with another user by e-mail, with a view or an edit role; in effect every action may become permission-dependent. V1 design constraint: NFR-EXT-01, ADR 0023.
+- A product on the regular market: open sign-up, billing, and what the law and security ask of it. Studied in parallel to the friends-and-family stage, not built now (D-140). Access is by invitation until then.
+- No standing access of the operator to users' data outside the app: access on request, limited in time and logged. Belongs to the market product (D-140).
 - Comparison between periods: select different periods to compare income, expenses and categories, with suitable charts.
 - User-configurable charts (the user chooses which data feeds a chart) and "smart" charts (the V1/Later split of charts is decided, D-030).
 - Product personality (mascot): a humorous character that accompanies the product, covering voice/speech style, personality, character and visual look. To be planned later in a dedicated sub-session; nothing is designed or built now.
@@ -79,13 +81,13 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: for migrated 2026 data the per-category per-month totals match the legacy sheet as compared by the reconciliation of FR-MIG-02 (which lists internal transfers and refunds explicitly); the matrix itself excludes internal transfers (FR-CAT-04) and nets refunds (FR-DASH-01).
 - **FR-DASH-06 Unclassified indicator.** The dashboard shows the count and total of unclassified transactions in the period with a link to the work queue (FR-RUL-06).
   - AC: count equals the number of transactions with category "unclassified" in the period.
-- **FR-DASH-07 Charity widget.** Shows charity status from FR-CHR-04. It is also shown when the dashboard period is a custom date range: it then shows the whole month or calendar year that contains the range, and says which period it shows (D-063).
+- **FR-DASH-07 Charity widget.** Shows charity status from FR-CHR-04, to a user who tracks charity (FR-SET-07). It is also shown when the dashboard period is a custom date range: it then shows the whole month or calendar year that contains the range, and says which period it shows (D-063).
   - AC: with a custom range inside one calendar month, the widget shows that whole month; with a custom range inside one calendar year but spanning several months, it shows that whole calendar year.
   - AC: the widget always displays a visible label naming the period it actually shows, whatever the dashboard period is.
   - AC: a custom range that spans more than one calendar year is open (Q-043); until it is decided, the widget is shown and labelled with the period it uses.
 - **FR-DASH-08 Date basis in the dashboard.** Wherever the dashboard offers a date filter, date sort or month grouping, the user can choose the date basis (original date or effective date) as defined in FR-DATE-04.
   - AC: the active date basis is visible next to the period selector in every dashboard view.
-- **FR-DASH-09 Basic charts (V1; split accepted, D-030).** The dashboard includes these basic charts, drawn from the same filtered data as the tables: (a) expenses by parent category for the selected period; (b) income vs expenses per month, with net; (c) charity: required vs donated per month and the running balance (FR-CHR-10). Charts that let the user choose their own data, "smart" charts, period-comparison charts and forecast charts are Later (section 3.2).
+- **FR-DASH-09 Basic charts (V1; split accepted, D-030).** The dashboard includes these basic charts, drawn from the same filtered data as the tables: (a) expenses by parent category for the selected period; (b) income vs expenses per month, with net; (c) charity: required vs donated per month and the running balance (FR-CHR-10), only for a user who tracks charity (FR-SET-07). Charts that let the user choose their own data, "smart" charts, period-comparison charts and forecast charts are Later (section 3.2).
   - AC: every chart value equals the corresponding table total for the same filters and date basis.
   - AC: charts respond to the dashboard filters (FR-DASH-03) and the date basis (FR-DASH-08); internal transfers are excluded and refunds are netted as in FR-DASH-01.
   - AC: each chart shows exact values on hover/focus and has a text/table equivalent, so it is readable without color perception.
@@ -297,7 +299,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: with invented data of flagged income 10,000 and flagged expenses 2,000, base = 8,000 and ma'aser due = 800; internal transfers never count.
   - AC: a refund of a flagged expense reduces the flagged expenses deducted from the base (net flagged expenses); with invented flagged expenses 2,000 and a flagged refund of 500, net flagged expenses = 1,500 and base = 8,500.
   - AC: a negative base is allowed: when flagged expenses exceed flagged income, the required amount is negative, exactly and with no floor, and the carry-over absorbs it; with invented flagged income 1,000 and flagged expenses 1,600, the base is -600, ma'aser due = -60, extra due (extra = 10) = -60 and total required = -120 (D-058).
-- **FR-CHR-03 Extra percentage.** Extra (chomesh) due = configurable percentage of the base, set in settings. It is additional to the fixed 10% ma'aser; the current value is 10, so the total required is 20% of the base.
+- **FR-CHR-03 Extra percentage.** Extra (chomesh) due = configurable percentage of the base, set in settings. It is additional to the fixed 10% ma'aser. For a new user it is 0 and is only an option (D-147); the owner's value is 10, so the total required there is 20% of the base.
   - AC: with the invented base of 8,000 and extra = 10, extra due = 800 and total required = 1,600 (20% of the base).
   - AC: changing the percentage in settings changes extra due and total required; the value applies to all periods (no per-period history in V1).
   - AC: because changing the percentage recalculates every period, the system shows a preview of the effect on past periods and requires explicit confirmation (FR-APR-09, D-033).
@@ -327,7 +329,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the dashboard shows both the period figures and the running balance carried in from before the period.
   - AC: the carried balance is derived from the ledger (no manual balance edits), except for an optional manual opening charity balance before the first tracked period; it defaults to zero and can be changed at any time (D-022; confirmed by the owner).
   - AC: setting an opening charity balance changes the running balance of every later period by exactly that amount.
-  - AC: the first tracked period is the month of the earliest transaction in the ledger (D-073).
+  - AC: the first tracked period is the month of the earliest transaction in the ledger (D-073), also when the user switches the tracking on later (D-147).
 
 ### 4.6 Management page (FR-MGT)
 
@@ -345,7 +347,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: an account is created from the first import that carries a new account or card identifier, after the user confirms the mapping from the file's identifier to a nickname.
   - AC: the nickname can be changed; accounts are not merged in V1.
   - AC: account and card numbers are never displayed, in full or in part; only the nickname is shown.
-  - AC: a user can add an account or card before its first import, with a provider, a nickname and an optional opening balance; a nickname that looks like a card or account number is refused (D-136).
+  - AC: a user can add an account or card before its first import, with a provider, a nickname and an optional opening balance; a nickname that looks like a card or account number is refused (D-136), while four digits in a nickname are allowed (D-146).
 
 ### 4.7 History migration (FR-MIG)
 
@@ -403,7 +405,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: an opening balance can be set and edited per bank account and per card and persists.
   - AC: opening balances never alter income/expense totals, category totals or the charity base.
   - AC: the opening charity balance is entered as a non-negative amount together with an explicit choice, "still owed" or "overpaid", matching the sign convention of FR-CHR-10.
-- **FR-SET-07 Charity tracking is a choice.** Whether the charity screens and figures (FR-CHR) are shown is a setting of each user (D-139).
+- **FR-SET-07 Charity tracking is a choice.** Whether the charity screens and figures (FR-CHR) are shown is a setting of each user (D-139). A user who switches it on starts with no extra percentage (FR-CHR-03) and a balance from the first transaction (FR-CHR-10, D-147).
   - AC: a new user is asked until they answer, and tracking is off until they switch it on.
   - AC: switching it off or on changes no transaction, flag, setting or figure; the user who was there before keeps it on.
 - **FR-SET-05 Settings are data.** All settings are stored and editable in the app (FR-MGT-04), not hardcoded.
@@ -554,7 +556,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 
 ## 6. Non-functional requirements
 
-- **NFR-PRIV-01 Privacy.** Financial data is visible only to the user it belongs to; no data is shared with third parties other than the infrastructure strictly required to run the product (to be named in the architecture decision).
+- **NFR-PRIV-01 Privacy.** In the application, financial data is visible only to the user it belongs to: to no other user, and not to the operator. Outside the application, the person who runs the service holds the hosting accounts, the database's owner role and the backup key, and can technically reach everyone's data; a user is told so before they join. No data is shared with third parties other than the infrastructure strictly required to run the product (to be named in the architecture decision).
   - AC: access requires authentication; unauthenticated requests return no data.
   - AC: a signed-in user can never read, change, count or infer another user's data through any route, also when the request carries the other user's ids (D-136).
   - AC: the database itself refuses another user's rows to the application, so a query that forgets to filter returns nothing (ADR 0023).
@@ -585,9 +587,12 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only by the owner.
   - AC: the application shows the age of the last full-copy download and a banner when the daily copy fails.
   - AC: V1 has no numeric recovery-point or recovery-time requirement (D-068); the daily encrypted copy, the tested restore and the restore-drill gate of NFR-HOST-01 are the requirement.
+- **NFR-BAK-02 Delete and restore one user.** The operator can delete one user, or bring one user's data back from a copy, without touching anyone else's data. Both are operator commands, not buttons (D-142, ADR 0023).
+  - AC: deleting a user removes every row of their data set, the audit trail included, for good; where another user's history names them, only an empty row without name, e-mail or Google id stays, and no row of another user changes.
+  - AC: one user's data can be restored from their own copy or from a backup of the whole database, and no row of another user changes.
 - **NFR-AUD-01 Change traceability.** Changes (classification, flags, notes, effective dates, approvals, undo) record who/when/previous value (the user who acted, kept beside the owner of the data) to allow undoing mistakes.
   - AC: the previous category of a transaction can be seen after a change.
-  - AC: changes to classification, flags, notes, effective dates, approval state and import undo record who, when and previous value, and are retained as an audit trail (history is never silently overwritten).
+  - AC: changes to classification, flags, notes, effective dates, approval state and import undo record who, when and previous value, and are retained as an audit trail (history is never silently overwritten); the one exception is deleting a whole user, which erases their trail too (NFR-BAK-02, D-142).
   - AC: where the user gave a reason (undo of an import, effective date change, override of an automatic category), it is stored with the audit entry.
   - AC: the audit covers changes to transactions (classification, flags, notes, effective dates, approvals), rules, categories, templates, settings (including the extra percentage), opening balances and accounts, import commits and undo, and sign-in and user-management events (D-077).
   - AC: audit entries survive an import undo; they hold identifiers and changed values only, never file content.
@@ -604,6 +609,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: no real file is imported while either gate is not recorded as passed.
   - AC: V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061).
   - AC: a new version goes to production only when the owner presses the deploy button (automatic deploy is off), followed by a short acceptance checklist; with no staging copy this is the release safeguard (D-064).
+  - AC: nobody except the owner is invited before the owner has gone through the list "before the first other person" (operations runbook section 5) and recorded the go-ahead with its date (D-141).
 - **NFR-AUTH-01 Sign-in.** Access is by Sign in with Google, limited to an allow-list of invited Google accounts that only the operator manages (D-136); cflow stores no passwords. The operator account uses Google 2-Step Verification. A fallback of own passwords plus an authenticator-app code stays specified in the architecture and is not built unless needed (D-051).
   - AC: a Google account that is not on the allow-list gets a "not authorized" page and no data.
   - AC: adding or removing an allow-listed account is an audited action.
@@ -650,6 +656,7 @@ Each milestone is an end-to-end slice; no technology implied.
 7. **M7 Remaining providers.** Templates for all other providers as samples arrive (blocked per provider by Q-007).
 8. **M8 Migration of 2026.** Rules, mapping, history, reconciliation report (FR-MIG).
 9. **M9 Hardening.** Backup/restore test, security review, performance check against NFRs; household acceptance.
+10. **M10 User isolation.** One separate data set for each user, enforced by the database (NFR-PRIV-01, D-136). Runs after M8 and before M5 (D-137).
 
 M8 may run earlier if the owner wants to validate with real history sooner. The owner accepted that V1 scope grew (D-036); this slicing is the mitigation (R-009).
 
@@ -723,4 +730,5 @@ Open questions live with their owning role, one question in exactly one file: [p
 - 2026-12-15: Owner answers Q-009 and Q-006: refunds are net expense (FR-IMP-08 extended, FR-DASH-01 / FR-CHR-02 / FR-CHR-05 ACs, BR-19, D-018); uploaded files not retained (FR-IMP-05 note, FR-IMP-10 reworded to metadata only, FR-IMP-11 added, NFR-SEC-03 reworded, BR-20, D-019). Q-004 and Q-005 stay open with proposed defaults; Q-011 added.
 - 2026-12-15: Owner clarification on duplicates: FR-IMP-06 and FR-IMP-07 extended; FR-RUL-05 extended; BR-15 and D-015 added.
 - 2026-12-16: Section 9 pointer updated for the decentralized questions model (per-role open-questions files, risks.md, decisions log; no central list or archive).
-- 2026-12-22: Many users with one separate data set each (D-136): sections 1, 2 and 3.2, NFR-PRIV-01 (three new ACs), NFR-AUTH-01, NFR-AUD-01, NFR-EXT-01. The extra percentage and the charity tracking become a choice for new users (D-139).
+- 2026-12-22: Many users with one separate data set each (D-136): sections 1, 2 and 3.2, NFR-PRIV-01 (three new ACs), NFR-AUTH-01, NFR-AUD-01, NFR-EXT-01. The charity tracking becomes a choice for new users (FR-SET-07, D-139).
+- 2026-12-24: Owner decisions after the review of M10 (D-140 to D-147): no extra percentage for a new user and a balance from the beginning (FR-CHR-03, FR-CHR-10, FR-SET-07); the owner's check before the first other person (NFR-HOST-01); delete and restore of one user (NFR-BAK-02, new) and the exception in NFR-AUD-01; four digits in a nickname (FR-MGT-07); a market product is Later (section 3.2). Also: what the operator can technically reach (NFR-PRIV-01); charity widget and chart only for those who track charity (FR-DASH-07, FR-DASH-09); M10 in section 8.

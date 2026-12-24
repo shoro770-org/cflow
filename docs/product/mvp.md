@@ -9,7 +9,7 @@ Defines the first cut of V1 that the household can actually use with real data a
 
 The MVP is usable when, on the production site and with real data, the household can:
 
-1. Sign in (two allowed accounts) on a deployed, backed-up site whose restore drill has passed.
+1. Sign in (invited Google accounts; two household accounts when this was written, D-136) on a deployed, backed-up site whose restore drill has passed.
 2. Upload the exports of the providers it uses (Max, Isracard, Discount; D-112), preview, confirm, dedupe and undo.
 3. Have rows classified by its own rules, work through the unclassified queue, and approve rows.
 4. Create and rename its own categories in the app (real categories never live in the repo) and set the extra charity percentage and the opening balances.
@@ -51,9 +51,10 @@ Task-level notes (the architect confirms the slicing): M6-02, M6-04, M6-05 and M
 ## 4. After the MVP, in this order
 
 1. M8 migration of 2026 (carries rules, mapping and history; adoption keeps later imports from duplicating).
-2. M5 effective date, charts, cash-flow view.
-3. Remaining M6 (templates editor, users, confirmations) and the remaining providers as samples arrive.
-4. Full M9: performance, full regression and household acceptance, which closes V1.
+2. M10 user isolation (D-136, D-137).
+3. M5 effective date, charts, cash-flow view.
+4. Remaining M6 (templates editor, users, confirmations) and the remaining providers as samples arrive.
+5. Full M9: performance, full regression and household acceptance, which closes V1.
 
 ## 5. Dependencies outside the code
 
@@ -64,3 +65,4 @@ Task-level notes (the architect confirms the slicing): M6-02, M6-04, M6-05 and M
 ## Changelog
 - 2026-12-17: Created (MVP cut and milestone decisions).
 - 2026-12-17: Accepted by the owner (D-112): option B and the defaults for the four product questions; question references replaced by D-112.
+- 2026-12-24: M10 added to the order after the MVP (D-137).

@@ -3,15 +3,15 @@ Status: accepted
 Date: 2026-12-22
 Owner: software architect
 
-Slice file ([D-102](../decisions/log.md)). Decisions: D-136 to D-139. Design: [ADR 0023](../architecture/adr/0023-user-isolation.md). It runs before M5 (D-137).
+Slice file ([D-102](../decisions/log.md)). Decisions: D-136 to D-147. Design: [ADR 0023](../architecture/adr/0023-user-isolation.md). It runs before M5 (D-137).
 
 ## Goal
-Each user has a separate data set and the database itself refuses other users' rows. The existing data moves to one main user with every number unchanged. After this slice a friend could be invited without seeing anything of anyone else.
+Each user has a separate data set and the database itself refuses other users' rows. The existing data moves to one main user with every number unchanged. After this slice a friend would see nothing of anyone else. That is not yet a permission to invite one: the first invitation waits for the owner's own check (D-141, runbook section 5).
 
 ## Scope
 In: database roles, owner on every row, the owner on every request, RLS with proof, operator and invitations, personal copy, delete and restore of one user, adding an account or card, the charity choice for new users, a cap on parallel file parsing.
 
-Out (later): a button that lets a user delete all their own data (on the ideas list; this slice has only the operator's command), sharing a data set, open sign-up, more than one server, an import queue, templates as data. Bank templates stay in M7. Other items of the security research (off-site backup, incident plan, library upgrades) are not part of this slice.
+Out (later): a button that lets a user delete all their own data (on the ideas list; this slice has only the operator's command), sharing a data set, open sign-up, more than one server, an import queue, templates as data. Bank templates stay in M7. Other items of the security research (off-site backup, incident plan, library upgrades) are not part of this slice; the runbook section 5 lists what is left before the first other person.
 
 ## Tasks
 One pull request each, stacked in this order. Deploy to production only after M10-07 is merged: before it the full copy a user downloads still lists all users.
@@ -31,9 +31,10 @@ The research listed the schema before the request wrapper; the order is swapped 
 
 ## Done criteria
 - Two users with the same account key import the same file and each has all rows; neither sees, changes or counts anything of the other through any route.
-- The move of invented existing data keeps every id, amount, category and approval, and equal totals per category and month.
+- The move of invented existing data keeps every id, amount, category and approval: the release compares the row count and a hash of every row, and TC-PRIV-010 also compares the totals per category and month.
 - A test fails when a ledger table has no owner policy, and when a read route runs without an owner.
 - The runbook holds the owner's release steps.
+- The M10 section of the [acceptance plan](../qa/acceptance-plan.md) holds.
 
 ## Outcome notes
 Built 2026-12-22, PRs 177 to 186, stacked. The milestone closes when the owner has merged and released them.
@@ -51,11 +52,14 @@ Found on the way and fixed: after signing out, the Back button could show the ea
 Found and left open:
 - When the first call to Google's sign-in settings fails, the failure is kept until the server restarts (`OidcFlow.discover`), so nobody can sign in until then.
 - The legacy sheet is read on the server's main thread. It now waits in the same line as other files.
-- The items of the security and privacy research that this slice left out: off-site backup, incident plan, library upgrades, encryption of the downloaded copy, a check of the last four digits.
+- The items of the security and privacy research that this slice left out: off-site backup, incident plan, library upgrades, encryption of the downloaded copy. Masking the last four digits is not planned for now (D-146).
 
 Lean-testing metrics at the close (`check-qa-cases.py`): 204 cases (E 33, I 141, M 9, U 21); 21 journeys (cap 30); P0 33% (guideline about 30%: the new P0 cases guard other users' data and the move of the existing data); no errors; W5 warnings are the known ones plus NFR-PRIV-01#1, cited by five cases at two levels. No firm criterion lost its coverage. The review checklist of `lean-testing.md` section 8 was run over the whole stack by the building session, not by the separate review agent; its one finding (two tests named TC-PRIV-002) is fixed.
+
+Correction (review of 2026-12-22): five cases were written before the code; the others came with the pull request that needed them. TC-E2E-006 also failed once and passed on its retry (the category field of the work queue was not found); its cause is not known.
 
 Not done: the mutation check and the pruning review of the milestone close, and the owner's exploratory session.
 
 ## Changelog
 - 2026-12-22: Created (D-136 to D-139).
+- 2026-12-24: The first invitation waits for the owner's check; decisions D-140 to D-147; wording of the comparison (review of M10).

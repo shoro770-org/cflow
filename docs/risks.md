@@ -8,7 +8,7 @@ Risks are not answered by the owner. Each risk has a status, a mitigation, a nex
 
 Status values: open | mitigation-planned | mitigation-implemented | accepted-by-owner.
 
-Counts: open 3, mitigation-planned 23, mitigation-implemented 0, accepted-by-owner 2 (total 28).
+Counts: open 6, mitigation-planned 23, mitigation-implemented 0, accepted-by-owner 2 (total 31).
 
 Question files: [architecture](architecture/open-questions.md), [QA](qa/open-questions.md), [UX](ux/open-questions.md), [product](product/open-questions.md).
 
@@ -237,10 +237,26 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - Owner role: architect
 
 ## R-029
-- Risk: Until the off-site backup exists (D-114), a loss of the production database is recoverable only through the Neon 6-hour window or a manual full-copy download; the first real data could be entered before that is fixed.
+- Risk: Until the off-site backup exists (D-114), a loss of the production database is recoverable only through the Neon 6-hour window or a manual full-copy download; the first real data could be entered before that is fixed. Since M10 the manual download holds one user's data, so it does not protect any other user (D-141).
 - Status: open
-- Mitigation: D-116 relaxes the D-114 trigger: the first load (owner's 2026 data, re-creatable from the owner's source files) may happen without the off-site backup; off-site backup and a passed restore drill (D-050) become required before data that exists nowhere else is added; `ALLOW_RELEASE_WITHOUT_BACKUP` is off by default and removed then.
-- Next action: Builder implements the flag (off by default); architect aligns D-114, D-050, ADR 0008 and the F-08 gate wording with D-116; coordinator checks the exit condition before data that cannot be re-created is added.
+- Mitigation: D-116 relaxes the D-114 trigger: the first load (owner's 2026 data, re-creatable from the owner's source files) may happen without the off-site backup; off-site backup and a passed restore drill (D-050) become required before data that exists nowhere else is added; `ALLOW_RELEASE_WITHOUT_BACKUP` is off by default and removed then. The off-site backup is also on the owner's list before the first other person (D-141).
+- Next action: Build the backup as a process of its own (D-144, ADR 0008) and switch it on; coordinator checks the exit condition before data that cannot be re-created is added and before anyone else is invited.
+- Depends on question: -
+- Owner role: architect
+
+## R-030
+- Risk: cflow will hold financial data of people outside the household; a leak or a loss harms them, and legal duties may apply that nobody has checked yet.
+- Status: open
+- Mitigation: Separate data sets enforced by the database (ADR 0023); no invitation before the owner's own check of the list in the operations runbook section 5 (D-141); delete one user (D-142).
+- Next action: The owner goes through the list; the lawyer's check comes before the first invitation.
+- Depends on question: -
+- Owner role: product
+
+## R-031
+- Risk: One person runs the service and holds every key: the hosting accounts, the owner role of the database and the backup key. Whoever takes over one of these accounts reaches everyone's data, and if that person is not available nobody can restore.
+- Status: open
+- Mitigation: The operator has no view of other users' data in the application; the backup login stays out of the web server (D-144); 2-Step Verification on the operator's Google account (NFR-AUTH-01).
+- Next action: Check 2-Step Verification on every account that runs the service, with the list of runbook section 5; access on request and logged is Later (PRD 3.2).
 - Depends on question: -
 - Owner role: architect
 
@@ -251,3 +267,4 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 - 2026-12-17: R-025 no longer depends on Q-076 (answered, D-100).
 - 2026-12-20: R-029 added; R-018 applies once off-site copies exist (D-114).
 - 2026-12-20: R-029 mitigation and next action follow D-116 (first load before the off-site backup).
+- 2026-12-24: R-029 updated (the manual copy covers one user); R-030 (other people's data) and R-031 (one person holds every key) added; counts corrected (review of M10).

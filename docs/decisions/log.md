@@ -965,6 +965,7 @@ Rationale / consequences: A BLOCKED message costs one small notification; silent
 
 ### D-114: Off-site backup deferred; first production deploys may release without it (temporary deviation from D-052)
 Status: accepted   Date: 2026-12-20
+Amended by: D-116 (the trigger), D-141 (the manual copy of item 3 protects one user only)
 Area: operations, backup
 Decision: (1) The daily encrypted off-site backup to R2 or B2 (D-052, ADR 0008 layers 2 and 4) is deferred to a later version; there is no set-up card for it now. (2) For the FIRST production deploys the release step may run WITHOUT the off-site backup. This is opt-in: the Builder implements an environment flag `ALLOW_RELEASE_WITHOUT_BACKUP=true`, off by default; when set, the release step logs a warning and continues; without it, production refuses to release when no backup can be made. (3) Protection meanwhile: Neon 6-hour instant restore (ADR 0008 layer 3), plus the monthly manual in-app full-copy download (layer 1). (4) Temporary deviation from D-052 and ADR 0008 layers 2 and 4. Exit condition: the off-site backup (D-052) must exist and a restore from it must have passed BEFORE the first real file is imported (the first real import is the trigger, not a calendar date); the flag must then be removed from the production settings. (5) Unchanged: the restore-drill gate (D-050, TC-HOST-001 and TC-HOST-003) stays in force before any real file is imported, and NFR-BAK-01 stays the requirement for real data; it is not met until the exit condition is reached.
 Critical question: Skip the off-site backup set-up for now (cost and effort of accounts, keys and a scheduler) while only synthetic data exists?
@@ -1037,6 +1038,7 @@ Rationale / consequences: Max has a documented sample structure, so the first te
 
 ### D-122: M8 (migration of the 2026 history) runs right after M3, before M5 and M7 (Q-092)
 Status: accepted   Date: 2026-12-20
+Amended by: D-137 (M10 comes before M5)
 Area: milestones, migration
 Decision: M8 starts as soon as M3 is closed and runs before M5 and M7. Its prerequisites are unchanged: M2-02, M2-05, M3-02, M3-07 and the owner's migration specification (M8-00). M8-05 (owner-run compatibility check) runs at M8 for the providers whose templates exist then (Max) and is re-run for each M7 provider when its template lands (acceptance plan M8 exit). M6 may still run in parallel.
 Critical question: Q-092: should M8 run early, right after M3, so the household validates on real history sooner? (recommended default was: no, keep it after M4.)
@@ -1163,6 +1165,7 @@ Rationale / consequences: One place for Hebrew wording, no per-PR approval for d
 
 ### D-136: Many users, one separate data set each, enforced by the database
 Status: accepted   Date: 2026-12-22
+Amended by: D-140 (the two stages of opening cflow to others)
 Area: product, privacy, architecture
 Supersedes: D-013 (the shared household view). Amends: D-051 (two accounts).
 Decision: Every user has their own data set: accounts, transactions, categories, rules, settings, imports and history. No user sees another user's data. All users share one database and one app; every ledger row carries its owner, and PostgreSQL row-level security refuses other owners' rows (ADR 0023). An operator invites people. Sharing a data set with another person is a later feature and the design leaves room for it. The current goal's "one family only" and the multi-tenant non-goal are removed.
@@ -1182,6 +1185,7 @@ Rationale / consequences: `milestones/README.md` (order), `coordination/status.m
 
 ### D-138: One user for now; the release never decides about the second user by itself
 Status: accepted   Date: 2026-12-22
+Amended by: D-143 (the second current user is deleted, and their name does not stay)
 Area: product, operations
 Decision: The two-user set-up ends. The owner wants to be the only user for now. All existing ledger data goes to one main user that the owner names in the release settings. When other active users exist, the release refuses to run until the owner also says what happens to them: `deactivate` (they can no longer sign in) or `empty-ledger` (they keep their sign-in and start with an empty data set). In both cases their name stays on the changes they made.
 Critical question: What happens to the second current user?
@@ -1191,9 +1195,88 @@ Rationale / consequences: `operations/runbook.md` (release settings). The recomm
 
 ### D-139: Charity tracking is a choice for new users
 Status: accepted   Date: 2026-12-22
+Amended by: D-147 (no extra percentage for a new user; the balance runs from the beginning)
 Area: charity, settings
 Decision: A new user is asked at the start whether to track ma'aser, and it stays off unless they want it. The existing user's settings do not change: tracking on, with the same extra percentage and opening balance. Switching it off hides the charity screens and figures; it changes no transaction, flag or figure, so switching it on again shows the same numbers.
 Critical question: Should new users get the charity tracking by default?
 Owner's answer: Included in "carry out the architecture proposal" (owner chat 2026-12-22, translated), whose recommendation this is.
 Basis: owner, approval of 2026-12-22
 Rationale / consequences: a new setting `charity_tracking`; the calculation of `FR-CHR-*` is untouched.
+
+### D-140: Two stages: friends and family first, a market product is studied in parallel
+Status: accepted   Date: 2026-12-22 (recorded 2026-12-24)
+Area: product
+Amends: D-136.
+Decision: Stage one: family and friends get cflow free of charge, by invitation, to try it and give feedback, with a proper user statement and not as a business. Stage two, studied in parallel and not built now: what cflow needs to be a product on the regular market. Open sign-up, billing and a public product are therefore Later, not non-goals.
+Critical question: What is the direction after the household?
+Owner's answer: To start thinking of the product in the direction of delivery to market; first "give it to family, friends" with a proper user statement, "not in a business sense", and in parallel check in depth what is required for a product on the regular market (voice call 2026-12-22, transcript, shortened and translated).
+Basis: owner, explicit
+Rationale / consequences: corrects `product/goal.md`, which listed a public product as a non-goal and credited D-136 with it. `product/PRD.md` section 3.2.
+
+### D-141: The first person other than the owner is invited only after the owner's own check
+Status: accepted   Date: 2026-12-24
+Area: product, operations, privacy
+Amends: D-114 (item 3), D-116.
+Decision: Nobody except the owner is invited before the owner has checked and said so. The list the owner checks is in the runbook section 5: off-site backup on, a restore drill passed on Neon, a one-page incident plan, a lawyer's check. The monthly full-copy download that D-114 and D-116 rely on holds only the data of the user who downloads it since M10, so it protects everyone only while there is one user.
+Critical question: What must exist before the first invitation? (proposed: the four items above)
+Owner's answer: "Only after a check of mine" (owner chat 2026-12-24, translated).
+Basis: owner, explicit, for the rule. Interpretation by the coordinator: the owner's personal go-ahead is the gate, and the four proposed items are the list to check; put to the owner in chat the same day.
+Rationale / consequences: The application does not enforce this: the invite screen works for the operator from the release on. NFR-HOST-01, runbook sections 1, 5 and 6, R-029, R-030, R-031, `milestones/M10-user-isolation.md`.
+
+### D-142: Deleting a user erases their history too, for good
+Status: accepted   Date: 2026-12-24
+Area: privacy, audit
+Amends: ADR 0009 (retention of the audit trail).
+Decision: The operator can delete a user with an operator command. It removes every row of that user's data set, the audit trail included, and cannot be undone without a copy. Where the history of another user names the deleted user as the author of a change, an empty row stays, without name, e-mail or Google id. This is the only way an audit entry ever disappears; the application itself still cannot change or delete one.
+Critical question: Does deleting a user also erase their change history for good?
+Owner's answer: "Of course" (owner chat 2026-12-24, translated).
+Basis: owner, explicit
+Rationale / consequences: NFR-BAK-02 (new), the exception in NFR-AUD-01, ADR 0009, ADR 0023, runbook section 9, TC-BAK-008. Copies made earlier still hold the data: off-site backups for up to 12 months by ADR 0008, downloads until someone deletes them.
+
+### D-143: The second current user is deleted at the M10 release
+Status: accepted   Date: 2026-12-24
+Area: product, operations
+Amends: D-138.
+Decision: The second user who exists today is deleted, not only deactivated. All shared data stays with the owner. The release runs with `OTHER_USERS=deactivate`, and after the owner has checked the numbers, the delete command of D-142 removes the user (runbook section 8, "After"). Their name no longer stays on the changes they once made: the history then reads "Deleted user".
+Critical question: The second current user at the release: deactivate, or an empty data set of their own?
+Owner's answer: "The existing second user will be deleted" (owner chat 2026-12-24, translated). On the call of 2026-12-22 the owner had already asked to remove the two-user set-up, "also from the main one", so that there is one user for now (transcript, translated).
+Basis: owner, explicit. Two steps instead of one is the session's choice: the check of the numbers comes before the step that cannot be undone.
+Rationale / consequences: The research document of 2026-12-22 recommended an empty data set of their own; the owner's words decide otherwise. No code change is needed. Tried on 2026-12-24 on PostgreSQL 16 with invented data and the code of PRs 188 and 191 together: every ledger row of the main user stayed equal, and no name, e-mail, Google id or session of the second user was left. Not tried on Neon.
+
+### D-144: The off-site backup runs in a process separate from the web server
+Status: accepted   Date: 2026-12-24
+Area: architecture, backup, security
+Amends: ADR 0008 (layer 2), ADR 0023 (its open point).
+Decision: The job that reads every user's rows does not run in the web server, and the web server's process does not get the login of `cflow_backup`. Until that is built, `BACKUP_DATABASE_URL` is not set in production.
+Critical question: Run the off-site backup separately from the web server, or accept that the server can reach everyone's rows?
+Owner's answer: "True", to "the off-site backup will run separately from the server" (owner chat 2026-12-24, translated).
+Basis: owner, explicit
+Rationale / consequences: A flaw in the web server then does not reach every user's rows through that login. It needs code and one more service at the host before the off-site backup is switched on (ADR 0008, amendment of 2026-12-24).
+
+### D-145: 30 provider files in ten minutes for each user
+Status: accepted   Date: 2026-12-24
+Area: import, limits
+Decision: A user may upload 30 provider files in ten minutes instead of 10, because the first load of one year is 12 files for each card.
+Critical question: 30 files in ten minutes instead of 10?
+Owner's answer: "I accept" (owner chat 2026-12-24, translated).
+Basis: owner, explicit
+Rationale / consequences: The number changes together with the code when the fix branches of the M10 review are joined; until then NFR-SEC-03, ADR 0022 and TC-SEC-011 still say 10.
+
+### D-146: Four digits in a nickname stay allowed
+Status: accepted   Date: 2026-12-24
+Area: accounts, privacy
+Decision: The nickname of an account or card may hold four digits, for example the last four of a card. A longer number that looks like a card or account number is still refused. No masking is added now.
+Critical question: Refuse a nickname with four digits too, unless they look like a year?
+Owner's answer: "No need to mask for now" (owner chat 2026-12-24, translated; one word of the message had a typing mistake).
+Basis: owner, explicit; reading it as "four digits stay allowed" is the coordinator's interpretation, put to the owner in chat the same day.
+Rationale / consequences: FR-MGT-07; no code change.
+
+### D-147: A new user has no extra percentage, and the charity balance runs from the beginning
+Status: accepted   Date: 2026-12-24
+Area: charity, settings
+Amends: D-139, D-002 (the default of the extra percentage).
+Decision: (1) A new user who tracks ma'aser starts with the 10% only; the extra percentage is 0 until they add it in the settings. The existing user's extra percentage does not change. (2) The running balance counts from the first transaction of the ledger, also when the tracking is switched on later. A setting for another starting point may come later if it is needed; it is not built now.
+Critical question: Does a new user start with the extra 10%? When tracking is switched on late, where does the balance start?
+Owner's answer: "The default is without an addition above the ma'aser. It is only an option." and "For now from the beginning. Later, if needed, we may allow it by a setting." (owner chat 2026-12-24, translated).
+Basis: owner, explicit
+Rationale / consequences: FR-CHR-03, FR-CHR-10, FR-SET-07. Someone who switches the tracking on late flags their earlier income first, or the balance counts their donations against nothing.

@@ -14,7 +14,7 @@ A transaction can carry an effective date with a reason; both dates are shown; t
 ## Scope
 In:
 - Effective date set, change, clear (M5-01); date-basis selector in registry and views (M5-02).
-- Three charts and the cash-flow view (M5-03, M5-04); original-date tests (M5-05); installment automatic effective date and late-arrival warning (M5-06).
+- Three charts and the cash-flow view (M5-03, M5-04); the charity chart (FR-DASH-09 c) only for a user who tracks charity (FR-SET-07), like the widget; original-date tests (M5-05); installment automatic effective date and late-arrival warning (M5-06).
 
 Out:
 - Per-provider billing-date policy is off in V1 (Q-067); custom or smart charts and period comparison are Later.
@@ -29,7 +29,7 @@ FR-DATE-01..08, FR-DASH-08..10, ADR 0019 behavior, Q-067 and Q-069 decisions as 
 - [overview](../architecture/overview.md) section 5
 
 ## Dependencies
-M3-04 (edit path), M1-03 (registry), M4-03 (charts include charity), M2-05 (installment rows for M5-06). Starts after M8, which runs right after M3 (D-122).
+M3-04 (edit path), M1-03 (registry), M4-03 (charts include charity), M2-05 (installment rows for M5-06). Starts after M10 (D-137) and after the fixes of its review are joined.
 
 ## Tasks
 M5-01..M5-06 in the [build plan](../architecture/build-plan.md) (each task: dependencies, PRD IDs and the done condition live there).
@@ -53,3 +53,4 @@ M5-01..M5-06 in the [build plan](../architecture/build-plan.md) (each task: depe
 
 ## Changelog
 - 2026-12-20: Starts after M8 (D-122).
+- 2026-12-24: Starts after M10 (D-137); the charity chart follows the charity choice (D-139).

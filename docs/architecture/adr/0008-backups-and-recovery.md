@@ -10,6 +10,12 @@ Revised after owner feedback round 1 (free backup, free-first hosting). Replaces
 ## Amendment 2026-12-20 (D-114): off-site backup deferred, temporary
 Layers 2 (scheduled encrypted off-site copy) and 4 (pre-migration dump through layer 2) are **deferred** by the owner (D-114); the rest of this ADR is unchanged. For the first production deploys the release step may run without a backup when the environment flag `ALLOW_RELEASE_WITHOUT_BACKUP=true` is set (off by default; the release step logs a warning; without the flag production refuses to release without a backup). Meanwhile layers 1 (monthly manual download) and 3 (Neon 6-hour restore) apply. **Exit condition:** layer 2 must exist and a restore from an off-site copy must have passed before the first real file is imported; then the flag is removed. The restore-drill gate (D-050) is unchanged. Reversal cost: low (turn layer 2 on; the full-copy format does not change).
 
+## Amendment 2026-12-24 (D-144): the off-site copy is made outside the web server
+Layer 2 no longer runs as an endpoint of the web server. A separate process, started once a day by the host, reads the rows as `cflow_backup`, encrypts and uploads. The web server's process gets neither `BACKUP_DATABASE_URL` nor the storage key. Not built yet; it comes before the off-site backup is switched on (D-114, D-141). What it needs:
+- **Code:** a command that runs the backup once and ends with an error when it fails (today only the route `/jobs/backup` calls `runBackup`); the route, its trigger token and the backup connection leave the server; the start command of the image drops the backup settings before the server starts, as it already does with `RELEASE_DATABASE_URL`; the daily workflow in GitHub is removed or only checks that a copy arrived; TC-BAK-001 follows.
+- **Hosting:** one more service that runs the same image with the backup command on a schedule and holds the backup settings. A Render cron job costs at least 1 USD a month (Render's documentation, read 2026-12-24). The database address does not go to GitHub (ADR 0005).
+- **Unchanged:** the format, the encryption to the owner's key, the banner in the application after 36 hours without a copy, and layer 4, which runs in the release step before the server starts.
+
 ## Context
 NFR-BAK-01: automatic backups at least daily, documented and TESTED restore, the user can retrieve a full copy. On the free database (ADR 0002) the provider's own recovery is only a 6-hour window, so the independent backup is the real protection.
 
