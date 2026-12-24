@@ -333,7 +333,6 @@
       "installments_are_recorded_as_separate_transactions": "תשלומים נרשמים כתנועות נפרדות. התאריך האפקטיבי שלהם נקבע אוטומטית לתאריך החיוב ומשפיע רק על תצוגות תזרים. הצדקה נספרת לפי תאריך הקנייה",
       "matches_to_history": "התאמות להיסטוריה",
       "mode_with_automatic_detection": "מצב עם זיהוי אוטומטי",
-      "new_account": "חשבון חדש",
       "no_choose_another": "לא, לבחור אחר",
       "not_yet_matched": "טרם הותאם",
       "of_them_22_unclassified": "מתוכן 22 לא מסווגות",
@@ -560,7 +559,6 @@
       "why_this_category": "למה הקטגוריה הזו"
     },
     "settings": {
-      "accounts_appear_here_after_the_first": "חשבונות יופיעו כאן אחרי הייבוא הראשון",
       "affects_the_cumulative_balance_of_all": "משפיע על היתרה המצטברת של כל התקופות שאחריו. אפשר לשנות בכל עת",
       "by_language": "לפי השפה",
       "changing_the_surcharge_percent_from_10": "שינוי אחוז התוספת מ-10% ל-12",

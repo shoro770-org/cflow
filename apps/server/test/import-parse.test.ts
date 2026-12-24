@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ExcelJS from "exceljs";
+import { unzipSync, zipSync } from "fflate";
 import iconv from "iconv-lite";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,10 +9,12 @@ import {
   FileError,
   MAX_TEMPLATE,
   parseCore,
+  parseTables,
   parseUpload,
   type ParseResult,
   validateTemplate,
 } from "../src/import/index.js";
+import { safeArchive } from "../src/import/file-check.js";
 
 // Synthetic data only: the fixtures under docs/qa/fixtures are invented.
 const fixture = (name: string): Buffer =>
@@ -107,6 +110,15 @@ async function xlsxBytes(rows: unknown[][], sheetCount = 1): Promise<Buffer> {
     rows.forEach((row) => sheet.addRow(row));
   }
   return Buffer.from(await workbook.xlsx.writeBuffer());
+}
+
+/** The workbook with one part more: `size` bytes, of which its directory names only `declared`. */
+function forged(workbook: Buffer, name: string, size: number, declared: number): Buffer {
+  const parts = { ...unzipSync(workbook), [name]: Buffer.alloc(size, "a") };
+  const bytes = Buffer.from(zipSync(parts));
+  // The uncompressed size stands 24 bytes into the entry of the directory, whose name starts at byte 46.
+  bytes.writeUInt32LE(declared, bytes.lastIndexOf(name) - 46 + 24);
+  return bytes;
 }
 
 describe("import parsing", () => {
@@ -574,6 +586,36 @@ describe("import parsing", () => {
         parseTimeoutMs: 1,
       }),
     ).toBe("parse_timeout");
+
+    // One stray value far down or far to the side: a tiny file, and a table of millions of cells.
+    const stray = async (cell: string) => {
+      const book = new ExcelJS.Workbook();
+      const sheet = book.addWorksheet("S");
+      sheet.addRow(["TxnDate", "Merchant", "ChargeAmount", "CardLabel"]);
+      sheet.getCell(cell).value = 1;
+      return Buffer.from(await book.xlsx.writeBuffer());
+    };
+    const wide = Buffer.from(`${"x,".repeat(200)}x\n`);
+    for (const [bytes, extension, code] of [
+      [await stray("A1048576"), "xlsx", "too_many_rows"],
+      [await stray("XFD1048576"), "xlsx", "too_many_rows"],
+      [await stray("XFD2"), "xlsx", "too_many_columns"],
+      [wide, "csv", "too_many_columns"],
+    ] as const) {
+      expect(await refuse(bytes, extension)).toBe(code);
+      // The legacy sheet goes through the same reading (migration-spec section 2).
+      await expect(parseTables([{ bytes, extension }])).rejects.toMatchObject({ code });
+    }
+    // An archive is never unpacked beyond what it declares, and a part that was cut short is not read.
+    const book = await xlsxBytes([["a"]]);
+    const hidden = 100 * 1024 * 1024;
+    const heavy = forged(book, "xl/more.bin", hidden, 1_000);
+    expect(safeArchive(heavy).length).toBeLessThan(50_000);
+    expect(await parseTables([{ bytes: heavy, extension: "xlsx" }])).toEqual([
+      { rows: [["a"]], lines: [1] },
+    ]);
+    expect(await refuse(forged(book, "xl/more.xml", hidden, 1_000), "xlsx")).toBe("parse_failed");
+    expect(await refuse(book, "xlsx", { maxUnzippedBytes: 1_000 })).toBe("too_large");
 
     const header = "TxnDate,Merchant,ChargeAmount,CardLabel\n";
     const rowsText = (n: number) => header + "05/03/2026,Alpha Market,1.00,C\n".repeat(n);

@@ -527,6 +527,7 @@ describe("the wall between two users", { timeout: 60_000 }, () => {
       "PATCH /api/settings": [[200, "/api/settings", { language: "en" }]],
       "GET /api/accounts": [[200, "/api/accounts"]],
       "POST /api/accounts": [[201, "/api/accounts", { provider: "cal", name: "My card" }]],
+      "PATCH /api/accounts/:id": [["404 not_found", `/api/accounts/${account}`, { name: "Taken" }]],
       "PUT /api/accounts/:id/opening-balance": [
         ["404 not_found", `/api/accounts/${account}/opening-balance`, { openingBalance: "1.00" }],
       ],

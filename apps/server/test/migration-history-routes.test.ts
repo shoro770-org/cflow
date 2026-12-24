@@ -131,19 +131,14 @@ function sheetFile(): string {
 }
 
 const accounts = {
-  "Cal 0001": { accountKey: "cal-1", create: { provider: "cal", displayName: "Cal one" } },
-  "Discount 0002": {
-    accountKey: "disc-main",
-    create: { provider: "discount", displayName: "Main" },
-  },
-  "Discount 0003": {
-    accountKey: "poal-main",
-    create: { provider: "discount", displayName: "Other" },
-  },
+  "Cal 0001": { create: { provider: "cal", displayName: "Cal one" } },
+  "Discount 0002": { create: { provider: "discount", displayName: "Main" } },
+  "Discount 0003": { create: { provider: "discount", displayName: "Other" } },
 };
 const sheet = () => ({ dataSheet: field(sheetFile()), fileName: "sheet.csv" });
 
-describe("history migration upload", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("history migration upload", { timeout: 60_000 }, () => {
   it("TC-MIG-033 the history loads through the signed-in upload, once, with the reconciliation", async () => {
     const unauthenticated = await t.app.inject({ method: "GET", url: "/api/migration/status" });
     expect(unauthenticated.statusCode).toBe(401);
@@ -163,7 +158,44 @@ describe("history migration upload", () => {
     expect(await db.sql`SELECT count(*)::int AS n FROM transaction`).toEqual([{ n: 0 }]);
 
     const aliases = { categoryAliases: { Donations: "Charity" } };
-    const first = await post("/api/migration/history/load", { ...sheet(), accounts, ...aliases });
+    const load = (changed: object = {}) =>
+      post("/api/migration/history/load", {
+        ...sheet(),
+        ...aliases,
+        accounts: { ...accounts, ...changed },
+      });
+    const stored = () =>
+      db.sql`SELECT a.key, a.display_name AS name, count(t.id)::int AS rows
+             FROM account a LEFT JOIN transaction t ON t.account_id = a.id GROUP BY a.id ORDER BY a.key`;
+    const sources = async () =>
+      (await post("/api/migration/history/preview", sheet())).json<{
+        sources: { label: string; accountKey: string | null }[];
+      }>().sources;
+    // A card added with the form before the migration keeps its own key and gets no row.
+    const added = await post("/api/accounts", { provider: "cal", name: "New card" });
+    expect(added.json()).toMatchObject({ account: { key: "cal-1" } });
+    expect((await sources()).map((s) => s.accountKey)).toEqual([null, null, null]);
+
+    // The nickname follows the rules of the form, and nobody chooses a key. A refusal saves nothing.
+    const other = { provider: "discount", displayName: "Main" };
+    for (const [create, code] of [
+      [{ provider: "cal", displayName: "Cal 1234 5678" }, "name_has_number"],
+      [{ provider: "cal", displayName: " " }, "name_invalid"],
+      [{ provider: "cal", displayName: "new CARD" }, "name_taken"],
+      [{ provider: "cal\u0000", displayName: "Cal one" }, "provider_unknown"],
+    ] as const) {
+      const refused = await load({ "Cal 0001": { create } });
+      expect([refused.statusCode, refused.json().error], code).toMatchObject([
+        409,
+        { code, source: "Cal 0001" },
+      ]);
+    }
+    expect((await load({ "Cal 0001": { accountKey: "cal-1", create: other } })).statusCode).toBe(
+      400,
+    );
+    expect(await stored()).toEqual([{ key: "cal-1", name: "New card", rows: 0 }]);
+
+    const first = await load();
     expect(first.statusCode).toBe(200);
     const body = first.json() as {
       added: number;
@@ -172,8 +204,34 @@ describe("history migration upload", () => {
     expect(body.added).toBe(24);
     expect(body.report.reconciliation).toMatchObject({ matches: true, differences: 0 });
 
-    const again = await post("/api/migration/history/load", { ...sheet(), accounts, ...aliases });
-    expect(again.json()).toMatchObject({ added: 0, duplicate: 24 });
+    const loaded = await stored();
+    expect(loaded.map(({ key, name }) => [key, name])).toEqual([
+      ["cal-1", "New card"],
+      ["cal-2", "Cal one"],
+      ["discount-1", "Main"],
+      ["discount-2", "Other"],
+    ]);
+    expect(loaded[0]?.rows).toBe(0);
+
+    // A second run finds the accounts by their labels, even when it says "new" and the nickname has changed since.
+    await db.sql`UPDATE account SET display_name = 'Renamed' WHERE key = 'cal-2'`;
+    expect((await sources()).map((s) => [s.label, s.accountKey]).sort()).toEqual([
+      ["Cal 0001", "cal-2"],
+      ["Discount 0002", "discount-1"],
+      ["Discount 0003", "discount-2"],
+    ]);
+    expect((await load()).json()).toMatchObject({ added: 0, duplicate: 24 });
+
+    // The same rows never go under a second account, where they would count twice.
+    for (const [mapping, code] of [
+      [{ create: other }, "source_known"],
+      [{ accountKey: "cal-1" }, "source_migrated"],
+      [{ accountKey: "nobody" }, "account_unusable"],
+    ] as const) {
+      const refused = await load({ "Cal 0001": mapping });
+      expect([refused.statusCode, refused.json().error.code]).toEqual([409, code]);
+    }
+    expect((await stored()).map((a) => a.rows)).toEqual(loaded.map((a) => a.rows));
 
     const status = await t.app.inject({
       method: "GET",
@@ -183,12 +241,5 @@ describe("history migration upload", () => {
     expect(status.json()).toMatchObject({
       last: { report: { reconciliation: { matches: true } } },
     });
-
-    const refused = await post("/api/migration/history/load", {
-      ...sheet(),
-      ...aliases,
-      accounts: { ...accounts, "Cal 0001": { accountKey: "nobody" } },
-    });
-    expect(refused.statusCode).toBe(409);
   });
 });

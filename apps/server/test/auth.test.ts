@@ -214,31 +214,19 @@ describe("secrets and sessions", () => {
     ).toBe(401);
     // Sign-in start: 10 attempts per address per 10 minutes, then 429 with Retry-After; other addresses are not affected.
     const limited = await makeApp(db.app, mock);
-    let last = 0;
-    for (let i = 0; i < 11; i++)
-      last = (
-        await limited.app.inject({
-          method: "GET",
-          url: "/api/auth/google/start",
-          remoteAddress: "10.9.9.9",
-        })
-      ).statusCode;
-    expect(last).toBe(429);
-    const blocked = await limited.app.inject({
-      method: "GET",
-      url: "/api/auth/google/start",
-      remoteAddress: "10.9.9.9",
-    });
-    expect(Number(blocked.headers["retry-after"])).toBeGreaterThan(0);
-    expect(
-      (
-        await limited.app.inject({
-          method: "GET",
-          url: "/api/auth/google/start",
-          remoteAddress: "10.9.9.8",
-        })
-      ).statusCode,
-    ).toBe(303);
+    const attempt = (remoteAddress: string) =>
+      limited.app.inject({ method: "GET", url: "/api/auth/google/start", remoteAddress });
+    // One a minute: the tenth at minute 9, and one more is refused until the first is ten minutes old.
+    for (let i = 0; i < 10; i++) {
+      if (i > 0) limited.clock.now = new Date(limited.clock.now.getTime() + minutes(1));
+      expect((await attempt("10.9.9.9")).statusCode, String(i)).toBe(303);
+    }
+    const refused = await attempt("10.9.9.9");
+    expect([refused.statusCode, refused.headers["retry-after"]]).toEqual([429, "60"]);
+    expect((await attempt("10.9.9.8")).statusCode).toBe(303);
+    // The refused attempt is not counted: whoever comes back at the stated time is let in.
+    limited.clock.now = new Date(limited.clock.now.getTime() + minutes(1));
+    expect((await attempt("10.9.9.9")).statusCode).toBe(303);
     // Accounts that are not allowed: 5 per address per hour, then a block; the message does not reveal who is allowed.
     const denied = await makeApp(db.app, mock);
     const outcomes: string[] = [];

@@ -95,7 +95,7 @@ Pri: P1 | Level: I | Req: FR-MGT-07#1, FR-MGT-07#2, FR-SET-06#3, FR-XC-01#1, NFR
 Anchor: FR-MGT-07#1, FR-MGT-07#2.  
 New failure: an account is created without the user's confirmed mapping, or accounts merge.  
 Steps: upload imp-cal-a; read the preview; cancel in one run; in another confirm the mapping with the nickname "Cal main"; open the accounts list; import imp-cal-a's overlap file with the same identifier; import imp-cal-b with a different identifier.  
-Expect: (a) the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route than this one and the add form of TC-MGT-012. (b) Renaming "Cal main" to "Cal family" shows on every screen that shows the account and old transactions keep the same account; setting it inactive and active again works; each change is audited with previous and new value; no merge control or endpoint exists in V1 and a merge request is refused. (c) The accounts table shows provider, nickname and opening balance (default 0.00) for every account seen in imports; its columns are in the registry test (TC-XC-001).
+Expect: (a) the preview shows the new identifier as "unknown card or account" and confirmation is blocked until the user gives it a nickname (TC-IMP-071); cancelling creates no account and no transaction; after confirming, the accounts list shows one account with nickname "Cal main", provider Cal, active, opening balance empty or 0.00 (FR-SET-06); the second import with the same identifier asks nothing; the different identifier asks again and creates a second account; no account is created by any other route than this one and the add form of TC-MGT-012. (b) The account shows its nickname on every screen that shows an account, and old transactions keep the same account after a rename (TC-MGT-012); no merge control or endpoint exists in V1 and a merge request is refused. (c) The accounts table shows provider, nickname and opening balance (default 0.00) for every account seen in imports; its columns are in the registry test (TC-XC-001).
 
 **TC-SET-010** Charity tracking is asked for a new user and changes no figure of an existing one  
 Pri: P1 | Level: I | Req: FR-SET-07#1, FR-SET-07#2 | Data: DS-CORE for `owner`, who was there before; `spouse` new  
@@ -104,12 +104,12 @@ New failure: a new user gets charity figures they did not ask for, the existing 
 Steps: read both users' setting; send `ask` and other unknown values; as `spouse` answer "off" twice; as `owner` switch off and on, comparing the charity months, all flags and categories and all other settings each time.  
 Expect: `owner` on, `spouse` asked; unknown values are refused; the answer of one user does not reach the other; every compared value is identical; one history entry per real change.
 
-**TC-MGT-012** A user adds an account or card before its first import  
-Pri: P1 | Level: I | Req: FR-MGT-07#4, FR-SET-06, NFR-AUD-01, NFR-PRIV-01 | Data: DS-CORE for `owner`; `spouse` with an empty data set  
+**TC-MGT-012** A user adds an account or card before its first import, and corrects a mistake in it  
+Pri: P1 | Level: I | Req: FR-MGT-07#2, FR-MGT-07#4, FR-SET-06, NFR-AUD-01, NFR-PRIV-01 | Data: DS-CORE for `owner`; `spouse` with an empty data set  
 Anchor: FR-MGT-07#4, D-136.  
-New failure: a new user cannot start without the legacy sheet, an account opens in another user's data set, two accounts get one key, or a card number is stored as a nickname.  
-Steps: as `spouse` send every invalid form (missing or unknown provider, a history-only provider, empty, 61-character or control-character nickname, balance with three decimals or above the limit); send nicknames with six digits or more in a row; add "My card" (Cal) and "Bank 24" (Discount, -500.00); repeat "MY CARD"; add two cards at the same moment; as `owner` add "My card" (Cal).  
-Expect: each invalid form is refused, with no account and no history entry; the keys are `cal-1`, `discount-1`, `cal-2`, `cal-3`, made by the server; a nickname is used once per user, whatever its letter case, and the other user can have the same one; each user lists only their own accounts; one history entry per account holds the provider, nickname and opening balance.
+New failure: a new user cannot start without the legacy sheet, an account opens in another user's data set, two accounts get one key, a card number is stored as a nickname, or a mistake stays for good.  
+Steps: as `spouse` send every invalid form (missing or unknown provider, a provider code with a zero byte, a history-only provider, empty, 61-character or control-character nickname, balance with three decimals or above the limit); send nicknames with six digits or more in a row, with spaces, dashes, dots, slashes, underscores or invisible marks between them, and in Arabic-Indic, full-width and circled digits; add "My card" (Cal, typed with direction marks around it) and "Bank 24" (Discount, -500.00); repeat "MY CARD"; add two cards at the same moment; add one card twice at the same moment, with a 60-character nickname that starts with five digits and a balance of 99,999,999.99; as `owner` add "My card" (Cal). Then rename "My card", with invalid, taken and valid names, as each user; switch it off and on; fill the list to 100 accounts and add one more. On the screens: answer the form with every error code and with no connection, in both languages; let the company list fail; add an account of a company with and without a ready template; change the company while an account is being saved.  
+Expect: each invalid form is refused with its own code, with no account and no history entry; the keys are `cal-1`, `discount-1`, `cal-2`, `cal-3`, `max-1`, made by the server; a nickname is used once per user, whatever its letter case, and the other user can have the same one; each user lists and changes only their own accounts; one history entry per account holds the provider, nickname and opening balance, and one per real change the old and new value; a switched-off account is not offered for import and refuses a file, and keeps its key, company, transactions and place in the list; the 101st account is refused. Every error has a text in both languages, at the field it is about; the page says that files can be imported only when they can; the new account is chosen only under its own company.
 
 ## Absorbed IDs (D-091)
 
@@ -122,7 +122,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 | TC-MGT-003 | TC-IMP-057 | template view and edit |
 | TC-MGT-007 | TC-APR-007 |  |
 | TC-MGT-008 | TC-MGT-009 | part c |
-| TC-MGT-010 | TC-MGT-009 | part b |
+| TC-MGT-010 | TC-MGT-012 | rename and active flag |
 | TC-SET-006 | TC-MGT-004 |  |
 | TC-SET-008 | TC-MGT-004 |  |
 | TC-I18N-004 | TC-SET-005 | numbers and signs |
@@ -130,6 +130,7 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 
 ## Changelog
 
+- 2026-12-23: TC-MGT-012 takes the rename and the active flag from TC-MGT-009 (b), and gets the forms of a long number, the edges, the same nickname twice at once and the screen texts (review of M10-08).
 - 2026-12-22: TC-SET-010 added, charity tracking as a choice (M10-09).
 - 2026-12-22: TC-MGT-012 added, add an account or card (M10-08); TC-MGT-009 names it.
 - 2026-12-17: Consolidation pass (D-089 to D-091): one level per case; MGT 11 to 6, SET 9 to 7, I18N 7 to 5; absorbed IDs listed above.

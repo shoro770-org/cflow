@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Minor } from "@cflow/domain";
 import { formatAmount } from "../../format/index.js";
+import type { Retry } from "../../format/retry.js";
 import {
   httpMigrationApi,
   MigrationApiError,
@@ -34,12 +35,21 @@ import {
 } from "./api.js";
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
-const slug = (label: string): string =>
-  label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
+
+/** The text of a failed step: its own, that of a file which cannot be read (as on the import screen), or a plain one. */
+function failureText(caught: unknown): [string[], Partial<Retry>] {
+  const plain = "migration.error.failed";
+  if (!(caught instanceof MigrationApiError)) return [[plain], {}];
+  const { code, status, retry } = caught;
+  const keys = [
+    code === "compat_check_failed" ? "migration.compat.blocked" : `migration.error.${code}`,
+    ...(status === 422 ? [`import.file.${code}`] : []),
+    // A refused new account: the reasons of the form that adds one.
+    ...(status === 409 ? [`settings.addAccount.error.${code}`] : []),
+    plain,
+  ];
+  return [keys, retry ?? {}];
+}
 
 interface Mapping {
   mode: "existing" | "new";
@@ -59,7 +69,7 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
   const [status, setStatus] = useState<MigrationStatus | null>(null);
   const [options, setOptions] = useState<MigrationOptions | null>(null);
   const [busy, setBusy] = useState(false);
-  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [failure, setFailure] = useState<unknown>(null);
   const [errorRows, setErrorRows] = useState<{ file?: string; line: number; code: string }[]>([]);
 
   const [expenseRules, setExpenseRules] = useState<File | null>(null);
@@ -81,26 +91,15 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
 
   async function guard(work: () => Promise<void>) {
     setBusy(true);
-    setErrorKey(null);
+    setFailure(null);
     setErrorRows([]);
     try {
       await work();
     } catch (caught) {
       if (caught instanceof MigrationApiError) {
         setErrorRows(caught.rows);
-        setErrorKey(
-          [
-            "unreadable_rows",
-            "migration_blocked",
-            "account_unusable",
-            "provider_unknown",
-            "too_many_uploads",
-            "busy",
-          ].includes(caught.code)
-            ? `migration.error.${caught.code}`
-            : "migration.error.failed",
-        );
-      } else setErrorKey("migration.error.failed");
+      }
+      setFailure(caught);
     } finally {
       setBusy(false);
     }
@@ -130,13 +129,20 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
       setOptions(await client.options());
       setAccountMap((previous) => {
         const out: Record<string, Mapping> = {};
-        for (const s of next.sources)
-          out[s.label] = previous[s.label] ?? {
+        for (const s of next.sources) {
+          // The label holds digits of the card, so it is never proposed as the nickname. A label that an earlier run
+          // connected to an account starts with that account.
+          const before = previous[s.label] ?? {
             mode: "new",
-            key: slug(s.label),
+            key: "",
             provider: "",
-            displayName: s.label,
+            displayName: "",
           };
+          out[s.label] =
+            s.accountKey !== null && before.mode === "new"
+              ? { ...before, mode: "existing", key: s.accountKey }
+              : before;
+        }
         return out;
       });
     });
@@ -146,14 +152,13 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
     const out: Record<string, AccountChoice> = {};
     for (const s of preview.sources) {
       const m = accountMap[s.label];
-      if (m === undefined || m.key === "") return null;
-      if (m.mode === "existing") out[s.label] = { accountKey: m.key };
-      else {
+      if (m === undefined) return null;
+      if (m.mode === "existing") {
+        if (m.key === "") return null;
+        out[s.label] = { accountKey: m.key };
+      } else {
         if (m.provider === "" || m.displayName.trim() === "") return null;
-        out[s.label] = {
-          accountKey: m.key,
-          create: { provider: m.provider, displayName: m.displayName },
-        };
+        out[s.label] = { create: { provider: m.provider, displayName: m.displayName } };
       }
     }
     return out;
@@ -189,9 +194,17 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
         <Stepper.Step label={t("migration.steps.reconciliation")} />
         <Stepper.Step label={t("migration.steps.compat")} />
       </Stepper>
-      {errorKey !== null ? (
+      {failure !== null ? (
         <Alert color="red" role="alert" data-testid="migration-error">
-          <Text size="sm">{t(errorKey)}</Text>
+          <Text size="sm">
+            {failure instanceof MigrationApiError && failure.source !== undefined ? (
+              <>
+                <bdi>{failure.source}</bdi>
+                {": "}
+              </>
+            ) : null}
+            {t(...failureText(failure))}
+          </Text>
           {errorRows.length > 0 ? (
             <Text size="xs">
               {errorRows
@@ -421,14 +434,14 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [results, setResults] = useState<Record<string, CompatResult>>({});
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
 
   const reload = async () => {
     setChecks(await client.compatChecks());
     setGate(await client.acceptance());
   };
   useEffect(() => {
-    reload().catch(() => setFailed("migration.error.failed"));
+    reload().catch(setFailed);
   }, [client]);
 
   const work = async (job: () => Promise<void>) => {
@@ -438,14 +451,7 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
       await job();
       await reload();
     } catch (caught) {
-      setFailed(
-        caught instanceof MigrationApiError && caught.code === "compat_check_failed"
-          ? "migration.compat.blocked"
-          : caught instanceof MigrationApiError &&
-              ["too_many_uploads", "busy"].includes(caught.code)
-            ? `migration.error.${caught.code}`
-            : "migration.error.failed",
-      );
+      setFailed(caught);
       await reload().catch(() => undefined);
     } finally {
       setBusy(false);
@@ -469,7 +475,7 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
       <Text size="sm">{t("migration.compat.intro")}</Text>
       {failed !== null ? (
         <Alert color="red" role="alert" data-testid="migration-compat-error">
-          {t(failed)}
+          {t(...failureText(failed))}
         </Alert>
       ) : null}
       {checks !== null && accounts.length === 0 ? <Text>{t("migration.compat.none")}</Text> : null}
@@ -694,7 +700,7 @@ function AccountMapping({
               onChange={(mode) =>
                 set(s.label, {
                   mode: mode === "existing" ? "existing" : "new",
-                  key: mode === "existing" ? "" : slug(s.label),
+                  key: mode === "existing" ? (s.accountKey ?? "") : "",
                 })
               }
               w={160}
@@ -723,18 +729,9 @@ function AccountMapping({
                   aria-label={t("migration.accounts.name")}
                   placeholder={t("migration.accounts.name")}
                   value={m.displayName}
+                  maxLength={60}
+                  dir="auto"
                   onChange={(event) => set(s.label, { displayName: event.currentTarget.value })}
-                />
-                <TextInput
-                  aria-label={t("migration.accounts.key")}
-                  placeholder={t("migration.accounts.key")}
-                  description={t("migration.accounts.keyNote")}
-                  value={m.key}
-                  onChange={(event) =>
-                    set(s.label, {
-                      key: event.currentTarget.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-                    })
-                  }
                 />
               </>
             )}

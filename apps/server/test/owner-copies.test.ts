@@ -227,7 +227,7 @@ describe("the copy and the data of one user", () => {
     expect(off).toHaveLength(0);
   };
 
-  it("TC-BAK-008 NFR-PRIV-01#4 (a) one user is deleted and restored without touching anyone else", async () => {
+  it("TC-BAK-008 NFR-BAK-02 (a) one user is deleted and restored without touching anyone else", async () => {
     const { db, t, owner, spouse } = await twoUsers();
     const zip = await exportFullCopy(db.backup, NOW);
     const ownerBefore = await dataOf(db, owner.id);
@@ -290,7 +290,7 @@ describe("the copy and the data of one user", () => {
     await t.app.close();
   });
 
-  it("TC-BAK-008 NFR-PRIV-01#4 (b) after a loss of the database each user comes back from their own copy", async () => {
+  it("TC-BAK-008 NFR-BAK-02 (b) after a loss of the database each user comes back from their own copy", async () => {
     const lost = await twoUsers();
     const ownerCopy = await exportFullCopy(lost.db.app, NOW, lost.owner.id);
     const spouseCopy = await exportFullCopy(lost.db.app, NOW, lost.spouse.id);
@@ -347,7 +347,7 @@ describe("the copy and the data of one user", () => {
     await t.app.close();
   });
 
-  it("TC-BAK-008 NFR-PRIV-01#4 (c) a damaged or altered copy changes nothing outside the user's own data", async () => {
+  it("TC-BAK-008 NFR-BAK-02 (c) a damaged or altered copy changes nothing outside the user's own data", async () => {
     const { db, t, owner, spouse } = await twoUsers();
     const zip = await exportFullCopy(db.app, NOW, spouse.id);
     const before = { owner: await dataOf(db, owner.id), spouse: await dataOf(db, spouse.id) };
@@ -411,7 +411,7 @@ describe("the copy and the data of one user", () => {
     await t.app.close();
   });
 
-  it("TC-BAK-008 NFR-PRIV-01#4 (d) a request under way neither blocks a deletion nor survives it", async () => {
+  it("TC-BAK-008 NFR-BAK-02 (d) a request under way neither blocks a deletion nor survives it", async () => {
     const { db, t, owner, spouse } = await twoUsers();
     await remove(db);
     // A request that writes two tables, the second one while the deletion wants them all.

@@ -1,5 +1,6 @@
 // Client of the migration endpoints (M8-02, M8-03, M8-04). Files go up as base64 inside one JSON body; the
 // server answers with counts, line numbers, reason codes and names only, never a description or a keyword.
+import { retryOf, type Retry } from "../../format/retry.js";
 
 export interface RulesPlanSummary {
   counts: {
@@ -28,7 +29,8 @@ export interface HistoryPreview {
   outsideYear: Record<string, number>;
   skippedLines: number;
   errors: { line: number; code: string }[];
-  sources: { label: string; rows: number }[];
+  /** `accountKey`: the account that an earlier run connected to this label. */
+  sources: { label: string; rows: number; accountKey: string | null }[];
   classified: number;
   unclassified: number;
   internalTransfers: number;
@@ -36,10 +38,9 @@ export interface HistoryPreview {
   unknownCategories: string[];
 }
 
-export interface AccountChoice {
-  accountKey: string;
-  create?: { provider: string; displayName: string };
-}
+/** An account that exists, by its key, or the details of a new one, whose key the server makes. */
+export type AccountChoice =
+  { accountKey: string } | { create: { provider: string; displayName: string } };
 
 export interface ReconciliationCell {
   category: string;
@@ -136,6 +137,10 @@ export class MigrationApiError extends Error {
     readonly code: string,
     readonly status: number,
     readonly rows: { file?: string; line: number; code: string }[] = [],
+    /** When the server takes the file again. */
+    readonly retry?: Retry,
+    /** The source label whose account mapping was refused. */
+    readonly source?: string,
   ) {
     super(code);
   }
@@ -173,9 +178,19 @@ async function encode(file: File): Promise<{ ext: string; data: string }> {
 
 async function fail(response: Response): Promise<never> {
   const body = (await response.json().catch(() => ({}))) as {
-    error?: { code?: string; rows?: { file?: string; line: number; code: string }[] };
+    error?: {
+      code?: string;
+      rows?: { file?: string; line: number; code: string }[];
+      source?: string;
+    };
   };
-  throw new MigrationApiError(body.error?.code ?? "failed", response.status, body.error?.rows);
+  throw new MigrationApiError(
+    body.error?.code ?? "failed",
+    response.status,
+    body.error?.rows,
+    retryOf(response),
+    body.error?.source,
+  );
 }
 
 export function httpMigrationApi(csrfToken: string): MigrationApi {

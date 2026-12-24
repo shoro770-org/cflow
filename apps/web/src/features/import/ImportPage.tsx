@@ -25,6 +25,7 @@ import {
 } from "./api.js";
 import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js";
 import { AddAccount } from "../../settings/AddAccount.js";
+import type { Retry } from "../../format/retry.js";
 import { useApproval } from "../approval/useApproval.js";
 
 type Step = "file" | "preview" | "report";
@@ -63,10 +64,12 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const [provider, setProvider] = useState<string | null>(null);
   const [account, setAccount] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState<string | null>(null);
   const [staged, setStaged] = useState<Staged | null>(null);
   const [result, setResult] = useState<CommitResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [retry, setRetry] = useState<Retry>();
   const [previewLost, setPreviewLost] = useState(readHeld);
   const picker = useRef<HTMLInputElement>(null);
   // The report offers to approve the whole import (FR-APR-02, docs/ux/screens/approval.md section 2).
@@ -91,6 +94,14 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       discard();
     };
   }, [client]);
+
+  // The form of a new account closes once it is saved: the focus goes on to the account that it chose.
+  const accountField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (added !== null) accountField.current?.focus();
+  }, [added]);
+  const chosenProvider = useRef(provider);
+  chosenProvider.current = provider;
 
   const accounts = (options?.accounts ?? []).filter((a) => a.provider === provider);
   const providerOk = provider !== null;
@@ -125,6 +136,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       setStep("preview");
       writeHeld(true);
     } catch (error) {
+      setRetry(error instanceof ImportApiError ? error.retry : undefined);
       setErrorKey(
         error instanceof ImportApiError ? `import.file.${error.code}` : "import.file.network",
       );
@@ -176,9 +188,11 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const addAccount =
     provider === null ? null : (
       <AddAccount
+        key={provider}
         csrfToken={csrfToken}
         provider={provider}
-        onAdded={(added) => {
+        {...(accounts.length === 0 ? {} : { onClose: () => setAdding(false) })}
+        onAdded={(account) => {
           setOptions((current) =>
             current === null
               ? current
@@ -186,12 +200,15 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
                   ...current,
                   accounts: [
                     ...current.accounts,
-                    { key: added.key, displayName: added.name, provider: added.provider },
+                    { key: account.key, displayName: account.name, provider: account.provider },
                   ],
                 },
           );
-          setAccount(added.key);
+          // Another company was chosen while the account was being saved: it is in the list, not chosen.
+          if (chosenProvider.current !== account.provider) return;
+          setAccount(account.key);
           setAdding(false);
+          setAdded(account.name);
         }}
       />
     );
@@ -207,7 +224,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       </Stepper>
       {errorKey !== null ? (
         <Alert color="red" data-testid="import-error" role="alert">
-          {t(errorKey)}
+          {/* A code without a text of its own still gets a sentence, never the bare key. */}
+          {t([errorKey, "import.file.failed"], retry ?? {})}
         </Alert>
       ) : null}
       {previewLost && step === "file" ? (
@@ -288,6 +306,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
                 setProvider(value);
                 setAccount(null);
                 setAdding(false);
+                setAdded(null);
               }}
               data-testid="import-providers"
             >
@@ -320,6 +339,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
             ) : (
               <Stack gap="xs">
                 <Select
+                  ref={accountField}
                   label={t("import.account.label")}
                   placeholder={t("import.account.placeholder")}
                   data={accounts.map((a) => ({ value: a.key, label: a.displayName }))}
@@ -328,6 +348,11 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
                   allowDeselect={false}
                   data-testid="import-account"
                 />
+                {added === null ? null : (
+                  <Text size="sm" role="status" data-testid="import-account-added">
+                    {t("import.account.added", { name: added })}
+                  </Text>
+                )}
                 {adding ? (
                   addAccount
                 ) : (

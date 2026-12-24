@@ -176,7 +176,10 @@ export function Templates({ api = httpTemplatesApi }: { api?: TemplatesApi }) {
       )}
       {error !== null && (
         <Alert color="red" data-testid="template-error">
-          {t(`templates.error.${error.code}`, { defaultValue: t("templates.error.failed") })}
+          {t(`templates.error.${error.code}`, {
+            defaultValue: t("templates.error.failed"),
+            ...error.retry,
+          })}
           {error.paths.length > 0 && ` (${error.paths.join(", ")})`}
         </Alert>
       )}

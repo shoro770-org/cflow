@@ -1,5 +1,7 @@
 // Client of the template editor endpoints (M6-02). Nothing is stored by these calls: validation and the sample
 // test run in server memory. Amounts travel as decimal strings of agorot (ADR 0015).
+import { retryOf, type Retry } from "../format/retry.js";
+
 export type TemplateData = Record<string, unknown> & {
   provider: string;
   kind: "bank" | "card";
@@ -32,6 +34,8 @@ export class TemplateApiError extends Error {
   constructor(
     readonly code: string,
     readonly paths: string[] = [],
+    /** When the server takes the file again. */
+    readonly retry?: Retry,
   ) {
     super(code);
   }
@@ -53,7 +57,11 @@ async function csrf(): Promise<string> {
 async function failure(response: Response): Promise<TemplateApiError> {
   try {
     const body = (await response.json()) as { error?: { code?: string; paths?: string[] } };
-    return new TemplateApiError(body.error?.code ?? "failed", body.error?.paths ?? []);
+    return new TemplateApiError(
+      body.error?.code ?? "failed",
+      body.error?.paths ?? [],
+      retryOf(response),
+    );
   } catch {
     return new TemplateApiError("failed");
   }

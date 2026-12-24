@@ -163,9 +163,8 @@ export function registerCompatibilityRoutes(
     scope.post<{ Querystring: { provider?: string; account?: string; ext?: string } }>(
       "/api/migration/compat-check",
       {
-        config: { action: "migration.check" },
+        config: { action: "migration.check", upload: "files" },
         bodyLimit: limits.maxBytes + 1,
-        onRequest: deps.uploads.limit("files"),
       },
       async (request, reply) => {
         const session = request.session;
@@ -191,8 +190,8 @@ export function registerCompatibilityRoutes(
         }
         let parsed;
         try {
-          parsed = await deps.uploads.read(session.userId, () =>
-            parseUpload({ bytes: body, extension: ext, template, limits }),
+          parsed = await deps.uploads.read(request, (gone) =>
+            parseUpload({ bytes: body, extension: ext, template, limits }, gone),
           );
         } catch (error) {
           // A refused file keeps nothing: only a code comes back (FR-IMP-11).

@@ -160,7 +160,7 @@ New failure: the copy misses data or adds data.
 Expect: the copy holds the 33 rows and the rules, categories, settings and history, with totals equal to the application's, and nothing else (no file blobs, no secrets); the settings page then shows "last full copy downloaded 0 days ago". The re-confirmation of the download is proven by TC-AUTH-005 (server level, fake clock, D-127).
 
 **TC-E2E-021** A new user answers the charity question, adds a card and imports a first file  
-Pri: P1 | Level: E | Req: FR-MGT-07#4, FR-SET-07#1, FR-IMP-02#1, NFR-PRIV-01#1 | Data: `owner` has already imported imp-ovl-1 into an account with the key `cal-1`; `spouse` has an empty data set  
+Pri: P1 | Level: E | Req: FR-MGT-07#4, FR-SET-07#1, FR-IMP-02#1, NFR-PRIV-01#2 | Data: `owner` has already imported imp-ovl-1 into an account with the key `cal-1`; `spouse` has an empty data set  
 Areas: MGT, SET, IMP, PRIV | Viewport: desktop  
 Anchor: FR-MGT-07#4, D-136.  
 New failure: a new user gets stuck without an account, or another user's import makes their rows duplicates.  
@@ -211,3 +211,4 @@ The screen-only cases that waited for the journeys are absorbed here. Retired ID
 - 2026-12-20: Owner decisions (D-127): TC-E2E-010 expects 120.00 for the range; the 16-minute steps of TC-E2E-012 and TC-E2E-020 move to TC-AUTH-005; TC-CHR-035 listed as an end-to-end case kept in `charity.md`.
 - 2026-12-23: TC-E2E-001 also invites a person on the users page (review of M10-06).
 - 2026-12-23: TC-E2E-001 says what "back" proves in the test browser; TC-E2E-002 has the closed file picker as a screen part (review of M10).
+- 2026-12-23: TC-E2E-021 cites NFR-PRIV-01#2, which it proves, and no longer #1 (review of M10-08).

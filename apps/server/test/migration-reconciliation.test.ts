@@ -32,8 +32,8 @@ const ROWS = [
   `,28/01/2026,1185.75,Card bill,${BANK},${TRANSFER},${EXPENSE},,`,
 ];
 const accounts: Record<string, AccountMapping> = {
-  [CARD]: { accountKey: "card-a", create: { provider: "cal", displayName: "Card A" } },
-  [BANK]: { accountKey: "bank-b", create: { provider: "discount", displayName: "Bank B" } },
+  [CARD]: { create: { provider: "cal", displayName: "Card A" } },
+  [BANK]: { create: { provider: "discount", displayName: "Bank B" } },
 };
 async function load(rows: readonly string[], mapping = accounts) {
   const read = await readLegacySheet(Buffer.from([HEADER, ...rows].join("\n"), "utf8"), "csv");
@@ -58,7 +58,8 @@ afterAll(async () => {
   await db?.drop();
 });
 
-describe("reconciliation report", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("reconciliation report", { timeout: 60_000 }, () => {
   it("TC-MIG-005 a clean migration shows every category and month with difference 0.00, and the separate lines", async () => {
     const { report, batchId } = await load(ROWS);
     const rec = report.reconciliation;

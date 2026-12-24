@@ -13,7 +13,7 @@ test.use({
   extraHTTPHeaders: { "x-forwarded-for": "10.1.0.21" },
 });
 
-test("TC-E2E-021 FR-MGT-07#4 FR-SET-07#1 NFR-PRIV-01#1 a new user answers the charity question, adds a card and imports a first file", async ({
+test("TC-E2E-021 FR-MGT-07#4 FR-SET-07#1 NFR-PRIV-01#2 a new user answers the charity question, adds a card and imports a first file", async ({
   page,
 }) => {
   await signInAs(page, "spouse");

@@ -26,7 +26,7 @@ setting (key/value)
 Fixed set in V1, data so more can be added. `code` (PK: `discount`, `poalim_agudat`, `cal`, `isracard`, `max`), `name_he`, `kind` (`bank` | `card`), `history_only` (boolean, default false). Amex is not a provider (D-071), but its legacy rows are migrated as history (D-083): the migration seeds one extra provider row `amex` (`kind` card, `history_only` true, name "American Express"). A `history_only` provider has no import template, is never offered in the upload, and exists only so migrated rows and their accounts keep the provider label; it cannot be reactivated without a new decision.
 
 ### account (a bank account or a card of the household)
-`id`, `key` (UNIQUE, IMMUTABLE opaque code such as `card-a`; used inside transaction IDs; never derived from a real number), `provider_code` FK, `display_name`, `source_identifiers` (text[]: what the provider's files show for this account, recommended last 4 digits), `opening_balance_minor` (default 0, FR-SET-06), `active`.
+`id`, `key` (UNIQUE, IMMUTABLE opaque code such as `card-a`; used inside transaction IDs; never derived from a real number), `provider_code` FK, `display_name`, `source_identifiers` (text[]: the labels that the history migration connected to this account, so that a second run finds it again; they hold the last four digits and are never shown on the account), `opening_balance_minor` (default 0, FR-SET-06), `active`.
 Invariants: `key` never changes or is reused; a file identifier maps to at most one account per provider.
 
 ### import_template
