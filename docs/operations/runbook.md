@@ -39,7 +39,7 @@ Between later versions: redeploy the previous image from the Render dashboard (t
 ## 4. Google sign-in set-up (owner input, about 20 minutes)
 1. Create a free Google Cloud project; create an OAuth client of type "Web application".
 2. Authorized redirect URI: `<PUBLIC_BASE_URL>/api/auth/google/callback`, exactly.
-3. Consent screen in **Testing** status; add as a test user the Google account of the owner, and later of every person before they are invited: in this status Google may refuse an account that is not on its list (NOT tried; check it at the first invitation). Turn on 2-Step Verification or passkeys on the operator's account (NFR-AUTH-01).
+3. Consent screen in **Testing** status; add as a test user the Google account of the owner, and later of every person before they are invited: in this status Google may refuse an account that is not on its list (NOT tried; check it at the first invitation). Turn on 2-Step Verification or passkeys on the operator's account, and ask every person to do the same in their own Google account before you invite them (D-148). It is done once, in Google; cflow cannot check it.
 4. Put the client ID and secret in the host's secret settings (section 1). Rotating them is a settings change only.
 5. NOT verified in ADR 0004: whether a billing account is needed to create the client and the test-user cap; confirm at this step and note the answer here.
 
@@ -64,6 +64,7 @@ Nobody except the owner is invited before the owner has gone through this list a
 | A restore drill from an off-site copy passed on Neon, with the time it took ([restore runbook](../runbooks/restore.md)) | not yet |
 | One-page incident plan: how to cut access, which secrets to replace, whom to tell and how fast | not written |
 | A lawyer's check of holding other people's financial data, and the user statement that people accept (D-140) | not yet |
+| The person has said that 2-Step Verification is on in their Google account (D-148). Ask again for every later invitation, not only the first | not yet |
 | **The owner's go-ahead** | not given |
 
 Also left from the security research of 2026-12-22, for the owner to weigh in the same check: 2-Step Verification on every account that runs the service (Google, GitHub, Render, Neon, the backup storage), the certificate check of the database connection (`sslmode=verify-full`, section 7), library upgrades and required checks on `main`.
@@ -75,7 +76,7 @@ Left to bring the first deploy up:
 1. Merge the pull request that adds `ALLOW_RELEASE_WITHOUT_BACKUP` (needs the owner's approval), then add `ALLOW_RELEASE_WITHOUT_BACKUP=true` in Render.
 2. Google OAuth client: authorized redirect URI `<PUBLIC_BASE_URL>/api/auth/google/callback` exactly; consent screen in Testing status; the owner's account as test user; 2-Step Verification on it (section 4).
 3. Manual Deploy in Render; check `<PUBLIC_BASE_URL>/health` returns `ok`; sign in with Google as the owner.
-4. Later, and only after the owner's go-ahead (section 5, D-141), invite other users in the application (Settings, users), after adding their address as a test user (section 4): only the operator can, who is the main user of section 8 or the first user of a new installation. Each gets an empty data set of their own (D-136). Up to 10 active users; the setting `MAX_ACTIVE_USERS` changes that. The application sends no e-mail.
+4. Later, and only after the owner's go-ahead (section 5, D-141), invite other users in the application (Settings, users), after they have turned on 2-Step Verification (D-148) and after adding their address as a test user (section 4): only the operator can, who is the main user of section 8 or the first user of a new installation. Each gets an empty data set of their own (D-136). Up to 10 active users; the setting `MAX_ACTIVE_USERS` changes that. The application sends no e-mail.
 
 Left before the first real file (gates of section 5): restore drill from a copy downloaded in the app into a throwaway Neon project, and the provider terms re-read for Render and Neon with the dates recorded.
 
@@ -180,4 +181,5 @@ The server limits how many files one person sends in ten minutes, and reads one 
 - 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).
 - 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).
+- 2026-12-24: 2-Step Verification of every invited person (sections 4, 5 and 6, D-148).
 - 2026-12-24: The list before the first other person (section 5, D-141); the second current user is deleted after the release (section 8, D-143); the backup login stays off the server (sections 1 and 6, D-144); the manual copy covers one user; test users (section 4); upload limits (section 11).

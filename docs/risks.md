@@ -255,7 +255,7 @@ Question files: [architecture](architecture/open-questions.md), [QA](qa/open-que
 ## R-031
 - Risk: One person runs the service and holds every key: the hosting accounts, the owner role of the database and the backup key. Whoever takes over one of these accounts reaches everyone's data, and if that person is not available nobody can restore.
 - Status: open
-- Mitigation: The operator has no view of other users' data in the application; the backup login stays out of the web server (D-144); 2-Step Verification on the operator's Google account (NFR-AUTH-01).
+- Mitigation: The operator has no view of other users' data in the application; the backup login stays out of the web server (D-144); 2-Step Verification on every user's Google account, the operator's included (NFR-AUTH-01, D-148).
 - Next action: Check 2-Step Verification on every account that runs the service, with the list of runbook section 5; access on request and logged is Later (PRD 3.2).
 - Depends on question: -
 - Owner role: architect

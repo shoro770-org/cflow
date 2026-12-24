@@ -3,7 +3,7 @@ Status: accepted
 Date: 2026-12-22
 Owner: software architect
 
-Slice file ([D-102](../decisions/log.md)). Decisions: D-136 to D-147. Design: [ADR 0023](../architecture/adr/0023-user-isolation.md). It runs before M5 (D-137).
+Slice file ([D-102](../decisions/log.md)). Decisions: D-136 to D-149. Design: [ADR 0023](../architecture/adr/0023-user-isolation.md). It runs before M5 (D-137).
 
 ## Goal
 Each user has a separate data set and the database itself refuses other users' rows. The existing data moves to one main user with every number unchanged. After this slice a friend would see nothing of anyone else. That is not yet a permission to invite one: the first invitation waits for the owner's own check (D-141, runbook section 5).
@@ -44,7 +44,7 @@ What shipped: every item of the task list above.
 What differs from the research document:
 - Row-level security came with the owner column (M10-04) and not after it, so no merge has owners without the wall.
 - The form that adds an account does not ask for the identifiers in the provider's files (M10-08).
-- With charity tracking off, the ma'aser flag of transactions and rules stays visible (M10-09).
+- With charity tracking off, the ma'aser flag of transactions and rules stayed visible (M10-09). The owner decided later to hide it (D-149, PR 197).
 - Deleting a user is an operator command; the button for the user is on the ideas list.
 
 Found on the way and fixed: after signing out, the Back button could show the earlier page with its figures; a transaction history that failed to load said "no changes"; the release rehearsal in CI did not run each migration in one transaction; every screen was built once before the sign-in answer and again after it, which lost a file chosen in between (the cause of the unstable TC-E2E-002 and TC-E2E-003); a quick move to another screen could lose the language of the address (TC-E2E-007).
@@ -62,4 +62,4 @@ Not done: the mutation check and the pruning review of the milestone close, and 
 
 ## Changelog
 - 2026-12-22: Created (D-136 to D-139).
-- 2026-12-24: The first invitation waits for the owner's check; decisions D-140 to D-147; wording of the comparison (review of M10).
+- 2026-12-24: The first invitation waits for the owner's check; decisions D-140 to D-149; wording of the comparison (review of M10).
