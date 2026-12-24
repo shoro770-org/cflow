@@ -67,6 +67,7 @@ Internal transfers: a quiet line under the tiles "`spec.dashboard.internal_trans
 - Net note: if a category's net is negative (refunds exceed expenses), the bar is drawn as a hollow bar on the other side of the axis with the label `spec.dashboard.refunds_exceed_expenses` (“Refunds exceed expenses”).
 
 ### D. Charity widget (FR-DASH-07, FR-CHR-04, FR-CHR-10)
+Shown only to a user who tracks charity (FR-SET-07, D-139). Without tracking, or before a new user has answered the question, the widget is absent.
 ```
 {nav.charity} Charity · {spec.dashboard.december} December 2026                     [{charity.openLink} Open the charity page ←]
 {charity.toDonate} Remaining to donate
@@ -93,6 +94,7 @@ remaining for the period ₪1,300   ← smaller line: required for the period mi
 - Click a month: the page period switches to that month (breadcrumb `spec.dashboard.back_to_the_year` (“Back to the year”)).
 
 ### F. Chart (c): charity per month (FR-DASH-09c)
+- Shown under the same condition as the widget (section D).
 - Bars: required vs donated per month; line: running balance (positive = owed). A zero baseline is drawn; area above zero labelled `charity.owed` (“owed”), below `charity.overpaid` (“Overpaid”) in text. Table toggle. Same RTL axis rules.
 
 ### G. Tables
@@ -131,3 +133,4 @@ Tabs: **`nav.categories` (“Categories”)** (default) and **`period.month` (�
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
 - 2026-12-20: Charity widget big number includes the carried balance; period-only remaining shown as a smaller line (D-108, accepted M4 divergence D-119).
+- 2026-12-24: Charity widget and chart only for a user who tracks charity (D-139).

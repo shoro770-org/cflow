@@ -13,9 +13,9 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 
 | Doc | Purpose | Status | Last updated |
 |-----|---------|--------|--------------|
-| `product/goal.md` | Why, for whom, non-goals | draft | 2026-12-22 |
-| `product/mvp.md` | First usable cut for the household: milestone in/after decisions, cut options (D-112) | accepted | 2026-12-17 |
-| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-22 |
+| `product/goal.md` | Why, for whom, non-goals | draft | 2026-12-24 |
+| `product/mvp.md` | First usable cut for the household: milestone in/after decisions, cut options (D-112) | accepted | 2026-12-24 |
+| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-24 |
 | `architecture/` | Architecture overview, data model, build plan, ID test vectors and the ADRs (see the rows below) | accepted | 2026-12-17 |
 | `architecture/overview.md` | Current system shape | accepted | 2026-12-16 |
 | `architecture/data-model.md` | Entities, fields, invariants | accepted | 2026-12-16 |
@@ -33,13 +33,13 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `ux/style-direction-review.md` | Visual-direction choice: component set, four directions compared, owner questions (mockups in `ux/style-directions/`) | draft | 2026-12-17 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability (Hebrew test strings allowed in test cases and fixtures, D-103) | draft | 2026-12-17 |
 | `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, builder, QA, UX, owner-communication, lean-testing, github-workflow-recommendations, human-checkpoints drafts) | accepted | 2026-12-20 |
-| `operations/runbook.md` | Deploy, rollback, Google sign-in set-up and the gate record (owner inputs) | draft | 2026-12-17 |
+| `operations/runbook.md` | Deploy, rollback, Google sign-in set-up and the gate record (owner inputs) | draft | 2026-12-24 |
 | `operations/cost-tracking.md` | How token and cost use is recorded per task (usage ledger, script, rules) | draft | 2026-12-20 |
 | `runbooks/restore.md` | Restore from an off-site backup and the restore drill | draft | 2026-12-17 |
-| `milestones/` | One end-to-end slice per file (`Mn-slug.md`), index with dependency order in `milestones/README.md` | draft | 2026-12-17 |
-| `coordination/status.md` | Coordinator's live status and handoff: milestone status, stop points, open decisions, resume order (edited only by the coordinator) | accepted | 2026-12-22 |
+| `milestones/` | One end-to-end slice per file (`Mn-slug.md`), index with dependency order in `milestones/README.md` | draft | 2026-12-24 |
+| `coordination/status.md` | Coordinator's live status and handoff: milestone status, stop points, open decisions, resume order (edited only by the coordinator) | accepted | 2026-12-24 |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |
-| `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-17 |
+| `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-24 |
 | `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN); three open (Q-091..Q-093) | draft | 2026-12-17 |
 | `qa/lean-testing-research.md` | Lean test suite: rubric, budgets, agent rules, E2E scope (D-089 to D-093) | draft | 2026-12-17 |
 | `qa/open-questions.md` | QA's open questions for the owner (Q-NNN) | draft | 2026-12-16 |

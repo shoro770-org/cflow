@@ -33,7 +33,7 @@ Shared tables, an owner on every ledger row, and PostgreSQL row-level security (
 8. **Operator.** One role above `member`: invites, removes and resets users. It gives no access to another user's ledger.
 
 ### Moving the existing data
-One migration gives all existing ledger rows to the main user named in the release settings and changes no id, amount, category or approval. It adds the column with that user's id as a constant default and then replaces the default, so no update trigger fires and the append-only audit trail and the approval guard stay on. The release compares, inside the same transaction, the row count of every ledger table, the totals per category and month and a hash of the unchanged columns before and after; any difference rolls everything back.
+One migration gives all existing ledger rows to the main user named in the release settings and changes no id, amount, category or approval. It adds the column with that user's id as a constant default and then replaces the default, so no update trigger fires and the append-only audit trail and the approval guard stay on. The release compares, inside the same transaction, the row count of every ledger table and a hash over all its columns except the new owner, before and after; any difference rolls everything back. Equal hashes mean equal totals, so no separate sum is taken.
 
 ### Sharing later
 Add `ledger_share(owner_id, grantee_user_id, role, created_at, revoked_at)` and let step 3 choose the shared owner when a share exists. A viewer's transaction is opened read-only. The audit entry already holds both the owner and who acted. If one user ever needs two data sets, a `ledger` table can reuse the owner ids; no ledger row changes.
@@ -44,9 +44,9 @@ It needs the least change to the queries, one missed filter returns nothing inst
 ## Consequences
 - The production database needs one more connection setting (`RELEASE_DATABASE_URL`) and a password for `cflow_app` (`operations/runbook.md`).
 - Roles created in the Neon console can bypass RLS, so `cflow_app` is created by SQL (the migration), and a release stops when the role has more rights than it should.
-- Open point: the backup job runs inside the web server, so once `BACKUP_DATABASE_URL` is set, a flaw that reads the server's environment reaches every owner's rows. Before the off-site backup is switched on (D-114) the owner decides: a separate process, or accept the risk.
+- The backup job still runs inside the web server, so with `BACKUP_DATABASE_URL` set there a flaw that reads the server's environment would reach every owner's rows. The owner decided for a separate process (D-144, ADR 0008); until it is built the setting stays empty.
 - PostgreSQL 15 or later is required (`security_invoker`, `ON DELETE SET NULL (column)`).
 - A full copy from before this change does not restore into the new schema; take a new copy right after the release.
-- Restoring or deleting one user needs its own tool, because the whole-database restore needs an empty database.
+- Restoring or deleting one user needs its own tool, because the whole-database restore needs an empty database. Deleting erases the user's audit trail too (D-142).
 - Every new ledger table needs `owner_id`, a policy and a place in the export registry; the test of point 6 enforces the policy.
 - Uploads waiting in memory, sign-in attempts and rate limits still live in the memory of one server (unchanged).

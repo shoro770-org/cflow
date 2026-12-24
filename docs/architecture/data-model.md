@@ -97,7 +97,7 @@ Invariants: no UPDATE or DELETE by the application role; written in the same dat
 `key` PK, `value` JSON validated per key by a registry. Keys: `extra_percentage_hundredths` (default 1000), `ui_language` (`he`), `ui_direction` (`auto` | `rtl` | `ltr`), `opening_charity_balance_minor` (0), `currency` (`ILS`), `charity_tracking` (`ask` for a new user, then `on` | `off`; D-139, `0012_charity_choice.sql`).
 
 ### user, session
-`user`: `id`, `email` (allow-list entry), `google_sub` (NULL until the first sign-in; the identity key, ADR 0004), `display_name`, `role` (`member`), `active`, `created_at`, `last_login_at`; only if the password variant is chosen also `password_hash` (argon2id), `totp_secret_encrypted`, `totp_enabled`. `session`: `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at`, `last_amr` (informational). `login_attempt`: throttle data (no secrets).
+`user`: `id`, `email` (allow-list entry), `google_sub` (NULL until the first sign-in; the identity key, ADR 0004), `display_name`, `role` (`member` or `operator`), `active`, `created_at`, `last_login_at`; only if the password variant is chosen also `password_hash` (argon2id), `totp_secret_encrypted`, `totp_enabled`. `session`: `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at`, `last_amr` (informational). `login_attempt`: throttle data (no secrets).
 
 ## 3. Derived values (single domain function `deriveTypeAndRefund`, D-043)
 

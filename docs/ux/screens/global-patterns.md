@@ -133,7 +133,7 @@ Provenance label vocabulary used in lists: `{tx.edit.source_value.rule} By rule 
 ## 9. Sign-in, session and "who am I"
 
 Required by NFR-PRIV-01/SEC-01; the mechanism is the Architect's choice. UX requirements only:
-- A single sign-in screen (D-051, NFR-AUTH-01): calm, Hebrew, product name and one sentence, one button "`spec.global.sign_in_with` (“Sign in with”) Google". cflow stores no passwords. Only the two household Google accounts are allowed: another account sees "`spec.global.this_account_is_not_allowed_to` (“This account is not allowed to access. You can sign in with another Google account”)." (no hint about who is allowed). A cancelled Google consent or an error shows a plain message and the same button. The two-step verification of the Google accounts is outside the screen. The fallback sign-in with own passwords is not designed unless it is built (ADR 0004). Sign-in parameters (session length, throttling: Q-073) are not UX decisions.
+- A single sign-in screen (D-051, NFR-AUTH-01): calm, Hebrew, product name and one sentence, one button "`spec.global.sign_in_with` (“Sign in with”) Google". cflow stores no passwords. Only invited Google accounts are allowed (D-136): another account sees "`spec.global.this_account_is_not_allowed_to` (“This account is not allowed to access. You can sign in with another Google account”)." (no hint about who is allowed). A cancelled Google consent or an error shows a plain message and the same button. The two-step verification of the Google accounts is outside the screen. The fallback sign-in with own passwords is not designed unless it is built (ADR 0004). Sign-in parameters (session length, throttling: Q-073) are not UX decisions.
 - No page of the app is visible before sign-in.
 - Session expiry never loses unsaved input (dialog over the page).
 - The user menu shows the display name of the current user. Audit entries show that display name (NFR-AUD-01, NFR-EXT-01).
@@ -160,3 +160,4 @@ Global: `/` search, `?` shortcuts, `Esc` close. Lists: `↑↓` focus, `Space` s
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-24: Sign-in is for invited accounts, not for two household accounts (D-136).

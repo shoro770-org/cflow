@@ -12,14 +12,14 @@ Only in the host's secret settings (Render), never in chat or the repository:
 |------|---------|
 | `DATABASE_URL` | connection string of the running server: the role `cflow_app`, which owns no table (section 7) |
 | `RELEASE_DATABASE_URL` | connection string of the role that owns the tables (the original Neon role); used only by the release step, never by the server |
-| `BACKUP_DATABASE_URL` | connection string of the role `cflow_backup`; only when the off-site backup is set up (D-114). The backup job runs inside the server, so from then on the server holds a login that reads every user's rows (ADR 0023, open point) |
+| `BACKUP_DATABASE_URL` | connection string of the role `cflow_backup`. **Leave it empty for now:** the backup job still runs inside the server, which would then hold a login that reads every user's rows. The owner decided that the job moves to a process of its own first (D-144) |
 | `PUBLIC_BASE_URL` | the exact public address of the app (host-provided address, D-061) |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Google OAuth client (section 4) |
 | `BOOTSTRAP_EMAIL` | the first user's e-mail in a new installation. Works only while there is no active operator, and then makes this user the operator (ADR 0004). Remove it after the first sign-in |
 | `MAX_ACTIVE_USERS` | how many users may be active at once; empty or absent means 10 |
 | `ALLOW_RELEASE_WITHOUT_BACKUP` | `true` while the off-site backup (R2 or B2, task F-08) is deferred; without it a production release refuses to start when the backup is not configured |
 
-**Owner decision of 2026-12-20 (D-114):** the off-site backup is deferred to a later version. Until then the protection is the 6-hour Neon restore window plus a monthly manual full-copy download from the app (kept on the owner's own computer). The restore drill gate (section 5) still applies before the first real file; the drill can use such a downloaded copy. Remove the flag and configure the `BACKUP_*` settings when real data accumulates.
+**Owner decision of 2026-12-20 (D-114):** the off-site backup is deferred to a later version. Until then the protection is the 6-hour Neon restore window plus a monthly manual full-copy download from the app (kept on the owner's own computer). Since M10 that download holds only the data of the user who downloads it, so it protects everyone only while the owner is the only user (D-141). The restore drill gate (section 5) still applies before the first real file; the drill can use such a downloaded copy. Remove the flag and configure the `BACKUP_*` settings when real data accumulates.
 
 `NODE_ENV=production` makes cookies `Secure` (`__Host-` prefix), sends HSTS and redirects plain HTTP to HTTPS.
 
@@ -39,7 +39,7 @@ Between later versions: redeploy the previous image from the Render dashboard (t
 ## 4. Google sign-in set-up (owner input, about 20 minutes)
 1. Create a free Google Cloud project; create an OAuth client of type "Web application".
 2. Authorized redirect URI: `<PUBLIC_BASE_URL>/api/auth/google/callback`, exactly.
-3. Consent screen in **Testing** status; add the two household Google accounts as test users. Turn on 2-Step Verification or passkeys on both accounts.
+3. Consent screen in **Testing** status; add as a test user the Google account of the owner, and later of every person before they are invited: in this status Google may refuse an account that is not on its list (NOT tried; check it at the first invitation). Turn on 2-Step Verification or passkeys on the operator's account, and ask every person to do the same in their own Google account before you invite them (D-148). It is done once, in Google; cflow cannot check it.
 4. Put the client ID and secret in the host's secret settings (section 1). Rotating them is a settings change only.
 5. NOT verified in ADR 0004: whether a billing account is needed to create the client and the test-user cap; confirm at this step and note the answer here.
 
@@ -54,18 +54,33 @@ Filled by the owner or the coordinator; counts and dates only, no data.
 | Backup provider terms re-read (R2 or B2) | deferred (D-114): required before the first real file |
 | Off-site backup exists and a restore from it passed; `ALLOW_RELEASE_WITHOUT_BACKUP` removed | not yet (D-114 exit condition) |
 
+### Before the first other person (NFR-HOST-01, D-141)
+Nobody except the owner is invited before the owner has gone through this list and written the go-ahead in its last row. The application does not check this: the operator can invite from the day M10 is released.
+
+| Item | Recorded (date, result) |
+|------|-------------------------|
+| M10 is released and checked (section 8) | not yet |
+| Off-site backup runs every day, outside the web server (D-144), and `ALLOW_RELEASE_WITHOUT_BACKUP` is removed | not yet; the separate process is not built |
+| A restore drill from an off-site copy passed on Neon, with the time it took ([restore runbook](../runbooks/restore.md)) | not yet |
+| One-page incident plan: how to cut access, which secrets to replace, whom to tell and how fast | not written |
+| A lawyer's check of holding other people's financial data, and the user statement that people accept (D-140) | not yet |
+| The person has said that 2-Step Verification is on in their Google account (D-148). Ask again for every later invitation, not only the first | not yet |
+| **The owner's go-ahead** | not given |
+
+Also left from the security research of 2026-12-22, for the owner to weigh in the same check: 2-Step Verification on every account that runs the service (Google, GitHub, Render, Neon, the backup storage), the certificate check of the database connection (`sslmode=verify-full`, section 7), library upgrades and required checks on `main`.
+
 ## 6. Setup status and what is left (2026-12-20)
 Done by the owner in Render: the web service `cflow` (Docker, `main`, auto-deploy off), `DATABASE_URL` (Neon, direct connection, `?sslmode=require` only), `PUBLIC_BASE_URL`, `BOOTSTRAP_EMAIL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `BACKUP_AGE_PUBLIC_KEY` (private key kept by the owner). The R2 bucket was deliberately not created (off-site backup deferred, D-114).
 
 Left to bring the first deploy up:
 1. Merge the pull request that adds `ALLOW_RELEASE_WITHOUT_BACKUP` (needs the owner's approval), then add `ALLOW_RELEASE_WITHOUT_BACKUP=true` in Render.
-2. Google OAuth client: authorized redirect URI `<PUBLIC_BASE_URL>/api/auth/google/callback` exactly; consent screen in Testing status; the two household accounts as test users; 2-Step Verification on both.
+2. Google OAuth client: authorized redirect URI `<PUBLIC_BASE_URL>/api/auth/google/callback` exactly; consent screen in Testing status; the owner's account as test user; 2-Step Verification on it (section 4).
 3. Manual Deploy in Render; check `<PUBLIC_BASE_URL>/health` returns `ok`; sign in with Google as the owner.
-4. Invite other users in the application (Settings, users): only the operator can, who is the main user of section 8 or the first user of a new installation. Each gets an empty data set of their own (D-136). Up to 10 active users; the setting `MAX_ACTIVE_USERS` changes that. The application sends no e-mail.
+4. Later, and only after the owner's go-ahead (section 5, D-141), invite other users in the application (Settings, users), after they have turned on 2-Step Verification (D-148) and after adding their address as a test user (section 4): only the operator can, who is the main user of section 8 or the first user of a new installation. Each gets an empty data set of their own (D-136). Up to 10 active users; the setting `MAX_ACTIVE_USERS` changes that. The application sends no e-mail.
 
 Left before the first real file (gates of section 5): restore drill from a copy downloaded in the app into a throwaway Neon project, and the provider terms re-read for Render and Neon with the dates recorded.
 
-Deferred (a later version): the off-site encrypted backup (R2 or B2 bucket with a write-only key, `BACKUP_S3_*`, `BACKUP_TRIGGER_TOKEN`, the repository secrets `APP_URL` and `BACKUP_TRIGGER_TOKEN` for the daily workflow), then remove `ALLOW_RELEASE_WITHOUT_BACKUP`. Until then: a monthly manual full-copy download from the app, stored on the owner's computer.
+Deferred (a later version): the off-site encrypted backup (R2 or B2 bucket with a write-only key, `BACKUP_S3_*`, `BACKUP_TRIGGER_TOKEN`, the repository secrets `APP_URL` and `BACKUP_TRIGGER_TOKEN` for the daily workflow), then remove `ALLOW_RELEASE_WITHOUT_BACKUP`. Before it is switched on, the job moves to a process of its own (D-144, ADR 0008). Until then: a monthly manual full-copy download from the app, stored on the owner's computer. It holds only the data of the user who downloads it, so it is enough only while there is one user.
 
 ## 7. Database roles (ADR 0023)
 The server connects as a database role that owns nothing, so that the database can refuse it another user's rows. The release step creates the roles and sets their passwords from the settings; there is no SQL to type.
@@ -90,7 +105,7 @@ To change the password later, change it in `DATABASE_URL` and deploy again. The 
 Both connection strings should end with `?sslmode=verify-full` instead of `?sslmode=require`, so that the server also checks the identity of the database. NOT verified on Neon from here: if the deploy cannot connect, go back to `require` and tell the coordinator.
 
 ## 8. The release that gives the existing data an owner (M10-04, once)
-Until this release every signed-in user worked on the same data. It moves all existing data to one main user. Nothing is deleted and nothing is guessed: without the settings below the release stops, the previous version keeps running and the database is unchanged.
+Until this release every signed-in user worked on the same data. It moves all existing data to one main user. The release itself deletes nothing and guesses nothing: without the settings below the release stops, the previous version keeps running and the database is unchanged.
 
 Before:
 1. In Render, note the commit of the deploy that is live now: it is the version to go back to. In the application, write down the number of transactions, the totals of two months, the number of approved transactions and the charity balance.
@@ -99,18 +114,21 @@ Before:
 4. In Neon, note the current time: "Restore" can bring the database back to this moment (limited history on the free plan).
 5. Do section 7 (database roles) first, if it is not done yet.
 6. In Render, add `MAIN_USER_EMAIL`: the Google address with which the person who owns the existing data signs in.
-7. If another user is active, add `OTHER_USERS`, one of:
-   - `empty-ledger`: they keep their access and start with an empty data set of their own;
-   - `deactivate`: they can no longer sign in and their sessions end. Nothing of theirs is deleted and the user can be invited again later.
+7. If another user is active, add `OTHER_USERS`. For the second current user the owner decided: `deactivate` now, delete after the check (D-143, "After" step 3). The two values:
+   - `deactivate`: they can no longer sign in and their sessions end. Nothing of theirs is deleted and the user can be invited again later;
+   - `empty-ledger`: they keep their access and start with an empty data set of their own.
 
 Deploy. The release adds the owner, compares every existing row before and after inside the same database transaction (count and a hash over all columns of all nine tables) and rolls everything back when anything differs. The log then lists the row count of each table before and after (`release_rows_before`, `release_rows_after`). With `deactivate`, `audit_entry` grows by one for each user; with `empty-ledger`, `category`, `rule` and `setting` grow by the starter rows of each user; `setting` also grows by one for each user (the charity choice).
 
 After:
 1. Sign in as the main user and compare with what you wrote down in step 1.
 2. Download a new full copy.
-3. Remove `MAIN_USER_EMAIL` and `OTHER_USERS` from Render; they are not read again.
+3. Delete the second user (D-143), only when step 1 agrees: run the delete command of section 9 with their e-mail address. The release has already removed them, so the command accepts it. It cannot be undone. The shared data stays with the main user, and the output must say so: `rows` is 0 for every table, because everything already belongs to the main user. If a number is not 0, the user had a data set of their own and it is gone: compare with step 1 at once and use the Neon restore point of section 9 if something is missing.
+4. Compare once more with step 1, and look at the history of a transaction that the second user changed: it says "Deleted user".
+5. Remove `MAIN_USER_EMAIL` and `OTHER_USERS` from Render; they are not read again.
+6. Copies made before step 3 still name the second user, and the one of "Before" step 3 holds their address. Delete those that are no longer needed, once the new version has proved itself.
 
-To go back (within the restore window of Neon, 6 hours on the free plan). Everything entered after the noted time is lost. Do the steps in this order:
+To go back (within the restore window of Neon, 6 hours on the free plan). Everything entered after the noted time is lost, and a second user who was deleted is back. Do the steps in this order:
 1. In Neon, restore the database to the time noted in step 4.
 2. In Render, put the value of `RELEASE_DATABASE_URL` back into `DATABASE_URL` and delete `RELEASE_DATABASE_URL`. If Render asks, save without deploying yet. The previous version knows only `DATABASE_URL` and needs the role that owns the tables; `cflow_app` does not exist in the restored database.
 3. Redeploy the commit noted in step 1, sign in and compare with the numbers of step 1.
@@ -150,6 +168,9 @@ Everybody keeps their data; only the way in changes. The commands run like those
 
 An invitation counts for the address exactly as Google knows it: if an invited person is refused, compare the spelling with the address in their Google account.
 
+## 11. When someone is told to wait with a file
+The server limits how many files one person sends in ten minutes, and reads one file at a time for everybody (numbers: [ADR 0022](../architecture/adr/0022-recovery-targets-and-sign-in-parameters.md)). The screen says why a file was refused and when to try again; nobody has to do anything, and other users are not affected. The counters are in the memory of the server, so a deploy or a restart clears them, together with files that wait in a preview.
+
 ## Changelog
 - 2026-12-17: First draft (builder, F-07).
 - 2026-12-20: Owner decision to defer the off-site backup; flag `ALLOW_RELEASE_WITHOUT_BACKUP`; setup status (builder).
@@ -160,3 +181,5 @@ An invitation counts for the address exactly as Google knows it: if an invited p
 - 2026-12-22: Section 8, the release that gives the existing data an owner (ADR 0023, M10-04).
 - 2026-12-22: Database roles and their connection settings (ADR 0023, M10-02).
 - 2026-12-20: Release without off-site backup allowed temporarily by flag; exit gate row (D-114).
+- 2026-12-24: 2-Step Verification of every invited person (sections 4, 5 and 6, D-148).
+- 2026-12-24: The list before the first other person (section 5, D-141); the second current user is deleted after the release (section 8, D-143); the backup login stays off the server (sections 1 and 6, D-144); the manual copy covers one user; test users (section 4); upload limits (section 11).

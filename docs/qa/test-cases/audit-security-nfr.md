@@ -266,8 +266,8 @@ New failure: a table is exported without the owner, so one user downloads anothe
 Expect: every ledger table of the copy holds exactly the rows of the user who downloaded it, with their ids and amounts; a scan of all files of the copy finds no text, amount, e-mail address or Google id of the other user, only the name under which the user's own history shows a change the other user once made; no record of the whole system is in it; the copy restores by itself into an empty database with every row equal; the whole-database copy comes only from the role of the backup job.
 
 **TC-BAK-008** One user is deleted and restored without touching anyone else  
-Pri: P0 | Level: I | Req: NFR-PRIV-01#4 | Data: the operator on DS-CORE and a second user on DS-APR who once imported a file of the operator  
-Anchor: ADR 0023 (consequences), D-136.  
+Pri: P0 | Level: I | Req: NFR-BAK-02#1, NFR-BAK-02#2 | Data: the operator on DS-CORE and a second user on DS-APR who once imported a file of the operator  
+Anchor: NFR-BAK-02, ADR 0023 (consequences), D-142.  
 New failure: deleting or restoring one user removes, changes or brings back rows of another, or leaves personal details of the deleted user.  
 Steps: delete the second user with the operator command; invite the same address again; restore their data from the backup of the whole database; delete a user that no history names.  
 Expect: after the delete none of their rows, sessions, name, e-mail or Google id is left (an empty inactive row stays only because the operator's history names them) and every row of the operator is equal, plus one audit entry; the guards are on again; a restore before the invitation is refused; after it every row is back with its id, amount and approval under the new user; the operator cannot be deleted; an unnamed user disappears completely.
@@ -363,11 +363,11 @@ Anchor: NFR-HOST-01#1, NFR-BAK-01#4.
 New failure: a real file is imported before a restore drill passed.  
 Expect: a recorded restore drill (backup restored into a throwaway database, ledger, rules, categories, settings and history verified: TC-BAK-002) exists with date and result before the first real import; the record holds pass/fail and counts only.
 
-**TC-HOST-002** Gate: provider terms re-read and the date recorded  
-Pri: P1 | Level: M | Req: NFR-HOST-01#2 | Data: gate record  
-Anchor: NFR-HOST-01#2.  
-New failure: a real file is imported before the provider terms were re-read.  
-Expect: the record states, for each hosting and backup provider, that the current free-tier terms, privacy policy and data-processing terms were re-read, with the date.
+**TC-HOST-002** Gates kept by hand: provider terms re-read, and the owner's check before the first other person  
+Pri: P1 | Level: M | Req: NFR-HOST-01#2, NFR-HOST-01#6 | Data: gate record  
+Anchor: NFR-HOST-01#2, NFR-HOST-01#6, D-141.  
+New failure: a real file is imported before the provider terms were re-read, or someone is invited before the owner's go-ahead.  
+Expect: the record states, for each hosting and backup provider, that the current free-tier terms, privacy policy and data-processing terms were re-read, with the date. In the list before the first other person (operations runbook section 5) every row has a date and a result, and the go-ahead is older than the first invitation in the user list.
 
 **TC-HOST-003** No real file is imported while a gate is not recorded as passed  
 Pri: P1 | Level: I | Req: NFR-HOST-01#3 | Data: production-like CI job with the gate flags unset/set  
@@ -512,3 +512,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-23: TC-AUTH-008 added, getting back in with a new Google account; rows in TC-AUTH-001, TC-AUTH-007, TC-PRIV-002 and TC-AUD-009 (review of M10-06).
 - 2026-12-22: TC-PRIV-006 and TC-PRIV-008 worded as automated (M10-05).
 - 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).
+- 2026-12-24: TC-BAK-008 cites its own requirement (NFR-BAK-02, D-142); TC-HOST-002 also covers the owner's check before the first other person (D-141).

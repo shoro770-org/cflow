@@ -130,6 +130,7 @@ M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 3. M3 and M4 are largely independent after M2-05 (M4-01 can start anytime); M5 needs M3-04 and M4-03.
 4. M7 samples gate individual providers, never the rest. M8 can run earlier if the owner wants early validation on real history (PRD note), needing M2-02, M3-02 and M3-07.
 5. Scope re-check at every milestone close (R-009).
+6. M10 (user isolation) runs after M8 and before M5 (D-137). Its tasks are in its slice file, `milestones/M10-user-isolation.md`, and not repeated here.
 
 ## Changelog
 
@@ -140,3 +141,4 @@ M7-01/02 and 03..04 are independent of each other once their samples exist (P).
 - 2026-12-17: Q-039, Q-041 and Q-058 are answered; F-10 and M8-00 now cite D-053, D-084 and D-085.
 - 2026-12-17: Tested browsers are Chrome only, desktop and mobile viewport (D-094); supported browsers unchanged pending Q-084.
 - 2026-12-20: F-08 off-site backup deferred, release step flag (D-114).
+- 2026-12-24: Pointer to M10 (D-137).

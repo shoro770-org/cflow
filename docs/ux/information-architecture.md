@@ -41,7 +41,7 @@ Naming rules:
 | `nav.overview` (“Overview”) | Overview | J4, J5, start of J1-J3 | FR-DASH-01..09 |
 | `nav.transactions` (“Transactions”) | Transactions | J5, J6, J3 | FR-DASH-03/04, FR-XC, FR-RUL-08/09/11, FR-APR, FR-DATE |
 | `nav.queue` (“To classify”) | To classify | J2 | FR-RUL-06, FR-DASH-06 |
-| `nav.charity` (“Charity”) | Charity | J4 | FR-CHR-01..10, FR-DASH-07 |
+| `nav.charity` (“Charity”), only for a user who tracks charity (FR-SET-07) | Charity | J4 | FR-CHR-01..10, FR-DASH-07 |
 | `spec.ia.cash_flow` (“Cash flow”) | Cash flow | J9 | FR-DASH-10, FR-DATE |
 | `nav.import` (“Import”) | Import | J1, J7 | FR-IMP |
 | `spec.ia.manage` (“Manage”) > `nav.categories` (“Categories”) | Categories (cancel with replacement, delete only if never used, D-056; screens still to be specified by UX) | J8 | FR-CAT, FR-MGT-01 |
@@ -80,7 +80,7 @@ Trigger: it is early in the month; the person opens cflow.
 2. **Import** (`nav.import` (“Import”) > `import.areaTabs.new` (“New import”)): drag one or more files (one at a time in V1) onto the drop area → the system suggests a provider (`spec.ia.this_looks_like_cal` (“This looks like Cal”)) → the person confirms or changes it → **Preview**: "`spec.ia.212_new_found` (“212 new found”), 38 `import.tabs.duplicate` (“Duplicates”) (`spec.ia.will_be_skipped` (“Will be skipped”)), 2 `col.history.rows_unparseable` (“Unreadable”)", a sample, the date range, and what the rules will do ("190 `spec.ia.will_be_classified_by_rules` (“will be classified by rules”), 22 `spec.ia.will_stay_to_classify` (“will stay to classify”)") → **Confirm** (`spec.ia.import_212_transactions` (“Import 212 transactions”)) → **Report** with the same counts, a list of unparseable rows (row number and reason), and the buttons `spec.ia.classify_the_22` (“Classify the 22”) (primary), `import.report.viewRows` (“View the transactions”), `import.history.undo` (“Undo import”). Repeat per provider.
 3. **To classify**: a keyboard-first list; per row a category picker (type to search, Enter to assign). Rows leave the list as they are assigned; the counter and the nav badge drop. No reason is asked (D-039). With "approve as I classify" on (default), each assignment also approves the row (**Proposal**, UXD-02). When the list is empty: success state with the next step `spec.ia.approve_the_month` (“Approve the month”).
 4. **Approve the month**: from the month strip or Transactions quick view `spec.ia.awaiting_approval` (“Awaiting approval”) with the month period. A single `spec.ia.approve_all_of_december` (“Approve all of December”) opens the impact preview: "`spec.ia.228_will_be_approved_2_will` (“228 will be approved, 2 will be skipped”) (`spec.ia.unclassified_in_the_list` (“unclassified, in the list”))". Confirm. Approved rows get the `spec.ia.approved` (“Approved”) label; the strip shows the month as complete.
-5. **Charity**: on the Overview widget (or the Charity page): required ₪1,600, donated ₪300, **remaining ₪1,300**, plus the running balance carried in. If something looks wrong, drill down from any figure.
+5. **Charity** (only for a user who tracks it, FR-SET-07): on the Overview widget (or the Charity page): required ₪1,600, donated ₪300, **remaining ₪1,300**, plus the running balance carried in. If something looks wrong, drill down from any figure.
 6. The strip shows all four checks complete → the "month done" state (reserved personality slot `slot.success.month`).
 
 Exit criteria: no to-classify, nothing unapproved for the month, every account updated to month end, remaining-to-donate known.

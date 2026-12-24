@@ -19,9 +19,9 @@ Maps code paths (project structure of ADR 0012) to the test areas of `docs/qa/te
 | `packages/contracts/src/registry/**` (column registry) | XC | Adds every area with a view |
 | `packages/contracts/src/actions/**` | EXT, AUD | Adds every mutating area |
 | `packages/contracts/src/**` (other schemas) | FULL | Shared API contracts |
-| `apps/server/src/import/**` (parse, template, staging, preview, commit) | IMP, ID, SEC | Adds HIST, RUL, DASH, CHR, MIG, AUD, NEG; golden |
+| `apps/server/src/import/**` (parse, template, staging, preview, commit) | IMP, ID, SEC, PRIV | PRIV: every row has an owner (ADR 0023). Adds HIST, RUL, DASH, CHR, MIG, AUD, NEG; golden |
 | `apps/server/src/import/undo/**`, `history/**` | HIST | Adds IMP, ID, APR, DASH, CHR, AUD |
-| `apps/server/src/query/**` | XC, PERF | Adds all view areas |
+| `apps/server/src/query/**` | XC, PERF, PRIV | PRIV: a query must not reach another user's rows (ADR 0023). Adds all view areas |
 | `apps/server/src/rules/**` | RUL | See classify |
 | `apps/server/src/categories/**` | CAT | See categories |
 | `apps/server/src/charity/**` | CHR | See charity |
@@ -46,3 +46,4 @@ Maps code paths (project structure of ADR 0012) to the test areas of `docs/qa/te
 
 ## Changelog
 - 2026-12-16: Initial draft (architect), answering QA's request for map 4.2.
+- 2026-12-24: PRIV added to `import/**` and `query/**` (review of M10).
