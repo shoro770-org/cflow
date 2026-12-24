@@ -1,7 +1,8 @@
 import { isRestorableField, type HistoryResponse } from "@cflow/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import {
   classify,
   classifyBulk,
@@ -41,9 +42,6 @@ export function registerTransactionRoutes(
   options: TransactionRouteDeps,
 ): void {
   const { sql } = options;
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
   const guarded = async <T>(
     request: { id: string },
     reply: FastifyReply,
@@ -69,7 +67,7 @@ export function registerTransactionRoutes(
       if (maaserFlag !== undefined && typeof maaserFlag !== "boolean") throw bad();
       if (reason !== undefined && typeof reason !== "string") throw bad();
       return guarded(request, reply, () =>
-        classify(options, actor(request), {
+        classify(options, actorOf(request), {
           transactionId: request.params.id,
           ...(categoryId === undefined ? {} : { categoryId }),
           ...(maaserFlag === undefined ? {} : { maaserFlag }),
@@ -100,7 +98,7 @@ export function registerTransactionRoutes(
       if (reason !== undefined && typeof reason !== "string") throw bad();
       if (confirm !== undefined && typeof confirm !== "boolean") throw bad();
       return guarded(request, reply, () =>
-        classifyBulk(options, actor(request), {
+        classifyBulk(options, actorOf(request), {
           ids,
           categoryId,
           ...(maaserFlag === undefined ? {} : { maaserFlag }),
@@ -118,7 +116,7 @@ export function registerTransactionRoutes(
       const { notes } = request.body ?? {};
       if (typeof notes !== "string") throw bad();
       return guarded(request, reply, () =>
-        setNotes(options, actor(request), { transactionId: request.params.id, notes }),
+        setNotes(options, actorOf(request), { transactionId: request.params.id, notes }),
       );
     },
   );
@@ -129,14 +127,14 @@ export function registerTransactionRoutes(
     { config: { action: "transaction.clear_manual_mark" } },
     async (request, reply) =>
       guarded(request, reply, () =>
-        clearManualMark(options, actor(request), { transactionId: request.params.id }),
+        clearManualMark(options, actorOf(request), { transactionId: request.params.id }),
       ),
   );
 
   app.get<{ Params: { id: string } }>(
     "/api/transactions/:id/history",
     async (request): Promise<HistoryResponse> => ({
-      entries: await history(sql, request.params.id),
+      entries: await readAs(sql, request, (db) => history(db, request.params.id)),
     }),
   );
 
@@ -148,7 +146,7 @@ export function registerTransactionRoutes(
       const { entryId, field } = request.body ?? {};
       if (typeof entryId !== "string" || !isRestorableField(field)) throw bad();
       return guarded(request, reply, () =>
-        restore(options, actor(request), { transactionId: request.params.id, entryId, field }),
+        restore(options, actorOf(request), { transactionId: request.params.id, entryId, field }),
       );
     },
   );

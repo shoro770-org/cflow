@@ -1,10 +1,10 @@
-# Acceptance plan: milestones M1-M9 and the V1 acceptance run
+# Acceptance plan: milestones M1-M10 and the V1 acceptance run
 
 Status: draft
 Date: 2026-12-17
 Owner: QA lead
 
-For each milestone: entry checks, the tests that gate it (case ids from `test-cases/` and `id-algorithm-test-vectors.md`), exit criteria, and what is deliberately deferred. The final section describes the V1 acceptance run, including the migration reconciliation against the legacy sheet. The milestone outline is PRD section 8; the Architect's task sequencing is `architecture/build-plan.md` (Phase F, M1-M9) and this plan adds the gates to it.
+For each milestone: entry checks, the tests that gate it (case ids from `test-cases/` and `id-algorithm-test-vectors.md`), exit criteria, and what is deliberately deferred. The final section describes the V1 acceptance run, including the migration reconciliation against the legacy sheet. The milestone outline is PRD section 8; the Architect's task sequencing is `architecture/build-plan.md` (Phase F, M1-M9; M10 has its own slice file) and this plan adds the gates to it.
 
 ## 1 Gate rules (apply to every milestone)
 
@@ -12,7 +12,7 @@ For each milestone: entry checks, the tests that gate it (case ids from `test-ca
 2. **Exit (all must hold).** (a) Every gate case listed for the milestone passes in CI on the built application; (b) the regression set of section 4 passes; (c) no open defect of severity D1 or D2 (test-strategy.md section 6) unless the owner waives a D2 in writing; (d) `traceability.md` regenerated: every AC the milestone owns has at least one passing firm case, and every remaining gap is listed with a reason; (e) the milestone's outcome notes are written and the architecture overview/ADRs updated; (f) a scope re-check against R-009 is recorded; (g) no real data, credential or file name appears in the repository, logs or test output (G0 scan clean).
 3. **Progressive gating.** An AC that depends on a later milestone (for example FR-DASH-05#1 needs migration, FR-DASH-07 needs charity, FR-DASH-03/04 need the date basis) is tested for the part that exists and re-tested when its dependency lands; the matrix records both runs.
 4. **Conditional cases.** A case tagged `[PROPOSED]` or `[BLOCKED]` gates a milestone only after the decision it depends on is recorded; until then it runs as informational and failures are reported but do not block.
-5. **Exploratory session.** One time-boxed exploratory session (about 60 minutes, charter below) by QA or the owner before closing M2, M3, M4, M7, M8 and M9 only (milestones that move money or data, D-099); findings become cases or defects.
+5. **Exploratory session.** One time-boxed exploratory session (about 60 minutes, charter below) by QA or the owner before closing M2, M3, M4, M7, M8 and M9 only (milestones that move money or data, D-099), and M10, which came later and moves all existing data; findings become cases or defects.
 
 ### Workflow and test selection (owner rules of 2026-12-16)
 
@@ -29,7 +29,7 @@ Case ranges are inclusive; "(part)" means only the sub-behavior that exists at t
 | Gate | Cases |
 |---|---|
 | F-04 auth done | TC-AUTH-001, TC-AUTH-002, TC-PRIV-001, TC-PRIV-002, TC-SEC-001, TC-SEC-002, TC-SEC-006, TC-SEC-007, TC-SEC-008 |
-| F-05 actions and audit base | TC-EXT-001, TC-EXT-002, TC-AUD-004, TC-AUD-014; TC-E2E-001 (both users) |
+| F-05 actions and audit base | TC-EXT-001, TC-EXT-002, TC-AUD-004, TC-AUD-014; TC-E2E-001 (each user on their own data set) |
 | F-06 web shell | TC-SET-001 (setup of the pseudo-locale), TC-I18N-001 (login screen baseline), TC-E2E-015 |
 | F-03 logging | TC-SEC-009, TC-SEC-010 (skeleton with canaries) |
 | F-08 backups (gate before ANY real file is uploaded) | TC-BAK-001, TC-BAK-002 (restore drill into a clean environment), TC-IMP-050, TC-BAK-005, TC-BAK-006, TC-HOST-001, TC-HOST-002, TC-HOST-003 |
@@ -151,11 +151,26 @@ Entry: the migration details are decided (D-080 to D-085: in-app upload, replace
 
 Exit: synthetic reconciliation reports zero differences; planted differences are detected exactly; the owner's real run is complete (section 5) or scheduled with a date; if some provider samples are missing, TC-MIG-011 is re-run for them when their templates land.
 
+### M10 User isolation (NFR-PRIV-01, NFR-BAK-02; runs before M5, D-137)
+
+Entry: M8 is built; its close-out may still be open (exception, `milestones/README.md`). The review findings of the ten pull requests are fixed and joined.
+
+| Area | Cases |
+|---|---|
+| Separation | TC-PRIV-002, TC-PRIV-006 to TC-PRIV-009; TC-E2E-001, TC-E2E-021 |
+| The move of the existing data | TC-PRIV-010, TC-HOST-006 |
+| Copies, delete and restore of one user | TC-BAK-002, TC-BAK-007, TC-BAK-008 |
+| Users and roles | TC-AUTH-007, TC-AUTH-008, TC-HOST-007 |
+| New for a second user | TC-MGT-012, TC-SET-010, TC-SEC-011 |
+
+Exit: one FULL run on the joined branches is green; after the owner's release the checks of the operations runbook section 8 ("After") are recorded with date and pass or fail, no amounts; the second current user is deleted (D-143).
+Closing M10 is not a permission to invite: the first invitation has its own gate, the owner's check (NFR-HOST-01#6, TC-HOST-002).
+
 ### M9 Hardening and household acceptance
 
 | Area | Cases |
 |---|---|
-| Security | TC-SEC-001 to TC-SEC-003, TC-SEC-005 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-005, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-AUD-014; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
+| Security | TC-SEC-001 to TC-SEC-003, TC-SEC-005 to TC-SEC-010, TC-PRIV-001 to TC-PRIV-008, TC-BAK-007, TC-AUTH-004 to TC-AUTH-006, TC-HOST-005, TC-AI-003, TC-AUD-014; a full secret/dependency scan; the independent review of NFR-SEC-02 recorded |
 | Performance | TC-PERF-001 to TC-PERF-004 in the production-like CI job (production image, throwaway database; trend compared run to run) |
 | Backup | TC-BAK-001, 002, 003, 005, 006; TC-IMP-050 (backup row) (full restore drill, timed) |
 | Platform | TC-PLAT-001 to TC-PLAT-004 on Chrome, desktop and mobile viewport (D-094, D-095); supported mobile is Chrome on Android, iPhone is not tested (D-104) |
@@ -184,6 +199,7 @@ Exit: section 6 sign-off.
 | M7 | Per provider: real-layout oddities (blank lines, totals rows, notes columns, installments). |
 | M8 | Break the migration: re-runs, edits between runs, quirky sheets. |
 | M9 | Act as the household for a whole month of use; try to leak data. |
+| M10 | Sign in as a second, invented user and try to reach the first one: addresses copied from the first user, the back button, exports, search, an import of the same file. Then the operator's page. Where: a local or CI database with invented data, or production before anyone else is invited. |
 
 ## 4 Regression set
 
@@ -221,19 +237,19 @@ Steps:
 
 ## 6 V1 acceptance run (household acceptance)
 
-Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner), D1/D2 defects zero, section 5 passed, backup drill passed, security review recorded.
+Preconditions: M1 to M10 closed (or a provider explicitly deferred by the owner), D1/D2 defects zero, section 5 passed, backup drill passed, security review recorded.
 
 1. **Automated:** the full suite on the release candidate on Chrome, desktop and mobile viewport (D-094; Chrome on desktop and Android is the supported browser, D-095, D-104; iPhone is not tested); traceability regenerated: 100% of PRD ids with a case, no AC without a passing firm case, every remaining gap listed and accepted by the owner.
 2. **Non-functional:** performance cases within bounds in the production-like CI job; migration rehearsal from the previous release schema passes; control totals equal before and after the real deploy; restore drill timed; outbound-connection recording clean; secret scan clean.
-3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, owner and spouse) is run once for V1:
+3. **Owner acceptance (no staging copy, D-060):** Part A before the deploy: the owner reviews the pull request's screenshots/videos of the key flows on synthetic data and the green FULL result. Part B after the owner presses the deploy button: the checklist below on production, read-only checks first (sign in, dashboard, control total on the status page), then one safe action per changed feature; actions that write real data are done only after the pre-release backup exists and are reversible by the app's own undo. The full walk-through (60 to 90 minutes, the owner; the last step also a second user) is run once for V1:
    - owner uploads one card file and one bank file; reads the preview; confirms; undoes one by mistake and re-imports (with the reason field empty once and filled once);
-   - spouse classifies from the work queue (single and bulk), creates a rule from a fix, approves a month;
+   - owner classifies from the work queue (single and bulk), creates a rule from a fix, approves a month;
    - owner changes a rule, previews and re-applies, checks that approved rows stayed, then explicitly includes approved with the preview;
-   - both read the dashboard for a month and for the year: totals by category, matrix, charts, unclassified count; compare three numbers by hand with the source;
+   - owner reads the dashboard for a month and for the year: totals by category, matrix, charts, unclassified count; compare three numbers by hand with the source;
    - charity: read required, donated, remaining and the carried balance; change the extra percentage, read the preview, cancel; set an opening balance and see the effect;
    - cash flow: give the month-end salary an effective date and see it move in the cash-flow view and not in the charity;
    - settings: switch language/direction and back; read mixed Hebrew/Latin descriptions;
-   - spouse repeats an action as the other user and checks who is recorded in the history.
+   - a second user signs in, sees an empty data set of their own and nothing of the owner's, and the owner sees nothing of theirs (D-136).
 4. **Sign-off:** the owner signs the acceptance record: each walk-through step marked pass/fail with comments; the list of deferred items (Later scope) acknowledged; known gaps listed. A fail on any step involving money, data loss or privacy blocks V1.
 
 ## Changelog
@@ -250,3 +266,4 @@ Preconditions: M1 to M9 closed (or a provider explicitly deferred by the owner),
 - 2026-12-20: QR-11 decided (refuse the flag on charity rows, D-118); M1 and M4 entry lines updated.
 - 2026-12-20: Owner decisions D-121 to D-128: M2 provider is Max; real provider files after the M8 history; QR-21 and QR-22 decided as built; TC-CHR-030/031 gate at M3 and TC-CHR-021 at M6; M6 gaps split between now and the final acceptance.
 - 2026-12-21: M4 charter: the session runs in production on an invented file before real data, import undone afterwards (D-134).
+- 2026-12-24: M10 section, exploratory charter and precondition added (review of M10).

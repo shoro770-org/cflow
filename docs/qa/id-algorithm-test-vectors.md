@@ -93,7 +93,7 @@ Expect: setting, changing and clearing an effective date, a category, a flag, ap
 Pri: P1 | Level: I | Req: FR-IMP-12#1, FR-IMP-12#2 | Data: imp-ident-2  
 Anchor: FR-IMP-12#2 (engineering safeguard; concurrency as an acceptance criterion is NON-V1, D-066).  
 New failure: a race or a bug overwrites or merges a stored row.  
-Expect: an insert of a second row with an existing ID through the data layer is refused by a storage uniqueness guarantee; the first row is unchanged. Two users confirming the same previewed file at once, 100 repetitions: exactly 3 rows each time, no unique-constraint error shown, the second import reports duplicates or "already imported".
+Expect: an insert of a second row with an existing ID in the same data set through the data layer is refused by a storage uniqueness guarantee; the first row is unchanged. Two sessions of one user confirming the same previewed file at once, 100 repetitions: exactly 3 rows each time, no unique-constraint error shown, the second import reports duplicates or "already imported".
 
 **TC-ID-026** The algorithm is documented and versioned  
 Pri: P1 | Level: M | Req: FR-IMP-12#7 | Data: architecture documents  

@@ -68,6 +68,10 @@ test("TC-E2E-018 FR-MIG-01#7 FR-MIG-02#1 migrate the legacy dataset in the wizar
     const row = rows.nth(i);
     await row.getByRole("textbox", { name: "Provider" }).click();
     await page.getByRole("option", { name: i === 0 ? "Cal" : "Discount", exact: true }).click();
+    // The nickname is the person's own: the sheet's label holds card digits and is not proposed.
+    await row
+      .getByRole("textbox", { name: "Account name" })
+      .fill(["Card", "Bank", "Savings"][i] ?? "");
   }
   await page.getByTestId("migration-history-load").click();
 

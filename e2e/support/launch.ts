@@ -1,5 +1,5 @@
 // Starts everything the sign-in journey needs in ONE process: a local mock identity provider (never Google), a
-// throwaway PostgreSQL database with the two household users, and the application serving the built web app.
+// throwaway PostgreSQL database with two users (the data belongs to the first), and the application serving the built web app.
 // Used by the Playwright web server; ports are fixed so the tests and the provider agree.
 import { loadConfig } from "../../apps/server/src/config/index.js";
 import { buildApp } from "../../apps/server/src/http/app.js";
@@ -48,16 +48,16 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
   { port: 4187, setup: (sql) => scenarioU1(sql, "cal-u1") }, // TC-E2E-005: scenario U1
   // TC-E2E-008: DS-CORE on its own, so approving March leaves the shared ledger of the other specs unapproved.
   { port: 4188, setup: ledger(["ds-core-ledger.csv"]) },
-  // TC-E2E-019: DS-CORE with January approved by the spouse (an approval in C02's history by another user).
+  // TC-E2E-019: DS-CORE with January approved, so C02 starts with an approval in its history.
   {
     port: 4189,
     setup: async (sql) => {
       await loadCore(sql, ["ds-core-ledger.csv"]);
-      const [spouse] = await sql<{ id: string }[]>`
-        SELECT id FROM app_user WHERE email = 'spouse@example.test'`;
+      const [owner] = await sql<{ id: string }[]>`
+        SELECT id FROM app_user WHERE email = 'owner@example.test'`;
       await applyApproval(
         { sql, policy: allowEverything, now: () => new Date() },
-        { userId: spouse?.id ?? "" },
+        { userId: owner?.id ?? "" },
         {
           action: "approve",
           scope: { kind: "period", from: "2026-01-01", to: "2026-01-31" },
@@ -80,6 +80,16 @@ const EXTRA_LEDGERS: { port: number; setup: Setup }[] = [
   },
   // TC-E2E-018: an empty ledger; the journey migrates the invented legacy sheet through the wizard.
   { port: 4192, setup: async () => undefined },
+  // TC-E2E-021: the first user has already imported imp-ovl-1 into an account with the key a new user gets too.
+  // The journey changes the data set of its user for good, so a second attempt signs in as somebody else.
+  {
+    port: 4193,
+    setup: async (sql) => {
+      await sql`INSERT INTO app_user (email) VALUES ('newcomer@example.test')`;
+      await addCalAccount(sql, "cal-1");
+      await importFixture(sql, "cal-1", "imp-ovl-1.csv", "ovl-1.csv");
+    },
+  },
 ];
 
 const mock = await startMockOidc("e2e-client", MOCK_PORT);
@@ -108,7 +118,7 @@ async function serve(port: number, setup: Setup): Promise<void> {
   const app = await buildApp({
     config,
     logSink: { write: () => undefined },
-    db: db.sql,
+    db: db.app,
     importTemplates: (provider) => (provider === "cal" ? CAL_TEMPLATE : undefined),
   });
   await app.listen({ port, host: "127.0.0.1" });

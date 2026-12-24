@@ -41,7 +41,7 @@ async function world(load: (db: ThrowawayDb) => Promise<Map<string, string>>): P
   worlds.push(db);
   const [user] = await db.sql<{ id: string }[]>`
     INSERT INTO app_user (email) VALUES (${OWNER.email}) RETURNING id`;
-  const deps: CommandDeps = { sql: db.sql, policy: allowEverything, now: () => new Date() };
+  const deps: CommandDeps = { sql: db.app, policy: allowEverything, now: () => new Date() };
   const ids = await load(db);
   // The sub category of the fixture names (find or create), as the rules tests do.
   async function sub(parent: string, name: string, kind: string): Promise<string> {
@@ -160,7 +160,7 @@ describe("re-apply rules", () => {
   it("TC-RUL-024 row a and TC-APR-007 (re-apply part): DS-APR preview equals the result; manual and approved rows are skipped and counted once", async () => {
     const w = await aprWorld();
     // The app registers the re-apply routes itself (same database, open policy and the harness clock).
-    t = await makeApp(w.db.sql, mock);
+    t = await makeApp(w.db.app, mock);
     const cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
     const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
     const headers = {

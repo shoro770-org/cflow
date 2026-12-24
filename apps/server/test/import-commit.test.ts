@@ -131,7 +131,7 @@ beforeAll(async () => {
       await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Test Expense', 'expense') RETURNING id`
     )[0]?.id ?? "";
-  t = await makeApp(db.sql, mock, {}, undefined, {
+  t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (p) => override[p] ?? templates[p],
   });
   owner = await enter();
@@ -862,7 +862,7 @@ describe("import commit", { timeout: 120_000 }, () => {
     ).rejects.toThrow(/unique|duplicate/i);
     const [unchanged] = await db.sql`SELECT * FROM transaction WHERE id = ${String(row?.["id"])}`;
     expect(unchanged).toEqual(row);
-    // Two members confirming the same file at once, repeated: exactly 3 rows each time, no error.
+    // One user confirming the same file twice at once (two tabs), repeated: exactly 3 rows each time, no error.
     for (let rep = 0; rep < 8; rep += 1) {
       const fresh = await newAccount("cal");
       const [s1, s2] = [

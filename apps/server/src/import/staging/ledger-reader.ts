@@ -5,7 +5,7 @@ import type { Sql } from "../../db/client.js";
  * interface has no write method, and the SQL implementation only selects.
  */
 export interface LedgerReader {
-  /** The provider code of an account key, or null when no such account exists. */
+  /** The provider code of an account key, or null when there is no such account in use. */
   accountProvider(accountKey: string): Promise<string | null>;
   /** Which of these transaction IDs already exist. */
   existingIds(ids: readonly string[]): Promise<Set<string>>;
@@ -20,6 +20,15 @@ export interface LedgerReader {
   ): Promise<Map<string, { id: string; contentKey: string }[]>>;
   /** Which of these dates (YYYY-MM-DD) already hold rows of the account. */
   datesWithRows(accountKey: string, dates: readonly string[]): Promise<Set<string>>;
+  /** The rows of this provider's other accounts on these dates with these amounts: date, direction, amount, description. */
+  rowsOfOtherAccounts(
+    provider: string,
+    accountKey: string,
+    dates: readonly string[],
+    amountsMinor: readonly string[],
+  ): Promise<
+    { date: string; direction: "debit" | "credit"; amountMinor: string; description: string }[]
+  >;
   /** The latest original date held for the account, or null for an account with no rows. */
   latestDate(accountKey: string): Promise<string | null>;
   /** Months (YYYY-MM) of the account that hold at least one approved transaction. */
@@ -54,7 +63,7 @@ export function sqlLedgerReader(sql: Sql): LedgerReader {
   return {
     async accountProvider(accountKey) {
       const rows = await sql<{ p: string }[]>`
-        SELECT provider_code AS p FROM account WHERE key = ${accountKey}`;
+        SELECT provider_code AS p FROM account WHERE key = ${accountKey} AND active`;
       return rows[0]?.p ?? null;
     },
     async existingIds(ids) {
@@ -98,6 +107,18 @@ export function sqlLedgerReader(sql: Sql): LedgerReader {
         FROM transaction t JOIN account a ON a.id = t.account_id
         WHERE a.key = ${accountKey} AND t.original_date = ANY(${dates as string[]}::date[])`;
       return new Set(rows.map((r) => r.d));
+    },
+    async rowsOfOtherAccounts(provider, accountKey, dates, amountsMinor) {
+      if (dates.length === 0 || amountsMinor.length === 0) return [];
+      return sql<
+        { date: string; direction: "debit" | "credit"; amountMinor: string; description: string }[]
+      >`
+        SELECT DISTINCT t.original_date::text AS date, t.direction, t.amount_minor::text AS "amountMinor",
+          t.description_norm AS description
+        FROM transaction t JOIN account a ON a.id = t.account_id
+        WHERE a.provider_code = ${provider} AND a.key <> ${accountKey}
+          AND t.original_date = ANY(${dates as string[]}::date[])
+          AND t.amount_minor = ANY(${amountsMinor as string[]}::bigint[])`;
     },
     async latestDate(accountKey) {
       const rows = await sql<{ d: string | null }[]>`

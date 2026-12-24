@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RuleListName, RuleMatchCount, RuleView } from "@cflow/contracts";
 import type { CategoryItem } from "../../categories/api.js";
+import { useFlagShown } from "../../charity/tracking.js";
 import type { CategoryOption } from "./ClassifyStrip.js";
 import { afterSystemRules } from "../rules/place.js";
 import { QueueApiError, type QueueApi } from "./api.js";
@@ -29,7 +30,9 @@ interface Props {
   rowId: string;
   description: string;
   initialCategoryId: string | null;
-  initialFlag: boolean;
+  /** The flag chosen on the row; undefined: the category's own start value. */
+  initialFlag: boolean | undefined;
+  flagOf: (categoryId: string) => boolean;
   options: CategoryOption[];
   categories: ReadonlyMap<string, CategoryItem>;
   api: QueueApi;
@@ -49,6 +52,7 @@ export function RuleDialog({
   description,
   initialCategoryId,
   initialFlag,
+  flagOf,
   options,
   categories,
   api,
@@ -58,7 +62,9 @@ export function RuleDialog({
   const { t } = useTranslation();
   const [keyword, setKeyword] = useState(description);
   const [categoryId, setCategoryId] = useState<string | null>(initialCategoryId);
-  const [flag, setFlag] = useState(initialFlag);
+  const [touched, setTouched] = useState(initialFlag);
+  const flagShown = useFlagShown();
+  const flag = touched ?? (categoryId !== null && flagOf(categoryId));
   const [wholeWord, setWholeWord] = useState(false);
   const [position, setPosition] = useState<number | null>(null);
   const [count, setCount] = useState<RuleMatchCount | null>(null);
@@ -115,7 +121,7 @@ export function RuleDialog({
         list,
         keyword: trimmed,
         targetCategoryId: categoryId,
-        maaserFlag: flag,
+        ...(flagShown ? { maaserFlag: flag } : {}),
         wholeWord,
         ...(place === null ? {} : { position: place }),
         ...(confirm ? { confirm: true } : {}),
@@ -152,12 +158,14 @@ export function RuleDialog({
         <Text size="sm" data-testid="rule-list">
           {t(`queue.rule.list.${list}`)}
         </Text>
-        <Switch
-          label={flag ? t("queue.flag.on") : t("queue.flag.off")}
-          checked={flag}
-          onChange={(event) => setFlag(event.currentTarget.checked)}
-          data-testid="rule-flag"
-        />
+        {flagShown ? (
+          <Switch
+            label={flag ? t("queue.flag.on") : t("queue.flag.off")}
+            checked={flag}
+            onChange={(event) => setTouched(event.currentTarget.checked)}
+            data-testid="rule-flag"
+          />
+        ) : null}
         <Checkbox
           label={t("queue.rule.wholeWord")}
           checked={wholeWord}

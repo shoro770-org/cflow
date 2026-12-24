@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../../command/index.js";
 import type { Sql } from "../../db/client.js";
+import { lockOwned } from "../../db/owner.js";
 
 // Undo of an import batch (FR-IMP-13, D-075). The preview is computed by the server from the stored rows;
 // the removal needs the explicit confirmation of every number in it, is atomic, and leaves one audit entry per
@@ -139,7 +140,7 @@ export interface UndoResult {
 
 /**
  * Removes the rows of one batch (FR-IMP-13, D-075) as the action `import.undo`. The batch is locked with the
- * same per-provider advisory lock as the commit, so a concurrent import and undo serialize (QR-09). Refused:
+ * same advisory lock as the commit (data set and provider), so a concurrent import and undo serialize (QR-09). Refused:
  * unknown batch, a batch already undone (nothing changes, no audit entry), a missing confirmation, or a
  * confirmation that does not match the rows as they are now (a stale warning).
  */
@@ -153,7 +154,7 @@ export async function undoImport(
     const [peek] = await tx<{ provider_code: string | null }[]>`
       SELECT provider_code FROM import_batch WHERE id = ${batchId}`;
     if (peek === undefined) throw new UndoError("not_found");
-    await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`import:${peek.provider_code ?? ""}`}, 0))`;
+    await lockOwned(tx, `import:${peek.provider_code ?? ""}`);
     const [batch] = await tx<{ status: UndoPreview["status"] }[]>`
       SELECT status FROM import_batch WHERE id = ${batchId} FOR UPDATE`;
     if (batch === undefined) throw new UndoError("not_found");

@@ -82,7 +82,7 @@ async function fullImportRun() {
       account: "CardLabel",
     },
   };
-  const t = await makeApp(db.sql, mock, {}, undefined, {
+  const t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (p) => (p === "cal" ? template : undefined),
   });
   try {

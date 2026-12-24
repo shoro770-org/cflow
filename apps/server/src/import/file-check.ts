@@ -1,4 +1,4 @@
-import { unzipSync } from "fflate";
+import { unzipSync, zipSync } from "fflate";
 import { FileError, type ImportLimits } from "./types.js";
 
 export type FileKind = "xlsx" | "csv";
@@ -40,7 +40,8 @@ function checkXlsxArchive(bytes: Uint8Array, limits: ImportLimits): void {
       // Reading the directory only: returning false means nothing is decompressed here.
       filter: (file) => {
         names.add(file.name);
-        total += file.originalSize;
+        // The larger one: a part stored without compression takes its stored size, whatever it declares.
+        total += file.size > file.originalSize ? file.size : file.originalSize;
         return false;
       },
     });
@@ -50,3 +51,20 @@ function checkXlsxArchive(bytes: Uint8Array, limits: ImportLimits): void {
   if (!REQUIRED_PARTS.every((part) => names.has(part))) throw new FileError("unsupported_type");
   if (total > limits.maxUnzippedBytes) throw new FileError("too_large");
 }
+
+/**
+ * The same archive, unpacked here and stored without compression, for the spreadsheet library. The library unpacks
+ * a part whole before it looks at its size, so a part that declares 1 KB and holds 1 GB would fill the memory. This
+ * unpacking never writes more than the declared sizes, whose sum `checkFile` has capped.
+ */
+export function safeArchive(bytes: Uint8Array): Uint8Array {
+  const parts = unzipSync(bytes);
+  for (const [name, part] of Object.entries(parts)) {
+    // A part that holds more than it declares was cut: refuse it rather than read a piece of it.
+    if (/\.(xml|rels)$/.test(name) && !/>\s*$/.test(tail(part)))
+      throw new FileError("parse_failed");
+  }
+  return zipSync(parts, { level: 0 });
+}
+
+const tail = (part: Uint8Array): string => new TextDecoder("latin1").decode(part.subarray(-64));

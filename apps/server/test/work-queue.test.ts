@@ -34,7 +34,7 @@ beforeAll(async () => {
       await db.sql<{ category_id: string }[]>`
       SELECT category_id FROM transaction WHERE id = ${ids.get("C28") ?? ""}`
     )[0]?.category_id ?? "";
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   const cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const res = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   session = { cookie, csrf: (res.json() as { csrfToken: string }).csrfToken };

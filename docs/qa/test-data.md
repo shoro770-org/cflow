@@ -62,9 +62,9 @@ Specification of the synthetic datasets used by every test case in `test-cases/`
 
 - **Ledger seed load.** A test-only privileged loader reads a `ds-*.csv`, creates each row in the unified format, assigns IDs through the product's own ID function, creates the categories of the taxonomy (fixtures/README.md section 1) if missing, and records a synthetic "seed" batch (not an import). The loader must not run classification and must not require the import feature (so ledger tests do not depend on the import tests).
 - **Rule seed load.** `ds-rules.csv` loads into the two ordered lists exactly in `position` order.
-- **Settings.** Unless a case says otherwise: extra percentage 10, opening charity balance 0, all opening balances 0, language Hebrew, direction RTL, date basis original.
+- **Settings.** Unless a case says otherwise: extra percentage 10 for `owner` (0 for a new user, D-147), opening charity balance 0, all opening balances 0, language Hebrew, direction RTL, date basis original.
 - **Isolation.** Every test case starts from an empty, freshly created data store plus the datasets named in its Preconditions. No test relies on data left by another test. Time is controlled (a settable clock) wherever "now", transient-file timeouts or default periods matter.
-- **Users.** Two test users: `owner` and `spouse` (invented accounts). Cases say which one acts when it matters.
+- **Users.** Two test users: `owner` and `spouse` (invented accounts), each with their own data set (D-136). The fixtures are loaded into the data set of `owner`; `spouse` starts empty and appears only in cases about sign-in, user management and isolation. No case has two users on one data set.
 
 ## 5 Expected values
 

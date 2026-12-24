@@ -3,6 +3,7 @@ Status: accepted
 Date: 2026-12-16
 Accepted: 2026-12-16 (owner answers relayed by the coordinator)
 Owner: software architect
+Amended by: ADR 0023 (many invited users with one operator, each with their own data set)
 
 Revised after owner feedback round 1 (Sign in with Google evaluated). Replaces the 2026-12-15 text of this draft.
 
@@ -38,11 +39,12 @@ Fallback if the owner dislikes depending on Google: B (own password + TOTP), kep
 ### Design (A)
 - Authorization code flow with PKCE, `state` and `nonce`, exact redirect URI on the host address; server validates `iss`, `aud`, `exp`, `nonce`, `email_verified = true`; identity key is `sub`. Scopes: `openid email profile` only. No refresh tokens, no Google API access.
 - Allow-list: table `user` with `google_sub` (set on first sign-in) and `email` (pre-registered by the existing user or by the bootstrap setting); a Google account not on the list gets a plain "not authorized" page and no data. Adding a user is an audited action `user.manage`.
-- Bootstrap and break-glass: the first user's email comes from a one-time host setting `BOOTSTRAP_EMAIL`; after the first sign-in it is ignored. Re-using it (the owner editing the setting) is the break-glass path and is audited on use.
+- Bootstrap and break-glass: the host setting `BOOTSTRAP_EMAIL` names the first user, who becomes the operator. It works only while there is no active operator, and then also repairs the list: an existing user with that address, a member or a removed one included, becomes the operator of their own data. While there is an active operator it is ignored. Each use is audited and logged. The database enforces this (`cflow_break_glass`, migration 0015): the server's role cannot choose a role itself.
+- A changed or lost Google account (review of M10-06): a reset lets the next Google account with the listed address have that user's data, for 24 hours; the operator is told so before. A changed address, the operator's own included, is an operator command (`user change-address`), and so is handing over the role (`user hand-over`): runbook section 10. Google does not vouch for addresses outside Gmail and Workspace, so a reset is only as safe as the address.
 - Sessions: own server-side sessions in the database after sign-in: random 256-bit token in an HttpOnly, Secure, SameSite=Lax cookie, hash stored, sliding expiry (8 hours idle, 30 days absolute; values and the Google re-confirmation window of 15 minutes are in ADR 0022, D-069), revocation, "sign out everywhere". Optional re-sign-in with Google for sensitive actions (import undo, user.manage) older than 15 minutes.
 - CSRF: SameSite plus double-submit header on state-changing requests; CORS closed; security headers (CSP without inline script, HSTS, no-sniff, frame-deny, referrer none).
 - The Google OAuth client secret lives only in the host's secret settings (ADR 0005); it is rotatable.
-- Permission-ready: every mutation is a named Action from the catalog in `packages/contracts`; all run through `run(actor, action, input)` which calls `authorize(actor, action, resource)`, performs the change and writes the audit entry in one transaction. V1 policy: role `member` may do everything. A test fails if a mutating route lacks an Action.
+- Permission-ready: every mutation is a named Action from the catalog in `packages/contracts`; all run through `run(actor, action, input)` which calls `authorize(actor, action, resource)`, performs the change and writes the audit entry in one transaction. The rule: every user may do everything in their own data set, and the `user.*` actions belong to the operator, except ending one's own sessions (`operatorManagesUsers`, `apps/server/src/command`). A test fails if a mutating route lacks an Action.
 
 ### Design if B is chosen
 argon2id passwords (minimum 12 characters), login throttling, mandatory TOTP with encrypted seed and backup codes, invite link without email, reset of the other user's password by the other user (audited) and owner recovery through the host console; sessions, CSRF and Actions as above.
@@ -58,3 +60,4 @@ Use Google sign-in for both household accounts, or separate cflow passwords with
 ## History
 2026-12-15 text recommended own passwords plus TOTP; replaced at the owner's request after an evaluation of Google sign-in.
 2026-12-17: Session lifetime corrected to 8 hours idle and 30 days absolute (D-069, ADR 0022); the 14/90 days were a draft value.
+2026-12-23: `BOOTSTRAP_EMAIL` works only while there is no active operator; time limit of a reset; address change and hand-over; the operator's rule is part of the policy (review of M10-06).

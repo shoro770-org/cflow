@@ -1,10 +1,13 @@
 import { parse as parseCsv } from "csv-parse/sync";
 import ExcelJS from "exceljs";
 import { decodeCsv } from "./decode.js";
-import type { FileKind } from "./file-check.js";
+import { safeArchive, type FileKind } from "./file-check.js";
 import { FileError, type Cell, type RawTable } from "./types.js";
 
 const DELIMITERS = [",", ";", "\t"] as const;
+
+/** Far above any export; a value further out is a stray one, and every row would be read up to it. */
+export const MAX_COLUMNS = 200;
 
 /** Picks the delimiter that splits the first lines into the most fields, used only when the template names none. */
 function sniffDelimiter(text: string): string {
@@ -39,6 +42,8 @@ function csvTable(bytes: Uint8Array, delimiter: string | undefined, maxRows: num
     throw new FileError("parse_failed");
   }
   if (records.length > maxRows) throw new FileError("too_many_rows");
+  if (records.some(({ record }) => record.length > MAX_COLUMNS))
+    throw new FileError("too_many_columns");
   const rows: Cell[][] = [];
   const lines: number[] = [];
   for (const { record, info } of records) {
@@ -70,24 +75,35 @@ function cellValue(value: ExcelJS.CellValue): Cell {
 async function xlsxTable(bytes: Uint8Array, maxRows: number): Promise<RawTable> {
   const workbook = new ExcelJS.Workbook();
   try {
-    await workbook.xlsx.load(Buffer.from(bytes) as unknown as ExcelJS.Buffer);
+    await workbook.xlsx.load(Buffer.from(safeArchive(bytes)) as unknown as ExcelJS.Buffer);
   } catch {
     throw new FileError("parse_failed");
   }
   const sheet = workbook.worksheets[0];
   if (sheet === undefined) throw new FileError("parse_failed");
-  if (sheet.actualRowCount > maxRows) throw new FileError("too_many_rows");
+  // The place of the last value, from the cells that hold one. Counting the filled rows is not enough: one value in
+  // the far corner is two filled rows and a table of 17 billion cells.
+  let height = 0;
+  let width = 0;
+  sheet.eachRow((row, rowNumber) => {
+    height = rowNumber;
+    row.eachCell((_cell, column) => {
+      if (column > width) width = column;
+    });
+  });
+  if (height > maxRows) throw new FileError("too_many_rows");
+  if (width > MAX_COLUMNS) throw new FileError("too_many_columns");
   const rows: Cell[][] = [];
   const lines: number[] = [];
-  const width = sheet.columnCount;
-  sheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
+  for (let line = 1; line <= height; line += 1) {
+    const row = sheet.getRow(line);
     const cells: Cell[] = [];
     for (let column = 1; column <= width; column += 1) {
       cells.push(cellValue(row.getCell(column).value));
     }
     rows.push(cells);
-    lines.push(rowNumber);
-  });
+    lines.push(line);
+  }
   return { rows, lines };
 }
 

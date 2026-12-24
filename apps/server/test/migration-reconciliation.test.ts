@@ -32,8 +32,8 @@ const ROWS = [
   `,28/01/2026,1185.75,Card bill,${BANK},${TRANSFER},${EXPENSE},,`,
 ];
 const accounts: Record<string, AccountMapping> = {
-  [CARD]: { accountKey: "card-a", create: { provider: "cal", displayName: "Card A" } },
-  [BANK]: { accountKey: "bank-b", create: { provider: "discount", displayName: "Bank B" } },
+  [CARD]: { create: { provider: "cal", displayName: "Card A" } },
+  [BANK]: { create: { provider: "discount", displayName: "Bank B" } },
 };
 async function load(rows: readonly string[], mapping = accounts) {
   const read = await readLegacySheet(Buffer.from([HEADER, ...rows].join("\n"), "utf8"), "csv");
@@ -45,7 +45,7 @@ beforeAll(async () => {
   const [user] = await db.sql<{ id: string }[]>`
     INSERT INTO app_user (email, display_name) VALUES ('owner@example.test', 'Owner') RETURNING id`;
   actor = { userId: user?.id ?? "" };
-  deps = { sql: db.sql, policy: allowEverything, now: () => new Date("2026-12-21T10:00:00Z") };
+  deps = { sql: db.app, policy: allowEverything, now: () => new Date("2026-12-21T10:00:00Z") };
   const [food] = await db.sql<{ id: string }[]>`
     INSERT INTO category (name, kind) VALUES ('Food', 'expense') RETURNING id`;
   const [work] = await db.sql<{ id: string }[]>`
@@ -58,7 +58,8 @@ afterAll(async () => {
   await db?.drop();
 });
 
-describe("reconciliation report", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("reconciliation report", { timeout: 60_000 }, () => {
   it("TC-MIG-005 a clean migration shows every category and month with difference 0.00, and the separate lines", async () => {
     const { report, batchId } = await load(ROWS);
     const rec = report.reconciliation;

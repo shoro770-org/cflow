@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import { applyReapply, parseReapplyScope, previewReapply, ReapplyError } from "./reapply.js";
 
 // HTTP surface of re-apply (M3-06). A preview writes nothing and leaves no audit entry; the confirm carries the
@@ -42,9 +42,6 @@ interface Body {
 
 export function registerReapplyRoutes(app: FastifyInstance, deps: CommandDeps): void {
   const config = { action: "rule.reapply" as const };
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
   const guarded = async <T>(
     request: { id: string },
     reply: FastifyReply,
@@ -61,7 +58,12 @@ export function registerReapplyRoutes(app: FastifyInstance, deps: CommandDeps): 
   app.post<{ Body: Body }>("/api/rules/reapply/preview", { config }, async (request, reply) => {
     const includeApproved = optionalBoolean(request.body?.includeApproved) ?? false;
     return guarded(request, reply, () =>
-      previewReapply(deps, actor(request), parseReapplyScope(request.body?.scope), includeApproved),
+      previewReapply(
+        deps,
+        actorOf(request),
+        parseReapplyScope(request.body?.scope),
+        includeApproved,
+      ),
     );
   });
 
@@ -72,7 +74,7 @@ export function registerReapplyRoutes(app: FastifyInstance, deps: CommandDeps): 
     const expectedCount = optionalCount(body.expectedCount);
     const expectedApprovedCount = optionalCount(body.expectedApprovedCount);
     return guarded(request, reply, () =>
-      applyReapply(deps, actor(request), {
+      applyReapply(deps, actorOf(request), {
         scope: parseReapplyScope(body.scope),
         ...(includeApproved === undefined ? {} : { includeApproved }),
         ...(confirm === undefined ? {} : { confirm }),

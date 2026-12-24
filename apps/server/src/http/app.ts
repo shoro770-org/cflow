@@ -6,13 +6,21 @@ import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { isActionName, type ActionName } from "@cflow/contracts";
 import { registerAuth } from "../auth/index.js";
 import { registerUserRoutes } from "../auth/users.js";
-import { allowEverything, NotPermittedError, type Policy } from "../command/index.js";
+import { NotPermittedError, operatorManagesUsers, type Policy } from "../command/index.js";
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
 import { registerBackupRoutes } from "../jobs/backup/routes.js";
-import type { ImportLimits } from "../import/index.js";
+import type { ImportLimits, UploadLimits } from "../import/index.js";
 import type { ObjectStore } from "../jobs/backup/storage.js";
-import { registerHistoryRoutes, registerImportRoutes, StagingStore } from "../import/index.js";
+import {
+  BUSY_RETRY_SECONDS,
+  registerHistoryRoutes,
+  registerImportRoutes,
+  StagingStore,
+  UploadBusyError,
+  UploadGuard,
+  type UploadKind,
+} from "../import/index.js";
 import { registerTemplateRoutes } from "../import/template-routes.js";
 import { MAX_TEMPLATE } from "../import/templates/max.js";
 import { registerCategoryRoutes } from "../categories/routes.js";
@@ -36,6 +44,10 @@ declare module "fastify" {
     routeInventory: readonly string[];
     /** Mutating route -> catalog action (ADR 0004: a mutating route without an action fails registration). */
     actionRoutes: ReadonlyMap<string, ActionName>;
+    /** Route that takes a file -> what it takes (a large body without `upload` fails registration). */
+    uploadRoutes: ReadonlyMap<string, UploadKind>;
+    /** The line of the uploads; null without a database. */
+    uploads: UploadGuard | null;
   }
 }
 
@@ -51,8 +63,10 @@ export interface AppOptions {
   // With a database, sign-in and the session gate are active; tests inject a clock.
   db?: Sql;
   now?: () => Date;
-  // The permission seam of the command layer (NFR-EXT-01); V1 allows every household member everything.
+  // The permission seam of the command layer (NFR-EXT-01); managing users is the operator's.
   policy?: Policy;
+  // The connection of the backup job, as the role that reads every owner's rows; the job is off without it.
+  backupDb?: Sql;
   // Off-site storage for the backup job; built from the configuration when omitted.
   backupStore?: ObjectStore;
   // Import templates by provider code (data, FR-IMP-04); the import preview is off without them.
@@ -61,6 +75,8 @@ export interface AppOptions {
   importProviders?: string[];
   // Upload limits override (tests only).
   importLimits?: Partial<ImportLimits>;
+  // Overrides of the uploads per user and of the reading line (tests only).
+  uploadLimits?: Partial<UploadLimits>;
 }
 
 // Error format (ADR 0006): a stable code, a generic message and a correlation id. Never a stack trace,
@@ -77,10 +93,16 @@ const GENERIC_MESSAGES: Record<string, string> = {
   csrf: "The request was refused.",
   not_permitted: "You are not permitted to do this.",
   too_many_requests: "Too many attempts. Try again later.",
+  too_many_uploads: "Too many uploads. Try again later.",
+  busy: "Other files are being read. Try again in a moment.",
+  previous_upload: "Your previous file is still being read. Try again in a moment.",
   already_undone: "This import was already undone.",
   confirmation_required: "The undo needs the explicit confirmation of the full warning.",
   confirmation_stale: "The rows changed since the warning was shown. Review it again.",
 };
+
+/** The framework's own limit of a request body, for every route that names none. */
+const DEFAULT_BODY_LIMIT = 1024 * 1024;
 
 function errorBody(code: keyof typeof GENERIC_MESSAGES, correlationId: string): ErrorBody {
   return { error: { code, message: GENERIC_MESSAGES[code] ?? "", correlationId } };
@@ -97,11 +119,13 @@ export async function buildApp({
   logSink,
   db,
   now = () => new Date(),
-  policy = allowEverything,
+  policy = operatorManagesUsers,
+  backupDb,
   backupStore,
   importTemplates,
   importProviders,
   importLimits,
+  uploadLimits,
 }: AppOptions): Promise<FastifyInstance> {
   const logger = createLogger(logSink);
   const inventory: string[] = [];
@@ -113,6 +137,7 @@ export async function buildApp({
 
   // The application's own route registry (used by the access and action checks).
   const actionRoutes = new Map<string, ActionName>();
+  const uploadRoutes = new Map<string, UploadKind>();
   app.addHook("onRoute", (route) => {
     for (const method of [route.method].flat()) {
       if (
@@ -125,11 +150,18 @@ export async function buildApp({
         }
         actionRoutes.set(`${method} ${route.url}`, action);
       }
+      if (route.config?.upload !== undefined) {
+        uploadRoutes.set(`${method} ${route.url}`, route.config.upload);
+      } else if ((route.bodyLimit ?? 0) > DEFAULT_BODY_LIMIT) {
+        // Many large bodies at once would fill the memory of the one instance (ADR 0022).
+        throw new Error(`Route ${method} ${route.url} takes a large body without an upload kind`);
+      }
       inventory.push(`${method} ${route.url}`);
     }
   });
   app.decorate("routeInventory", inventory);
   app.decorate("actionRoutes", actionRoutes);
+  app.decorate("uploadRoutes", uploadRoutes);
 
   app.addHook("onResponse", async (request, reply) => {
     logger.log("request", {
@@ -146,6 +178,10 @@ export async function buildApp({
     if (error instanceof NotPermittedError) {
       logger.log("request_error", { requestId: request.id, status: 403, code: "not_permitted" });
       return reply.status(403).send(errorBodyFor("not_permitted", request.id));
+    }
+    if (error instanceof UploadBusyError) {
+      reply.header("retry-after", String(BUSY_RETRY_SECONDS));
+      return reply.status(503).send(errorBodyFor(error.code, request.id));
     }
     const status =
       typeof error.statusCode === "number" && error.statusCode < 500 ? error.statusCode : 500;
@@ -173,15 +209,37 @@ export async function buildApp({
 
   app.get("/health", async () => ({ status: "ok" }));
 
-  if (db !== undefined) {
-    // After the session check above, before any route: hooks run in the order they are added.
+  const uploads =
+    db === undefined
+      ? null
+      : new UploadGuard(
+          now,
+          (reply, status, code, requestId) =>
+            reply.status(status).send(errorBodyFor(code, requestId)),
+          uploadLimits,
+        );
+  app.decorate("uploads", uploads);
+  if (db !== undefined && uploads !== null) {
+    // Before the line of the uploads, so that the log has the uploads that it refuses.
     const log = new MigrationLog(logger, now);
     log.register(app);
-    await registerBackupRoutes(app, { config, sql: db, logger, now, policy, store: backupStore });
+    // After the session check above, before any route: hooks run in the order they are added.
+    app.addHook("onRequest", uploads.enter);
+    app.addHook("onSend", uploads.leave);
+    await registerBackupRoutes(app, {
+      config,
+      sql: db,
+      backupSql: backupDb,
+      logger,
+      now,
+      policy,
+      store: backupStore,
+    });
     registerUserRoutes(app, {
       sql: db,
       now,
       policy,
+      maxActive: config.MAX_ACTIVE_USERS,
       fail: (reply, status, code, requestId) =>
         reply.status(status).send(errorBodyFor(code, requestId)),
     });
@@ -190,8 +248,8 @@ export async function buildApp({
     registerCategoryRoutes(app, { sql: db, policy, now, rules: dbRuleStore });
     registerRuleRoutes(app, { sql: db, policy, now });
     registerReapplyRoutes(app, { sql: db, policy, now });
-    registerMigrationRulesRoutes(app, { sql: db, policy, now, log });
-    registerMigrationHistoryRoutes(app, { sql: db, policy, now, log });
+    registerMigrationRulesRoutes(app, { sql: db, policy, now, uploads, log });
+    registerMigrationHistoryRoutes(app, { sql: db, policy, now, uploads, log });
     registerApprovalRoutes(app, { sql: db, policy, now });
     registerTransactionRoutes(app, { sql: db, policy, now });
     // The templates editor (M6-02) works in memory over the stored templates; Max is the first one (M2-03).
@@ -202,6 +260,7 @@ export async function buildApp({
           : undefined
         : importTemplates(provider);
     registerTemplateRoutes(app, {
+      uploads,
       providers: () => (importProviders === undefined ? ["max"] : importProviders),
       templates: stored,
       ...(importLimits === undefined ? {} : { limits: importLimits }),
@@ -210,6 +269,7 @@ export async function buildApp({
     });
     registerCompatibilityRoutes(app, {
       log,
+      uploads,
       sql: db,
       policy,
       now,
@@ -238,6 +298,7 @@ export async function buildApp({
     registerCharitySettingsRoutes(app, { sql: db, policy, now });
     if (importTemplates !== undefined) {
       registerImportRoutes(app, {
+        uploads,
         sql: db,
         now,
         store: new StagingStore(now),

@@ -1,9 +1,13 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CommandDeps } from "../command/index.js";
+import { actorOf, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
-import { DEFAULT_LIMITS, FileError } from "../import/types.js";
-import { interpretLegacyTable, loadLegacyTable, MIGRATION_YEAR } from "./legacy-reader.js";
-import type { MigrationLog, MigrationTrace, SheetFile } from "./log.js";
+import { readAs } from "../db/owner.js";
+import type { TableFile } from "../import/parse-core.js";
+import { parseTables } from "../import/parse-upload.js";
+import { FileError } from "../import/types.js";
+import type { UploadGuard } from "../import/upload-guard.js";
+import { interpretLegacyTable, LEGACY_BODY_LIMIT } from "./legacy-reader.js";
+import { SHEET_FILES, type MigrationLog, type MigrationTrace } from "./log.js";
 import { applyRulesMigration, loadExistingState, MigrationBlockedError } from "./rules-apply.js";
 import { planRulesMigration, type RulesPlan, type RulesPlanInput } from "./rules-plan.js";
 import { interpretMapping, interpretRules } from "./rules-reader.js";
@@ -17,6 +21,8 @@ import { interpretMapping, interpretRules } from "./rules-reader.js";
 
 export interface MigrationRouteDeps extends CommandDeps {
   sql: Sql;
+  /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
+  uploads: UploadGuard;
   log: MigrationLog;
 }
 
@@ -35,10 +41,7 @@ interface Body {
 const EXTENSION = /^[a-z0-9]{1,5}$/;
 const bad = (): Error => Object.assign(new Error("invalid request"), { statusCode: 400 });
 
-function decode(
-  field: FileField | undefined,
-  required: boolean,
-): { bytes: Buffer; ext: string } | null {
+function decode(field: FileField | undefined, required: boolean): TableFile | null {
   if (field === undefined) {
     if (required) throw bad();
     return null;
@@ -50,17 +53,12 @@ function decode(
   ) {
     throw bad();
   }
-  return { bytes: Buffer.from(field.data, "base64"), ext: field.ext };
+  return { bytes: Buffer.from(field.data, "base64"), extension: field.ext };
 }
 
 export function registerMigrationRulesRoutes(app: FastifyInstance, deps: MigrationRouteDeps): void {
-  const config = { action: "rule.change" as const };
-  const maxBytes = DEFAULT_LIMITS.maxBytes;
-  // Four files, each a third larger as base64.
-  const bodyLimit = maxBytes * 6 + 4096;
-  const actor = (request: { session: { userId: string } | null }) => ({
-    userId: request.session?.userId ?? "",
-  });
+  const config = { action: "rule.change" as const, upload: "sheets" as const };
+  const bodyLimit = LEGACY_BODY_LIMIT;
   const error = (
     reply: FastifyReply,
     status: number,
@@ -77,6 +75,7 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
     body: Body | undefined,
     reply: FastifyReply,
     requestId: string,
+    gone: AbortSignal,
     trace: MigrationTrace,
   ): Promise<Omit<RulesPlanInput, "existing"> | null> {
     trace.at("reading");
@@ -86,22 +85,15 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
     const mapping = decode(body?.mapping, true);
     const sheet = decode(body?.dataSheet, false);
     if (expense === null || income === null || mapping === null) throw bad();
-    // The file in hand, so that a refusal names it: the person chose up to four.
-    let file: SheetFile = "expenseRules";
-    const load = async (name: SheetFile, { bytes, ext }: { bytes: Buffer; ext: string }) => {
-      file = name;
-      const table = await loadLegacyTable(bytes, ext);
-      trace.table(name, table);
-      return table;
-    };
     try {
-      const t1 = await load("expenseRules", expense);
-      const expenseRules = interpretRules(t1.rows, t1.lines);
-      const t2 = await load("incomeRules", income);
-      const incomeRules = interpretRules(t2.rows, t2.lines);
-      const t3 = await load("mapping", mapping);
-      const mapRead = interpretMapping(t3.rows, t3.lines);
+      const files = [expense, income, mapping, ...(sheet === null ? [] : [sheet])];
+      const tables = await parseTables(files, {}, gone);
+      SHEET_FILES.forEach((file, index) => trace.table(file, tables[index]));
       trace.at("checking");
+      const [t1, t2, t3, t4] = tables;
+      const expenseRules = interpretRules(t1?.rows ?? [], t1?.lines ?? []);
+      const incomeRules = interpretRules(t2?.rows ?? [], t2?.lines ?? []);
+      const mapRead = interpretMapping(t3?.rows ?? [], t3?.lines ?? []);
       const errors = [
         ...expenseRules.errors.map((e) => ({ file: "expenseRules" as const, ...e })),
         ...incomeRules.errors.map((e) => ({ file: "incomeRules" as const, ...e })),
@@ -113,9 +105,8 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
         return null;
       }
       const sheetUse = new Map<string, { debit: number; credit: number }>();
-      if (sheet !== null) {
-        const t4 = await load("dataSheet", sheet);
-        const data = interpretLegacyTable(t4.rows, t4.lines, MIGRATION_YEAR);
+      if (t4 !== undefined) {
+        const data = interpretLegacyTable(t4.rows, t4.lines);
         for (const row of data.rows) {
           if (row.categoryName === null) continue;
           const use = sheetUse.get(row.categoryName) ?? { debit: 0, credit: 0 };
@@ -133,8 +124,10 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
       };
     } catch (caught) {
       if (caught instanceof FileError) {
-        trace.problem(file, caught.code);
-        error(reply, 422, caught.code, requestId, { file });
+        // The refusal names the file: the person chose up to four.
+        const file = caught.file === undefined ? undefined : SHEET_FILES[caught.file];
+        if (file !== undefined) trace.problem(file, caught.code);
+        error(reply, 422, caught.code, requestId, file === undefined ? {} : { file });
         return null;
       }
       throw caught;
@@ -175,9 +168,12 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
     { config: { ...config, migration: "rules_preview" }, bodyLimit },
     async (request, reply) => {
       const trace = deps.log.of(request);
-      const input = await read(request.body, reply, request.id, trace);
+      const input = await deps.uploads.read(request, (gone) =>
+        read(request.body, reply, request.id, gone, trace),
+      );
       if (input === null) return reply;
-      const plan = planRulesMigration({ ...input, existing: await loadExistingState(deps.sql) });
+      const existing = await readAs(deps.sql, request, (db) => loadExistingState(db));
+      const plan = planRulesMigration({ ...input, existing });
       trace.plan(plan, input);
       return summary(plan, input);
     },
@@ -188,11 +184,13 @@ export function registerMigrationRulesRoutes(app: FastifyInstance, deps: Migrati
     { config: { ...config, migration: "rules_apply" }, bodyLimit },
     async (request, reply) => {
       const trace = deps.log.of(request);
-      const input = await read(request.body, reply, request.id, trace);
+      const input = await deps.uploads.read(request, (gone) =>
+        read(request.body, reply, request.id, gone, trace),
+      );
       if (input === null) return reply;
       try {
         trace.at("saving");
-        const { plan } = await applyRulesMigration(deps, actor(request), input);
+        const { plan } = await applyRulesMigration(deps, actorOf(request), input);
         trace.plan(plan, input);
         return summary(plan, input);
       } catch (caught) {

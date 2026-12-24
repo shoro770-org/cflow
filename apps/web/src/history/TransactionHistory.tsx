@@ -7,6 +7,7 @@ import {
   type HistoryEntry,
   type RestorableField,
 } from "@cflow/contracts";
+import { useFlagShown } from "../charity/tracking.js";
 import { formatIsoDate } from "../format/index.js";
 
 // History of one transaction (FR-HIS-01/02, docs/ux/screens/global-patterns.md section 7): each entry shows
@@ -16,6 +17,8 @@ import { formatIsoDate } from "../format/index.js";
 interface Props {
   /** Oldest first, as the server returns them. */
   entries: HistoryEntry[];
+  /** The history could not be read: the screen says so and never claims that nothing changed. */
+  failed?: boolean;
   /** The values of the row now, before any change in `entries` is known (fallback when a field has none). */
   current: Record<RestorableField, unknown>;
   onRestore: (entry: HistoryEntry, field: RestorableField) => void;
@@ -23,8 +26,14 @@ interface Props {
 
 const ALL = "all";
 
-export function TransactionHistory({ entries, current, onRestore }: Props) {
+export function TransactionHistory({ entries: all, failed = false, current, onRestore }: Props) {
   const { t, i18n } = useTranslation();
+  // While charity tracking is off the ma'aser flag shows nowhere, its history included (FR-SET-07#4).
+  const flagShown = useFlagShown();
+  const entries = useMemo(
+    () => (flagShown ? all : all.filter((e) => e.action !== "transaction.flag")),
+    [all, flagShown],
+  );
   const [order, setOrder] = useState<"newest" | "oldest">("newest");
   const [action, setAction] = useState<string>(ALL);
   const [actor, setActor] = useState<string>(ALL);
@@ -38,10 +47,11 @@ export function TransactionHistory({ entries, current, onRestore }: Props) {
   const actionName = (name: string) =>
     t(`tx.history.action.${name}`, { defaultValue: t("tx.history.action.other") });
   const actions = [...new Set(entries.map((e) => e.action))];
-  const actors = [...new Set(entries.map((e) => e.actorName))];
+  const nameOf = (e: HistoryEntry) => e.actorName || t("access.users.deleted");
+  const actors = [...new Set(entries.map(nameOf))];
   const shown = entries
     .filter(
-      (e) => (action === ALL || e.action === action) && (actor === ALL || e.actorName === actor),
+      (e) => (action === ALL || e.action === action) && (actor === ALL || nameOf(e) === actor),
     )
     .sort((a, b) => (order === "newest" ? -1 : 1) * a.occurredAt.localeCompare(b.occurredAt));
 
@@ -60,7 +70,11 @@ export function TransactionHistory({ entries, current, onRestore }: Props) {
   return (
     <Stack gap="sm" data-testid="tx-history">
       <Text fw={700}>{t("tx.edit.history")}</Text>
-      {entries.length === 0 ? (
+      {failed ? (
+        <Text c="red" role="alert" data-testid="tx-history-failed">
+          {t("tx.edit.historyFailed")}
+        </Text>
+      ) : entries.length === 0 ? (
         <Text c="dimmed">{t("tx.edit.noHistory")}</Text>
       ) : (
         <Group gap="xs" grow>
@@ -100,12 +114,17 @@ export function TransactionHistory({ entries, current, onRestore }: Props) {
           </Text>
           <Text size="sm" c="dimmed">
             {formatIsoDate(entry.occurredAt.slice(0, 10), i18n.language === "en" ? "en" : "he-IL")}{" "}
-            {t("tx.edit.by")} {entry.actorName}
+            {t("tx.edit.by")} {nameOf(entry)}
           </Text>
           {/* The source and the approval state have no line of their own: the action title already says
               "approved" or "approval removed", and neither field has a label in the catalog. */}
           {entry.changes
-            .filter((c) => c.field !== "classification_source" && c.field !== "approval_state")
+            .filter(
+              (c) =>
+                c.field !== "classification_source" &&
+                c.field !== "approval_state" &&
+                (flagShown || c.field !== "maaser_flag"),
+            )
             .map((c) => (
               <Group key={c.field} gap="xs" wrap="nowrap">
                 <Text size="sm" dir="auto">

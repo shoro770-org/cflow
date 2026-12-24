@@ -2,6 +2,7 @@ import { Stack, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { HistoryChange, HistoryEntry } from "@cflow/contracts";
+import { useFlagShown } from "../../charity/tracking.js";
 import type { RulesApi } from "./api.js";
 
 // The change history of one rule (FR-HIS-01, server: GET /api/rules/:id/history), newest first: what changed,
@@ -26,6 +27,9 @@ export function RuleHistory({ ruleId, api }: Props) {
   const locale = i18n.language === "en" ? "en" : "he-IL";
   const [entries, setEntries] = useState<HistoryEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
+  // While charity tracking is off the ma'aser flag shows nowhere, its history included (FR-SET-07#4).
+  const flagShown = useFlagShown();
+  const visible = (c: HistoryChange) => flagShown || c.field !== "maaser_flag";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,36 +73,38 @@ export function RuleHistory({ ruleId, api }: Props) {
           {t("rules.history.none")}
         </Text>
       ) : (
-        entries.map((entry) => {
-          const kind = kindOf(entry);
-          return (
-            <Stack gap={2} key={entry.id} data-testid="rule-history-entry">
-              <Text size="sm" fw={600}>
-                {t("rules.history.head", {
-                  kind: t(`rules.history.kind.${kind}`),
-                  actor: entry.actorName,
-                  when: when(entry.occurredAt),
-                })}
-              </Text>
-              {kind === "created" || kind === "deleted"
-                ? null
-                : entry.changes.map((c) => (
-                    <Text size="sm" key={c.field} dir="auto">
-                      {t("rules.history.change", {
-                        field: t(`rules.history.field.${c.field}`, { defaultValue: c.field }),
-                        old: value(c, "old"),
-                        new: value(c, "new"),
-                      })}
-                    </Text>
-                  ))}
-              {entry.reason === null ? null : (
-                <Text size="sm" c="dimmed">
-                  {t("rules.history.reason", { reason: entry.reason })}
+        entries
+          .filter((e) => e.changes.some(visible))
+          .map((entry) => {
+            const kind = kindOf(entry);
+            return (
+              <Stack gap={2} key={entry.id} data-testid="rule-history-entry">
+                <Text size="sm" fw={600}>
+                  {t("rules.history.head", {
+                    kind: t(`rules.history.kind.${kind}`),
+                    actor: entry.actorName || t("access.users.deleted"),
+                    when: when(entry.occurredAt),
+                  })}
                 </Text>
-              )}
-            </Stack>
-          );
-        })
+                {kind === "created" || kind === "deleted"
+                  ? null
+                  : entry.changes.filter(visible).map((c) => (
+                      <Text size="sm" key={c.field} dir="auto">
+                        {t("rules.history.change", {
+                          field: t(`rules.history.field.${c.field}`, { defaultValue: c.field }),
+                          old: value(c, "old"),
+                          new: value(c, "new"),
+                        })}
+                      </Text>
+                    ))}
+                {entry.reason === null ? null : (
+                  <Text size="sm" c="dimmed">
+                    {t("rules.history.reason", { reason: entry.reason })}
+                  </Text>
+                )}
+              </Stack>
+            );
+          })
       )}
     </Stack>
   );

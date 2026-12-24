@@ -41,9 +41,10 @@ Sensitive actions that ask Google to confirm again (authorization with `max_age`
 - Sign-in start and callback endpoints: 10 attempts per IP address per 10 minutes.
 - A Google account that is not on the allow-list: 5 attempts per IP address per hour, then a 15-minute block; each is logged by reason only (no email in logs) and counted in a banner for the signed-in users ("3 sign-in attempts by accounts that are not allowed since your last visit").
 - API: 600 requests per minute per session (generous; protects against runaway scripts).
-- Upload and preview: 10 uploads per 10 minutes per user (ADR 0006 limits still apply).
+- Upload and preview: 30 provider files per 10 minutes per user (D-145; import, compatibility check and template sample together), and 30 uploads of the legacy sheet, whose wizard sends the same files at each step (ADR 0006 limits still apply).
+- Reading files: one at a time on the instance, whoever sent it. An upload takes its place before its file is received and gives it back with the answer, or when the connection closes or the file does not arrive within two minutes. There are six places, one per user: a seventh user gets `503 busy` at once, and a second file of the same user `503 previous_upload`. A file waits for its turn at most 45 seconds, longer than the longest reading (30 seconds).
 - Backup trigger endpoint: 5 calls per hour, token required.
-All limits return a clear message and `Retry-After`; none blocks the allow-listed users in normal use.
+All limits return a clear message and `Retry-After`; none blocks the allow-listed users in normal use. A refused attempt is not counted, so whoever comes back at the stated time is let in; the 15-minute block of accounts that are not allowed is the exception.
 
 **Other defaults already decided and repeated for the PRD.** State, nonce and PKCE on every sign-in; exact redirect URI; `email_verified` required; identity key `sub`; informational warning when `amr` lacks `mfa`/`swk`; CSRF header on state-changing requests; closed CORS.
 
@@ -60,3 +61,5 @@ Both are answered: Q-072 is not a V1 requirement (D-068; section A stays as non-
 
 ## Changelog
 - 2026-12-17: Large category change threshold is more than 50 transactions, not 500 (owner ruling D-088).
+- 2026-12-24: 30 provider files in 10 minutes instead of 10 (D-145).
+- 2026-12-22: Refused attempts are not counted, and an upload takes its place before its file is received (review of M10-10).

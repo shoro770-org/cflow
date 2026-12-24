@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { run, type CommandDeps, type Tx } from "../command/index.js";
+import { actorOf, run, type CommandDeps, type Tx } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 
 // The acceptance gate of the history migration (M8-07, FR-MIG-07, migration spec sections 9 and 11): the owner
 // accepts the migration only when no account that has a sample export (its provider has a template) carries a
@@ -77,8 +78,8 @@ const publicGate = (gate: Gate) => ({
 export function registerAcceptanceRoutes(app: FastifyInstance, deps: AcceptanceRouteDeps): void {
   const { sql, fail } = deps;
 
-  app.get("/api/migration/acceptance", async () => {
-    return publicGate(await readGate(deps, sql));
+  app.get("/api/migration/acceptance", async (request) => {
+    return publicGate(await readAs(sql, request, (db) => readGate(deps, db)));
   });
 
   app.post(
@@ -87,35 +88,29 @@ export function registerAcceptanceRoutes(app: FastifyInstance, deps: AcceptanceR
     async (request, reply) => {
       const session = request.session;
       if (session === null) return fail(reply, 401, "unauthenticated", request.id);
-      const outcome = await run(
-        deps,
-        { userId: session.userId },
-        "migration.accept",
-        async (tx) => {
-          // The gate is read inside the transaction that records the acceptance.
-          const gate = await readGate(deps, tx);
-          if (gate.batchId === null) return { result: "no_migration" as const, audit: [] };
-          if (gate.blocking.length > 0)
-            return { result: "compat_check_failed" as const, audit: [] };
-          if (gate.accepted !== null) return { result: "accepted" as const, audit: [] };
-          const [row] = await tx<{ id: string }[]>`
+      const outcome = await run(deps, actorOf(request), "migration.accept", async (tx) => {
+        // The gate is read inside the transaction that records the acceptance.
+        const gate = await readGate(deps, tx);
+        if (gate.batchId === null) return { result: "no_migration" as const, audit: [] };
+        if (gate.blocking.length > 0) return { result: "compat_check_failed" as const, audit: [] };
+        if (gate.accepted !== null) return { result: "accepted" as const, audit: [] };
+        const [row] = await tx<{ id: string }[]>`
         INSERT INTO migration_acceptance (batch_id, accepted_by, accepted_at, skipped_accounts)
         VALUES (${gate.batchId}, ${session.userId}, ${deps.now()},
           ${gate.unchecked.map((a) => a.key)}) RETURNING id`;
-          return {
-            result: "accepted" as const,
-            audit: [
-              {
-                entityType: "import_batch",
-                entityId: gate.batchId,
-                details: { acceptance: row?.id ?? "", skipped: gate.unchecked.length },
-              },
-            ],
-          };
-        },
-      );
+        return {
+          result: "accepted" as const,
+          audit: [
+            {
+              entityType: "import_batch",
+              entityId: gate.batchId,
+              details: { acceptance: row?.id ?? "", skipped: gate.unchecked.length },
+            },
+          ],
+        };
+      });
       if (outcome !== "accepted") return fail(reply, 409, outcome, request.id);
-      return publicGate(await readGate(deps, sql));
+      return publicGate(await readAs(sql, request, (db) => readGate(deps, db)));
     },
   );
 }

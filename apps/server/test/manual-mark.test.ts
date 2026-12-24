@@ -47,7 +47,7 @@ beforeAll(async () => {
   db = await createThrowawayDb();
   const [user] = await db.sql<{ id: string }[]>`
     INSERT INTO app_user (email) VALUES ('owner@example.test') RETURNING id`;
-  deps = { sql: db.sql, policy: allowEverything, now: () => new Date() };
+  deps = { sql: db.app, policy: allowEverything, now: () => new Date() };
   actor = { userId: user?.id ?? "" };
   ids = await loadCore(db.sql);
 });

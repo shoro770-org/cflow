@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { classify, type Direction } from "@cflow/domain";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { readOwner } from "../src/db/owner.js";
 import {
   FLAG_YES_WORD,
   SHEET_INTERNAL_TRANSFER,
@@ -10,7 +11,7 @@ import {
 import { loadClassifier } from "../src/rules/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
-import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { createThrowawayDb, MAIN_USER_ID, type ThrowawayDb } from "./support/test-db.js";
 
 // M8-02 rules and mapping migration (FR-MIG-03, TC-MIG-008) over HTTP. The invented fixtures are English; the
 // uploads are built from them with the sheet's own Hebrew words taken from the vocabulary module, so this file
@@ -75,7 +76,7 @@ afterAll(async () => {
 beforeEach(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   csrf = (session.json() as { csrfToken: string }).csrfToken;
@@ -99,7 +100,8 @@ const stored = (list: string) =>
     FROM rule r JOIN category c ON c.id = r.target_category_id
     WHERE r.list = ${list} ORDER BY r.position`;
 
-describe("rules and mapping migration", () => {
+// Each reading boots a worker thread with the tsx loader (ADR 0006): seconds, when CI runs other files in parallel.
+describe("rules and mapping migration", { timeout: 60_000 }, () => {
   it("TC-MIG-008 rules migrate in order behind the seeded rules, with the clean-up report and classification parity", async () => {
     const res = await post("/api/migration/rules/apply", upload());
     expect(res.statusCode).toBe(200);
@@ -164,7 +166,7 @@ describe("rules and mapping migration", () => {
 
     // Classification parity: the legacy descriptions, by direction, with the stored rules equal the sheet
     // (the charity rule lands on the reserved charity category, which the sheet calls Donations).
-    const { rules, categories } = await loadClassifier(db.sql);
+    const { rules, categories } = await readOwner(db.app, MAIN_USER_ID, loadClassifier);
     const names = new Map(
       (await db.sql<{ id: string; name: string }[]>`SELECT id, name FROM category`).map(
         (c) => [c.id, c.name] as const,
@@ -275,5 +277,11 @@ describe("rules and mapping migration", () => {
     );
     expect(empty.statusCode).toBe(422);
     expect(empty.json()).toMatchObject({ error: { code: "empty_file", file: "mapping" } });
+    // Also when only the reading finds the fault, not the first look at its size and type.
+    const wide = await post(
+      "/api/migration/rules/preview",
+      upload({ incomeRules: field(`keyword${",".repeat(5_000)}\na,b,`) }),
+    );
+    expect(wide.json()).toMatchObject({ error: { code: "too_many_columns", file: "incomeRules" } });
   });
 });

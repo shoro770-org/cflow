@@ -2,10 +2,11 @@ import type { DashboardSummary, QuerySpec, RowsResult } from "@cflow/contracts";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Sql } from "../src/db/client.js";
+import { readOwner } from "../src/db/owner.js";
 import { loadCore } from "./support/ds-core.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
-import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { createThrowawayDb, MAIN_USER_ID, type ThrowawayDb } from "./support/test-db.js";
 
 // TC-DATE-029 (FR-DATE-01#7, D-078): transaction dates are calendar dates without a time or a time zone. The
 // server process and the database session are put in three time zones in turn; no date, total or filter may
@@ -55,7 +56,7 @@ interface Zoned {
 /** An app whose process and database session both run in `zone`. */
 async function inZone(zone: string): Promise<Zoned> {
   process.env["TZ"] = zone;
-  const sql = postgres(db.url, {
+  const sql = postgres(db.appUrl, {
     onnotice: () => undefined,
     types: { bigint: postgres.BigInt },
     connection: { TimeZone: zone },
@@ -117,7 +118,7 @@ function send(z: Zoned, method: "POST" | "PATCH", url: string, body: string | ob
 async function importAt(z: Zoned, clock: string, merchant: string): Promise<string> {
   z.t.clock.now = new Date(clock);
   const key = `date-${merchant.toLowerCase().replace(/\W/g, "-")}`;
-  await z.sql`INSERT INTO account (key, provider_code, display_name) VALUES (${key}, 'cal', ${key})`;
+  await db.sql`INSERT INTO account (key, provider_code, display_name) VALUES (${key}, 'cal', ${key})`;
   const csv = `TxnDate,Merchant,ChargeAmount,CardLabel\n31/03/2026,${merchant},10.00,CARD-A\n`;
   const staged = await send(
     z,
@@ -199,9 +200,13 @@ describe("TC-DATE-029 calendar dates in every time zone", () => {
         ["2026-04-01T00:01:00Z", `After Midnight ${zone}`],
       ] as const) {
         const key = await importAt(z, clock, merchant);
-        const stored = await z.sql<{ d: string }[]>`
-          SELECT to_char(t.original_date, 'YYYY-MM-DD') AS d FROM transaction t
-          JOIN account a ON a.id = t.account_id WHERE a.key = ${key}`;
+        const stored = await readOwner(
+          z.sql,
+          MAIN_USER_ID,
+          (own) => own<{ d: string }[]>`
+            SELECT to_char(t.original_date, 'YYYY-MM-DD') AS d FROM transaction t
+            JOIN account a ON a.id = t.account_id WHERE a.key = ${key}`,
+        );
         expect(stored, `${zone} ${clock}`).toEqual([{ d: "2026-03-31" }]);
         const viaApi = (await ledger(z)).rows.find((r) => r["description"] === merchant);
         expect(viaApi?.["date"], `${zone} ${clock}`).toBe("2026-03-31");

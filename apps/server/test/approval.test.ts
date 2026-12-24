@@ -46,7 +46,7 @@ beforeAll(async () => {
   // DS-APR: P1 and P2 are approved as seeded.
   await db.sql`UPDATE transaction SET approval_state = 'approved', approved_at = now()
                WHERE id IN ${db.sql(ids("P1", "P2"))}`;
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   const cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   headers = {
@@ -278,7 +278,7 @@ describe("approval", () => {
       RETURNING id`;
     await db.sql`UPDATE transaction SET classified_rule_id = ${rule?.id ?? ""} WHERE id = ${id("P1")}`;
     await deleteRuleById(
-      { sql: db.sql, policy: allowEverything, now: () => new Date() },
+      { sql: db.app, policy: allowEverything, now: () => new Date() },
       { userId: ownerId },
       { ruleId: rule?.id ?? "" },
     );

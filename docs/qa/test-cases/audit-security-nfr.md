@@ -14,8 +14,8 @@ Consolidated from 14 to 4 case IDs (D-091): one registry-driven test over the ac
 Pri: P0 | Level: I | Req: NFR-AUD-01, NFR-AUD-01#1, NFR-AUD-01#2, NFR-AUD-01#3, NFR-AUD-01#4, NFR-EXT-01#2, FR-DATE-07, FR-CAT-05#11, FR-CAT-02#4, D-077 | Data: DS-CORE; two allow-listed identities (simulated)  
 Anchor: NFR-AUD-01, D-077 (registry test).  
 New failure: a kind of change leaves no entry, the wrong actor, or no previous value.  
-Steps: for each mutating action of the action registry (TC-EXT-001) perform one change: classification, flag, note, effective date, approval and unapproval, clear manual mark, re-apply, a rule, a category (cancel, replacement change, reactivation, rename, re-parent, delete), a template, a setting including the extra percentage and the language, an opening balance, an account nickname, import commit and undo, sign-in, sign-out, adding and removing an allow-listed user; as `owner`, then as `spouse` on C02 (Groceries -> Eating out -> Pharmacy).  
-Expect: each change leaves exactly one entry with actor, time, entity, previous and new values where a value exists, and the reason when given (empty stored as empty); bulk operations leave one entry per affected row plus one summary entry linked by an operation id; nothing is audited that does not change; the C02 history shows (owner, Groceries -> Eating out), (spouse, Eating out -> Pharmacy) in order; the actor is always the real user (an import's classification is attributed to the importing user, never "system" or empty); the extra-percentage entry holds both percentages; sign-in and user-management entries hold actor and action but no e-mail address or token in log text (TC-AUTH-002). A registry action without an audit expectation fails the test.
+Steps: for each mutating action of the action registry (TC-EXT-001) perform one change: classification, flag, note, effective date, approval and unapproval, clear manual mark, re-apply, a rule, a category (cancel, replacement change, reactivation, rename, re-parent, delete), a template, a setting including the extra percentage and the language, an opening balance, an account nickname, import commit and undo, sign-in, sign-out, adding and removing an allow-listed user; all by the user whose data set it is; on C02 twice (Groceries -> Eating out -> Pharmacy). Sign-in and sign-out also as `spouse`.  
+Expect: each change leaves exactly one entry with actor, time, entity, previous and new values where a value exists, and the reason when given (empty stored as empty); bulk operations leave one entry per affected row plus one summary entry linked by an operation id; nothing is audited that does not change; the C02 history shows Groceries -> Eating out, then Eating out -> Pharmacy, with the user; the actor is always the real user (an import's classification is attributed to the importing user, never "system" or empty); the extra-percentage entry holds both percentages; sign-in and user-management entries hold actor and action but no e-mail address or token in log text (TC-AUTH-002). A registry action without an audit expectation fails the test.
 
 **TC-AUD-004** The trail cannot be edited or deleted and holds no file data  
 Pri: P1 | Level: I | Req: NFR-AUD-01#2, NFR-AUD-01#5, NFR-AUD-01, FR-IMP-11#3 | Data: canary file  
@@ -24,11 +24,11 @@ New failure: an entry can be changed or removed, or a file name or content reach
 Expect: no UI or API edits or deletes entries; a direct update or delete as the application's own data-access identity is refused by the data layer; after the undo of a batch the entries of its removed transactions still exist; a scan of all entries after imports, undo and cancellation finds no file-name or file-content canary.
 
 **TC-AUD-009** Every entity has a history in order  
-Pri: P1 | Level: I | Req: FR-HIS-01#1, FR-HIS-01#2, NFR-AUD-01#1, D-077 | Data: DS-CORE (C02); 30 generated entries by both users  
+Pri: P1 | Level: I | Req: FR-HIS-01#1, FR-HIS-01#2, NFR-AUD-01#1, D-077 | Data: DS-CORE (C02); 30 generated entries  
 Anchor: FR-HIS-01#1.  
 New failure: a history misses a change or shows them out of order.  
-Steps: as `owner` on C02: change the category with a reason, the flag 0 -> 1, the note "check", the effective date, approve; as `spouse`: unapprove. Read the history of C02, and of a rule, a category, a template, the extra percentage, an opening balance and an account.  
-Expect: C02 shows six entries in time order with who, when, action, previous value, new value and the reason (only the first has one); classification, flag, notes, effective date and approval are covered and nothing else appears; each other item has a history with the same columns and its own changes. Sorting and filtering every history column is part of the column-registry test (TC-XC-001).
+Steps: as `owner` on C02: change the category with a reason, the flag 0 -> 1, the note "check", the effective date, approve, unapprove. Read the history of C02, and of a rule, a category, a template, the extra percentage, an opening balance and an account.  
+Expect: C02 shows six entries in time order with who, when, action, previous value, new value and the reason (only the first has one); classification, flag, notes, effective date and approval are covered and nothing else appears; each other item has a history with the same columns and its own changes. Sorting and filtering every history column is part of the column-registry test (TC-XC-001). When the history cannot be loaded, the screen says so; it never shows "no changes". The next transaction that is opened shows nothing of the one before. A change by a deleted user is shown as such, never with a stand-in address.
 
 **TC-AUD-011** Restoring a previous value  
 Pri: P1 | Level: I | Req: FR-HIS-02#1, FR-HIS-02#2, FR-HIS-02#3, FR-APR-06#1, FR-APR-06#3, FR-APR-01#4, FR-CAT-05, D-077 | Data: DS-CORE (C02 after TC-AUD-009 without the approval; C27 approved after one earlier category change); DS-APR P1 (approved, previously Unclassified); C02 changed Groceries -> Eating out and Groceries then cancelled with replacement (TC-CAT-010)  
@@ -52,11 +52,53 @@ New failure: a route returns data without a valid session.
 Steps: with no session, request every page URL and every data endpoint listed in the route inventory (generated from the application's own registry plus a crawl); with an expired session; with a tampered session token.  
 Expect: no transaction, category, rule, setting, amount or description is returned in any response body, header or error text; pages redirect to login; endpoints answer 401/403 without data; static assets contain no data; the schema and logs hold no password or password-hash field for the V1 sign-in path (the specified fallback is not built, D-051).
 
-**TC-PRIV-002** Only the two household users can see data  
-Pri: P1 | Level: I | Req: NFR-PRIV-01#1 | Data: -  
-Anchor: NFR-PRIV-01#1.  
-New failure: a third person can reach the data.  
-Expect: there is no sign-up, no public sharing, no guest access; a third account can exist only by an owner-controlled process; a deactivated user loses access at once (existing session rejected).
+**TC-PRIV-002** Only invited users get in, and each gets their own data set  
+Pri: P1 | Level: I | Req: NFR-PRIV-01#1 | Data: DS-CORE  
+Anchor: NFR-PRIV-01#1, D-136.  
+New failure: a person who was not invited can reach data, or an invited user sees data that is not theirs.  
+Expect: there is no sign-up, no public sharing, no guest access; an account can exist only by an operator's invitation or the bootstrap setting; that setting makes its user the operator (new, a member or removed) only while there is no active operator, with an audit entry, and does nothing otherwise, also for another Google account with the same address; a deactivated user loses access at once (existing session rejected). The owner sees DS-CORE; the spouse, who has their own empty data set, sees none of it.
+
+**TC-PRIV-006** Two users with the same account key import the same file  
+Pri: P1 | Level: I | Req: NFR-PRIV-01#2, FR-IMP-12 | Data: one invented Cal-style file (imp-cal-a, 8 rows), users `owner` and `spouse`, both with the account key `card-a`  
+Anchor: NFR-PRIV-01#2, ADR 0023 decision 2, D-136.  
+New failure: the second user's rows are dropped as duplicates of the first user's, because the ids are equal.  
+Steps: both users import the file at the same time; the owner then writes a note and sets the ma'aser flag on one row; the spouse imports the file again and then undoes their own import.  
+Expect: each user has every row of the file with the same transaction ids; the spouse's second import adds 0 and reports every row as a duplicate; every row of the owner is untouched by the spouse's import and undo.
+
+**TC-PRIV-007** No route gives or changes another user's data (registry test over the route inventory)  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#2, NFR-EXT-01#3 | Data: two users with different invented ledgers; the names, texts, amounts, settings and dates of the owner appear only there; one transaction id that both have  
+Anchor: NFR-PRIV-01#2, D-136.  
+New failure: a new or forgotten route reads or changes rows without the owner, or gives a sum, a count, a setting or a date of another user.  
+Steps: as the other user, call every read of the inventory while the owner has no data yet and again when they have; then every change; with the owner's ids wherever a route takes an id (path, query or body), and where it takes two, also the user's own item together with the owner's id.  
+Rows: a member tries on the operator's data; the operator tries on a member's data.  
+Expect: every read gives the same answer with the owner's data as without it (only the request id, the upload token and the user's own earlier downloads are left out), and gives the owner another answer than the user, except the provider templates, which are the same for everyone; every refusal has its own code and changes no row of either user; an allowed change leaves every row of the owner as it was, and its answer holds no name, text, amount or id of theirs. A route of the inventory that the test does not know fails the test. Not tried, each with its reason in the test: signing in and out, the health check, the backup trigger, and the user list (TC-AUTH-007).
+
+**TC-PRIV-008** The database refuses other owners' rows to the application  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#3 | Data: two users with invented rows in every ledger table  
+Anchor: NFR-PRIV-01#3, ADR 0023 decisions 1, 2, 4 and 5.  
+New failure: a query without a filter returns another user's rows, or a new ledger table, view or function is added that skips the policies.  
+Expect: as the application's database role, `SELECT *` on every ledger table and view returns only the rows of the owner that is set, and none with no owner set; a new row for another owner is refused by the policy of every ledger table, and a row never changes its owner; every reference between two ledger tables (read from the catalogue) refuses a row of another owner, also for the role that owns the tables; every table with `owner_id`, partitioned ones included, has row-level security on and the same two policies; every view uses the rights of its caller, and there is no materialized view, foreign table or function with its owner's rights that the application can use; the application's role owns no table, cannot bypass row-level security and has no right to change or delete an audit entry; outside local development the server refuses to start as a role that skips the policies.
+
+**TC-PRIV-009** The open data set ends with its request  
+Pri: P1 | Level: I | Req: NFR-PRIV-01#3 | Data: two users, a connection pool of one connection  
+Anchor: NFR-PRIV-01#3, ADR 0023 decision 3.  
+New failure: a pooled connection keeps the owner of the previous request, so the next request reads that user's data.  
+Expect: a read and a command each see the owner of their own session, and are refused without a session; when someone acts on the data of another owner, the data is the owner's and the audit entry names the one who acted; opening a data set without an owner, or taking its lock while none is open, is an error; two queries of one read see the same rows although another connection commits between them; after a read, a failed read, a command and a failed command, the same connection has no owner; a read cannot write; an import of one user does not wait for the lock of another user's import of the same provider, and a second import of the same user does.
+
+**TC-PRIV-010** The existing data moves to the named main user and no value changes  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#2 | Data: a shared invented ledger of two users in the schema before owners: three rows in two months (420.50; 99999999.99; 0.01), one approved by the second user, one in a category cancelled later, a rule, an account with an opening balance, a batch, audit entries  
+Anchor: ADR 0023 "Moving the existing data", D-136, D-137, R-001.  
+New failure: the release that adds the owner changes, drops or hands to the wrong user an existing row, or guesses whose data it is.  
+
+| Row | Release settings | Expect |
+|---|---|---|
+| a | no main user | the release stops; schema and every row as before |
+| b | a main user who is not an active user | the same |
+| c | a main user, nothing about the other active user | the same |
+| d | a move that changes one value of one row (a broken copy of the migration) | the comparison inside the release finds it and everything is rolled back |
+| e | main user, other users `empty-ledger` | every row of all nine tables belongs to the main user and is otherwise identical (ids, amounts, categories, approvals, who approved, history); per category and month the totals are Grocery 2026-01 420.50, Grocery 2026-02 99999999.99, Kiosk 2026-02 0.01; the other user keeps access and has starter rows only (6 categories, 2 rules, 5 settings besides the two of the charity choice); charity tracking (migration 0012) is on for the main user, with the stored extra percentage and only their own marks, and asked for the other one, with 0 and all income counting; the guards are on; a second release asks for nothing |
+| f | main user, other users `deactivate` | the release succeeds; the same rows for the main user; the other user is inactive and their sessions ended; one `user.remove` entry says so and is the only added history row; nothing is deleted |
+| g | the operator step (migration 0011) alone, on a database that already has owners: no main user; an unknown one; one active user and no setting | refused; refused with "names no active user"; that user is the operator |
 
 **TC-PRIV-003** No financial data to third parties  
 Pri: P0 | Level: I | Req: NFR-PRIV-01, NFR-AI-01#3 | Data: full end-to-end run  
@@ -95,19 +137,26 @@ Expect: the text is stored and displayed literally in every view (escaped); note
 Pri: P1 | Level: I | Req: NFR-PRIV-01, NFR-SEC-01 | Data: -  
 Anchor: NFR-PRIV-01, NFR-SEC-01.  
 New failure: sign-in is not throttled or sign-out does not end the session.  
-Expect: repeated failed logins are throttled or locked per the documented policy without revealing whether the user exists; idle sessions expire after the documented time; logout invalidates the session server-side (the old session token no longer works); session cookies are not readable by scripts and are sent only over secure connections. [policy not in the PRD: QR-14]
+Expect: repeated failed logins are throttled or locked per the documented policy without revealing whether the user exists, and whoever comes back at the stated time is let in; idle sessions expire after the documented time; logout invalidates the session server-side (the old session token no longer works); session cookies are not readable by scripts and are sent only over secure connections. [policy not in the PRD: QR-14]
 
 **TC-SEC-007** Transport and headers [engineering check beyond NFR-AUTH-01#6, which TC-AUTH-006 tests; D-067]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: production-like CI job (production image, throwaway database); production checked read-only by the owner  
 Anchor: NFR-PRIV-01.  
 New failure: transport security headers are missing.  
-Expect: plain HTTP redirects to HTTPS or is refused; HSTS and the standard security headers present; no mixed content; TLS configuration passes a standard scan at the documented grade. [QR-14]
+Expect: plain HTTP redirects to HTTPS or is refused; HSTS and the standard security headers present; pages and data answers carry `Cache-Control: no-store`; no mixed content; TLS configuration passes a standard scan at the documented grade. [QR-14]
 
 **TC-SEC-008** Cross-site request protection [NOT AN ACCEPTANCE CRITERION IN V1: D-067; ADR 0022 parameters of D-069 are design guidance, run as engineering checks]  
 Pri: P1 | Level: I | Req: NFR-PRIV-01 | Data: -  
 Anchor: NFR-PRIV-01.  
 New failure: a state-changing request is accepted from a foreign origin.  
 Expect: a state-changing request without the anti-forgery proof (or from a foreign origin) is rejected; GET requests never change data.
+
+**TC-SEC-011** Uploads are counted per user and files are read one at a time  
+Pri: P1 | Level: I | Req: NFR-SEC-03#4 | Data: two users with a Cal account each; an invented one-row file; a fake clock  
+Anchor: NFR-SEC-03#4, ADR 0022.  
+New failure: one user, or a few at once, use up the server's memory and nobody can work; or one user's limit blocks another.  
+Steps: as `owner` upload an import file, a template sample and 28 broken requests, ten seconds apart; upload a 31st through each of the three ways; as `spouse` upload; come back one second before the stated time, then exactly at it. Send every request that takes a file (the list is compared with the routes of the application) with no uploads left, with no room in the line, and while another file is read. Send two files at the same moment from two users, then from one user; close the browser while a file waits; send a file that never arrives. Read files directly with a failing one, a slow one, one whose sender leaves and a line that is too long. Show each refusal on the import, template and migration screens.  
+Expect: the 31st is refused with `too_many_uploads` and the seconds until the oldest is 10 minutes old, other pages still answer, `spouse` is not affected, and `owner` is refused a second early and let in at the stated time; every route has the count and the line, and a route for large bodies without them fails registration; two users' files are both read, one after the other; a file with no room to wait gets `busy`, a second file of the same user `previous_upload`, and nothing is kept; a closed or stalled connection gives its place back; never two files are read together; the line goes on, in order, after a failure, a wait that ran out and a sender who left; each screen names the reason and when to try again, never earlier than the server says, and shows a sentence for a code it does not know.
 
 **TC-SEC-009** Errors do not leak data  
 Pri: P1 | Level: I | Req: FR-IMP-11#3, NFR-PRIV-01 | Data: forced failures (parse failure, database unavailable, invalid input)  
@@ -203,14 +252,34 @@ Expect: all rows hold.
 Pri: P1 | Level: I | Req: NFR-BAK-01, NFR-BAK-01#4 | Data: the production backup job records (timestamps and sizes only, checked by the owner or an uptime-style report) and the CI backup job on synthetic data  
 Anchor: NFR-BAK-01, NFR-BAK-01#4.  
 New failure: a day passes without an off-site copy and nobody is told.  
-Expect: over a 3-day observation window an encrypted off-site copy exists for each day (free independent storage, D-052), with a verifiable timestamp; a missed backup raises an alert/notification to the owner; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
+Expect: over a 3-day observation window an encrypted off-site copy exists for each day (free independent storage, D-052), with a verifiable timestamp; a missed backup raises an alert/notification to the owner; a run whose database role does not see every user's rows, or that finds users without a ledger, fails instead of storing an empty copy; backup artifacts are protected (encrypted at rest, access restricted) [QR-16].
 
 **TC-BAK-002** Restore recovers ledger, rules, categories, settings  
 Pri: P1 | Level: I | Req: NFR-BAK-01#1 | Data: DS-CORE plus rules, a category change, settings (extra 5, language, opening balances), import history including one undone batch, audit entries  
 Anchor: NFR-BAK-01#1.  
 New failure: a restore loses rules, settings, history or audit.  
 Steps: take a backup; destroy the store; restore into a clean environment following the documented runbook.  
-Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
+Expect: ledger rows (33) with their category, flag, notes, approval, effective dates and IDs; rules in order; categories and mapping; settings; import history (undone batch still undone); audit trail; users can log in. The backup before a release runs the new code on the schema of the previous release and writes that release's format (version 2 before migration 0010), and restoring such a copy names the way back. The dashboard totals and charity figures equal those recorded before the backup (spot-check TC-DASH-001(3), TC-CHR-039). The drill is timed and the time recorded.
+
+**TC-BAK-007** The full copy a user downloads holds only their own data  
+Pri: P0 | Level: I | Req: NFR-PRIV-01#4, NFR-BAK-01 | Data: two users with different invented ledgers (canary texts and amounts)  
+Anchor: NFR-PRIV-01#4, D-136.  
+New failure: a table is exported without the owner, so one user downloads another user's rows.  
+Expect: every ledger table of the copy holds exactly the rows of the user who downloaded it, with their ids and amounts; a scan of all files of the copy finds no text, amount, e-mail address or Google id of the other user, only the name under which the user's own history shows a change the other user once made; no record of the whole system is in it; the copy restores by itself into an empty database with every row equal, but only when the operator confirms that it holds one user; a download answers on a server with a single database connection, and a second download of the same user beside it is refused; the registry of columns that name a user equals the foreign keys to the user table; the whole-database copy comes only from the role of the backup job.
+
+**TC-BAK-008** One user is deleted and restored without touching anyone else  
+Pri: P0 | Level: I | Req: NFR-BAK-02#1, NFR-BAK-02#2 | Data: the operator on DS-CORE and a second user on DS-APR who once imported a file of the operator  
+Anchor: NFR-BAK-02, ADR 0023 (consequences), D-142.  
+New failure: deleting or restoring one user removes, changes or brings back rows of another, leaves personal details of the deleted user, or fails for the user who needs it.  
+
+| Row | Situation | Expect |
+|---|---|---|
+| a | delete the second user, invite the same address again, restore from the backup of the whole database; delete a user that no history names; restore an older backup into an empty database and delete the user again by id | an active user and the operator are refused; after the delete none of their rows, sessions, name, e-mail or Google id is left (an empty inactive row stays only because the operator's history names them) and every row of the operator is equal, plus one audit entry; a restore before the invitation is refused; after it every row is back with its id, amount and approval under the new user, plus one `user.restore` entry in each of the two trails; the unnamed user disappears completely; the user of the older backup is gone again |
+| b | the database is lost: restore the operator's own copy into an empty one, sign in, invite the second user, restore them from their own copy; they work on; restore them again | every row is back; the audit entries have new numbers in the old order and an entry that points at another still does; the operator's rows are equal; the second restore is refused with the date of the copy and the rows now and in the copy, and replaces them only with the confirmation; the trail holds who, which copy and the counts, the operator's trail no counts |
+| c | not a ZIP; a wrong checksum; an older format; no reserved category; a transaction that breaks a rule of the table; a setting whose JSON text ends early and names another owner; the highest possible audit number; an unknown author | the first six are refused and every row of both users is as before; the message printed holds no text or amount of a row; the last two are accepted, an empty inactive row stands for the author, and the operator can still sign in |
+| d | a request of the removed user is under way during the deletion; a row is saved after it; there is no active operator | the deletion waits for the request without a deadlock and removes its rows too, or says that the application is busy; a second run by user id removes the late row; without an operator nothing is deleted |
+
+Expect: all rows hold, and after each the guards of the tables are on again.
 
 **TC-PLAT-001** Every V1 function works in the supported browser with nothing installed  
 Pri: P1 | Level: E | Req: NFR-PLAT-01#1, NFR-PLAT-01#2, D-040 | Data: full E2E suite  
@@ -295,7 +364,7 @@ Expect: the produced off-site artifact contains no readable canary (not even fil
 Pri: P1 | Level: I | Req: NFR-BAK-01#3, D-052 | Data: simulated failure of the backup job; controllable clock  
 Anchor: NFR-BAK-01#3, D-052.  
 New failure: a failed backup or an old full copy goes unnoticed.  
-Expect: the settings or status page shows "last full copy downloaded N days ago" (or "never"); after a simulated failed daily backup a visible banner appears for both users and disappears after the next successful run; the banner contains no data and no file or account names.
+Expect: the settings or status page shows "last full copy downloaded N days ago" (or "never"); after a simulated failed daily backup a visible banner appears for every user and disappears after the next successful run; the banner contains no data and no file or account names.
 
 **TC-HOST-001** Gate: a restore drill has passed before the first real file  
 Pri: P1 | Level: I | Req: NFR-HOST-01#1, NFR-BAK-01#4, D-050 | Data: gate record  
@@ -303,11 +372,11 @@ Anchor: NFR-HOST-01#1, NFR-BAK-01#4.
 New failure: a real file is imported before a restore drill passed.  
 Expect: a recorded restore drill (backup restored into a throwaway database, ledger, rules, categories, settings and history verified: TC-BAK-002) exists with date and result before the first real import; the record holds pass/fail and counts only.
 
-**TC-HOST-002** Gate: provider terms re-read and the date recorded  
-Pri: P1 | Level: M | Req: NFR-HOST-01#2 | Data: gate record  
-Anchor: NFR-HOST-01#2.  
-New failure: a real file is imported before the provider terms were re-read.  
-Expect: the record states, for each hosting and backup provider, that the current free-tier terms, privacy policy and data-processing terms were re-read, with the date.
+**TC-HOST-002** Gates kept by hand: provider terms re-read, and the owner's check before the first other person  
+Pri: P1 | Level: M | Req: NFR-HOST-01#2, NFR-HOST-01#6 | Data: gate record  
+Anchor: NFR-HOST-01#2, NFR-HOST-01#6, D-141.  
+New failure: a real file is imported before the provider terms were re-read, or someone is invited before the owner's go-ahead.  
+Expect: the record states, for each hosting and backup provider, that the current free-tier terms, privacy policy and data-processing terms were re-read, with the date. In the list before the first other person (operations runbook section 5) every row has a date and a result, and the go-ahead is older than the first invitation in the user list.
 
 **TC-HOST-003** No real file is imported while a gate is not recorded as passed  
 Pri: P1 | Level: I | Req: NFR-HOST-01#3 | Data: production-like CI job with the gate flags unset/set  
@@ -325,13 +394,32 @@ Expect: the documented environments are Local, CI and Production only; the appli
 Pri: P0 | Level: I | Req: NFR-AUTH-01#1, NFR-PRIV-01#1 | Data: simulated identity provider (no real Google credentials in tests)  
 Anchor: NFR-AUTH-01#1, NFR-PRIV-01#1.  
 New failure: an identity outside the allow-list gets a session or data.  
-Expect: a sign-in by an identity not on the allow-list ends on a "not authorized" page; no session is created; no transaction, category, rule or setting is returned to it by any page or endpoint; the attempt is logged without the e-mail or any financial data.
+Expect: a sign-in by an identity not on the allow-list ends on a "not authorized" page; no session is created; no transaction, category, rule or setting is returned to it by any page or endpoint; the attempt is logged without the e-mail or any financial data. A provider that did not answer once does not block later sign-ins.
 
 **TC-AUTH-002** Adding or removing an allow-listed account is audited  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#2, NFR-AUD-01#2, NFR-AUD-01#4 | Data: two allow-listed identities  
 Anchor: NFR-AUTH-01#2, NFR-AUD-01#2.  
 New failure: an allow-list change is unaudited, or a removed user keeps access.  
-Expect: adding and removing an identity each create an audit entry (who, when, action; the identity value stored as the account reference without being logged); a removed user loses access at once (existing session rejected); the allow-list change itself needs a signed-in allow-listed user.
+Expect: adding and removing an identity each create an audit entry (who, when, action; the identity value stored as the account reference without being logged); a removed user loses access at once (existing session rejected); the allow-list change itself needs a signed-in operator (TC-AUTH-007) and is refused when the list already holds as many active users as the setting allows.
+
+**TC-AUTH-007** Only the operator manages users  
+Pri: P1 | Level: I | Req: NFR-EXT-01#3 | Data: the operator, one member, one address not yet invited  
+Anchor: NFR-EXT-01#3, ADR 0023 decision 8, D-136.  
+New failure: any signed-in user can invite, remove or reset others, or read who else uses the application.  
+Steps: as the member read the user list and try to invite, remove, reset and sign out the operator, themselves and an unknown id; as the operator invite the new address; as the member end their own sessions.  
+Expect: the operator's list holds everyone and the limit of active users; the member's list holds only themselves; each attempt of the member is refused with the same answer whether the user exists or not, changes nothing and leaves no audit entry; the invited user signs in as a member; the member can end their own sessions. The attempts cover every route whose action manages users. The stand-in of a deleted user is not in the list. On the screen each person is shown with their address, also in the question before a reset or a removal, with a mark when they have not signed in yet or a reset has expired; the page does not say who runs the application before the server has answered; someone who ends all their own sessions leaves the page.
+
+**TC-AUTH-008** A user with a new Google account gets back to their own data, and nobody else does  
+Pri: P1 | Level: I | Req: NFR-AUTH-01#2, NFR-PRIV-01#1 | Data: the operator and one member, with two Google identities each  
+Anchor: NFR-PRIV-01#1, NFR-AUTH-01#2, D-136.  
+New failure: a changed Google address locks a person, or the operator, out of their own data for good; or a forgotten reset hands a person's data to whoever holds the address later.  
+Steps and expect, by row:  
+(a) reset: the next Google account with the address gets the data set within 24 hours, and is refused after that until a new reset;  
+(b) the operator cannot reset or remove themselves, however their id is written;  
+(c) the operator command changes the address of a user, the operator included: the old sessions and the old account stop working, the new address opens the same data set, one audit entry without an address; an address that another user has is refused;  
+(d) removed and added again at the same address: the same data set, always as a member, and the answer says so;  
+(e) removed and invited at another address with the same Google account: a new, empty data set; the old one stays closed;  
+(f) the operator's role is handed over to one active user who has signed in; two operators who remove each other at the same moment leave one; signing another user out needs a Google sign-in within the last 15 minutes, signing oneself out does not.
 
 ## Round 4: privacy, hosting, sign-in (D-072, D-064, D-069)
 
@@ -359,8 +447,16 @@ Expect: automatic deploy is off in the hosting settings; production keeps its ol
 Pri: P1 | Level: I | Req: NFR-HOST-01, D-060, D-064 | Data: DS-LV1 N=5,000 loaded at the previous release schema; a deliberately failing migration  
 Anchor: D-060 (the production-like CI job replaces a staging copy), NFR-HOST-01.  
 New failure: a migration changes, drops or duplicates ledger rows on the way to production, or a failing release leaves the new image running on a half-migrated database; with no staging copy nothing else would see it before the owner does.  
-Steps: (1) apply all migrations to an empty database; (2) load the seed at the previous release schema, record control totals, apply the new migrations through the release step; (3) repeat with a migration that fails midway; (4) start the production image against each result.  
-Expect: (1) the schema equals the schema snapshot of the repository; (2) row counts and per-category totals equal those recorded before (expense 1,236,776.25, income 247,927.90 for N = 5,000) and the health check passes; (3) the release step stops, the database is the pre-release state, the pre-release backup exists and the previous image still serves the dashboard with the same totals; (4) no log line of the run contains a seed merchant name or amount (log-residue scan, TC-SEC-010).
+Steps: (1) apply all migrations to an empty database; (2) load the seed at the previous release schema, record control totals, apply the new migrations through the release step; (3) repeat with a migration that fails midway, with one that adds or drops a row the release did not declare, and as a dry run; (4) start the production image against each result.  
+Expect: (1) the schema equals the schema snapshot of the repository; (2) row counts and per-category totals equal those recorded before (expense 1,236,776.25, income 247,927.90 for N = 5,000) and the health check passes; (3) the release step stops, the database is the pre-release state, the pre-release backup exists and the previous image still serves the dashboard with the same totals; the dry run reports the counts and takes no backup; (4) no log line of the run contains a seed merchant name or amount (log-residue scan, TC-SEC-010).
+
+**TC-HOST-007** The release sets up the database roles, and the server's role cannot do what the release role can  
+Pri: P1 | Level: I | Req: NFR-SEC-01#1, NFR-HOST-01 | Data: -  
+Anchor: ADR 0023 decision 5, D-136.  
+New failure: the server runs as the role that owns the tables, so a flaw in the application can change the schema or the audit trail.  
+New failure (2): a wrong setting is noticed after the data was moved, or its message holds the password.  
+Steps: check a table of connection settings (does not parse, wrong or swapped role, short password, another database, missing); release as a table owner that is not a superuser (as on the production database), first with a server role that has the rights of another role; connect with the address of the server's role; run the start-up check as each role and with row-level security off on one table.  
+Expect: the release succeeds and the server's role signs in with the password of its setting; that role is no superuser, belongs to no other role, owns no table, cannot create one, cannot switch a trigger or row-level security off, cannot change or delete an audit entry, change a user's role or address, or write the record of the off-site backup; each wrong setting is refused before the database is touched, with a message that names the setting and holds no part of its value; a role with too many rights stops the release and nothing is saved; the start-up check accepts only the server's role with every ledger table protected, and is skipped only for a database on the developer's own computer.
 
 **TC-AUTH-004** A user stays signed in 8 hours without use and at most 30 days in a row  
 Pri: P1 | Level: I | Req: NFR-AUTH-01#4, D-069 | Data: simulated identity provider; controllable clock  
@@ -416,4 +512,17 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
 - 2026-12-17: TC-PLAT-001 and TC-PLAT-002 wording: mobile means Chrome on Android; iPhone not tested (D-104).
 - 2026-12-20: TC-MONEY-007 added for `deriveTypeAndRefund` (Q-100, D-127); TC-AUTH-005 carries the 16-minute steps of TC-E2E-012 and TC-E2E-020 with a server-level fake clock (Q-103, D-127); TC-PERF-004 runs on 12 months within 3 seconds (D-120).
+- 2026-12-22: TC-PRIV-002 rewritten for separate data sets and TC-PRIV-006 to TC-PRIV-008 and TC-BAK-007 added (D-136, ADR 0023).
+- 2026-12-22: TC-HOST-007 added, database roles (ADR 0023, M10-02).
+- 2026-12-22: TC-SEC-011 added, uploads per user and one file at a time (M10-10).
+- 2026-12-22: TC-PRIV-009 added, the owner of a request (ADR 0023, M10-03).
+- 2026-12-22: TC-BAK-008 as rows a to d (own copy after a loss, altered copies, a request under way); rows added to TC-BAK-001, TC-BAK-002, TC-BAK-007 and TC-PRIV-009 (review of M10).
+- 2026-12-23: TC-PRIV-007 compares every answer with the one before the owner had data, in both directions between operator and member; TC-PRIV-008 reads tables, views, functions and references from the catalogue; rows added to TC-PRIV-009; the screen part of TC-AUD-009 covers the next transaction (review of M10).
+- 2026-12-22: TC-BAK-008 added, delete and restore of one user; TC-BAK-007 worded as automated (M10-07).
+- 2026-12-22: TC-AUTH-007 added, the operator (ADR 0023, M10-06).
+- 2026-12-23: TC-AUTH-008 added, getting back in with a new Google account; rows in TC-AUTH-001, TC-AUTH-007, TC-PRIV-002 and TC-AUD-009 (review of M10-06).
+- 2026-12-22: TC-PRIV-006 and TC-PRIV-008 worded as automated (M10-05).
+- 2026-12-22: TC-PRIV-010 added, the move of the existing data (ADR 0023, M10-04). TC-AUD-009 and TC-AUD-014: every change is by the user whose data set it is, no second user on the same data (D-136).
+- 2026-12-24: TC-BAK-008 cites its own requirement (NFR-BAK-02, D-142); TC-HOST-002 also covers the owner's check before the first other person (D-141).
+- 2026-12-22: TC-SEC-011 extended to every upload route, the exact time to try again, lost connections and the screens; TC-SEC-006: the stated time is right (review of M10-10).
 - 2026-12-24: TC-SEC-010 extended to the history migration (ADR 0006).

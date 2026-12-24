@@ -13,9 +13,9 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 
 | Doc | Purpose | Status | Last updated |
 |-----|---------|--------|--------------|
-| `product/goal.md` | Why, for whom, non-goals | draft | 2026-12-17 |
-| `product/mvp.md` | First usable cut for the household: milestone in/after decisions, cut options (D-112) | accepted | 2026-12-17 |
-| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-17 |
+| `product/goal.md` | Why, for whom, non-goals | draft | 2026-12-24 |
+| `product/mvp.md` | First usable cut for the household: milestone in/after decisions, cut options (D-112) | accepted | 2026-12-24 |
+| `product/PRD.md` | Living requirements, business rules, acceptance criteria | accepted | 2026-12-24 |
 | `architecture/` | Architecture overview, data model, build plan, ID test vectors and the ADRs (see the rows below) | accepted | 2026-12-17 |
 | `architecture/overview.md` | Current system shape | accepted | 2026-12-16 |
 | `architecture/data-model.md` | Entities, fields, invariants | accepted | 2026-12-16 |
@@ -25,7 +25,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `architecture/phase-closure.md` | Architect phase exit criteria, what is met, hand-off to the next phase | accepted | 2026-12-17 |
 | `architecture/migration-spec.md` | Migration specification skeleton (2026 history, mapping, reconciliation, compatibility check) | accepted | 2026-12-17 |
 | `architecture/code-area-map.md` | Code paths to test areas, for test impact selection | accepted | 2026-12-16 |
-| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0022 (all accepted, D-101) | accepted | 2026-12-17 |
+| `architecture/adr/` | One technical decision per file (`NNNN-slug.md`), 0001-0023 (all accepted, D-101, D-136) | accepted | 2026-12-22 |
 | `decisions/log.md` | Product/business-rule decisions (D-NNN), append-only | accepted | 2026-12-16 |
 | `reference/glossary.md` | Hebrew terms, transliteration, English meaning (exempt from the English-only check) | accepted | 2026-12-17 |
 | `reference/hebrew-allowlist.txt` | Hebrew words allowed in English-only files (owner decides additions) | accepted | 2026-12-17 |
@@ -33,14 +33,14 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `ux/style-direction-review.md` | Visual-direction choice: component set, four directions compared, owner questions (mockups in `ux/style-directions/`) | draft | 2026-12-17 |
 | `qa/` | Test strategy, test cases, fixtures, acceptance plan, traceability (Hebrew test strings allowed in test cases and fixtures, D-103) | draft | 2026-12-17 |
 | `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, builder, QA, UX, owner-communication, lean-testing, github-workflow-recommendations, human-checkpoints drafts) | accepted | 2026-12-20 |
-| `operations/runbook.md` | Deploy, rollback, Google sign-in set-up and the gate record (owner inputs) | draft | 2026-12-17 |
+| `operations/runbook.md` | Deploy, rollback, Google sign-in set-up and the gate record (owner inputs) | draft | 2026-12-24 |
 | `operations/cost-tracking.md` | How token and cost use is recorded per task (usage ledger, script, rules) | draft | 2026-12-20 |
 | `operations/migration-log.md` | Finding a failed attempt at the history migration in the log of the host, and what each line means | accepted | 2026-12-24 |
 | `runbooks/restore.md` | Restore from an off-site backup and the restore drill | draft | 2026-12-17 |
-| `milestones/` | One end-to-end slice per file (`Mn-slug.md`), index with dependency order in `milestones/README.md` | draft | 2026-12-17 |
-| `coordination/status.md` | Coordinator's live status and handoff: milestone status, stop points, open decisions, resume order (edited only by the coordinator) | accepted | 2026-12-21 |
+| `milestones/` | One end-to-end slice per file (`Mn-slug.md`), index with dependency order in `milestones/README.md` | draft | 2026-12-24 |
+| `coordination/status.md` | Coordinator's live status and handoff: milestone status, stop points, open decisions, resume order (edited only by the coordinator) | accepted | 2026-12-24 |
 | `journal.md` | Personal AI engineering journal: pain, solution, how, when | draft | 2026-12-16 |
-| `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-17 |
+| `risks.md` | Risk register (R-NNN): status, mitigation, next action; not owner-answered | draft | 2026-12-24 |
 | `architecture/open-questions.md` | Architect's open questions for the owner (Q-NNN); three open (Q-091..Q-093) | draft | 2026-12-17 |
 | `qa/lean-testing-research.md` | Lean test suite: rubric, budgets, agent rules, E2E scope (D-089 to D-093) | draft | 2026-12-17 |
 | `qa/open-questions.md` | QA's open questions for the owner (Q-NNN) | draft | 2026-12-16 |

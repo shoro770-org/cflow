@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "@cflow/contracts";
+import { DELETED_USER_EMAIL, type HistoryEntry } from "@cflow/contracts";
 import type { Sql } from "../db/client.js";
 
 // The change history of one audited item (FR-HIS-01, D-077): its audit entries oldest first, with who, when, the
@@ -28,7 +28,8 @@ export async function entityHistory(
       changes: { field: string; old: unknown; new: unknown }[];
     }[]
   >`
-    SELECT e.id::text, e.occurred_at, e.actor_user_id, coalesce(u.display_name, u.email) AS actor_name,
+    SELECT e.id::text, e.occurred_at, e.actor_user_id, coalesce(u.display_name,
+             CASE WHEN u.email NOT LIKE ${DELETED_USER_EMAIL} THEN u.email END) AS actor_name,
            e.action, e.reason, e.changes
     FROM audit_entry e LEFT JOIN app_user u ON u.id = e.actor_user_id
     WHERE e.entity_type = ${entityType} AND e.entity_id = ${entityId}

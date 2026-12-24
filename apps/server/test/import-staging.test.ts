@@ -55,7 +55,7 @@ const install = {
     account: "CardLabel",
   },
 };
-const templates: Record<string, unknown> = { cal, isracard: install };
+const templates: Record<string, unknown> = { cal, max: cal, isracard: install };
 
 let db: ThrowawayDb;
 let mock: MockOidc;
@@ -74,7 +74,7 @@ async function enter(identity: { sub: string; email: string }, ip: string) {
 }
 
 async function boot(importLimits?: Partial<ImportLimits>) {
-  t = await makeApp(db.sql, mock, {}, undefined, {
+  t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (provider) => templates[provider],
     ...(importLimits === undefined ? {} : { importLimits }),
   });
@@ -156,8 +156,13 @@ interface PostBody {
   expiresAt: string;
   preview: Preview;
 }
-const previewOf = async (provider: string, account: string, name: string): Promise<PostBody> => {
-  const res = await post(owner, provider, account, fixture(name));
+const previewOf = async (
+  provider: string,
+  account: string,
+  file: string | Buffer,
+): Promise<PostBody> => {
+  const body = typeof file === "string" ? fixture(file) : file;
+  const res = await post(owner, provider, account, body);
   expect(res.statusCode).toBe(200);
   return res.json<PostBody>();
 };
@@ -184,12 +189,18 @@ async function dumpAllText(): Promise<string> {
 }
 
 const tmpListing = () => readdirSync(tmpdir()).sort();
-/** Other test files use the temp directory at the same time, so the scan looks at what is new there: no copy of an upload. */
+/**
+ * Other test files use the temp directory at the same time, so the scan looks at what is new there: no copy of an
+ * upload. A copy would belong to the user that runs the server; the files of others (the container runtime of the CI
+ * machine writes some) can be unreadable.
+ */
 function expectNoTempCopy(before: readonly string[]): void {
   for (const name of tmpListing().filter((entry) => !before.includes(entry))) {
     expect(name).not.toContain("canary");
     const path = join(tmpdir(), name);
-    if (statSync(path).isFile()) expect(readFileSync(path, "utf8")).not.toContain(DESC_CANARY);
+    const file = statSync(path, { throwIfNoEntry: false });
+    if (file?.isFile() === true && file.uid === process.getuid?.())
+      expect(readFileSync(path, "utf8")).not.toContain(DESC_CANARY);
   }
 }
 
@@ -263,9 +274,26 @@ describe("import staging and preview", { timeout: 120_000 }, () => {
     expect(again.json<{ preview: Preview }>().preview.warnings.lateArrival?.inApprovedMonths).toBe(
       1,
     );
+    // e: a file of two cards for one account, five of its rows already under another account of the company
+    const e = await newAccount("max");
+    await seed("imp-ovl-1", cal, "max", e);
+    const f = await newAccount("max");
+    const lines = fixture("imp-ovl-2").toString("utf8").trimEnd().split(/\r?\n/);
+    const twoCards = Buffer.from(
+      lines.map((l, i) => (i === 7 ? l.replace("CARD-A", "CARD-B") : l)).join("\n"),
+    );
+    const resF = await previewOf("max", f, twoCards);
+    expect(resF.preview.counts).toMatchObject({ new: 10, duplicate: 0 });
+    expect(resF.preview.warnings).toEqual({
+      severalAccounts: { accounts: 2 },
+      inOtherAccount: { rows: 5 },
+    });
+    expect(JSON.stringify(resF.preview)).not.toContain("CARD-");
+    await db.sql`UPDATE account SET active = false WHERE key = ${f}`;
+    expect((await post(owner, "max", f, twoCards)).statusCode).toBe(400);
     // None of the previews changed the ledger beyond the seeded rows.
     const after = await ledgerState();
-    expect(after.batches - before.batches).toBe(4);
+    expect(after.batches - before.batches).toBe(5);
     expect(after.audit).toBe(before.audit);
   });
 
@@ -357,6 +385,9 @@ describe("import staging and preview", { timeout: 120_000 }, () => {
       `TxnDate,Merchant,ChargeAmount,CardLabel\n05/03/2026,${DESC_CANARY},12.50,CARD-A\n`,
     );
     const a = await newAccount("cal");
+    // The other user has an account of their own with the same key (D-136).
+    await db.sql`INSERT INTO account (owner_id, key, provider_code, display_name)
+      SELECT id, ${a}, 'cal', 'Card' FROM app_user WHERE email = ${SPOUSE.email}`;
     const tmpBefore = tmpListing();
     const ledgerBefore = await ledgerState();
     // cancel after preview: nothing anywhere
@@ -364,7 +395,7 @@ describe("import staging and preview", { timeout: 120_000 }, () => {
     expect(first.statusCode).toBe(200);
     expect(first.json<PostBody>().preview.sample[0]?.description).toBe(DESC_CANARY);
     const { token } = first.json<PostBody>();
-    // The token is bound to the user: the other member sees it as expired.
+    // The token is bound to the user: the other user sees it as expired.
     expect((await getPreview(spouse, token)).statusCode).toBe(404);
     expect((await del(spouse, token)).statusCode).toBe(404);
     expect((await getPreview(owner, token)).statusCode).toBe(200);
@@ -448,6 +479,16 @@ describe("import staging and preview", { timeout: 120_000 }, () => {
     store.purgeExpired();
     expect(store.size).toBe(0);
     expect(store.get(idle.token, "u1")).toBeUndefined();
+    // a user holds three previews: a fourth takes the place of the user's own oldest
+    const others = store.put({ userId: "u2", sessionId: "s2" }, staged);
+    const mine = Array.from({ length: 4 }, () => store.put(owner1, staged).token);
+    expect(mine.map((token) => store.get(token, "u1") !== undefined)).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(store.get(others.token, "u2")).toBe(staged);
     // the same rule through the endpoint, on the application clock
     const a = await newAccount("cal");
     const res = (await post(owner, "cal", a, fixture("imp-cal-a"))).json<PostBody>();

@@ -95,6 +95,7 @@ const FIELDS = {
   unclassified: count,
   unknownCategories: count,
   sources: count,
+  sourcesKnown: count,
   accountsNew: count,
   accountsExisting: count,
   renamedCategories: count,

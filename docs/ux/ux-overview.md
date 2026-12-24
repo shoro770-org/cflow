@@ -10,7 +10,7 @@ Related: [information-architecture.md](information-architecture.md), [screens/](
 
 ## 1. Users and their jobs
 
-Two people share one household, one data set and the same rights (D-013): the owner and the spouse. They are not technical. They use a browser on a desktop-sized screen (NFR-PLAT-01, NFR-USE-01). The UI is Hebrew, right-to-left, with language and direction as a setting (FR-SET-01/02).
+Each user has their own data set and works alone on it (D-136); one of them is the operator, who also invites others. Users are not technical. They use a browser on a desktop-sized screen (NFR-PLAT-01, NFR-USE-01). The UI is Hebrew, right-to-left, with language and direction as a setting (FR-SET-01/02).
 
 A reasonable assumption for design: each person opens cflow rarely (a few times a month), for a focused session of 10 to 30 minutes, and does not remember where things are between sessions. So the product must be self-explanatory on return, and must always say "what is the next useful thing to do".
 
@@ -83,7 +83,7 @@ See §7.
 Applies to Hebrew first; the English version follows the same rules.
 
 1. **Plain and short.** Sentences a person can read at a glance. No finance jargon where a normal word exists (`charity.toDonate` (“Remaining to donate”), not `spec.uxo.commitment_balance` (“Commitment balance”)).
-2. **Gender-neutral Hebrew (important).** The two users may be of different genders and the product speaks to both. Never address a person with gendered second-person verbs or pronouns (`spec.uxo.you_masculine` (“you (masculine)”), `spec.uxo.you_feminine` (“you (feminine)”), `spec.uxo.choose_masculine_imperative` (“choose (masculine imperative)”), `spec.uxo.choose_feminine_imperative` (“choose (feminine imperative)”)). Use:
+2. **Gender-neutral Hebrew (important).** The users may be of different genders and the product speaks to all of them. Never address a person with gendered second-person verbs or pronouns (`spec.uxo.you_masculine` (“you (masculine)”), `spec.uxo.you_feminine` (“you (feminine)”), `spec.uxo.choose_masculine_imperative` (“choose (masculine imperative)”), `spec.uxo.choose_feminine_imperative` (“choose (feminine imperative)”)). Use:
    - infinitives for buttons and commands: `spec.cash-flow.import_a_file` (“Import a file”), `approval.single.approve` (“Approve”), `spec.uxo.save` (“Save”);
    - nouns for labels: `settings.charity.cancel` (“Cancel”), `col.ledger.approved` (“Approved”), `tx.edit.save` (“Save”);
    - impersonal forms for guidance: `spec.uxo.you_can_choose` (“You can choose”), `spec.uxo.check_it` (“Check it”), `spec.import.choose_a_provider` (“Choose a provider”);
@@ -209,7 +209,7 @@ The owner plans a humorous character later (PRD 3.2). V1 does not design it and 
 | UXD-06 | **Rule tester and "why this category"** in the rules screen and the drawer, with shadowed-rule warnings. | R-003 (order sensitivity) and trust (P5). |
 | UXD-07 | **Expenses are neutral ink, income is positive-hue, nothing money-related is red**; signs and labels always present. | Calm (P7), accessible (4.1). |
 | UXD-08 | **Charts: ranked single-hue bars for categories, no legend needed**; paired bars with a net line for income/expense; a table toggle on every chart. | Many categories (about 19 parents) make a color-per-category chart unreadable and inaccessible. |
-| UXD-09 | **Gender-neutral Hebrew** (infinitives, nouns, impersonal forms) across the UI. | Two users, possibly different genders; Hebrew imperatives are gendered. |
+| UXD-09 | **Gender-neutral Hebrew** (infinitives, nouns, impersonal forms) across the UI. | Users of different genders; Hebrew imperatives are gendered. |
 | UXD-10 | **Personality slots** reserved with stable keys; V1 copy neutral. | Later mascot with no redesign (§7). |
 | UXD-11 | **Charts run right to left** in Hebrew (time axis, value axis on the right), mirrored in LTR. | Reads in the same direction as the adjacent table (UX decision, 2026-12-16; was Q-UX-06). |
 | UXD-12 | **A new rule asks where to go with a preview**, default right after the system rules ("bit", "paybox") of its list (D-132; was the top of the list). | Order is meaning; the preview shows what it would change (was Q-UX-07). A new rule does not win over the payment-app rules unless it is moved above them on purpose. |

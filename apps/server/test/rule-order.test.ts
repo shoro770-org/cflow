@@ -20,7 +20,7 @@ beforeAll(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
   await loadCore(db.sql);
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   const cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const res = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   session = { cookie, csrf: (res.json() as { csrfToken: string }).csrfToken };

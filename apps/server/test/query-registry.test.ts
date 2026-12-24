@@ -12,10 +12,11 @@ import {
 } from "@cflow/contracts";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readOwner } from "../src/db/owner.js";
 import { queryRows } from "../src/query/index.js";
 import { makeApp, signIn, type TestApp } from "./support/harness.js";
 import { startMockOidc, type MockOidc } from "./support/mock-oidc.js";
-import { createThrowawayDb, type ThrowawayDb } from "./support/test-db.js";
+import { createThrowawayDb, MAIN_USER_ID, type ThrowawayDb } from "./support/test-db.js";
 import { loadCore, minorOf, readCore, type CoreRow } from "./support/ds-core.js";
 
 const OWNER = { sub: "sub-owner-201", email: "owner@example.test" };
@@ -30,7 +31,7 @@ beforeAll(async () => {
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
   await loadCore(db.sql);
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
 });
 afterAll(async () => {
@@ -266,6 +267,7 @@ describe("TC-XC-001 column registry: every column of every view sorts and filter
       .split("\n")
       .filter((line) => line.trim() !== "");
     const scratch = await createThrowawayDb();
+    await scratch.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
     try {
       const [batch] = await scratch.sql<
         { id: string }[]
@@ -402,12 +404,14 @@ describe("TC-XC-001 column registry: every column of every view sorts and filter
       ],
     };
     expect(() => validateView(extended)).not.toThrow();
-    const rows = await queryRows(db.sql, extended, {
-      filters: [{ column: "double_amount", op: "range", min: "24000", max: "24000" }],
-      sort: [{ column: "double_amount", direction: "desc" }],
-      offset: 0,
-      limit: 10,
-    });
+    const rows = await readOwner(db.app, MAIN_USER_ID, (sql) =>
+      queryRows(sql, extended, {
+        filters: [{ column: "double_amount", op: "range", min: "24000", max: "24000" }],
+        sort: [{ column: "double_amount", direction: "desc" }],
+        offset: 0,
+        limit: 10,
+      }),
+    );
     expect(rows.rows.map((r) => r["double_amount"])).toEqual(["24000"]);
     // A column registered without a filter type fails the build (registry validation).
     const broken = {

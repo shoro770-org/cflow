@@ -10,7 +10,9 @@
     "start": "tsx src/index.ts",
     "release": "tsx src/release/cli.ts",
     "schema:snapshot": "tsx src/db/snapshot-cli.ts",
-    "restore": "tsx src/jobs/backup/restore-cli.ts"
+    "restore": "tsx src/jobs/backup/restore-cli.ts",
+    "owner": "tsx src/jobs/backup/owner-cli.ts",
+    "user": "tsx src/auth/user-cli.ts"
   },
   "dependencies": {
     "@fastify/static": "^8.3.0",

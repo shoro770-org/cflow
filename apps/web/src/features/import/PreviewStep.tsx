@@ -76,6 +76,16 @@ export function PreviewStep({
         {nothingToAdd && !unreadable ? (
           <Alert color="yellow">{t("import.warn.zeroNew")}</Alert>
         ) : null}
+        {warnings.severalAccounts ? (
+          <Alert color="yellow">
+            {t("import.warn.severalAccounts", { count: warnings.severalAccounts.accounts })}
+          </Alert>
+        ) : null}
+        {warnings.inOtherAccount ? (
+          <Alert color="yellow">
+            {t("import.warn.inOtherAccount", { count: warnings.inOtherAccount.rows })}
+          </Alert>
+        ) : null}
         {warnings.sameDayOtherBatch ? (
           <Alert color="yellow">
             {t("import.warn.sameDay", { rows: warnings.sameDayOtherBatch.rows })}

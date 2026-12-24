@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { LEDGER_VIEW, type Filter, type Sort, type ViewRow } from "@cflow/contracts";
 import { httpCategoriesApi, type CategoriesApi, type CategoryItem } from "../../categories/api.js";
+import { useFlagShown, useIncomeCounts } from "../../charity/tracking.js";
 import { BasisNote } from "../../dashboard/PeriodSelector.js";
 import { formatIsoDate } from "../../format/index.js";
 import { DataTable } from "../../table/DataTable.js";
@@ -194,12 +195,18 @@ export function QueuePage({
     pickerRef.current?.focus();
   }, [focusedId]);
 
-  // D-109: the flag starts as the one last used with the chosen category (rule or manual), always shown.
+  const flagShown = useFlagShown();
+  const incomeCounts = useIncomeCounts();
+  const flagOf = (id: string) => incomeCounts && byId.get(id)?.kind === "income";
+
+  // D-109: the flag starts as the one last used with the chosen category (rule or manual), shown while charity
+  // tracking is on. Without an earlier row, income starts flagged where all income counts (FR-SET-07#4).
   const chooseCategory = (id: string | null) => {
-    setDraft({ categoryId: id, flag: false, flagFromHistory: false });
+    setDraft({ categoryId: id, flag: id !== null && flagOf(id), flagFromHistory: false });
     flagTouched.current = false;
     if (id === null) return;
     setTimeout(() => assignRef.current?.focus(), 0);
+    if (!flagShown) return;
     void api
       .rows("ledger", {
         filters: [
@@ -237,7 +244,10 @@ export function QueuePage({
     setBusy(true);
     setStripError(null);
     try {
-      await transactionApi.classify(id, { categoryId, maaserFlag: flag });
+      await transactionApi.classify(id, {
+        categoryId,
+        ...(flagShown ? { maaserFlag: flag } : {}),
+      });
     } catch (error) {
       setStripError(failureText(error));
       setBusy(false);
@@ -315,7 +325,7 @@ export function QueuePage({
     if (next >= 0) focusRow(rows[next], next);
   }, [focusedId, rows, skipped, focusRow]);
 
-  const runBulk = async (categoryId: string, flag: boolean) => {
+  const runBulk = async (categoryId: string, flag: boolean | undefined) => {
     const ids = [...selected];
     setBusy(true);
     setBulkError(null);
@@ -323,7 +333,7 @@ export function QueuePage({
       const result = await queueApi.classifyBulk({
         ids,
         categoryId,
-        maaserFlag: flag,
+        ...(flag === undefined ? {} : { maaserFlag: flag }),
         ...(ids.length > 1 ? { confirm: true } : {}),
       });
       let approveFailed = false;
@@ -382,7 +392,7 @@ export function QueuePage({
     } else if (key === "c") {
       event.preventDefault();
       pickerRef.current?.focus();
-    } else if (key === "f" && focused !== null) {
+    } else if (key === "f" && flagShown && focused !== null) {
       event.preventDefault();
       setFlag(!draft.flag);
     } else if (key === "s") {
@@ -461,7 +471,7 @@ export function QueuePage({
         </Group>
       )}
       <Text size="sm" c="dimmed" data-testid="queue-hint">
-        {t("queue.hint")}
+        {t(flagShown ? "queue.hint" : "queue.hintNoFlag")}
       </Text>
       <Text size="sm" data-testid="queue-progress">
         {t("queue.progress", { remaining: count ?? 0, done: classified, skipped: skipped.size })}
@@ -577,6 +587,7 @@ export function QueuePage({
           )}
           busy={busy}
           error={bulkError}
+          flagOf={flagOf}
           onCancel={() => setBulkOpen(false)}
           onConfirm={(categoryId, flag) => void runBulk(categoryId, flag)}
         />
@@ -586,7 +597,8 @@ export function QueuePage({
           rowId={String(focused["id"])}
           description={String(focused["description"] ?? "")}
           initialCategoryId={draft.categoryId}
-          initialFlag={draft.flag}
+          initialFlag={draft.categoryId === null && !flagTouched.current ? undefined : draft.flag}
+          flagOf={flagOf}
           options={options}
           categories={byId}
           api={queueApi}

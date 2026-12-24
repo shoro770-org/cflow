@@ -17,7 +17,7 @@ beforeAll(async () => {
   mock = await startMockOidc();
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
-  t = await makeApp(db.sql, mock);
+  t = await makeApp(db.app, mock);
   cookie = `__Host-session=${(await signIn(t, mock, OWNER)).sessionToken ?? ""}`;
   const session = await t.app.inject({ method: "GET", url: "/api/session", headers: { cookie } });
   csrf = (session.json() as { csrfToken: string }).csrfToken;

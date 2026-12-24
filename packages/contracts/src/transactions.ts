@@ -13,6 +13,7 @@ export interface HistoryEntry {
   id: string;
   occurredAt: string;
   actorId: string;
+  /** Empty when the user was deleted: the screen says so in its own language. */
   actorName: string;
   action: string;
   reason: string | null;

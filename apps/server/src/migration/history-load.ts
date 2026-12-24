@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
+import {
+  deriveTypeAndRefund,
+  isCountedIncome,
+  type CategoryKind,
+  type ProviderKind,
+  type TransactionType,
+} from "@cflow/domain";
 import { normalizeDescription } from "@cflow/domain/identity";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
+import { lockOwned } from "../db/owner.js";
 import { identifyRows } from "../import/staging/identify.js";
 import type { ParsedRow } from "../import/types.js";
 import type { LegacyRow, LegacyRowErrorCode, LegacySheetRead } from "./legacy-reader.js";
@@ -12,6 +19,13 @@ import {
   type SourceRow,
   type StoredRow,
 } from "./reconciliation.js";
+import {
+  lockAccounts,
+  openAccount,
+  readNickname,
+  type AccountError,
+} from "../settings/accounts.js";
+import { readIncomeCounts } from "../rules/repository.js";
 import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
 // M8-03: loads the rows of a legacy sheet read by M8-01 as ONE `migration` batch (migration-spec sections 3, 4,
@@ -20,13 +34,14 @@ import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
 const INSERT_CHUNK = 1000;
 
-/** One legacy source label mapped to an account (migration-spec section 3). */
-export interface AccountMapping {
-  /** The account key: part of every transaction id, never changes (ADR 0013). */
-  readonly accountKey: string;
-  /** Needed only when the account does not exist yet; the provider must exist (`amex` is history only, D-083). */
-  readonly create?: { readonly provider: string; readonly displayName: string };
-}
+/**
+ * One legacy source label mapped to an account (migration-spec section 3): one that exists, by its key, or a new one.
+ * The key of a new account is made here, never sent, because the label holds digits of the card (ADR 0013). The
+ * provider must exist (`amex` is history only, D-083).
+ */
+export type AccountMapping =
+  | { readonly accountKey: string }
+  | { readonly create: { readonly provider: string; readonly displayName: string } };
 
 export interface HistoryLoadInput {
   readonly read: LegacySheetRead;
@@ -69,7 +84,8 @@ export interface HistoryLoadResult {
 
 export class HistoryLoadRefusedError extends Error {
   constructor(
-    readonly code: "account_unusable" | "provider_unknown",
+    readonly code: "account_unusable" | "source_known" | "source_migrated" | AccountError,
+    /** The source label whose mapping is refused. */
     readonly label: string,
   ) {
     super(code);
@@ -175,6 +191,72 @@ function asParsed(row: LegacyRow): ParsedRow {
   };
 }
 
+interface MappedAccount {
+  readonly id: string;
+  readonly key: string;
+  readonly provider: string;
+  readonly kind: ProviderKind;
+}
+
+/**
+ * The account of one source label. The account keeps the label (`source_identifiers`, never shown), so a second run
+ * finds it again: "new account" for a label that already has one means that account, never a second one, which
+ * would count every row twice.
+ */
+async function resolveAccount(
+  tx: Tx,
+  label: string,
+  mapping: AccountMapping,
+  audit: AuditDraft[],
+): Promise<MappedAccount> {
+  const refuse = (code: HistoryLoadRefusedError["code"]) =>
+    new HistoryLoadRefusedError(code, label);
+  const known = await tx<(MappedAccount & { labels: string[] })[]>`
+    SELECT a.id, a.key, a.provider_code AS provider, p.kind, a.source_identifiers AS labels
+    FROM account a JOIN provider p ON p.code = a.provider_code ORDER BY a.key`;
+  const holder = known.find((account) => account.labels.includes(label));
+  if ("create" in mapping) {
+    if (holder !== undefined) {
+      if (holder.provider !== mapping.create.provider) throw refuse("source_known");
+      return holder;
+    }
+    const nickname = readNickname(mapping.create.displayName);
+    if ("error" in nickname) throw refuse(nickname.error);
+    const { provider } = mapping.create;
+    const opened = await openAccount(
+      tx,
+      { provider, name: nickname.name, sourceLabel: label },
+      { historyOnly: true },
+    );
+    if ("error" in opened) throw refuse(opened.error);
+    audit.push(opened.audit);
+    const [created] = await tx<{ kind: ProviderKind }[]>`
+      SELECT kind FROM provider WHERE code = ${provider}`;
+    return {
+      id: opened.id,
+      key: opened.key,
+      provider,
+      kind: (created as { kind: ProviderKind }).kind,
+    };
+  }
+  const account = known.find((a) => a.key === mapping.accountKey);
+  if (account === undefined) throw refuse("account_unusable");
+  if (holder?.id !== account.id) {
+    if (holder !== undefined) {
+      // The same rows under another account have other ids, so they would stand in the ledger twice.
+      const [migrated] = await tx`
+        SELECT 1 FROM transaction t JOIN import_batch b ON b.id = t.import_batch_id
+        WHERE t.account_id = ${holder.id} AND b.kind = 'migration' LIMIT 1`;
+      if (migrated !== undefined) throw refuse("source_migrated");
+      await tx`UPDATE account SET source_identifiers = array_remove(source_identifiers, ${label})
+               WHERE id = ${holder.id}`;
+    }
+    await tx`UPDATE account SET source_identifiers = array_append(source_identifiers, ${label})
+             WHERE id = ${account.id}`;
+  }
+  return account;
+}
+
 /**
  * Loads the legacy history as a `migration` batch under one advisory lock. A re-run computes the same ids and
  * skips every stored row without touching it (FR-MIG-05); only rows with new ids are added.
@@ -186,49 +268,32 @@ export async function loadLegacyHistory(
 ): Promise<HistoryLoadResult> {
   const { read } = input;
   return run(deps, actor, "migration.load", async (tx) => {
-    await tx`SELECT pg_advisory_xact_lock(hashtextextended('migration:legacy', 0))`;
+    await lockOwned(tx, "migration:legacy");
 
-    // Accounts: every mapped label must resolve; new accounts are created here, existing ones are used as they are.
-    const accounts = new Map<
-      string,
-      { id: string; key: string; provider: string; kind: ProviderKind }
-    >();
-    for (const [label, mapping] of Object.entries(input.accounts)) {
-      let [account] = await tx<{ id: string; provider_code: string; kind: ProviderKind }[]>`
-        SELECT a.id, a.provider_code, p.kind FROM account a JOIN provider p ON p.code = a.provider_code
-        WHERE a.key = ${mapping.accountKey}`;
-      if (account === undefined) {
-        if (mapping.create === undefined)
-          throw new HistoryLoadRefusedError("account_unusable", label);
-        const [provider] = await tx<{ kind: ProviderKind }[]>`
-          SELECT kind FROM provider WHERE code = ${mapping.create.provider}`;
-        if (provider === undefined) throw new HistoryLoadRefusedError("provider_unknown", label);
-        const [created] = await tx<{ id: string }[]>`
-          INSERT INTO account (key, provider_code, display_name, source_identifiers)
-          VALUES (${mapping.accountKey}, ${mapping.create.provider}, ${mapping.create.displayName}, ${[label]})
-          RETURNING id`;
-        account = {
-          id: created?.id ?? "",
-          provider_code: mapping.create.provider,
-          kind: provider.kind,
-        };
-      }
-      accounts.set(label, {
-        id: account.id,
-        key: mapping.accountKey,
-        provider: account.provider_code,
-        kind: account.kind,
-      });
+    // Accounts: every mapped label of the sheet must resolve; new accounts are created here, existing ones are used
+    // as they are.
+    await lockAccounts(tx);
+    const accounts = new Map<string, MappedAccount>();
+    const openedAudit: AuditDraft[] = [];
+    for (const { label } of read.sources) {
+      const mapping = input.accounts[label];
+      if (mapping === undefined) continue;
+      accounts.set(label, await resolveAccount(tx, label, mapping, openedAudit));
     }
 
     const { byName, unclassified, transfer } = await loadCategories(tx);
+    // A sheet that marks rows decides by its marks. In one without any mark all income counts, where this user's
+    // income counts by default (FR-SET-07#4).
+    const incomeCounts = (await readIncomeCounts(tx)) && !read.rows.some((row) => row.maaserFlag);
+    const flagOf = (row: LegacyRow, type: TransactionType, kind: CategoryKind): boolean =>
+      row.maaserFlag || (incomeCounts && isCountedIncome(type, kind));
 
     // Each row is placed or listed with a reason code; none is dropped silently (FR-MIG-01).
     const unparseable: { line: number; code: LegacyRowErrorCode | HistoryErrorCode }[] =
       read.errors.map((e) => ({ ...e }));
     interface Placed {
       row: LegacyRow;
-      account: { id: string; key: string; provider: string; kind: ProviderKind };
+      account: MappedAccount;
       category: CategoryRow;
     }
     const placed: Placed[] = [];
@@ -348,7 +413,7 @@ export async function loadLegacyHistory(
           provider_ref: null,
           id_extras: id.idExtras,
           category_id: p.category.id,
-          maaser_flag: p.row.maaserFlag,
+          maaser_flag: flagOf(p.row, derived.type, p.category.kind),
           classification_source: "migrated",
           notes: p.row.notes,
           approval_state: approved ? "approved" : "unapproved",
@@ -387,7 +452,10 @@ export async function loadLegacyHistory(
         category: reserved ?? nameOf(row) ?? "",
         reserved,
         kind: category?.kind ?? null,
-        maaserFlag: row.maaserFlag,
+        maaserFlag:
+          p === undefined || derived === undefined
+            ? row.maaserFlag
+            : flagOf(row, derived.type, p.category.kind),
         isRefund: derived?.isRefund ?? false,
       };
     });
@@ -396,12 +464,14 @@ export async function loadLegacyHistory(
     await tx`UPDATE import_batch SET report = ${tx.json(report as never)} WHERE id = ${batchId}`;
 
     const operationId = randomUUID();
-    const audit: AuditDraft[] = fresh.map((p) => ({
-      entityType: "transaction",
-      entityId: (identified.get(p) as { id: string }).id,
-      operationId,
-      details: { importBatchId: batchId, line: p.row.line },
-    }));
+    const audit: AuditDraft[] = openedAudit.map((opened) => ({ ...opened, operationId }));
+    for (const p of fresh)
+      audit.push({
+        entityType: "transaction",
+        entityId: (identified.get(p) as { id: string }).id,
+        operationId,
+        details: { importBatchId: batchId, line: p.row.line },
+      });
     audit.push({
       entityType: "import_batch",
       entityId: batchId,

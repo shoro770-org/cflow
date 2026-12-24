@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Minor } from "@cflow/domain";
 import { formatAmount } from "../../format/index.js";
-import { failureKeys, FailureNotice, RowProblems } from "./problems.js";
+import { failureKeys, failureValues, FailureNotice, RowProblems } from "./problems.js";
 import { CleanupReport, PlanIssues } from "./RulesReport.js";
 import {
   httpMigrationApi,
@@ -37,12 +37,6 @@ import { EmptyFiles, FileLayout, TemplateLink } from "./TemplateHelp.js";
 import { useStepReport } from "./useStepReport.js";
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
-const slug = (label: string): string =>
-  label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
 
 interface Mapping {
   mode: "existing" | "new";
@@ -119,13 +113,20 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
       setOptions(await client.options());
       setAccountMap((previous) => {
         const out: Record<string, Mapping> = {};
-        for (const s of next.sources)
-          out[s.label] = previous[s.label] ?? {
+        for (const s of next.sources) {
+          // The label holds digits of the card, so it is never proposed as the nickname. A label that an earlier run
+          // connected to an account starts with that account.
+          const before = previous[s.label] ?? {
             mode: "new",
-            key: slug(s.label),
+            key: "",
             provider: "",
-            displayName: s.label,
+            displayName: "",
           };
+          out[s.label] =
+            s.accountKey !== null && before.mode === "new"
+              ? { ...before, mode: "existing", key: s.accountKey }
+              : before;
+        }
         return out;
       });
     });
@@ -135,14 +136,13 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
     const out: Record<string, AccountChoice> = {};
     for (const s of preview.sources) {
       const m = accountMap[s.label];
-      if (m === undefined || m.key === "") return null;
-      if (m.mode === "existing") out[s.label] = { accountKey: m.key };
-      else {
+      if (m === undefined) return null;
+      if (m.mode === "existing") {
+        if (m.key === "") return null;
+        out[s.label] = { accountKey: m.key };
+      } else {
         if (m.provider === "" || m.displayName.trim() === "") return null;
-        out[s.label] = {
-          accountKey: m.key,
-          create: { provider: m.provider, displayName: m.displayName },
-        };
+        out[s.label] = { create: { provider: m.provider, displayName: m.displayName } };
       }
     }
     return out;
@@ -484,7 +484,7 @@ function CompatStep({ client, onBack }: { client: MigrationApi; onBack: () => vo
       <Text size="sm">{t("migration.compat.intro")}</Text>
       {failed !== null ? (
         <Alert color="red" role="alert" data-testid="migration-compat-error">
-          {t(failureKeys(failed))}
+          {t(failureKeys(failed), failureValues(failed))}
         </Alert>
       ) : null}
       {checks !== null && accounts.length === 0 ? <Text>{t("migration.compat.none")}</Text> : null}
@@ -686,7 +686,7 @@ function AccountMapping({
               onChange={(mode) =>
                 set(s.label, {
                   mode: mode === "existing" ? "existing" : "new",
-                  key: mode === "existing" ? "" : slug(s.label),
+                  key: mode === "existing" ? (s.accountKey ?? "") : "",
                 })
               }
               w={160}
@@ -715,18 +715,9 @@ function AccountMapping({
                   aria-label={t("migration.accounts.name")}
                   placeholder={t("migration.accounts.name")}
                   value={m.displayName}
+                  maxLength={60}
+                  dir="auto"
                   onChange={(event) => set(s.label, { displayName: event.currentTarget.value })}
-                />
-                <TextInput
-                  aria-label={t("migration.accounts.key")}
-                  placeholder={t("migration.accounts.key")}
-                  description={t("migration.accounts.keyNote")}
-                  value={m.key}
-                  onChange={(event) =>
-                    set(s.label, {
-                      key: event.currentTarget.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-                    })
-                  }
                 />
               </>
             )}

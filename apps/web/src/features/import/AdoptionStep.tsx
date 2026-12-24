@@ -1,5 +1,6 @@
 import { Alert, Badge, Button, Card, Group, Radio, Stack, Table, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { useFlagShown } from "../../charity/tracking.js";
 import { Num } from "../../dashboard/Num.js";
 import { formatIsoDate } from "../../format/index.js";
 import type { AdoptionChoice, AdoptionGroup, AdoptionPair, DiffSegment, Preview } from "./api.js";
@@ -64,6 +65,7 @@ function PairView({ pair }: { pair: AdoptionPair }) {
   const { t, i18n } = useTranslation();
   const locale = dateLocale(i18n.language);
   const { incoming, legacy } = pair;
+  const flagShown = useFlagShown();
   const row = (label: string, legacyCell: React.ReactNode, incomingCell: React.ReactNode) => (
     <Table.Tr>
       <Table.Th scope="row">{label}</Table.Th>
@@ -126,11 +128,13 @@ function PairView({ pair }: { pair: AdoptionPair }) {
             <Highlighted segments={incoming.diff} />,
           )}
           {row(t("import.adoption.field.category"), <span dir="auto">{legacy.category}</span>, "")}
-          {row(
-            t("import.adoption.field.flag"),
-            legacy.maaserFlag ? t("import.adoption.yes") : t("import.adoption.no"),
-            "",
-          )}
+          {flagShown
+            ? row(
+                t("import.adoption.field.flag"),
+                legacy.maaserFlag ? t("import.adoption.yes") : t("import.adoption.no"),
+                "",
+              )
+            : null}
           {legacy.notes !== null && legacy.notes !== ""
             ? row(t("import.adoption.field.notes"), <span dir="auto">{legacy.notes}</span>, "")
             : null}

@@ -2,6 +2,8 @@ import { AppShell, Badge, Burger, Button, Group, NavLink, Text, Title } from "@m
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+import { useCharityTracking } from "../charity/tracking.js";
 import type { Language } from "../i18n/index.js";
 import { useQueueCount } from "../features/queue/useQueueCount.js";
 
@@ -9,16 +11,20 @@ export function Shell({
   onSwitchLanguage,
   onSignOut,
   displayName,
+  notice,
 }: {
   onSwitchLanguage: (language: Language) => void;
   onSignOut?: (() => void | Promise<void>) | undefined;
   displayName?: string | null | undefined;
+  /** Shown above every screen. */
+  notice?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const next: Language = i18n.language === "en" ? "he" : "en";
   const [navOpen, { toggle, close }] = useDisclosure(false);
   const { pathname } = useLocation();
   const queueCount = useQueueCount(pathname);
+  const charity = useCharityTracking() === "on";
   return (
     <AppShell
       header={{ height: 56 }}
@@ -88,14 +94,16 @@ export function Shell({
             )
           }
         />
-        <NavLink
-          component={Link}
-          to="/charity"
-          label={t("nav.charity")}
-          active={pathname.startsWith("/charity")}
-          data-testid="nav-charity"
-          onClick={close}
-        />
+        {charity ? (
+          <NavLink
+            component={Link}
+            to="/charity"
+            label={t("nav.charity")}
+            active={pathname.startsWith("/charity")}
+            data-testid="nav-charity"
+            onClick={close}
+          />
+        ) : null}
         <NavLink
           component={Link}
           to="/categories"
@@ -154,6 +162,7 @@ export function Shell({
         />
       </AppShell.Navbar>
       <AppShell.Main>
+        {notice}
         <Outlet />
       </AppShell.Main>
     </AppShell>

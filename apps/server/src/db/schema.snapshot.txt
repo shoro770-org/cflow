@@ -3,9 +3,11 @@ account.display_name text not null
 account.id uuid not null
 account.key text not null
 account.opening_balance_minor bigint not null
+account.owner_id uuid not null
 account.provider_code text not null
 account.source_identifiers ARRAY not null
 app_user.active boolean not null
+app_user.binding_open_until timestamp with time zone
 app_user.created_at timestamp with time zone not null
 app_user.display_name text
 app_user.email text not null
@@ -21,6 +23,7 @@ audit_entry.entity_type text not null
 audit_entry.id bigint not null
 audit_entry.occurred_at timestamp with time zone not null
 audit_entry.operation_id uuid
+audit_entry.owner_id uuid not null
 audit_entry.reason text
 auth_session.absolute_expires_at timestamp with time zone not null
 auth_session.created_at timestamp with time zone not null
@@ -43,6 +46,7 @@ category.cancelled_by uuid
 category.id uuid not null
 category.kind text not null
 category.name text not null
+category.owner_id uuid not null
 category.parent_id uuid
 category.replacement_id uuid
 category.reserved_key text
@@ -64,6 +68,7 @@ import_batch.first_row jsonb
 import_batch.id uuid not null
 import_batch.kind text not null
 import_batch.last_row jsonb
+import_batch.owner_id uuid not null
 import_batch.provider_code text
 import_batch.report jsonb not null
 import_batch.rows_added integer not null
@@ -78,12 +83,14 @@ migration_acceptance.accepted_at timestamp with time zone not null
 migration_acceptance.accepted_by uuid not null
 migration_acceptance.batch_id uuid not null
 migration_acceptance.id uuid not null
+migration_acceptance.owner_id uuid not null
 migration_acceptance.skipped_accounts ARRAY not null
 migration_check.account_id uuid not null
 migration_check.checked_at timestamp with time zone not null
 migration_check.checked_by uuid not null
 migration_check.counts jsonb not null
 migration_check.id uuid not null
+migration_check.owner_id uuid not null
 migration_check.passed boolean not null
 provider.code text not null
 provider.history_only boolean not null
@@ -98,6 +105,7 @@ rule.keyword_norm text not null
 rule.list text not null
 rule.maaser_flag boolean not null
 rule.match_mode text not null
+rule.owner_id uuid not null
 rule.position integer not null
 rule.target_category_id uuid not null
 rule.updated_at timestamp with time zone not null
@@ -105,6 +113,7 @@ rule.updated_by uuid
 schema_migrations.applied_at timestamp with time zone not null
 schema_migrations.id text not null
 setting.key text not null
+setting.owner_id uuid not null
 setting.value jsonb not null
 transaction.account_id uuid not null
 transaction.amount_minor bigint not null
@@ -135,10 +144,12 @@ transaction.maaser_flag boolean not null
 transaction.notes text
 transaction.occurrence integer not null
 transaction.original_date date not null
+transaction.owner_id uuid not null
 transaction.provider_ref text
 transaction.type text not null
 transaction.updated_at timestamp with time zone not null
-index account.account_key_key
+index account.account_owner_id_key
+index account.account_owner_key_key
 index account.account_pkey
 index account.account_provider_idx
 index app_user.app_user_email_key
@@ -153,11 +164,13 @@ index auth_session.auth_session_user_idx
 index backup_run.backup_run_kind_idx
 index backup_run.backup_run_pkey
 index category.category_active_name_key
+index category.category_owner_id_key
+index category.category_owner_reserved_key
 index category.category_parent_idx
 index category.category_pkey
 index category.category_replacement_idx
-index category.category_reserved_key_key
 index gate_record.gate_record_pkey
+index import_batch.import_batch_owner_id_key
 index import_batch.import_batch_pkey
 index import_batch.import_batch_provider_idx
 index migration_acceptance.migration_acceptance_batch_idx
@@ -166,6 +179,7 @@ index migration_check.migration_check_account_idx
 index migration_check.migration_check_pkey
 index provider.provider_pkey
 index rule.rule_list_position_key
+index rule.rule_owner_id_key
 index rule.rule_pkey
 index rule.rule_target_idx
 index schema_migrations.schema_migrations_pkey
@@ -179,15 +193,161 @@ index transaction.transaction_legacy_idx
 index transaction.transaction_original_date_idx
 index transaction.transaction_pkey
 trigger account.account_guard UPDATE
+trigger account.owner_guard UPDATE
 trigger audit_entry.audit_entry_no_change DELETE
 trigger audit_entry.audit_entry_no_change UPDATE
+trigger audit_entry.owner_guard UPDATE
+trigger backup_run.backup_run_guard INSERT
 trigger category.category_guard DELETE
 trigger category.category_guard INSERT
 trigger category.category_guard UPDATE
+trigger category.owner_guard UPDATE
 trigger import_batch.import_batch_guard DELETE
 trigger import_batch.import_batch_guard UPDATE
+trigger import_batch.owner_guard UPDATE
+trigger migration_acceptance.owner_guard UPDATE
+trigger migration_check.owner_guard UPDATE
+trigger rule.owner_guard UPDATE
 trigger rule.rule_guard INSERT
 trigger rule.rule_guard UPDATE
+trigger setting.owner_guard UPDATE
+trigger transaction.owner_guard UPDATE
 trigger transaction.transaction_approval_guard UPDATE
 trigger transaction.transaction_guard INSERT
 trigger transaction.transaction_guard UPDATE
+grant cflow_app.account INSERT,SELECT,UPDATE
+grant cflow_app.app_user SELECT
+grant cflow_app.audit_entry INSERT,SELECT
+grant cflow_app.auth_session INSERT,SELECT,UPDATE
+grant cflow_app.backup_run INSERT,SELECT
+grant cflow_app.category DELETE,INSERT,SELECT,UPDATE
+grant cflow_app.category_resolved SELECT
+grant cflow_app.gate_record SELECT
+grant cflow_app.import_batch INSERT,SELECT,UPDATE
+grant cflow_app.migration_acceptance INSERT,SELECT
+grant cflow_app.migration_check INSERT,SELECT
+grant cflow_app.provider SELECT
+grant cflow_app.rule DELETE,INSERT,SELECT,UPDATE
+grant cflow_app.setting INSERT,SELECT,UPDATE
+grant cflow_app.transaction DELETE,INSERT,SELECT,UPDATE
+grant cflow_backup.account SELECT
+grant cflow_backup.app_user SELECT
+grant cflow_backup.audit_entry SELECT
+grant cflow_backup.backup_run INSERT,SELECT,UPDATE
+grant cflow_backup.category SELECT
+grant cflow_backup.gate_record SELECT
+grant cflow_backup.import_batch SELECT
+grant cflow_backup.migration_acceptance SELECT
+grant cflow_backup.migration_check SELECT
+grant cflow_backup.provider SELECT
+grant cflow_backup.rule SELECT
+grant cflow_backup.setting SELECT
+grant cflow_backup.transaction SELECT
+grant PUBLIC.schema public USAGE
+grant cflow_app.app_user(active) UPDATE
+grant cflow_app.app_user(binding_open_until) UPDATE
+grant cflow_app.app_user(display_name) INSERT,UPDATE
+grant cflow_app.app_user(email) INSERT
+grant cflow_app.app_user(google_sub) INSERT,UPDATE
+grant cflow_app.schema public USAGE
+grant cflow_backup.schema public USAGE
+function account_guard runs as the caller
+function audit_entry_append_only runs as the caller
+function backup_run_guard runs as the caller
+function category_guard runs as the caller
+function cflow_break_glass runs as its owner
+function cflow_make_member runs as its owner
+function cflow_owner runs as the caller
+function cflow_starter_data runs as the caller
+function import_batch_guard runs as the caller
+function owner_guard runs as the caller
+function rule_guard runs as the caller
+function transaction_approval_guard runs as the caller
+function transaction_guard runs as the caller
+key account FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key account FOREIGN KEY (provider_code) REFERENCES provider(code)
+key account PRIMARY KEY (id)
+key account UNIQUE (owner_id, id)
+key account UNIQUE (owner_id, key)
+key app_user PRIMARY KEY (id)
+key audit_entry FOREIGN KEY (actor_user_id) REFERENCES app_user(id)
+key audit_entry FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key audit_entry PRIMARY KEY (id)
+key auth_session FOREIGN KEY (user_id) REFERENCES app_user(id)
+key auth_session PRIMARY KEY (id)
+key auth_session UNIQUE (token_hash)
+key backup_run PRIMARY KEY (id)
+key category FOREIGN KEY (cancelled_by) REFERENCES app_user(id)
+key category FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key category FOREIGN KEY (owner_id, parent_id) REFERENCES category(owner_id, id)
+key category FOREIGN KEY (owner_id, replacement_id) REFERENCES category(owner_id, id)
+key category PRIMARY KEY (id)
+key category UNIQUE (owner_id, id)
+key category UNIQUE (owner_id, reserved_key)
+key gate_record PRIMARY KEY (name)
+key import_batch FOREIGN KEY (committed_by) REFERENCES app_user(id)
+key import_batch FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key import_batch FOREIGN KEY (provider_code) REFERENCES provider(code)
+key import_batch FOREIGN KEY (undone_by) REFERENCES app_user(id)
+key import_batch PRIMARY KEY (id)
+key import_batch UNIQUE (owner_id, id)
+key migration_acceptance FOREIGN KEY (accepted_by) REFERENCES app_user(id)
+key migration_acceptance FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key migration_acceptance FOREIGN KEY (owner_id, batch_id) REFERENCES import_batch(owner_id, id)
+key migration_acceptance PRIMARY KEY (id)
+key migration_check FOREIGN KEY (checked_by) REFERENCES app_user(id)
+key migration_check FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key migration_check FOREIGN KEY (owner_id, account_id) REFERENCES account(owner_id, id)
+key migration_check PRIMARY KEY (id)
+key provider PRIMARY KEY (code)
+key rule FOREIGN KEY (created_by) REFERENCES app_user(id)
+key rule FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key rule FOREIGN KEY (owner_id, target_category_id) REFERENCES category(owner_id, id)
+key rule FOREIGN KEY (updated_by) REFERENCES app_user(id)
+key rule PRIMARY KEY (id)
+key rule UNIQUE (owner_id, id)
+key rule UNIQUE (owner_id, list, "position") DEFERRABLE INITIALLY DEFERRED
+key schema_migrations PRIMARY KEY (id)
+key setting FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key setting PRIMARY KEY (owner_id, key)
+key transaction FOREIGN KEY (approved_by) REFERENCES app_user(id)
+key transaction FOREIGN KEY (owner_id) REFERENCES app_user(id)
+key transaction FOREIGN KEY (owner_id, account_id) REFERENCES account(owner_id, id)
+key transaction FOREIGN KEY (owner_id, category_id) REFERENCES category(owner_id, id)
+key transaction FOREIGN KEY (owner_id, classified_rule_id) REFERENCES rule(owner_id, id) ON DELETE SET NULL (classified_rule_id)
+key transaction FOREIGN KEY (owner_id, import_batch_id) REFERENCES import_batch(owner_id, id)
+key transaction PRIMARY KEY (owner_id, id)
+row security account on
+row security app_user off
+row security audit_entry on
+row security auth_session off
+row security backup_run off
+row security category on
+row security gate_record off
+row security import_batch on
+row security migration_acceptance on
+row security migration_check on
+row security provider off
+row security rule on
+row security schema_migrations off
+row security setting on
+row security transaction on
+policy account.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy account.whole_backup SELECT to cflow_backup using true check -
+policy audit_entry.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy audit_entry.whole_backup SELECT to cflow_backup using true check -
+policy category.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy category.whole_backup SELECT to cflow_backup using true check -
+policy import_batch.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy import_batch.whole_backup SELECT to cflow_backup using true check -
+policy migration_acceptance.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy migration_acceptance.whole_backup SELECT to cflow_backup using true check -
+policy migration_check.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy migration_check.whole_backup SELECT to cflow_backup using true check -
+policy rule.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy rule.whole_backup SELECT to cflow_backup using true check -
+policy setting.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy setting.whole_backup SELECT to cflow_backup using true check -
+policy transaction.open_data_set ALL to cflow_app using (owner_id = ( SELECT cflow_owner() AS cflow_owner)) check (owner_id = ( SELECT cflow_owner() AS cflow_owner))
+policy transaction.whole_backup SELECT to cflow_backup using true check -
+view category_resolved security_invoker=true

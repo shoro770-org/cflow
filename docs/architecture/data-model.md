@@ -26,7 +26,7 @@ setting (key/value)
 Fixed set in V1, data so more can be added. `code` (PK: `discount`, `poalim_agudat`, `cal`, `isracard`, `max`), `name_he`, `kind` (`bank` | `card`), `history_only` (boolean, default false). Amex is not a provider (D-071), but its legacy rows are migrated as history (D-083): the migration seeds one extra provider row `amex` (`kind` card, `history_only` true, name "American Express"). A `history_only` provider has no import template, is never offered in the upload, and exists only so migrated rows and their accounts keep the provider label; it cannot be reactivated without a new decision.
 
 ### account (a bank account or a card of the household)
-`id`, `key` (UNIQUE, IMMUTABLE opaque code such as `card-a`; used inside transaction IDs; never derived from a real number), `provider_code` FK, `display_name`, `source_identifiers` (text[]: what the provider's files show for this account, recommended last 4 digits), `opening_balance_minor` (default 0, FR-SET-06), `active`.
+`id`, `key` (UNIQUE, IMMUTABLE opaque code such as `card-a`; used inside transaction IDs; never derived from a real number), `provider_code` FK, `display_name`, `source_identifiers` (text[]: the labels that the history migration connected to this account, so that a second run finds it again; they hold the last four digits and are never shown on the account), `opening_balance_minor` (default 0, FR-SET-06), `active`.
 Invariants: `key` never changes or is reused; a file identifier maps to at most one account per provider.
 
 ### import_template
@@ -35,7 +35,7 @@ Invariant: changing a template affects only later imports; the batch keeps a sna
 
 ### import_batch
 `id`, `kind` (`file` | `migration` | `collector`, later), `status` (`committed` | `undone`), `provider_code`, `file_name` (the only place a file name is stored), `committed_at`, `committed_by`, `rows_added`, `rows_duplicate`, `rows_unparseable`, `file_date_min`, `file_date_max`, `export_local_at` (naive timestamp from the file preamble, nullable; the provider's time zone is not assumed), `first_row` and `last_row` (JSON snapshot of the first and last parsed data rows in FILE ORDER: date, amount, direction, description, account identifier, reference; before classification), `report` (JSON: counts, row numbers with reason codes for unparseable rows, duplicate row numbers with the matching existing transaction id, zero-amount row numbers, "possible changed row" notes (row number, the related transaction id and the reason `reference_differs` or `reference_on_other_row`, never the reference itself; ADR 0013 reference handling), warning counts and identical-row group counts keyed by the file line of the group's first row; no file content and no row text), `template_snapshot` (JSON), `undone_at`, `undone_by`, `undo_reason` (nullable).
-Undo (M2-07a): `import.undo` deletes the batch's transactions and sets `status`, `undone_at`, `undone_by`, `undo_reason` in one transaction under the per-provider advisory lock; the batch keeps every history field. "Manually modified" (interim, M3 refines it): `classification_source = 'manual'` or `maaser_flag` or `notes IS NOT NULL`. `export_local_at` is read by the history view as naive text; the import does not fill it yet.
+Undo (M2-07a): `import.undo` deletes the batch's transactions and sets `status`, `undone_at`, `undone_by`, `undo_reason` in one transaction under the advisory lock of the data set and the provider; the batch keeps every history field. "Manually modified" (interim, M3 refines it): `classification_source = 'manual'` or `maaser_flag` or `notes IS NOT NULL`. `export_local_at` is read by the history view as naive text; the import does not fill it yet.
 Invariants: a batch row is never deleted (undone batches stay in the history, FR-IMP-13); `status = undone` implies `undone_at` and `undone_by` are set; after undo no transaction references the batch; nothing else from the file is stored.
 
 ### category
@@ -94,10 +94,10 @@ Invariants (database CHECK, trigger or constraint):
 Invariants: no UPDATE or DELETE by the application role; written in the same database transaction as the change.
 
 ### setting
-`key` PK, `value` JSON validated per key by a registry. Keys: `extra_percentage_hundredths` (default 1000), `ui_language` (`he`), `ui_direction` (`auto` | `rtl` | `ltr`), `opening_charity_balance_minor` (0), `currency` (`ILS`).
+`key` PK, `value` JSON validated per key by a registry. Keys: `extra_percentage_hundredths` (0 for a new user; the user of before the release keeps the stored value, `0012_charity_choice.sql`), `ui_language` (`he`), `ui_direction` (`auto` | `rtl` | `ltr`), `opening_charity_balance_minor` (0), `currency` (`ILS`), `charity_tracking` (`ask` for a new user, then `on` | `off`; D-139, `0012_charity_choice.sql`), `income_counts_for_maaser` (`true` for a new user: income carries the ma'aser flag unless it is taken off; `false` for the user of before the release; FR-SET-07, same migration).
 
 ### user, session
-`user`: `id`, `email` (allow-list entry), `google_sub` (NULL until the first sign-in; the identity key, ADR 0004), `display_name`, `role` (`member`), `active`, `created_at`, `last_login_at`; only if the password variant is chosen also `password_hash` (argon2id), `totp_secret_encrypted`, `totp_enabled`. `session`: `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at`, `last_amr` (informational). `login_attempt`: throttle data (no secrets).
+`user`: `id`, `email` (allow-list entry), `google_sub` (NULL until the first sign-in; the identity key, ADR 0004), `display_name`, `role` (`member` or `operator`), `active`, `created_at`, `last_login_at`; only if the password variant is chosen also `password_hash` (argon2id), `totp_secret_encrypted`, `totp_enabled`. `session`: `id`, `user_id`, `token_hash`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at`, `last_amr` (informational). `login_attempt`: throttle data (no secrets).
 
 ## 3. Derived values (single domain function `deriveTypeAndRefund`, D-043)
 
@@ -121,7 +121,7 @@ Totals use the signed effect: income +amount; expense +amount; refund -amount; r
 Category and period totals (grouped by the parent of the rolled-up category), month-by-category matrix, charity figures and running balance (exact, ADR 0015), unclassified counts, import duplicate reports, date-basis views. Nothing aggregated is stored, so nothing goes stale.
 
 ### Users and sessions (F-04)
-`app_user(id, email, google_sub, display_name, role, active, created_at)`: the allow-list; `google_sub` is the identity key (set on first sign-in, unique), `email` is unique case-insensitively and only pre-registers a row; `role` is `member` in V1; no password or password-hash column exists. `auth_session(id, user_id, token_hash, csrf_token, created_at, last_seen_at, absolute_expires_at, last_signin_at, revoked_at)`: server-side sessions, the token itself is never stored (SHA-256 hash only); idle limit 8 hours and absolute limit 30 days (ADR 0022). Migration `0001_auth.sql`.
+`app_user(id, email, google_sub, display_name, role, active, created_at, binding_open_until)`: the allow-list; `google_sub` is the identity key (set on first sign-in, unique), `email` is unique case-insensitively and only pre-registers a row; `role` is `member` or `operator` (invites, removes and resets users; no access to their ledgers; migration `0011_operator.sql`); `binding_open_until` is until when a reset row accepts a new Google account (empty: never reset, or bound since; migration `0015_user_access.sql`); no password or password-hash column exists. `auth_session(id, user_id, token_hash, csrf_token, created_at, last_seen_at, absolute_expires_at, last_signin_at, revoked_at)`: server-side sessions, the token itself is never stored (SHA-256 hash only); idle limit 8 hours and absolute limit 30 days (ADR 0022). Migration `0001_auth.sql`.
 
 ### Audit trail (F-05)
 `audit_entry(id, occurred_at, actor_user_id, action, entity_type, entity_id, changes, reason, operation_id, details)` as in ADR 0009: written by the command layer in the same transaction as the change, `entity_id` is plain text (no foreign key), `action` is a name of the catalog in `packages/contracts`. Append-only: triggers refuse UPDATE, DELETE and TRUNCATE whatever role the application uses. Migration `0002_audit.sql`.
@@ -138,10 +138,25 @@ Migration `0005_rules.sql` creates `rule` (section 2): two lists with positions 
 ### Ledger views (M1-03..M1-06)
 Amounts shown in any filtered view are the sums of the rows shown (signed effect as in section 3). The running balance of an account is its opening balance plus credits minus debits in (original date, id) order and is not changed by filters. The unclassified indicator follows the selected period only. The text filter uses `lower(description)` until the ADR 0013 normalization fills `description_norm` (the seed only lower-cases it; the import arrives in M2). The provider column `name_he` holds English placeholders until the owner-approved Hebrew labels arrive.
 
+### Database roles (M10-02, ADR 0023)
+Migration `0009_roles.sql` creates `cflow_app` (the running server: owns nothing, reads and writes the tables, only adds to `audit_entry`, `migration_check` and `migration_acceptance`, only reads `provider` and `gate_record`) and `cflow_backup` (reads every table that is backed up, writes only `backup_run`). A new table is out of reach for both until its migration grants it; the schema snapshot lists the rights.
+
+### Owner of the ledger (M10-04, ADR 0023)
+Migration `0010_owner.sql` adds `owner_id` (NOT NULL, FK `app_user`) to the nine ledger tables: `account`, `category`, `rule`, `setting`, `import_batch`, `transaction`, `audit_entry`, `migration_check`, `migration_acceptance`. Its default is `cflow_owner()`, the data set opened by the current database transaction (`cflow.owner_id`), so an insert without an open data set fails.
+
+- Keys per owner: `transaction (owner_id, id)`, `setting (owner_id, key)`, `account (owner_id, key)`, `category (owner_id, reserved_key)`, the active category name and `rule (owner_id, list, position)`. "UNIQUE" in section 2 means unique in one data set.
+- References between ledger tables are `(owner_id, ...)`: a row can never point at a row of another owner, whatever role writes it. `owner_id` never changes (trigger `owner_guard`).
+- Row-level security is on for all nine: `cflow_app` sees and writes the open data set only, `cflow_backup` reads all, the owner of the tables is not limited. `category_resolved` runs with the caller's rights.
+- `cflow_starter_data(owner)` gives a new data set its reserved categories, the two payment-app rules and the default settings (moved here from the seeds of 0004 and 0005); it runs at every sign-in and does nothing the second time.
+- Existing data moves to the user named by `MAIN_USER_EMAIL`; the migration compares every row before and after and stops on a difference (operations runbook section 8).
+
+A new ledger table needs `owner_id`, both policies, a `(owner_id, ...)` reference for every ledger table it points at, and a place in the export registry.
+
 ### Migration bookkeeping (F-02)
 `schema_migrations(id text primary key, applied_at timestamptz)` is created by the migration runner (`apps/server/src/db/migrate.ts`), not by a migration file. It records which plain SQL migrations ran; it holds no household data. Migrations are forward-only files named `NNNN_name.sql` in `apps/server/src/db/migrations/`.
 
 ## 5. Indexes (starting set)
+Since M10-04 every index of `transaction` and `audit_entry` starts with `owner_id`.
 `transaction(original_date)`, `(account_id, original_date)`, `(category_id)`, `(import_batch_id)`, `(approval_state)`, partial index on `category_id` where unclassified, trigram on `description_norm` if search is slow; `audit_entry(entity_type, entity_id, occurred_at)`; `rule(list, position)` unique deferrable; `category(replacement_id)`; `transaction(identity_status)` partial index where `legacy`.
 
 ## 6. Retention and sensitivity
@@ -159,3 +174,6 @@ Sensitive columns: `description`, `notes`, `amount_minor`, `file_name`, `first_r
 - 2026-12-20: Ledger core tables, triggers and `category_resolved` (builder, M1-01).
 - 2026-12-20: Ledger views note: totals of filtered views, running balance, placeholders (builder, M1 close).
 - 2026-12-20: Import undo and the interim definition of a manually modified row (builder, M2-07a).
+- 2026-12-22: Database roles `cflow_app` and `cflow_backup` (M10-02, ADR 0023).
+- 2026-12-22: Owner of the ledger: `owner_id`, keys and references per owner, row-level security, starter data (M10-04, ADR 0023).
+- 2026-12-23: `app_user.binding_open_until`; the server's role chooses no role (migration 0015, ADR 0004).

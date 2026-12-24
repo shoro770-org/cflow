@@ -26,7 +26,7 @@ const CANARY = {
   note: "Marigold owes me",
   label: "Cal 8642",
   nickname: "Petronella card",
-  badProvider: "Bertram Savings",
+  badNickname: "Card 5326100012348642",
   title: "Lorelei private title",
   fileName: "Balthazar-2026-final.csv",
   extension: "ben7",
@@ -44,7 +44,7 @@ const FIELDS =
   "requestId userId route method status durationMs count rowNumber reason code errorType errorCode constraint where " +
   "attemptId action tryNumber outcome stage step move files file extension sizeKb columns fileRows header rows " +
   "repeated problems leftOut rulesRead rulesAdded rulesPresent categoriesAdded categoriesPresent rowsRead rowsKept " +
-  "otherYears skippedLines unclassified unknownCategories sources accountsNew accountsExisting " +
+  "otherYears skippedLines unclassified unknownCategories sources sourcesKnown accountsNew accountsExisting " +
   "renamedCategories added duplicate unparseable missing differing differences";
 
 const csv = (lines: string[][]) => lines.map((cells) => cells.join(",")).join("\n");
@@ -62,7 +62,7 @@ beforeAll(async () => {
   mock = await startMockOidc();
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
-  t = await makeApp(db.sql, mock, {}, undefined, {
+  t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (provider) =>
       provider === "cal"
         ? {
@@ -300,28 +300,24 @@ describe("the log of the history migration", { timeout: 120_000 }, () => {
       unclassified: 1,
       unknownCategories: 1,
       sources: 1,
+      sourcesKnown: 0,
     });
 
-    const load = (provider: string) =>
+    const load = (displayName: string) =>
       send("/api/migration/history/load", {
         ...sheet,
-        accounts: {
-          [CANARY.label]: {
-            accountKey: "cal-1",
-            create: { provider, displayName: CANARY.nickname },
-          },
-        },
+        accounts: { [CANARY.label]: { create: { provider: "cal", displayName } } },
         categoryAliases: { [CANARY.unknown]: CANARY.category },
       });
-    const refused = await load(CANARY.badProvider);
+    const refused = await load(CANARY.badNickname);
     expect(refused.lines.at(-1)).toMatchObject({
       outcome: "refused",
       stage: "saving",
-      code: "provider_unknown",
+      code: "name_has_number",
       accountsNew: 1,
       renamedCategories: 1,
     });
-    const loaded = await load("cal");
+    const loaded = await load(CANARY.nickname);
     expect(loaded.lines.at(-1)).toMatchObject({
       action: "history_load",
       tryNumber: 2,
@@ -374,7 +370,7 @@ describe("the log of the history migration", { timeout: 120_000 }, () => {
     // A failure that nobody planned: the kind and the place, never the message.
     await db.sql`ALTER TABLE import_batch ADD CONSTRAINT no_more_batches CHECK (rows_added < 0) NOT VALID`;
     t.logs.length = 0;
-    const failed = await load("cal");
+    const failed = await load(CANARY.nickname);
     expect(failed.status).toBe(500);
     expect(failed.lines.at(-1)).toMatchObject({
       outcome: "failed",

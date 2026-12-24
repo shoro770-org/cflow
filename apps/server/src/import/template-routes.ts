@@ -2,9 +2,12 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { checkFile } from "./file-check.js";
 import { parseUpload } from "./parse-upload.js";
 import { templateSchema } from "./template.js";
+import type { UploadGuard } from "./upload-guard.js";
 import { DEFAULT_LIMITS, FileError, type ImportLimits } from "./types.js";
 
 export interface TemplateRouteOptions {
+  /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
+  uploads: UploadGuard;
   /** Provider codes that have a template, in display order. */
   providers: () => string[];
   /** The stored template of a provider code (data); undefined for an unknown provider. */
@@ -63,7 +66,10 @@ export function registerTemplateRoutes(app: FastifyInstance, options: TemplateRo
 
   app.post<{ Body: { template?: unknown; ext?: unknown; sample?: unknown } | null }>(
     "/api/templates/test",
-    { config: { action: "template.validate" }, bodyLimit: limits.maxBytes * 2 + 4096 },
+    {
+      config: { action: "template.validate", upload: "files" },
+      bodyLimit: limits.maxBytes * 2 + 4096,
+    },
     async (request, reply) => {
       if (request.session === null) return fail(reply, 401, "unauthenticated", request.id);
       const { template, ext, sample } = request.body ?? {};
@@ -76,7 +82,9 @@ export function registerTemplateRoutes(app: FastifyInstance, options: TemplateRo
       const bytes = Buffer.from(sample, "base64");
       try {
         checkFile(bytes, ext, limits);
-        const result = await parseUpload({ bytes, extension: ext, template, limits });
+        const result = await options.uploads.read(request, (gone) =>
+          parseUpload({ bytes, extension: ext, template, limits }, gone),
+        );
         return {
           rows: result.rows.slice(0, SAMPLE_PREVIEW_ROWS).map((row) => ({
             line: row.line,

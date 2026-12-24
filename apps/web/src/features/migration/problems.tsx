@@ -1,5 +1,6 @@
 import { Alert, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import type { Retry } from "../../format/retry.js";
 import { MigrationApiError } from "./api.js";
 import { WORDS } from "./templates.js";
 
@@ -124,9 +125,15 @@ export function failureKeys(caught: unknown): string[] {
   return [
     `migration.error.${caught.code}`,
     ...(caught.status === 422 ? [`import.file.${caught.code}`] : []),
+    // A refused new account: the reasons of the form that adds one.
+    ...(caught.status === 409 ? [`settings.addAccount.error.${caught.code}`] : []),
     plain,
   ];
 }
+
+/** What the sentence fills in: when a refused upload is worth trying again. */
+export const failureValues = (caught: unknown): Partial<Retry> =>
+  caught instanceof MigrationApiError ? (caught.retry ?? {}) : {};
 
 export function FailureNotice({ failure }: { failure: unknown }) {
   const { t } = useTranslation();
@@ -137,7 +144,13 @@ export function FailureNotice({ failure }: { failure: unknown }) {
       <Stack gap="sm">
         <Text size="sm">
           {file === undefined ? null : `${t(file.label)}: `}
-          {t(failureKeys(failure))}
+          {known?.source === undefined ? null : (
+            <>
+              <bdi>{known.source}</bdi>
+              {": "}
+            </>
+          )}
+          {t(failureKeys(failure), failureValues(failure))}
         </Text>
         {known !== null && known.rows.length > 0 ? <RowProblems rows={known.rows} /> : null}
       </Stack>

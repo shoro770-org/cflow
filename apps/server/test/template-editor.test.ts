@@ -35,7 +35,7 @@ beforeAll(async () => {
   mock = await startMockOidc();
   db = await createThrowawayDb();
   await db.sql`INSERT INTO app_user (email) VALUES (${OWNER.email})`;
-  t = await makeApp(db.sql, mock, {}, undefined, {
+  t = await makeApp(db.app, mock, {}, undefined, {
     importTemplates: (p) => (p === "cal" ? cal : undefined),
     importProviders: ["cal"],
   });

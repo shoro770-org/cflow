@@ -5,7 +5,7 @@ import type { ViewDef } from "./types.js";
 
 export * from "./types.js";
 export * from "./spec.js";
-export { HISTORY_VIEW } from "./history.js";
+export { DELETED_USER_EMAIL, HISTORY_VIEW } from "./history.js";
 export { LEDGER_VIEW } from "./ledger.js";
 
 /** Every view of the product that has a table. M1 has the ledger, M2 the import history; later milestones add entries here. */

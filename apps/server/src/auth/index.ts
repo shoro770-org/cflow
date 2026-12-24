@@ -3,8 +3,10 @@ import fastifyCookie from "@fastify/cookie";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Config } from "../config/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import type { AllowListLogger } from "../logging/index.js";
 import { run, type Policy } from "../command/index.js";
+import { readCharityChoice } from "../settings/routes.js";
 import { resolveIdentity } from "./allow-list.js";
 import { Limiter } from "./limiter.js";
 import { OidcFlow, type OidcTransaction } from "./oidc.js";
@@ -61,7 +63,10 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
   app.decorateRequest("session", null);
 
   // Security headers (ADR 0004): strict CSP without inline script, HSTS, no sniffing, no framing, no referrer.
-  app.addHook("onSend", async (_request, reply) => {
+  app.addHook("onSend", async (request, reply) => {
+    // Figures and pages are never kept by the browser: after a sign-out nothing is left to show again.
+    if (request.url.startsWith("/api/") || String(reply.getHeader("content-type")).includes("html"))
+      reply.header("cache-control", "no-store");
     reply.header(
       "content-security-policy",
       "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
@@ -146,7 +151,7 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
     try {
       const callbackUrl = new URL(request.url, config.PUBLIC_BASE_URL);
       const identity = await oidc.complete(callbackUrl, pending.transaction);
-      resolution = await resolveIdentity(sql, identity, config.BOOTSTRAP_EMAIL);
+      resolution = await resolveIdentity(sql, identity, config.BOOTSTRAP_EMAIL, now());
     } catch {
       // Provider errors, a cancelled consent, a bad state or token: a plain message, no details.
       logger.log("sign_in_failed", { requestId: request.id, reason: "provider_error" });
@@ -163,6 +168,8 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
       if (blocked > 0) return tooMany(reply, request, blocked);
       return reply.redirect("/login?error=not_allowed", 303);
     }
+    if (resolution.event !== undefined)
+      logger.log(resolution.event, { requestId: request.id, userId: resolution.userId });
     const session = await run(deps, { userId: resolution.userId }, "auth.sign_in", async (tx) => ({
       result: await createSession(tx, resolution.userId, now()),
       audit: [{ entityType: "user", entityId: resolution.userId }],
@@ -180,10 +187,12 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
 
   app.get("/api/session", async (request) => {
     const session = request.session;
-    // The gate guarantees a session on /api/ routes.
+    // The gate guarantees a session on /api/ routes. The charity choice comes along, because the menu depends on it.
+    const charity = await readAs(sql, request, readCharityChoice);
     return {
       user: { id: session?.userId, displayName: session?.displayName ?? null },
       csrfToken: session?.csrfToken,
+      ...charity,
     };
   });
 

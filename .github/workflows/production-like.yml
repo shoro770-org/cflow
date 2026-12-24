@@ -1,7 +1,8 @@
 # Production-like CI job (ADR 0014, F-11): the exact production image against a throwaway PostgreSQL of the same
-# major version: migration rehearsal from the previous release's schema, health check, end-to-end tests against the
-# image with screenshots and videos kept 3 days, and a log-residue scan. Runs on pull requests that touch the schema,
-# migrations, the query layer, import, the Dockerfile or dependencies (D-097), and always in the FULL run.
+# major version: migration rehearsal from the previous release's schema and the way back to it, health check,
+# end-to-end tests against the image with screenshots and videos kept 3 days, and a log-residue scan. Runs on pull
+# requests that touch the schema, migrations, the release step, the start-up, backup, the query layer, import, the
+# Dockerfile or dependencies (D-097), and always in the FULL run.
 # Not rehearsed yet: the performance check (it needs the reference ledger, M1).
 name: Production-like
 
@@ -11,6 +12,10 @@ on:
       - "apps/server/src/db/**"
       - "apps/server/src/query/**"
       - "apps/server/src/import/**"
+      - "apps/server/src/release/**"
+      - "apps/server/src/config/**"
+      - "apps/server/src/index.ts"
+      - "apps/server/src/jobs/backup/**"
       - "Dockerfile"
       - ".dockerignore"
       - "pnpm-lock.yaml"
@@ -38,22 +43,27 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U cflow" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
-      DATABASE_URL: postgres://cflow:cflow@localhost:5432/cflow
-      PGPASSWORD: cflow
+      # The release role owns the tables and is no superuser; the server connects as cflow_app (ADR 0023). Both roles,
+      # the database and these throwaway passwords come from the rehearsal below.
+      RELEASE_DATABASE_URL: postgres://release_owner:throwaway-release-password@localhost:5432/rehearsal_empty_ledger
+      DATABASE_URL: postgres://cflow_app:throwaway-ci-role-password@localhost:5432/rehearsal_empty_ledger
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Build the production image
         run: docker build -t cflow:ci .
-      - name: Migration rehearsal from the previous release
+      # What production runs is what is on main, also for a pull request that is stacked on another branch.
+      - name: Build the image of the previous release
         run: |
-          base="origin/${{ github.base_ref || 'main' }}"
-          bash scripts/ci/rehearse-release.sh "$base" "$DATABASE_URL" cflow:ci
+          git worktree add --detach "$RUNNER_TEMP/previous" origin/main
+          docker build -t cflow:previous "$RUNNER_TEMP/previous"
+      - name: Rehearse the release and the way back
+        run: bash scripts/ci/rehearse-release.sh origin/main postgres://cflow:cflow@localhost:5432 cflow:ci cflow:previous
       - name: Start the image and check health
         run: |
           docker run -d --name cflow --network host \
-            -e DATABASE_URL="$DATABASE_URL" -e PORT=10000 -e NODE_ENV=test -e COOKIE_SECURE=false \
+            -e DATABASE_URL="$DATABASE_URL" -e RELEASE_DATABASE_URL="$RELEASE_DATABASE_URL" -e PORT=10000 -e NODE_ENV=test -e COOKIE_SECURE=false \
             cflow:ci
           for i in $(seq 1 40); do
             if curl -fsS http://localhost:10000/health | grep -q '"ok"'; then echo "healthy"; exit 0; fi

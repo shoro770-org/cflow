@@ -1,4 +1,15 @@
-import { Alert, Card, Radio, Select, Stack, Table, Text, TextInput, Title } from "@mantine/core";
+import {
+  Alert,
+  Card,
+  Radio,
+  Select,
+  Stack,
+  Switch,
+  Table,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -7,12 +18,22 @@ import {
   type DirectionSetting,
   type Language,
 } from "../i18n/index.js";
+import {
+  saveCharityTracking,
+  useCharityTracking,
+  useIncomeCounts,
+  type CharityTracking,
+} from "../charity/tracking.js";
+import { AccountName } from "./AccountName.js";
+import { AddAccount } from "./AddAccount.js";
 import { ExtraPercentage } from "./ExtraPercentage.js";
 
 interface AccountItem {
   id: string;
   name: string;
+  providerCode: string;
   provider: string;
+  active: boolean;
   openingBalance: string;
   changedAt: string | null;
 }
@@ -28,11 +49,16 @@ export interface AppliedSettings {
 export function Settings({
   csrfToken,
   onApply,
+  onCharity,
 }: {
   csrfToken: string;
+  onCharity: (next: CharityTracking) => void;
   onApply: (next: AppliedSettings) => void;
 }) {
   const { t } = useTranslation();
+  const charity = useCharityTracking();
+  const incomeCounts = useIncomeCounts();
+  const [savingCharity, setSavingCharity] = useState(false);
   const [language, setLanguage] = useState<Language>("he");
   const [direction, setDirection] = useState<DirectionSetting>("auto");
   const [accounts, setAccounts] = useState<AccountItem[] | null>(null);
@@ -137,7 +163,69 @@ export function Settings({
           ) : null}
         </Stack>
       </Card>
-      <ExtraPercentage csrfToken={csrfToken} />
+      <Card withBorder data-testid="charity-card">
+        <Stack gap="sm">
+          <Title order={3}>{t("settings.charityTracking.title")}</Title>
+          <Switch
+            label={t("settings.charityTracking.label")}
+            description={t(
+              incomeCounts ? "settings.charityTracking.hintAll" : "settings.charityTracking.hint",
+            )}
+            checked={charity === "on"}
+            disabled={charity === undefined || savingCharity}
+            data-testid="setting-charity"
+            onChange={(event) => {
+              const choice = event.currentTarget.checked ? "on" : "off";
+              note("charity", t("settings.charityTracking.saving"));
+              setSavingCharity(true);
+              void saveCharityTracking(csrfToken, choice).then((saved) => {
+                setSavingCharity(false);
+                if (saved === null) return note("charity", t("charity.choice.failed"));
+                onCharity(saved);
+                note(
+                  "charity",
+                  t(
+                    saved === "off"
+                      ? "settings.balances.saved"
+                      : incomeCounts
+                        ? "settings.charityTracking.switchedOnAll"
+                        : "settings.charityTracking.switchedOn",
+                  ),
+                );
+              });
+            }}
+          />
+          {messages.charity ? (
+            <Text role="status" data-testid="charity-message">
+              {messages.charity}
+            </Text>
+          ) : null}
+        </Stack>
+      </Card>
+      {charity === "on" ? <ExtraPercentage csrfToken={csrfToken} /> : null}
+      <Card withBorder data-testid="add-account-card">
+        <Stack gap="sm">
+          <Title order={3}>{t("settings.addAccount.title")}</Title>
+          <AddAccount
+            csrfToken={csrfToken}
+            onStart={() => note("added", null)}
+            onAdded={(account, ready) => {
+              note(
+                "added",
+                t(ready ? "settings.addAccount.added" : "settings.addAccount.addedLater", {
+                  name: account.name,
+                }),
+              );
+              void load();
+            }}
+          />
+          {messages.added ? (
+            <Text role="status" data-testid="add-account-message">
+              {messages.added}
+            </Text>
+          ) : null}
+        </Stack>
+      </Card>
       <Card withBorder data-testid="balances-card">
         <Stack gap="sm">
           <Title order={3}>{t("settings.balances.title")}</Title>
@@ -157,8 +245,14 @@ export function Settings({
               <Table.Tbody>
                 {(accounts ?? []).map((account) => (
                   <Table.Tr key={account.id} data-testid="balance-row">
-                    <Table.Td>{account.name}</Table.Td>
-                    <Table.Td>{account.provider}</Table.Td>
+                    <Table.Td>
+                      <AccountName account={account} csrfToken={csrfToken} onChanged={load} />
+                    </Table.Td>
+                    <Table.Td>
+                      {t(`import.provider.${account.providerCode}`, {
+                        defaultValue: account.provider,
+                      })}
+                    </Table.Td>
                     <Table.Td>
                       <TextInput
                         aria-label={t("settings.balances.balance")}

@@ -15,9 +15,25 @@ export const ACTIONS = {
   "user.remove": {
     audit: "one entry: actor, removed user entity; sessions of that user end at once",
   },
+  "user.restore": {
+    audit:
+      "operator command, one entry in the user's trail (date and kind of the copy, row counts replaced and restored) and one in the operator's (date and kind of the copy)",
+  },
   "user.reset": {
     audit:
       "one entry: actor, user entity; the identity binding is cleared and every session of that user ends",
+  },
+  "user.bootstrap": {
+    audit:
+      "one entry in the new operator's own trail: the host setting made this user the operator while there was none",
+  },
+  "user.change_address": {
+    audit:
+      "operator command, one entry in the operator's trail: user entity; neither the old nor the new address",
+  },
+  "user.hand_over": {
+    audit:
+      "operator command, one entry in the previous operator's trail: the new operator's user entity",
   },
   "user.revoke_sessions": {
     audit: "one entry: actor, user entity; every session of that user ends",
@@ -77,8 +93,13 @@ export const ACTIONS = {
   "setting.change": {
     audit: "one entry: previous and new value (both percentages for the extra percentage)",
   },
+  "account.create": {
+    audit: "one entry: provider, nickname and opening balance of the new account",
+  },
   "account.set_opening_balance": { audit: "one entry: previous and new opening balance" },
-  "account.rename": { audit: "one entry: previous and new nickname" },
+  "account.change": {
+    audit: "one entry: previous and new nickname, and whether the account is in use",
+  },
   "backup.download": { audit: "one entry: actor and time of the full-copy download; no data" },
   "backup.run": {
     audit:

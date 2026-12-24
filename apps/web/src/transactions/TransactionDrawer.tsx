@@ -3,6 +3,7 @@ import {
   Button,
   Drawer,
   Group,
+  Loader,
   Select,
   Stack,
   Switch,
@@ -13,7 +14,9 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RestorableField, ViewRow } from "@cflow/contracts";
+import { flagAfterCategoryChange } from "@cflow/domain";
 import { httpCategoriesApi, type CategoriesApi, type CategoryItem } from "../categories/api.js";
+import { useFlagShown, useIncomeCounts } from "../charity/tracking.js";
 import { TransactionHistory } from "../history/TransactionHistory.js";
 import {
   httpTransactionApi,
@@ -59,7 +62,12 @@ export function TransactionDrawer({
   const [flag, setFlag] = useState(false);
   const [reason, setReason] = useState("");
   const [notes, setNotes] = useState("");
-  const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  /** The history that was read last, and of which row: another row shows none of it. */
+  const [history, setHistory] = useState<{
+    of: string;
+    entries: HistoryEntry[];
+    failed: boolean;
+  } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [version, setVersion] = useState(0);
   const [approved, setApproved] = useState(false);
@@ -79,7 +87,16 @@ export function TransactionDrawer({
   useEffect(() => {
     if (id === null) return;
     const controller = new AbortController();
-    api.history(id, controller.signal).then(setEntries, () => setEntries([]));
+    api.history(id, controller.signal).then(
+      (entries) => {
+        if (!controller.signal.aborted) setHistory({ of: id, entries, failed: false });
+      },
+      () => {
+        // A request cancelled by closing the row or by a newer request is not a failure.
+        if (controller.signal.aborted) return;
+        setHistory({ of: id, entries: [], failed: true });
+      },
+    );
     return () => controller.abort();
   }, [api, id, version]);
 
@@ -100,6 +117,20 @@ export function TransactionDrawer({
   const current = row === null ? undefined : names.get(String(row["category"]));
   const reasonOffered = current !== undefined && current.kind !== "unclassified";
   const unclassified = current?.kind === "unclassified";
+  const flagShown = useFlagShown();
+  const incomeCounts = useIncomeCounts();
+  // Where all income counts, the shown flag follows a change from or to income, as the server's does (FR-SET-07#4).
+  const chooseCategory = (next: string | null) => {
+    setCategory(next);
+    if (!flagShown || !incomeCounts || next === null || row === null) return;
+    const stored = row["flag"] === true;
+    const wasIncome = row["type_label"] === "income" && current?.kind !== "transfer";
+    setFlag(
+      next === String(row["category"])
+        ? stored
+        : flagAfterCategoryChange(stored, wasIncome, names.get(next)?.kind === "income"),
+    );
+  };
   const toggleApproval = async () => {
     if (id === null) return;
     const action = approved ? "unapprove" : "approve";
@@ -183,15 +214,18 @@ export function TransactionDrawer({
             label={t("tx.edit.category")}
             data={options}
             value={category}
-            onChange={setCategory}
+            onChange={chooseCategory}
             searchable
             data-testid="tx-category"
           />
-          <Switch
-            label={t("tx.edit.flag")}
-            checked={flag}
-            onChange={(event) => setFlag(event.currentTarget.checked)}
-          />
+          {flagShown ? (
+            <Switch
+              label={t("tx.edit.flag")}
+              checked={flag}
+              onChange={(event) => setFlag(event.currentTarget.checked)}
+              data-testid="tx-flag"
+            />
+          ) : null}
           {reasonOffered && category !== String(row["category"]) ? (
             <TextInput
               label={t("tx.edit.reason")}
@@ -225,15 +259,20 @@ export function TransactionDrawer({
               {message.text}
             </Text>
           )}
-          <TransactionHistory
-            entries={entries}
-            current={{
-              category: String(row["category"] ?? ""),
-              maaser_flag: row["flag"] === true,
-              notes: typeof row["notes"] === "string" ? row["notes"] : null,
-            }}
-            onRestore={(entry, field) => void restore(entry, field)}
-          />
+          {history?.of === id ? (
+            <TransactionHistory
+              entries={history.entries}
+              failed={history.failed}
+              current={{
+                category: String(row["category"] ?? ""),
+                maaser_flag: row["flag"] === true,
+                notes: typeof row["notes"] === "string" ? row["notes"] : null,
+              }}
+              onRestore={(entry, field) => void restore(entry, field)}
+            />
+          ) : (
+            <Loader size="sm" />
+          )}
         </Stack>
       )}
     </Drawer>

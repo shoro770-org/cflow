@@ -130,6 +130,7 @@
       "approved": "This transaction is approved. The change is recorded and it stays approved.",
       "history": "History",
       "noHistory": "No changes yet.",
+      "historyFailed": "The history could not be loaded.",
       "previous": "Previous",
       "next": "New",
       "by": "by",
@@ -340,7 +341,9 @@
     "title": "Users and full copy",
     "users": {
       "title": "Users",
-      "hint": "Two household accounts can sign in. Changes need a Google sign-in within the last 15 minutes.",
+      "hint": "You invite people here. Each one gets a separate, empty data set, and nobody sees another person's data. Up to {{count}} active users. Someone who was removed and is added again gets their earlier data back. Changes need a Google sign-in within the last 15 minutes. The app sends no e-mail: tell the new user yourself.",
+      "ownTitle": "Your sign-in",
+      "ownHint": "Only you see your data. The person who runs the app manages the other users.",
       "email": "Google e-mail of the new user",
       "add": "Add user",
       "remove": "Remove",
@@ -348,8 +351,16 @@
       "signOutAll": "Sign out everywhere",
       "you": "You",
       "inactive": "Removed",
+      "deleted": "Deleted user",
+      "signIn": {
+        "invited": "Invited, has not signed in yet",
+        "open": "Sign-in was reset, waiting for a new sign-in",
+        "expired": "The reset has expired. Reset again to let them in."
+      },
+      "reactivated": "This person was on the list before and is back with their earlier data. They sign in with the Google account they used then. If they use another one now, reset their sign-in.",
+      "loadFailed": "The users could not be loaded. Refresh the page to try again.",
       "sessions": "Active sessions: {{count}}",
-      "full": "The list already has two active users. Remove one first.",
+      "full": "The list already has {{count}} active users. Remove one first.",
       "exists": "This e-mail is already on the list.",
       "invalid": "Enter a valid e-mail.",
       "failed": "The change was not saved. Try again.",
@@ -357,16 +368,16 @@
       "resetTitle": "Reset sign-in of {{name}}?",
       "removeTitle": "Remove {{name}}?",
       "signOutAllTitle": "Sign {{name}} out everywhere?",
-      "resetEffect": "Ends {{count}} active sessions. The next sign-in binds the account again.",
-      "removeEffect": "Ends {{count}} active sessions and removes the user from the allow-list.",
+      "resetEffect": "Ends {{count}} active sessions. For the next 24 hours, whoever signs in with Google as {{email}} gets all of this person's data. Continue only if this address still belongs to them.",
+      "removeEffect": "Ends {{count}} active sessions and stops the user from signing in. Their data is not deleted.",
       "signOutAllEffect": "Ends {{count}} active sessions.",
       "resetConfirm": "Reset sign-in",
       "removeConfirm": "Remove user",
       "signOutAllConfirm": "Sign out"
     },
     "copy": {
-      "title": "Full copy",
-      "hint": "Downloads all data as one ZIP file. Keep it somewhere private.",
+      "title": "My full copy",
+      "hint": "Downloads all your data as one ZIP file: only yours, never another user's. Keep it somewhere private.",
       "download": "Download full copy",
       "never": "No full copy was downloaded yet.",
       "age": "Last full copy downloaded {{count}} days ago.",
@@ -408,11 +419,15 @@
       "column_missing": "A mapped column is missing in the sample.",
       "column_repeated": "A mapped column appears twice in the sample.",
       "column_moved": "A mapped column is in a different order in the sample.",
+      "too_many_columns": "A value lies far to the side of the table in the file. Delete it and try again.",
       "unsupported_type": "This file type is not supported.",
       "empty_file": "The sample is empty.",
       "too_large": "The sample is too large.",
       "invalid_encoding": "The sample encoding is not supported.",
-      "parse_failed": "The sample could not be read."
+      "parse_failed": "The sample could not be read.",
+      "too_many_uploads": "You sent many files in a short time. You can send the next one at {{time}}.",
+      "busy": "Other files are being read right now. Try again in {{seconds}} seconds.",
+      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds."
     }
   },
   "charity": {
@@ -459,7 +474,15 @@
     "colClosing": "Running balance at the end",
     "tableTitle": "By period",
     "figures": "Figures of the period",
-    "closingDirection": "Balance at the end of the period: {{direction}}"
+    "closingDirection": "Balance at the end of the period: {{direction}}",
+    "choice": {
+      "title": "Do you want to track ma'aser (charity)?",
+      "text": "The system can calculate 10% of your income and compare it with what you gave. All your income counts, unless you take the flag off it. An extra percentage is an option in the settings. Until you choose, this stays off. You can change it any time in the settings.",
+      "yes": "Yes, track it",
+      "no": "No, not now",
+      "failed": "The choice was not saved. Try again.",
+      "isOff": "Ma'aser tracking is off. You can switch it on in the settings; your data stays as it is."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -475,18 +498,60 @@
       "saved": "Saved",
       "failed": "The change could not be saved."
     },
+    "addAccount": {
+      "title": "Add an account or card",
+      "provider": "Bank or card company",
+      "providerPlaceholder": "Choose",
+      "name": "Nickname",
+      "nameHint": "For example: my card. Do not write the card or account number.",
+      "balance": "Opening balance (optional)",
+      "balanceHint": "Not needed to use the system. Leave empty for zero.",
+      "save": "Add",
+      "needBoth": "Choose a bank or card company and write a nickname.",
+      "needName": "Write a nickname.",
+      "added": "\"{{name}}\" was added. You can import its files now.",
+      "error": {
+        "name_taken": "You already have an account with this nickname. Choose another one.",
+        "name_has_number": "The nickname looks like a card or account number. Write a name without the number.",
+        "failed": "The account could not be added. Try again.",
+        "name_invalid": "Write a nickname of up to 60 characters.",
+        "balance_invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
+        "provider_unknown": "Choose a bank or card company from the list.",
+        "too_many_accounts": "You have reached the highest number of accounts. Nothing was added.",
+        "changeFailed": "The change could not be saved. Try again."
+      },
+      "addedLater": "\"{{name}}\" was added. Files of this company cannot be imported yet.",
+      "notReady": "Files of this company cannot be imported yet. You can already add the account.",
+      "listFailed": "The list of companies could not be loaded.",
+      "retry": "Try again",
+      "close": "Cancel"
+    },
     "balances": {
-      "title": "Opening balances (optional)",
-      "hint": "Not needed to use the system; every balance starts at zero. Opening balances do not change income, expenses or charity amounts.",
+      "title": "Accounts and cards",
+      "hint": "You can rename an account, or switch off one that is no longer in use or was added by mistake: it takes no new files, and its transactions stay. Opening balances are optional; they do not change income, expenses or charity amounts.",
       "account": "Account",
       "provider": "Provider",
       "balance": "Opening balance",
       "changed": "Last changed",
       "never": "Never",
-      "empty": "Accounts appear here after the first import.",
+      "empty": "No accounts yet. Add the first one above.",
       "invalid": "Enter an amount with at most two decimals, up to 99,999,999.99 in either sign.",
       "saved": "Saved",
-      "failed": "The balance could not be saved."
+      "failed": "The balance could not be saved.",
+      "rename": "Rename",
+      "renameOf": "Rename {{name}}",
+      "saveName": "Save",
+      "inUse": "In use",
+      "inUseOf": "{{name}} is in use"
+    },
+    "charityTracking": {
+      "title": "Ma'aser (charity) tracking",
+      "label": "Show the charity screen and figures",
+      "hint": "Switching it off only hides them: no transaction, flag or figure changes. The balance always runs from the first month in the system, also over months when this was off. Only income flagged for ma'aser counts.",
+      "hintAll": "Switching it off only hides them: no transaction, flag or figure changes. All your income counts for ma'aser from the first month in the system, also while this is off, unless you take the flag off it.",
+      "saving": "Saving...",
+      "switchedOn": "Saved. Only income flagged for ma'aser counts, so check that income already in the system has the flag. You can set it on a transaction, or in a rule that you then apply to existing transactions.",
+      "switchedOnAll": "Saved. All your income counts for ma'aser, also what is already in the system. You can take the flag off income that does not belong."
     },
     "charity": {
       "title": "Charity",
@@ -546,7 +611,9 @@
     "account": {
       "label": "Account / card",
       "placeholder": "Choose an account",
-      "none": "No account of this provider exists yet. Add one before importing."
+      "none": "You have no account or card of this provider yet. Add one to import this file.",
+      "add": "Add another account or card",
+      "added": "\"{{name}}\" was added and chosen."
     },
     "continue": "Continue",
     "needBoth": "Choose a file and a provider.",
@@ -602,7 +669,9 @@
       "floatNoise": "{{count}} amounts were normalized to two decimals.",
       "groups": "Identical-row groups",
       "groupsNote": "Identical rows are separate transactions. If the file was cut in the middle of a day, some may be missing.",
-      "groupRow": "{{description}}: {{inFile}} in the file, {{inLedger}} already stored, {{toAdd}} to add"
+      "groupRow": "{{description}}: {{inFile}} in the file, {{inLedger}} already stored, {{toAdd}} to add",
+      "severalAccounts": "This file holds rows of {{count}} different cards or accounts. All of them will go to the one you chose.",
+      "inOtherAccount": "New rows that another account of this company already holds: {{count}} (same date, amount and description). Importing them here counts them twice."
     },
     "cancel": "Cancel",
     "back": "Back",
@@ -625,6 +694,7 @@
       "empty_file": "The file is empty.",
       "too_large": "The file is too large.",
       "too_many_rows": "The file has too many rows.",
+      "too_many_columns": "A value lies far to the side of the table in the file. Delete it and try again.",
       "unsupported_type": "Only xlsx or csv files can be imported.",
       "invalid_encoding": "The file text encoding could not be read.",
       "parse_failed": "The file could not be read.",
@@ -637,7 +707,10 @@
       "column_moved": "The columns are not in the expected order.",
       "invalid_request": "The request is not valid. Check the provider and account.",
       "failed": "The file could not be read. Nothing was changed.",
-      "network": "The server could not be reached. Nothing was changed."
+      "network": "The server could not be reached. Nothing was changed.",
+      "too_many_uploads": "You sent many files in a short time. You can send the next one at {{time}}.",
+      "busy": "Other files are being read right now. Try again in {{seconds}} seconds.",
+      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds."
     },
     "rowError": {
       "date_invalid": "Invalid date",
@@ -882,6 +955,7 @@
     "period": "Period: {{from}} to {{to}}",
     "allPeriods": "Show every period",
     "hint": "↑↓ move · C category · F flag · S skip · R rule · Space select · Enter details · Ctrl+Z undo",
+    "hintNoFlag": "↑↓ move · C category · S skip · R rule · Space select · Enter details · Ctrl+Z undo",
     "progress": "Left {{remaining}} · classified now {{done}} · skipped {{skipped}}",
     "category": "Category",
     "categoryPlaceholder": "Type to search",
@@ -921,6 +995,7 @@
       "clear": "Clear selection",
       "title": "Classify {{count}} transactions",
       "will": "{{count}} transactions will get this category and flag.",
+      "willCategory": "{{count}} transactions will get this category.",
       "confirm": "Classify {{count}}",
       "cancel": "Cancel",
       "done": "{{count}} transactions classified.",
@@ -1057,6 +1132,7 @@
       "label": "Check a description",
       "none": "No match. The transaction will be unclassified.",
       "first": "First match: #{{position}} \"{{keyword}}\" → {{category}} · {{flag}}",
+      "firstNoFlag": "First match: #{{position}} \"{{keyword}}\" → {{category}}",
       "others": "Also matching (not chosen): {{list}}"
     },
     "drawer": {
@@ -1315,7 +1391,7 @@
     },
     "accounts": {
       "title": "Accounts",
-      "hint": "Map every account label found in the sheet to an account. The account key becomes part of every transaction id and can never change.",
+      "hint": "Choose an account for every label found in the sheet: a new one with a company and a nickname, or an existing one. Do not write the card or account number in the nickname. Two labels of one card: add the card in the settings first and choose it for both.",
       "rows": "{{count}} rows",
       "mode": "New or existing account",
       "new": "New account",
@@ -1323,9 +1399,7 @@
       "account": "Account",
       "choose": "Choose an account",
       "provider": "Provider",
-      "name": "Account name",
-      "key": "Account key",
-      "keyNote": "Letters, digits and dashes; permanent"
+      "name": "Account name"
     },
     "result": {
       "added": "Migrated: {{added}} transactions added, {{duplicate}} already existed, {{unparseable}} could not be placed.",
@@ -1372,7 +1446,12 @@
       "invalid_encoding": "The letters in the file could not be read. Save it again as xlsx, or as csv with UTF-8 encoding.",
       "parse_failed": "The file is damaged or saved in a way that cannot be read. Export it again as csv or xlsx.",
       "parse_timeout": "Reading the file took too long. Try a file with fewer rows.",
-      "resource_limit": "The file is too heavy to read. Try a file with fewer rows."
+      "resource_limit": "The file is too heavy to read. Try a file with fewer rows.",
+      "too_many_uploads": "You sent many files in a short time. You can send the next one at {{time}}.",
+      "busy": "Other files are being read right now. Try again in {{seconds}} seconds.",
+      "previous_upload": "Your previous file is still being read. Try again in {{seconds}} seconds.",
+      "source_known": "This label already belongs to one of your accounts, of another company. Choose \"Existing account\".",
+      "source_migrated": "The rows of this label were already migrated into another account. Choose that account, or undo the migration first."
     },
     "problem": {
       "column": "Column {{letter}} ({{name}})",

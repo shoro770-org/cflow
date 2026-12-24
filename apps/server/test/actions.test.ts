@@ -61,6 +61,7 @@ describe("action catalog, command layer and audit", () => {
       "template.change",
       "setting.change",
       "transaction.set_effective_date",
+      "account.create",
       "account.set_opening_balance",
       "user.add",
       "user.remove",
@@ -72,7 +73,7 @@ describe("action catalog, command layer and audit", () => {
     expect(new Set(ACTION_NAMES).size).toBe(ACTION_NAMES.length);
 
     // Every mutating route is registered with an action; a route without one fails registration.
-    const t = await makeApp(db.sql, mock, {}, (app: FastifyInstance) => {
+    const t = await makeApp(db.app, mock, {}, (app: FastifyInstance) => {
       expect(() => app.post("/api/test/unregistered", async () => ({ ok: true }))).toThrow(
         /no registered action/,
       );
@@ -109,11 +110,11 @@ describe("action catalog, command layer and audit", () => {
   });
 
   it("TC-EXT-002 NFR-EXT-01#1 a permission check attaches to each action without changing the feature", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const userId =
       (await db.sql<{ id: string }[]>`SELECT id FROM app_user WHERE email = ${OWNER.email}`)[0]
         ?.id ?? "";
-    const deps = (policy: Policy) => ({ sql: db.sql, policy, now: () => t.clock.now });
+    const deps = (policy: Policy) => ({ sql: db.app, policy, now: () => t.clock.now });
     // Every registry action: a deny hook refuses it with no change and no audit entry; the others keep working.
     for (const action of ACTION_NAMES) {
       const deny: Policy = { authorize: (_actor, name) => name !== action };
@@ -171,7 +172,7 @@ describe("action catalog, command layer and audit", () => {
     const app = await buildApp({
       config,
       logSink: { write: (l) => logs.push(l) },
-      db: db.sql,
+      db: db.app,
       now: () => clock.now,
       policy,
     });
@@ -179,7 +180,7 @@ describe("action catalog, command layer and audit", () => {
   }
 
   it("TC-AUD-004 NFR-AUD-01#2 NFR-AUD-01#5 the trail cannot be edited or deleted and holds no sensitive data", async () => {
-    const t = await makeApp(db.sql, mock);
+    const t = await makeApp(db.app, mock);
     const owner = await enter(t, OWNER);
     await t.app.inject({
       method: "POST",
@@ -209,7 +210,7 @@ describe("action catalog, command layer and audit", () => {
   it("TC-AUD-014 NFR-AUD-01 every action of the registry leaves one correct audit entry", async () => {
     // A registry action without an audit expectation fails.
     for (const name of ACTION_NAMES) expect(ACTIONS[name].audit.length, name).toBeGreaterThan(10);
-    const t: TestApp = await makeApp(db.sql, mock);
+    const t: TestApp = await makeApp(db.app, mock);
     const users = await db.sql<{ id: string; email: string }[]>`SELECT id, email FROM app_user`;
     const idOf = (email: string) => users.find((u) => u.email === email)?.id ?? "";
     // The actions that exist in F0 (sign-in and sign-out), as the owner and then as the spouse.
@@ -264,8 +265,8 @@ describe("action catalog, command layer and audit", () => {
       ["spouse", "auth.sign_in"],
       ["spouse", "auth.sign_out"],
     ]);
-    // M3-04: the transaction edits (classification, flag, note) on C02, owner then spouse, each one entry with
-    // the real actor and the previous and new values; a repeated value and a refused edit leave nothing.
+    // M3-04: the transaction edits (classification, flag, note) on C02, each one entry with the user
+    // who made it and the previous and new values; a repeated value and a refused edit leave nothing.
     const ids = await loadCore(db.sql);
     const c02 = encodeURIComponent(ids.get("C02") ?? "");
     const category = async (name: string) =>
@@ -283,17 +284,16 @@ describe("action catalog, command layer and audit", () => {
         })
       ).statusCode;
     const owner = await enter(t, OWNER);
-    const spouse = await enter(t, SPOUSE);
     const before = (await auditRows()).length;
     expect(await edit(owner, "classification", { categoryId: eatingOut })).toBe(200);
-    expect(await edit(spouse, "classification", { categoryId: pharmacy })).toBe(200);
-    expect(await edit(spouse, "classification", { maaserFlag: true })).toBe(200);
-    expect(await edit(spouse, "notes", { notes: "check" })).toBe(200);
+    expect(await edit(owner, "classification", { categoryId: pharmacy })).toBe(200);
+    expect(await edit(owner, "classification", { maaserFlag: true })).toBe(200);
+    expect(await edit(owner, "notes", { notes: "check" })).toBe(200);
     const afterEdits = (await auditRows()).length;
     // Repeated values and an unknown category change nothing and leave no entry.
-    expect(await edit(spouse, "classification", { categoryId: pharmacy })).toBe(200);
+    expect(await edit(owner, "classification", { categoryId: pharmacy })).toBe(200);
     expect(
-      await edit(spouse, "classification", { categoryId: "00000000-0000-4000-8000-000000000000" }),
+      await edit(owner, "classification", { categoryId: "00000000-0000-4000-8000-000000000000" }),
     ).toBe(404);
     expect((await auditRows()).length).toBe(afterEdits);
     const entries = await db.sql<
@@ -306,18 +306,13 @@ describe("action catalog, command layer and audit", () => {
     >`SELECT actor_user_id, action, entity_type, changes FROM audit_entry
       WHERE entity_id = ${ids.get("C02") ?? ""} ORDER BY id`;
     expect(entries.length).toBe(afterEdits - before);
-    expect(
-      entries.map((e) => [
-        e.actor_user_id === idOf(OWNER.email) ? "owner" : "spouse",
-        e.action,
-        e.entity_type,
+    expect(entries.map((e) => [e.actor_user_id, e.action, e.entity_type])).toEqual(
+      ["classify", "classify", "flag", "note"].map((what) => [
+        idOf(OWNER.email),
+        `transaction.${what}`,
+        "transaction",
       ]),
-    ).toEqual([
-      ["owner", "transaction.classify", "transaction"],
-      ["spouse", "transaction.classify", "transaction"],
-      ["spouse", "transaction.flag", "transaction"],
-      ["spouse", "transaction.note", "transaction"],
-    ]);
+    );
     expect(entries[0]?.changes[0]).toEqual({ field: "category", old: groceries, new: eatingOut });
     expect(entries[1]?.changes[0]).toEqual({ field: "category", old: eatingOut, new: pharmacy });
     // M3-09: a restore of the earlier category is one `transaction.restore` entry with the real actor; a
@@ -346,7 +341,7 @@ describe("action catalog, command layer and audit", () => {
       ["transaction.restore", "transaction", idOf(OWNER.email)],
     ]);
 
-    // M3-02: rule changes (add, edit, move, delete), owner then spouse, each one `rule.change` entry with the
+    // M3-02: rule changes (add, edit, move, delete), each one `rule.change` entry with the
     // real actor and the previous and new values; a repeated value and a refused change leave nothing.
     const rule = async (
       who: { token: string; csrf: string },
@@ -371,11 +366,11 @@ describe("action catalog, command layer and audit", () => {
     });
     const ruleId = (added.json() as { id: string }).id;
     expect(
-      (await rule(spouse, "PATCH", `/api/rules/${ruleId}`, { maaserFlag: true })).statusCode,
+      (await rule(owner, "PATCH", `/api/rules/${ruleId}`, { maaserFlag: true })).statusCode,
     ).toBe(200);
     expect(
       (
-        await rule(spouse, "POST", `/api/rules/${ruleId}/move`, {
+        await rule(owner, "POST", `/api/rules/${ruleId}/move`, {
           position: 1,
           confirm: true,
         })
@@ -383,10 +378,10 @@ describe("action catalog, command layer and audit", () => {
     ).toBe(200);
     const afterRules = (await auditRows()).length;
     expect(
-      (await rule(spouse, "PATCH", `/api/rules/${ruleId}`, { maaserFlag: true })).statusCode,
+      (await rule(owner, "PATCH", `/api/rules/${ruleId}`, { maaserFlag: true })).statusCode,
     ).toBe(200);
     expect(
-      (await rule(spouse, "PATCH", `/api/rules/${ruleId}`, { targetCategoryId: charity }))
+      (await rule(owner, "PATCH", `/api/rules/${ruleId}`, { targetCategoryId: charity }))
         .statusCode,
     ).toBe(400);
     expect((await auditRows()).length).toBe(afterRules);
@@ -402,18 +397,9 @@ describe("action catalog, command layer and audit", () => {
       }[]
     >`SELECT actor_user_id, action, entity_type, changes FROM audit_entry ORDER BY id OFFSET ${ruleStart}`;
     expect(ruleTrail.length).toBe(4);
-    expect(
-      ruleTrail.map((e) => [
-        e.actor_user_id === idOf(OWNER.email) ? "owner" : "spouse",
-        e.action,
-        e.entity_type,
-      ]),
-    ).toEqual([
-      ["owner", "rule.change", "rule"],
-      ["spouse", "rule.change", "rule"],
-      ["spouse", "rule.change", "rule"],
-      ["owner", "rule.change", "rule"],
-    ]);
+    expect(ruleTrail.map((e) => [e.actor_user_id, e.action, e.entity_type])).toEqual(
+      [1, 2, 3, 4].map(() => [idOf(OWNER.email), "rule.change", "rule"]),
+    );
     expect(ruleTrail[0]?.changes).toContainEqual({ field: "keyword", old: null, new: "kiosk" });
     expect(ruleTrail[1]?.changes).toEqual([{ field: "maaser_flag", old: false, new: true }]);
     expect(ruleTrail[2]?.changes).toEqual([{ field: "position", old: 3, new: 1 }]);

@@ -2,9 +2,11 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { identifyRows } from "../import/staging/identify.js";
 import { computeAdoption, type AdoptionGroupView } from "../import/staging/adoption.js";
 import { sqlLedgerReader, type LedgerReader } from "../import/staging/ledger-reader.js";
+import type { UploadGuard } from "../import/upload-guard.js";
 import { parseUpload } from "../import/parse-upload.js";
-import { run, type CommandDeps } from "../command/index.js";
+import { actorOf, run, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
+import { readAs } from "../db/owner.js";
 import type { MigrationLog } from "./log.js";
 import { DEFAULT_LIMITS, FileError, type ImportLimits, type ParsedRow } from "../import/types.js";
 
@@ -89,13 +91,13 @@ export async function checkCompatibility(input: {
 
 export interface CompatibilityRouteDeps extends CommandDeps {
   sql: Sql;
+  /** One file is read at a time, and each user has a number of uploads (ADR 0022). */
+  uploads: UploadGuard;
   log: MigrationLog;
   /** The template of a provider code; undefined while the provider has none (M7 providers come later). */
   templates: (provider: string) => unknown;
   limits?: Partial<ImportLimits>;
   fail: (reply: FastifyReply, status: number, code: string, requestId: string) => FastifyReply;
-  /** Overrides the ledger reader (tests only). */
-  ledger?: LedgerReader;
 }
 
 const EXTENSION = /^[a-z0-9]{1,5}$/;
@@ -106,7 +108,6 @@ export function registerCompatibilityRoutes(
 ): void {
   const { sql, templates, fail } = deps;
   const limits: ImportLimits = { ...DEFAULT_LIMITS, ...deps.limits };
-  const ledger = deps.ledger ?? sqlLedgerReader(sql);
 
   app.register(async (scope) => {
     scope.addContentTypeParser(
@@ -117,19 +118,20 @@ export function registerCompatibilityRoutes(
 
     // Providers whose template exists, with their accounts and the latest recorded result of each account.
     // Pass/fail and counts only.
-    scope.get("/api/migration/compat-checks", async () => {
-      const providers = await sql<{ code: string; kind: "bank" | "card" }[]>`
+    scope.get("/api/migration/compat-checks", async (request) => {
+      const { providers, accounts } = await readAs(sql, request, async (db) => {
+        const providers = await db<{ code: string; kind: "bank" | "card" }[]>`
         SELECT code, kind FROM provider WHERE NOT history_only ORDER BY kind DESC, code`;
-      const accounts = await sql<
-        {
-          key: string;
-          displayName: string;
-          provider: string;
-          passed: boolean | null;
-          counts: CompatibilityCounts | null;
-          checkedAt: Date | null;
-        }[]
-      >`
+        const accounts = await db<
+          {
+            key: string;
+            displayName: string;
+            provider: string;
+            passed: boolean | null;
+            counts: CompatibilityCounts | null;
+            checkedAt: Date | null;
+          }[]
+        >`
         SELECT a.key, a.display_name AS "displayName", a.provider_code AS provider,
           c.passed, c.counts, c.checked_at AS "checkedAt"
         FROM account a
@@ -138,6 +140,8 @@ export function registerCompatibilityRoutes(
           WHERE account_id = a.id ORDER BY checked_at DESC, id DESC LIMIT 1
         ) c ON true
         WHERE a.active ORDER BY a.display_name, a.key`;
+        return { providers, accounts };
+      });
       return {
         providers: providers
           .filter((p) => templates(p.code) !== undefined)
@@ -161,7 +165,7 @@ export function registerCompatibilityRoutes(
     scope.post<{ Querystring: { provider?: string; account?: string; ext?: string } }>(
       "/api/migration/compat-check",
       {
-        config: { action: "migration.check", migration: "compat_check" },
+        config: { action: "migration.check", upload: "files", migration: "compat_check" },
         bodyLimit: limits.maxBytes + 1,
       },
       async (request, reply) => {
@@ -182,12 +186,18 @@ export function registerCompatibilityRoutes(
           return fail(reply, 400, "invalid_request", request.id);
         }
         const template = templates(provider);
-        if (template === undefined || (await ledger.accountProvider(account)) !== provider) {
+        if (
+          template === undefined ||
+          (await readAs(sql, request, (db) => sqlLedgerReader(db).accountProvider(account))) !==
+            provider
+        ) {
           return fail(reply, 400, "invalid_request", request.id);
         }
         let parsed;
         try {
-          parsed = await parseUpload({ bytes: body, extension: ext, template, limits });
+          parsed = await deps.uploads.read(request, (gone) =>
+            parseUpload({ bytes: body, extension: ext, template, limits }, gone),
+          );
         } catch (error) {
           // A refused file keeps nothing: only a code comes back (FR-IMP-11).
           if (error instanceof FileError) {
@@ -198,12 +208,14 @@ export function registerCompatibilityRoutes(
         }
         trace.at("checking");
         for (const { line, code } of parsed.errors) trace.problem("export", code, line);
-        const result = await checkCompatibility({
-          provider,
-          accountKey: account,
-          rows: parsed.rows,
-          ledger,
-        });
+        const result = await readAs(sql, request, (db) =>
+          checkCompatibility({
+            provider,
+            accountKey: account,
+            rows: parsed.rows,
+            ledger: sqlLedgerReader(db),
+          }),
+        );
         trace.at("saving");
         trace.count({
           rowsKept: parsed.rows.length,
@@ -213,7 +225,7 @@ export function registerCompatibilityRoutes(
           differing: result.counts.looseA + result.counts.looseB + result.counts.ambiguousGroups,
         });
         // The record: pass/fail and counts, with one audit entry (the dry run itself writes nothing else).
-        await run(deps, { userId: session.userId }, "migration.check", async (tx) => {
+        await run(deps, actorOf(request), "migration.check", async (tx) => {
           const [row] = await tx<{ id: string }[]>`
             INSERT INTO migration_check (account_id, passed, counts, checked_by, checked_at)
             SELECT a.id, ${result.passed}, ${tx.json(result.counts as never)}, ${session.userId},

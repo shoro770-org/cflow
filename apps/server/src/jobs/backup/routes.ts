@@ -2,9 +2,10 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { Limiter } from "../../auth/limiter.js";
 import { RECONFIRM_MS } from "../../auth/sessions.js";
-import { run, type Policy } from "../../command/index.js";
+import { actorOf, NotPermittedError, run, type Policy } from "../../command/index.js";
 import type { Config } from "../../config/index.js";
 import type { Sql } from "../../db/client.js";
+import { readAs } from "../../db/owner.js";
 import type { AllowListLogger } from "../../logging/index.js";
 import { backupStatus, runBackup } from "./index.js";
 import { exportFullCopy } from "./export.js";
@@ -13,6 +14,8 @@ import { s3Store, type ObjectStore } from "./storage.js";
 export interface BackupRouteDeps {
   config: Config;
   sql: Sql;
+  /** The connection of the role that reads every owner's rows (ADR 0023); the scheduled backup needs it. */
+  backupSql?: Sql | undefined;
   logger: AllowListLogger;
   now: () => Date;
   policy: Policy;
@@ -26,8 +29,10 @@ export async function registerBackupRoutes(
   app: FastifyInstance,
   deps: BackupRouteDeps,
 ): Promise<void> {
-  const { config, sql, logger, now, policy } = deps;
+  const { config, sql, backupSql, logger, now, policy } = deps;
   const limiter = new Limiter();
+  // Users whose copy is being built right now: a copy is built whole in memory, so one at a time per user.
+  const downloading = new Set<string>();
   const store =
     deps.store ??
     (config.BACKUP_S3_ENDPOINT !== undefined &&
@@ -58,19 +63,30 @@ export async function registerBackupRoutes(
         .status(401)
         .send({ error: { code: "unauthenticated", correlationId: request.id } });
     }
-    if (store === undefined || config.BACKUP_AGE_PUBLIC_KEY === undefined) {
+    if (
+      store === undefined ||
+      backupSql === undefined ||
+      config.BACKUP_AGE_PUBLIC_KEY === undefined
+    ) {
       return reply
         .status(503)
         .send({ error: { code: "backup_not_configured", correlationId: request.id } });
     }
-    const result = await runBackup({ sql, store, publicKey: config.BACKUP_AGE_PUBLIC_KEY, now });
-    logger.log("backup", { requestId: request.id, reason: result.ok ? "ok" : "failed" });
+    const result = await runBackup({
+      sql: backupSql,
+      store,
+      publicKey: config.BACKUP_AGE_PUBLIC_KEY,
+      now,
+    });
+    logger.log("backup", { requestId: request.id, reason: result.failure ?? "ok" });
     return reply.status(result.ok ? 200 : 502).send({ ok: result.ok });
   });
 
-  app.get("/api/backup/status", async () => backupStatus(sql, now()));
+  app.get("/api/backup/status", async (request) =>
+    readAs(sql, request, (db) => backupStatus(db, now())),
+  );
 
-  // In-app full copy (sensitive action: Google re-confirmation within 15 minutes, ADR 0022).
+  // In-app copy of the user's own data (sensitive action: Google re-confirmation within 15 minutes, ADR 0022).
   app.get("/api/backup/download", async (request, reply) => {
     const session = request.session;
     if (session === null)
@@ -82,17 +98,29 @@ export async function registerBackupRoutes(
         .status(403)
         .send({ error: { code: "reconfirm_required", correlationId: request.id } });
     }
+    const actor = actorOf(request);
+    if (!(await policy.authorize(actor, "backup.download")))
+      throw new NotPermittedError("backup.download");
+    if (downloading.has(session.userId)) {
+      reply.header("retry-after", "10");
+      return reply
+        .status(429)
+        .send({ error: { code: "too_many_requests", correlationId: request.id } });
+    }
     const at = now();
-    const zip = await run(
-      { sql, policy, now },
-      { userId: session.userId },
-      "backup.download",
-      async (tx) => {
-        const bytes = await exportFullCopy(sql, at);
+    downloading.add(session.userId);
+    let zip: Uint8Array;
+    try {
+      // First the copy, then its record: a request that holds one database connection and waits for a second one
+      // stops the whole server once a few of them run together.
+      const bytes = await exportFullCopy(sql, at, session.ownerId);
+      zip = await run({ sql, policy, now }, actor, "backup.download", async (tx) => {
         await tx`INSERT INTO backup_run (kind, started_at, finished_at, ok, size_bytes) VALUES ('download', ${at}, ${at}, true, ${bytes.length})`;
         return { result: bytes, audit: [{ entityType: "backup", entityId: "full-copy" }] };
-      },
-    );
+      });
+    } finally {
+      downloading.delete(session.userId);
+    }
     return reply
       .header("content-type", "application/zip")
       .header(

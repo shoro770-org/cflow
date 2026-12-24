@@ -11,6 +11,10 @@ export const RECONFIRM_MS = 15 * 60 * 1000;
 export interface SessionInfo {
   sessionId: string;
   userId: string;
+  /** Whose data set this session has open: always the user's own until sharing exists (ADR 0023). */
+  ownerId: string;
+  /** Manages the other users (ADR 0023 decision 8); no access to their data. */
+  isOperator: boolean;
   displayName: string | null;
   csrfToken: string;
   lastSignInAt: Date;
@@ -34,6 +38,7 @@ export async function findSession(sql: Sql, token: string, now: Date): Promise<S
     {
       id: string;
       user_id: string;
+      role: string;
       display_name: string | null;
       csrf_token: string;
       last_signin_at: Date;
@@ -45,12 +50,14 @@ export async function findSession(sql: Sql, token: string, now: Date): Promise<S
       AND s.revoked_at IS NULL
       AND s.absolute_expires_at > ${now}
       AND s.last_seen_at > ${new Date(now.getTime() - IDLE_MS)}
-    RETURNING s.id, s.user_id, u.display_name, s.csrf_token, s.last_signin_at`;
+    RETURNING s.id, s.user_id, u.role, u.display_name, s.csrf_token, s.last_signin_at`;
   const row = rows[0];
   if (row === undefined) return null;
   return {
     sessionId: row.id,
     userId: row.user_id,
+    ownerId: row.user_id,
+    isOperator: row.role === "operator",
     displayName: row.display_name,
     csrfToken: row.csrf_token,
     lastSignInAt: row.last_signin_at,

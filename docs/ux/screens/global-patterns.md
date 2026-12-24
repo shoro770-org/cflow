@@ -70,7 +70,7 @@ Layout (modal dialog, wide):
 3. **Expandable before/after list** (data table, filterable and sortable like any table, FR-XC-01): description, date, amount, before → after for the changed fields.
 4. **Options** (only when relevant): `spec.approval.include_approved_transactions_too` (“Include approved transactions too”) (off by default; turning it on recomputes the counts live and highlights that approved rows will change but stay approved, FR-APR-04).
 5. **Footer**: secondary `settings.charity.cancel` (“Cancel”) (default focus for destructive actions) and primary button that repeats the effect size: `spec.global.apply_to_14_transactions` (“Apply to 14 transactions”). The primary is disabled while the preview is recalculating, and when the count is zero it reads `spec.global.nothing_to_apply` (“Nothing to apply”) and is disabled.
-6. If the data changed since the preview opened (e.g. the other user imported), the dialog says `spec.global.the_data_changed_refresh_the_preview` (“The data changed. Refresh the preview”) and disables apply until refreshed (preview count must equal applied count).
+6. If the data changed since the preview opened (e.g. the user imported in another tab), the dialog says `spec.global.the_data_changed_refresh_the_preview` (“The data changed. Refresh the preview”) and disables apply until refreshed (preview count must equal applied count).
 7. After apply: a **result summary** (not only a toast): "`spec.global.14_changed_301_unchanged_skipped` (“14 changed, 301 unchanged, skipped”) 25" with a link to the changed rows.
 
 Severity: "level 3" variant adds a tick box that states the consequence in one sentence, and a red primary button.
@@ -113,7 +113,7 @@ Dialog rules: the dialog title is the action, never "Are you sure?"; the body st
 
 A **History** timeline appears as a tab in the transaction drawer, in the details of an import batch and of a rule/category.
 
-Each entry: icon for the action, one sentence (`spec.global.category_changed_from_unclassified_to_groceries` (“Category changed from ‘Unclassified’ to ‘Groceries’”)), who (display name of the user: owner or spouse), when (relative and absolute on hover), previous value → new value, the optional reason in quotes ("`import.col.reason` (“Reason”): ..." only if given). Entries are never edited or deleted. Newest first. A `tx.history.restore` (“Restore previous value”) link on reversible entries (**Proposal**, same restore action as the undo toast). The filter and sort component applies (type of action, user, date).
+Each entry: icon for the action, one sentence (`spec.global.category_changed_from_unclassified_to_groceries` (“Category changed from ‘Unclassified’ to ‘Groceries’”)), who (display name of the user who made the change), when (relative and absolute on hover), previous value → new value, the optional reason in quotes ("`import.col.reason` (“Reason”): ..." only if given). Entries are never edited or deleted. Newest first. A `tx.history.restore` (“Restore previous value”) link on reversible entries (**Proposal**, same restore action as the undo toast). The filter and sort component applies (type of action, user, date).
 
 Provenance label vocabulary used in lists: `{tx.edit.source_value.rule} By rule #42`, `tx.edit.source_value.manual` (“Manual”), `tx.edit.source_value.migrated` (“Migrated”) (migrated). Approval vocabulary: `spec.ia.approved` (“Approved”), `spec.approval.pending` (“Pending”). Dates: `spec.ia.original` (“Original”), `spec.ia.effective` (“Effective”) (§2 of the overview, FR-DATE-02).
 
@@ -133,10 +133,10 @@ Provenance label vocabulary used in lists: `{tx.edit.source_value.rule} By rule 
 ## 9. Sign-in, session and "who am I"
 
 Required by NFR-PRIV-01/SEC-01; the mechanism is the Architect's choice. UX requirements only:
-- A single sign-in screen (D-051, NFR-AUTH-01): calm, Hebrew, product name and one sentence, one button "`spec.global.sign_in_with` (“Sign in with”) Google". cflow stores no passwords. Only the two household Google accounts are allowed: another account sees "`spec.global.this_account_is_not_allowed_to` (“This account is not allowed to access. You can sign in with another Google account”)." (no hint about who is allowed). A cancelled Google consent or an error shows a plain message and the same button. The two-step verification of the Google accounts is outside the screen. The fallback sign-in with own passwords is not designed unless it is built (ADR 0004). Sign-in parameters (session length, throttling: Q-073) are not UX decisions.
+- A single sign-in screen (D-051, NFR-AUTH-01): calm, Hebrew, product name and one sentence, one button "`spec.global.sign_in_with` (“Sign in with”) Google". cflow stores no passwords. Only invited Google accounts are allowed (D-136): another account sees "`spec.global.this_account_is_not_allowed_to` (“This account is not allowed to access. You can sign in with another Google account”)." (no hint about who is allowed). A cancelled Google consent or an error shows a plain message and the same button. The two-step verification of the Google accounts is outside the screen. The fallback sign-in with own passwords is not designed unless it is built (ADR 0004). Sign-in parameters (session length, throttling: Q-073) are not UX decisions.
 - No page of the app is visible before sign-in.
 - Session expiry never loses unsaved input (dialog over the page).
-- The user menu shows the display name of the current user (the owner and spouse each have one, chosen in settings later; docs use the roles only). Audit entries show that display name (NFR-AUD-01, NFR-EXT-01).
+- The user menu shows the display name of the current user. Audit entries show that display name (NFR-AUD-01, NFR-EXT-01).
 - Every user action in the UI is a distinct, named command (import, undo import, classify, approve, change rule, change settings, set effective date) so a permission can later hide or disable its control. Disabled-by-permission controls will use the same pattern as disabled-with-reason (the reason is stated in a tooltip and in text).
 
 ## 10. Error pages
@@ -160,3 +160,4 @@ Global: `/` search, `?` shortcuts, `Esc` close. Lists: `↑↓` focus, `Space` s
 - 2026-12-15: Initial draft (UX designer).
 - 2026-12-16: Aligned with owner decisions D-043..D-049 (see open-questions.md).
 - 2026-12-16: Aligned with owner decisions D-050..D-064 and ADR 0018/0019 (category lifecycle, exact-amount display, installments, adoption, whole-word rule, Google sign-in).
+- 2026-12-24: Sign-in is for invited accounts, not for two household accounts (D-136).

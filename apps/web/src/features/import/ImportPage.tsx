@@ -24,6 +24,8 @@ import {
   type Staged,
 } from "./api.js";
 import { DuplicateTable, PreviewStep, UnparseableTable } from "./PreviewStep.js";
+import { AddAccount } from "../../settings/AddAccount.js";
+import type { Retry } from "../../format/retry.js";
 import { useApproval } from "../approval/useApproval.js";
 
 type Step = "file" | "preview" | "report";
@@ -61,10 +63,13 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
   const [several, setSeveral] = useState(false);
   const [provider, setProvider] = useState<string | null>(null);
   const [account, setAccount] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState<string | null>(null);
   const [staged, setStaged] = useState<Staged | null>(null);
   const [result, setResult] = useState<CommitResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [retry, setRetry] = useState<Retry>();
   const [previewLost, setPreviewLost] = useState(readHeld);
   const picker = useRef<HTMLInputElement>(null);
   // The report offers to approve the whole import (FR-APR-02, docs/ux/screens/approval.md section 2).
@@ -90,6 +95,14 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
     };
   }, [client]);
 
+  // The form of a new account closes once it is saved: the focus goes on to the account that it chose.
+  const accountField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (added !== null) accountField.current?.focus();
+  }, [added]);
+  const chosenProvider = useRef(provider);
+  chosenProvider.current = provider;
+
   const accounts = (options?.accounts ?? []).filter((a) => a.provider === provider);
   const providerOk = provider !== null;
   const reason =
@@ -100,6 +113,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
         : null;
 
   function chooseFiles(files: FileList | readonly File[]) {
+    // The file picker was closed without a choice: the file chosen before stays.
+    if (files.length === 0) return;
     setErrorKey(null);
     setPreviewLost(false);
     writeHeld(false);
@@ -121,6 +136,7 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       setStep("preview");
       writeHeld(true);
     } catch (error) {
+      setRetry(error instanceof ImportApiError ? error.retry : undefined);
       setErrorKey(
         error instanceof ImportApiError ? `import.file.${error.code}` : "import.file.network",
       );
@@ -168,6 +184,35 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
     setStep("file");
   }
 
+  // The first file of a card can come before the card exists here: it is added in place, then chosen.
+  const addAccount =
+    provider === null ? null : (
+      <AddAccount
+        key={provider}
+        csrfToken={csrfToken}
+        provider={provider}
+        {...(accounts.length === 0 ? {} : { onClose: () => setAdding(false) })}
+        onAdded={(account) => {
+          setOptions((current) =>
+            current === null
+              ? current
+              : {
+                  ...current,
+                  accounts: [
+                    ...current.accounts,
+                    { key: account.key, displayName: account.name, provider: account.provider },
+                  ],
+                },
+          );
+          // Another company was chosen while the account was being saved: it is in the list, not chosen.
+          if (chosenProvider.current !== account.provider) return;
+          setAccount(account.key);
+          setAdding(false);
+          setAdded(account.name);
+        }}
+      />
+    );
+
   const active = step === "file" ? 0 : step === "preview" ? 1 : 2;
   return (
     <Stack gap="md" data-testid="import-page">
@@ -179,7 +224,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
       </Stepper>
       {errorKey !== null ? (
         <Alert color="red" data-testid="import-error" role="alert">
-          {t(errorKey)}
+          {/* A code without a text of its own still gets a sentence, never the bare key. */}
+          {t([errorKey, "import.file.failed"], retry ?? {})}
         </Alert>
       ) : null}
       {previewLost && step === "file" ? (
@@ -259,6 +305,8 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
                 // The choice is always the person's: no provider is preselected (FR-IMP-02).
                 setProvider(value);
                 setAccount(null);
+                setAdding(false);
+                setAdded(null);
               }}
               data-testid="import-providers"
             >
@@ -284,17 +332,41 @@ export function ImportPage({ csrfToken, api }: { csrfToken: string; api?: Import
           ) : null}
           {providerOk ? (
             accounts.length === 0 ? (
-              <Alert color="yellow">{t("import.account.none")}</Alert>
+              <Stack gap="sm">
+                <Text size="sm">{t("import.account.none")}</Text>
+                {addAccount}
+              </Stack>
             ) : (
-              <Select
-                label={t("import.account.label")}
-                placeholder={t("import.account.placeholder")}
-                data={accounts.map((a) => ({ value: a.key, label: a.displayName }))}
-                value={account}
-                onChange={setAccount}
-                allowDeselect={false}
-                data-testid="import-account"
-              />
+              <Stack gap="xs">
+                <Select
+                  ref={accountField}
+                  label={t("import.account.label")}
+                  placeholder={t("import.account.placeholder")}
+                  data={accounts.map((a) => ({ value: a.key, label: a.displayName }))}
+                  value={account}
+                  onChange={setAccount}
+                  allowDeselect={false}
+                  data-testid="import-account"
+                />
+                {added === null ? null : (
+                  <Text size="sm" role="status" data-testid="import-account-added">
+                    {t("import.account.added", { name: added })}
+                  </Text>
+                )}
+                {adding ? (
+                  addAccount
+                ) : (
+                  <Button
+                    variant="subtle"
+                    size="xs"
+                    style={{ alignSelf: "flex-start" }}
+                    onClick={() => setAdding(true)}
+                    data-testid="import-add-account"
+                  >
+                    {t("import.account.add")}
+                  </Button>
+                )}
+              </Stack>
             )
           ) : null}
           <Group gap="sm">

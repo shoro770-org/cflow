@@ -3,6 +3,7 @@ import { forwardRef, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RuleView } from "@cflow/contracts";
 import { keywordMatches, normalizeDescription } from "@cflow/domain";
+import { useFlagShown } from "../../charity/tracking.js";
 
 // "Check a description" (docs/ux/screens/rules.md section 3, FR-RUL-02): the rules of the shown list that match
 // the typed text, in position order, with the domain engine's own matching. The first one whose category is
@@ -29,6 +30,7 @@ export const RuleTester = forwardRef<HTMLInputElement, Props>(function RuleTeste
   }, [rules, text]);
   const first = matches.find((r) => activeCategories.has(r.targetCategoryId));
   const others = matches.filter((r) => r !== first);
+  const flagShown = useFlagShown();
   const flag = (r: RuleView) => (r.maaserFlag ? t("rules.flag.on") : t("rules.flag.off"));
 
   return (
@@ -49,7 +51,7 @@ export const RuleTester = forwardRef<HTMLInputElement, Props>(function RuleTeste
         ) : (
           <Group gap="xs" data-testid="rules-tester-first">
             <Text size="sm" fw={700}>
-              {t("rules.tester.first", {
+              {t(flagShown ? "rules.tester.first" : "rules.tester.firstNoFlag", {
                 position: first.position,
                 keyword: first.keyword,
                 category: `${first.targetParentName} › ${first.targetCategoryName}`,

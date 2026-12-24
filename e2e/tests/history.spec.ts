@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAs } from "../support/sign-in.js";
 
-// TC-E2E-019 on its own ledger (port 4189, e2e/support/launch.ts): DS-CORE with January approved by the spouse.
+// TC-E2E-019 on its own ledger (port 4189, e2e/support/launch.ts): DS-CORE with January approved.
 // The journey makes the change of TC-E2E-006 on C02 (Alpha Market, 2026-01-05, 420.50, Food > Groceries): an
 // override to Food > Eating out with the reason "this was a restaurant bill", then restores the earlier
 // category. Expected texts come from the case and docs/ux/screens/global-patterns.md section 7.
@@ -39,11 +39,11 @@ test("TC-E2E-019 FR-HIS-01#1 FR-HIS-02#1 NFR-AUD-01#1 history and restore of a t
   const drawer = page.getByTestId("tx-drawer");
   const entries = drawer.getByTestId("tx-history-entry");
 
-  // Before: one entry, the spouse's approval, with who and when; the row says it is approved.
+  // Before: one entry, the approval, with who and when; the row says it is approved.
   await expect(drawer.getByTestId("tx-approved")).toBeVisible();
   await expect(entries).toHaveCount(1);
   await expect(entries.first()).toContainText("Approved");
-  await expect(entries.first()).toContainText(`${today()} by spouse@example.test`);
+  await expect(entries.first()).toContainText(`${today()} by Owner Display`);
   // The approval is told by its title alone, never as a raw field name or state value.
   await expect(entries.first()).not.toContainText("approval_state");
   await expect(entries.first()).not.toContainText("unapproved");
