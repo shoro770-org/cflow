@@ -35,6 +35,7 @@ Rules for writing and maintaining docs: [CONVENTIONS.md](CONVENTIONS.md). All do
 | `guidelines/` | Role and working-style guidelines for Claude sessions (coordinator, ideas-list, journal-keeper, new-role, pr-owner-brief and english-only accepted; all-roles, architect, builder, QA, UX, owner-communication, lean-testing, github-workflow-recommendations, human-checkpoints drafts) | accepted | 2026-12-20 |
 | `operations/runbook.md` | Deploy, rollback, Google sign-in set-up and the gate record (owner inputs) | draft | 2026-12-17 |
 | `operations/cost-tracking.md` | How token and cost use is recorded per task (usage ledger, script, rules) | draft | 2026-12-20 |
+| `operations/migration-log.md` | Finding a failed attempt at the history migration in the log of the host, and what each line means | accepted | 2026-12-24 |
 | `runbooks/restore.md` | Restore from an off-site backup and the restore drill | draft | 2026-12-17 |
 | `milestones/` | One end-to-end slice per file (`Mn-slug.md`), index with dependency order in `milestones/README.md` | draft | 2026-12-17 |
 | `coordination/status.md` | Coordinator's live status and handoff: milestone status, stop points, open decisions, resume order (edited only by the coordinator) | accepted | 2026-12-21 |
