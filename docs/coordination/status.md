@@ -39,7 +39,7 @@ Other merged work since 2026-12-21: docs hold translation keys instead of Hebrew
 
 ## 2. Waiting for the owner
 
-1. Approval of the joined M10 stack, after the FULL run. Two answers of the review are open: whether the ma'aser flag is hidden for a user who does not track charity, and whether two-step sign-in is asked of every user (NFR-AUTH-01, D-051).
+1. Approval of the joined M10 stack, after the FULL run. All questions of the review are answered (D-140 to D-149).
 2. The M10 production release ([runbook](../operations/runbook.md)): a full copy first, the database roles, the main user, and deleting the second user after the check (D-143).
 3. Before data that exists nowhere else: the restore drill on Neon (D-116, D-131), the M4 session (D-134), the terms re-read.
 4. Before the first other person is invited: the owner's check of the list in the runbook section 5 (D-141).
@@ -72,4 +72,4 @@ Read `CLAUDE.md`, `docs/README.md`, `docs/CONVENTIONS.md` and the guide of your 
 - 2026-12-20: Rewritten to the state of that day.
 - 2026-12-21: Replaced by the full handoff at the owner's request; M2 and M3 marked closed.
 - 2026-12-22: Rewritten: work restarted, M8 built, M10 active before M5 (D-136, D-137). The detailed stop points of 2026-12-21 were removed (they are in git history).
-- 2026-12-24: M10 review and its fixes, the owner's decisions D-141 to D-147, M5 waits for the joined fixes.
+- 2026-12-24: M10 review and its fixes, the owner's decisions D-141 to D-149, M5 waits for the joined fixes.

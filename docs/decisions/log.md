@@ -392,7 +392,7 @@ Rationale / consequences: NFR-HOST-01, R-010, R-022. The questions about a stagi
 
 ### D-051: Sign in with Google, allow-list of two accounts
 Status: accepted   Date: 2026-12-16
-Amended by: D-136 (the list holds invited users, not two household accounts)
+Amended by: D-136 (the list holds invited users, not two household accounts), D-148 (2-Step Verification for every user)
 Area: settings
 Decision: Login is Sign in with Google, limited to an allow-list of the two household Google accounts; cflow stores no passwords. The owner turns on Google 2-Step Verification on both accounts. The fallback of own passwords plus an authenticator-app code stays specified in the architecture (ADR 0004) and is not built unless needed.
 Critical question: How do the two users sign in (Q-066, which replaces Q-027)?
@@ -1195,7 +1195,7 @@ Rationale / consequences: `operations/runbook.md` (release settings). The recomm
 
 ### D-139: Charity tracking is a choice for new users
 Status: accepted   Date: 2026-12-22
-Amended by: D-147 (no extra percentage for a new user; the balance runs from the beginning)
+Amended by: D-147 (no extra percentage for a new user; the balance runs from the beginning), D-149 (the flag is hidden while tracking is off)
 Area: charity, settings
 Decision: A new user is asked at the start whether to track ma'aser, and it stays off unless they want it. The existing user's settings do not change: tracking on, with the same extra percentage and opening balance. Switching it off hides the charity screens and figures; it changes no transaction, flag or figure, so switching it on again shows the same numbers.
 Critical question: Should new users get the charity tracking by default?
@@ -1220,7 +1220,7 @@ Amends: D-114 (item 3), D-116.
 Decision: Nobody except the owner is invited before the owner has checked and said so. The list the owner checks is in the runbook section 5: off-site backup on, a restore drill passed on Neon, a one-page incident plan, a lawyer's check. The monthly full-copy download that D-114 and D-116 rely on holds only the data of the user who downloads it since M10, so it protects everyone only while there is one user.
 Critical question: What must exist before the first invitation? (proposed: the four items above)
 Owner's answer: "Only after a check of mine" (owner chat 2026-12-24, translated).
-Basis: owner, explicit, for the rule. Interpretation by the coordinator: the owner's personal go-ahead is the gate, and the four proposed items are the list to check; put to the owner in chat the same day.
+Basis: owner, explicit, for the rule. The reading that the owner's personal go-ahead is the gate, and the four proposed items are the list to check, was put to the owner the same day and confirmed ("You understood excellently", translated).
 Rationale / consequences: The application does not enforce this: the invite screen works for the operator from the release on. NFR-HOST-01, runbook sections 1, 5 and 6, R-029, R-030, R-031, `milestones/M10-user-isolation.md`.
 
 ### D-142: Deleting a user erases their history too, for good
@@ -1240,7 +1240,7 @@ Amends: D-138.
 Decision: The second user who exists today is deleted, not only deactivated. All shared data stays with the owner. The release runs with `OTHER_USERS=deactivate`, and after the owner has checked the numbers, the delete command of D-142 removes the user (runbook section 8, "After"). Their name no longer stays on the changes they once made: the history then reads "Deleted user".
 Critical question: The second current user at the release: deactivate, or an empty data set of their own?
 Owner's answer: "The existing second user will be deleted" (owner chat 2026-12-24, translated). On the call of 2026-12-22 the owner had already asked to remove the two-user set-up, "also from the main one", so that there is one user for now (transcript, translated).
-Basis: owner, explicit. Two steps instead of one is the session's choice: the check of the numbers comes before the step that cannot be undone.
+Basis: owner, explicit; "permanently deleted at the release, the shared data stays with you" was put to the owner the same day and confirmed. Two steps instead of one is the session's choice: the check of the numbers comes before the step that cannot be undone.
 Rationale / consequences: The research document of 2026-12-22 recommended an empty data set of their own; the owner's words decide otherwise. No code change is needed. Tried on 2026-12-24 on PostgreSQL 16 with invented data and the code of PRs 188 and 191 together: every ledger row of the main user stayed equal, and no name, e-mail, Google id or session of the second user was left. Not tried on Neon.
 
 ### D-144: The off-site backup runs in a process separate from the web server
@@ -1268,7 +1268,7 @@ Area: accounts, privacy
 Decision: The nickname of an account or card may hold four digits, for example the last four of a card. A longer number that looks like a card or account number is still refused. No masking is added now.
 Critical question: Refuse a nickname with four digits too, unless they look like a year?
 Owner's answer: "No need to mask for now" (owner chat 2026-12-24, translated; one word of the message had a typing mistake).
-Basis: owner, explicit; reading it as "four digits stay allowed" is the coordinator's interpretation, put to the owner in chat the same day.
+Basis: owner, explicit; the reading "four digits stay allowed" was put to the owner the same day and confirmed.
 Rationale / consequences: FR-MGT-07; no code change.
 
 ### D-147: A new user has no extra percentage, and the charity balance runs from the beginning
@@ -1279,4 +1279,24 @@ Decision: (1) A new user who tracks ma'aser starts with the 10% only; the extra 
 Critical question: Does a new user start with the extra 10%? When tracking is switched on late, where does the balance start?
 Owner's answer: "The default is without an addition above the ma'aser. It is only an option." and "For now from the beginning. Later, if needed, we may allow it by a setting." (owner chat 2026-12-24, translated).
 Basis: owner, explicit
-Rationale / consequences: FR-CHR-03, FR-CHR-10, FR-SET-07. Someone who switches the tracking on late flags their earlier income first, or the balance counts their donations against nothing.
+Rationale / consequences: FR-CHR-03, FR-CHR-10, FR-SET-07. Which income counts when tracking is switched on late: D-149.
+
+### D-148: Everyone who is invited has Google 2-Step Verification on
+Status: accepted   Date: 2026-12-24
+Area: sign-in, privacy
+Amends: D-051 (which asked it of the two household accounts).
+Decision: The owner asks every person, before inviting them, to turn on 2-Step Verification in their own Google account. It is turned on once, in Google and not in cflow; it is not an extra step at each sign-in to cflow. The operator's account has it too.
+Critical question: Require two-step sign-in of everyone who is invited? (explained first: it is set once in the Google account before the invitation, and cflow cannot check it)
+Owner's answer: "Yes, require it" (owner chat 2026-12-24, translated).
+Basis: owner, explicit
+Rationale / consequences: cflow cannot check that it is on, so it is a line on the owner's own list and not a rule of the application. NFR-AUTH-01, runbook sections 4, 5 and 6. It ends the narrowing to the operator only, which came in with D-136 without a decision.
+
+### D-149: Without charity tracking the ma'aser flag is hidden, and all income counts underneath
+Status: accepted   Date: 2026-12-24
+Area: charity
+Amends: D-139.
+Decision: For a user who does not track charity the ma'aser flag is not shown. Underneath, all their income counts as belonging to ma'aser, so when they switch the tracking on, all income, the historical too, is relevant to ma'aser by default.
+Critical question: Hide the ma'aser flag while tracking is off?
+Owner's answer: "Only hide the flag, but behind the scenes all income 'belongs to ma'aser', so that if the user turns the switch on, by default all income, the historical too, is relevant to ma'aser" (owner chat 2026-12-24, translated).
+Basis: owner, explicit
+Rationale / consequences: Built with the charity fixes of the M10 review (PR 197), which also hold the exact behavior and its requirement text.
