@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { deriveTypeAndRefund, type CategoryKind, type ProviderKind } from "@cflow/domain";
+import {
+  deriveTypeAndRefund,
+  isCountedIncome,
+  type CategoryKind,
+  type ProviderKind,
+  type TransactionType,
+} from "@cflow/domain";
 import { normalizeDescription } from "@cflow/domain/identity";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import { lockOwned } from "../db/owner.js";
@@ -19,6 +25,7 @@ import {
   readNickname,
   type AccountError,
 } from "../settings/accounts.js";
+import { readIncomeCounts } from "../rules/repository.js";
 import { SHEET_INTERNAL_TRANSFER, SHEET_UNCLASSIFIED } from "./vocabulary.js";
 
 // M8-03: loads the rows of a legacy sheet read by M8-01 as ONE `migration` batch (migration-spec sections 3, 4,
@@ -275,6 +282,11 @@ export async function loadLegacyHistory(
     }
 
     const { byName, unclassified, transfer } = await loadCategories(tx);
+    // A sheet that marks rows decides by its marks. In one without any mark all income counts, where this user's
+    // income counts by default (FR-SET-07#4).
+    const incomeCounts = (await readIncomeCounts(tx)) && !read.rows.some((row) => row.maaserFlag);
+    const flagOf = (row: LegacyRow, type: TransactionType, kind: CategoryKind): boolean =>
+      row.maaserFlag || (incomeCounts && isCountedIncome(type, kind));
 
     // Each row is placed or listed with a reason code; none is dropped silently (FR-MIG-01).
     const unparseable: { line: number; code: string }[] = read.errors.map((e) => ({ ...e }));
@@ -400,7 +412,7 @@ export async function loadLegacyHistory(
           provider_ref: null,
           id_extras: id.idExtras,
           category_id: p.category.id,
-          maaser_flag: p.row.maaserFlag,
+          maaser_flag: flagOf(p.row, derived.type, p.category.kind),
           classification_source: "migrated",
           notes: p.row.notes,
           approval_state: approved ? "approved" : "unapproved",
@@ -439,7 +451,10 @@ export async function loadLegacyHistory(
         category: reserved ?? nameOf(row) ?? "",
         reserved,
         kind: category?.kind ?? null,
-        maaserFlag: row.maaserFlag,
+        maaserFlag:
+          p === undefined || derived === undefined
+            ? row.maaserFlag
+            : flagOf(row, derived.type, p.category.kind),
         isRefund: derived?.isRefund ?? false,
       };
     });

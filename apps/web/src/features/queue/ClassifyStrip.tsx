@@ -2,6 +2,7 @@ import { Alert, Anchor, Button, Group, Select, Stack, Switch, Text } from "@mant
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { CategoryItem } from "../../categories/api.js";
+import { useFlagShown } from "../../charity/tracking.js";
 
 // The classify strip of the focused queue row (docs/ux/screens/work-queue.md sections 2 and 2b): the category
 // typeahead, the ma'aser flag shown as text and preset to the flag last used with that category (D-109), and,
@@ -51,6 +52,7 @@ export function ClassifyStrip({
   onDetails,
 }: Props) {
   const { t } = useTranslation();
+  const flagShown = useFlagShown();
   return (
     <Stack gap="xs" data-testid="classify-strip" onClick={(event) => event.stopPropagation()}>
       {credit ? (
@@ -70,19 +72,21 @@ export function ClassifyStrip({
           w={280}
           data-testid="queue-category"
         />
-        <Stack gap={2}>
-          <Switch
-            label={draft.flag ? t("queue.flag.on") : t("queue.flag.off")}
-            checked={draft.flag}
-            onChange={(event) => onFlag(event.currentTarget.checked)}
-            data-testid="queue-flag"
-          />
-          {draft.flagFromHistory && draft.categoryId !== null ? (
-            <Text size="xs" c="dimmed" data-testid="queue-flag-preset">
-              {t("queue.flag.preset")}
-            </Text>
-          ) : null}
-        </Stack>
+        {flagShown ? (
+          <Stack gap={2}>
+            <Switch
+              label={draft.flag ? t("queue.flag.on") : t("queue.flag.off")}
+              checked={draft.flag}
+              onChange={(event) => onFlag(event.currentTarget.checked)}
+              data-testid="queue-flag"
+            />
+            {draft.flagFromHistory && draft.categoryId !== null ? (
+              <Text size="xs" c="dimmed" data-testid="queue-flag-preset">
+                {t("queue.flag.preset")}
+              </Text>
+            ) : null}
+          </Stack>
+        ) : null}
         <Button
           ref={assignRef}
           onClick={onAssign}

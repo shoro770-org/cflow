@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RuleListName, RuleMatchCount, RuleView } from "@cflow/contracts";
 import { normalizeDescription } from "@cflow/domain";
+import { useFlagShown, useIncomeCounts } from "../../charity/tracking.js";
 import { RuleHistory } from "./RuleHistory.js";
 import { RulesApiError, type RulesApi } from "./api.js";
 
@@ -72,7 +73,9 @@ export function RuleDrawer({ mode, sameList, options, api, onCancel, onSaved, on
   const list: RuleListName = editing?.list ?? (mode.kind === "new" ? mode.list : "expense");
   const [keyword, setKeyword] = useState(start?.keyword ?? "");
   const [categoryId, setCategoryId] = useState<string | null>(start?.targetCategoryId ?? null);
-  const [flag, setFlag] = useState(start?.maaserFlag ?? false);
+  const flagShown = useFlagShown();
+  const incomeCounts = useIncomeCounts();
+  const [flag, setFlag] = useState(start?.maaserFlag ?? (incomeCounts && list === "income"));
   const [wholeWord, setWholeWord] = useState(start?.wholeWord ?? false);
   const [place, setPlace] = useState<Place>("afterSystem");
   const [number, setNumber] = useState<number | null>(null);
@@ -130,7 +133,7 @@ export function RuleDrawer({ mode, sameList, options, api, onCancel, onSaved, on
               list,
               keyword: trimmed,
               targetCategoryId: categoryId,
-              maaserFlag: flag,
+              ...(flagShown ? { maaserFlag: flag } : {}),
               wholeWord,
               ...(position === undefined ? {} : { position }),
               ...(needsConfirm ? { confirm: true } : {}),
@@ -138,7 +141,7 @@ export function RuleDrawer({ mode, sameList, options, api, onCancel, onSaved, on
           : await api.update(editing.id, {
               ...(trimmed === editing.keyword ? {} : { keyword: trimmed }),
               ...(categoryId === editing.targetCategoryId ? {} : { targetCategoryId: categoryId }),
-              ...(flag === editing.maaserFlag ? {} : { maaserFlag: flag }),
+              ...(!flagShown || flag === editing.maaserFlag ? {} : { maaserFlag: flag }),
               ...(wholeWord === editing.wholeWord ? {} : { wholeWord }),
             });
       onSaved(rule);
@@ -190,13 +193,15 @@ export function RuleDrawer({ mode, sameList, options, api, onCancel, onSaved, on
           searchable
           data-testid="rule-category"
         />
-        <Switch
-          label={flag ? t("rules.flag.on") : t("rules.flag.off")}
-          description={t("rules.drawer.flagHint")}
-          checked={flag}
-          onChange={(event) => setFlag(event.currentTarget.checked)}
-          data-testid="rule-flag"
-        />
+        {flagShown ? (
+          <Switch
+            label={flag ? t("rules.flag.on") : t("rules.flag.off")}
+            description={t("rules.drawer.flagHint")}
+            checked={flag}
+            onChange={(event) => setFlag(event.currentTarget.checked)}
+            data-testid="rule-flag"
+          />
+        ) : null}
         <Checkbox
           label={t("rules.drawer.wholeWord")}
           checked={wholeWord}

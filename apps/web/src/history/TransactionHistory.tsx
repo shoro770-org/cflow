@@ -7,6 +7,7 @@ import {
   type HistoryEntry,
   type RestorableField,
 } from "@cflow/contracts";
+import { useFlagShown } from "../charity/tracking.js";
 import { formatIsoDate } from "../format/index.js";
 
 // History of one transaction (FR-HIS-01/02, docs/ux/screens/global-patterns.md section 7): each entry shows
@@ -25,8 +26,14 @@ interface Props {
 
 const ALL = "all";
 
-export function TransactionHistory({ entries, failed = false, current, onRestore }: Props) {
+export function TransactionHistory({ entries: all, failed = false, current, onRestore }: Props) {
   const { t, i18n } = useTranslation();
+  // While charity tracking is off the ma'aser flag shows nowhere, its history included (FR-SET-07#4).
+  const flagShown = useFlagShown();
+  const entries = useMemo(
+    () => (flagShown ? all : all.filter((e) => e.action !== "transaction.flag")),
+    [all, flagShown],
+  );
   const [order, setOrder] = useState<"newest" | "oldest">("newest");
   const [action, setAction] = useState<string>(ALL);
   const [actor, setActor] = useState<string>(ALL);
@@ -112,7 +119,12 @@ export function TransactionHistory({ entries, failed = false, current, onRestore
           {/* The source and the approval state have no line of their own: the action title already says
               "approved" or "approval removed", and neither field has a label in the catalog. */}
           {entry.changes
-            .filter((c) => c.field !== "classification_source" && c.field !== "approval_state")
+            .filter(
+              (c) =>
+                c.field !== "classification_source" &&
+                c.field !== "approval_state" &&
+                (flagShown || c.field !== "maaser_flag"),
+            )
             .map((c) => (
               <Group key={c.field} gap="xs" wrap="nowrap">
                 <Text size="sm" dir="auto">

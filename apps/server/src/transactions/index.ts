@@ -2,8 +2,11 @@ import { randomUUID } from "node:crypto";
 import {
   classify as classifyByRules,
   deriveTypeAndRefund,
+  flagAfterCategoryChange,
+  isCountedIncome,
   type CategoryKind,
   type ProviderKind,
+  type TransactionType,
 } from "@cflow/domain";
 import {
   BULK_CLASSIFY_MAX,
@@ -15,7 +18,7 @@ import {
 import { allowApprovedChange } from "../approval/explicit.js";
 import { run, type Actor, type AuditDraft, type CommandDeps } from "../command/index.js";
 import type { Sql } from "../db/client.js";
-import { loadClassifier } from "../rules/repository.js";
+import { loadClassifier, readIncomeCounts } from "../rules/repository.js";
 import { entityHistory } from "../history/index.js";
 
 // Transaction edit (M3-04): category, ma'aser flag and notes of one row, always through the command layer
@@ -59,6 +62,7 @@ interface Row {
   category_id: string;
   category_kind: string;
   maaser_flag: boolean;
+  type: string;
   notes: string | null;
   classification_source: string;
   approval_state: string;
@@ -88,14 +92,6 @@ async function targetOf(tx: Tx, categoryId: string): Promise<Target> {
 }
 
 /** The checks every category change passes (FR-CAT-05, FR-APR-06, D-074) and the columns it sets. */
-async function categorySet(
-  tx: Tx,
-  row: Row,
-  categoryId: string,
-): Promise<{ category_id: string; type: string; is_refund: boolean }> {
-  return columnsFor(row, await targetOf(tx, categoryId));
-}
-
 function columnsFor(
   row: Row,
   cat: Target,
@@ -114,9 +110,35 @@ function columnsFor(
   return { category_id: cat.id, type: derived.type, is_refund: derived.isRefund };
 }
 
+/**
+ * What a category change without a word on the flag does to it: nothing, unless all income counts for this user
+ * (FR-SET-07#4). Then the flag follows the change from or to income, and the history shows it.
+ */
+function flagFollows(
+  row: Row,
+  type: string,
+  kind: string,
+  incomeCounts: boolean,
+): { set: { maaser_flag?: boolean }; changes: { field: string; old: unknown; new: unknown }[] } {
+  const isIncome = (t: string, k: string) =>
+    isCountedIncome(t as TransactionType, k as CategoryKind);
+  const next = incomeCounts
+    ? flagAfterCategoryChange(
+        row.maaser_flag,
+        isIncome(row.type, row.category_kind),
+        isIncome(type, kind),
+      )
+    : row.maaser_flag;
+  if (next === row.maaser_flag) return { set: {}, changes: [] };
+  return {
+    set: { maaser_flag: next },
+    changes: [{ field: "maaser_flag", old: row.maaser_flag, new: next }],
+  };
+}
+
 async function lockRow(tx: Tx, id: string): Promise<Row> {
   const [row] = await tx<Row[]>`
-    SELECT t.id, t.direction, t.category_id, c.kind AS category_kind, t.maaser_flag, t.notes,
+    SELECT t.id, t.direction, t.category_id, c.kind AS category_kind, t.maaser_flag, t.type, t.notes,
            t.classification_source, t.approval_state, p.kind AS provider_kind, t.description
     FROM transaction t
     JOIN category c ON c.id = t.category_id
@@ -146,9 +168,16 @@ export async function classify(
     let categoryChanged = false;
 
     if (input.categoryId !== undefined && input.categoryId !== row.category_id) {
-      Object.assign(set, await categorySet(tx, row, input.categoryId));
+      const target = await targetOf(tx, input.categoryId);
+      const columns = columnsFor(row, target);
+      Object.assign(set, columns);
       changes.push({ field: "category", old: row.category_id, new: input.categoryId });
       categoryChanged = true;
+      if (input.maaserFlag === undefined) {
+        const flag = flagFollows(row, columns.type, target.kind, await readIncomeCounts(tx));
+        Object.assign(set, flag.set);
+        changes.push(...flag.changes);
+      }
     }
     if (input.maaserFlag !== undefined && input.maaserFlag !== row.maaser_flag) {
       set.maaser_flag = input.maaserFlag;
@@ -187,13 +216,14 @@ export async function clearManualMark(
   return run<{ changed: boolean }>(deps, actor, "transaction.clear_manual_mark", async (tx) => {
     const row = await lockRow(tx, input.transactionId);
     if (row.classification_source !== "manual") return { result: { changed: false }, audit: [] };
-    const { rules, categories } = await loadClassifier(tx);
+    const { rules, categories, incomeCounts } = await loadClassifier(tx);
     const c = classifyByRules({
       direction: row.direction as "debit" | "credit",
       providerKind: row.provider_kind as ProviderKind,
       description: row.description,
       rules,
       categories,
+      incomeCounts,
     });
     const becomesUnclassified =
       c.categoryId === null || categories.get(c.categoryId)?.kind === "unclassified";
@@ -255,7 +285,7 @@ export async function classifyBulk(
     );
   return run<BulkClassifyResult>(deps, actor, "transaction.classify", async (tx) => {
     const rows = await tx<Row[]>`
-      SELECT t.id, t.direction, t.category_id, c.kind AS category_kind, t.maaser_flag, t.notes,
+      SELECT t.id, t.direction, t.category_id, c.kind AS category_kind, t.maaser_flag, t.type, t.notes,
              t.classification_source, t.approval_state, p.kind AS provider_kind, t.description
       FROM transaction t
       JOIN category c ON c.id = t.category_id
@@ -265,6 +295,7 @@ export async function classifyBulk(
     if (rows.length !== ids.length)
       throw new TransactionError("not_found", "Transaction not found");
     const target = await targetOf(tx, input.categoryId);
+    const incomeCounts = await readIncomeCounts(tx);
     const reason = input.reason?.trim() || null;
     const now = deps.now();
     const operationId = randomUUID();
@@ -282,8 +313,14 @@ export async function classifyBulk(
       const set: Record<string, unknown> = {};
       const categoryChanged = target.id !== row.category_id;
       if (categoryChanged) {
-        Object.assign(set, columnsFor(row, target));
+        const columns = columnsFor(row, target);
+        Object.assign(set, columns);
         changes.push({ field: "category", old: row.category_id, new: target.id });
+        if (input.maaserFlag === undefined) {
+          const flag = flagFollows(row, columns.type, target.kind, incomeCounts);
+          Object.assign(set, flag.set);
+          changes.push(...flag.changes);
+        }
       }
       if (input.maaserFlag !== undefined && input.maaserFlag !== row.maaser_flag) {
         set["maaser_flag"] = input.maaserFlag;
@@ -400,8 +437,11 @@ export async function restore(
         if (typeof value !== "string")
           throw new TransactionError("not_restorable", "The entry has no such field");
         if (value === row.category_id) return { result: { changed: false }, audit: [] };
-        set = await categorySet(tx, row, value);
-        changes.push({ field: "category", old: row.category_id, new: value });
+        const target = await targetOf(tx, value);
+        const columns = columnsFor(row, target);
+        const flag = flagFollows(row, columns.type, target.kind, await readIncomeCounts(tx));
+        set = { ...columns, ...flag.set };
+        changes.push({ field: "category", old: row.category_id, new: value }, ...flag.changes);
       } else {
         if (typeof value !== "boolean")
           throw new TransactionError("not_restorable", "The entry has no such field");

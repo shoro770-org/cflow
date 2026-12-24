@@ -14,7 +14,9 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RestorableField, ViewRow } from "@cflow/contracts";
+import { flagAfterCategoryChange } from "@cflow/domain";
 import { httpCategoriesApi, type CategoriesApi, type CategoryItem } from "../categories/api.js";
+import { useFlagShown, useIncomeCounts } from "../charity/tracking.js";
 import { TransactionHistory } from "../history/TransactionHistory.js";
 import {
   httpTransactionApi,
@@ -115,6 +117,20 @@ export function TransactionDrawer({
   const current = row === null ? undefined : names.get(String(row["category"]));
   const reasonOffered = current !== undefined && current.kind !== "unclassified";
   const unclassified = current?.kind === "unclassified";
+  const flagShown = useFlagShown();
+  const incomeCounts = useIncomeCounts();
+  // Where all income counts, the shown flag follows a change from or to income, as the server's does (FR-SET-07#4).
+  const chooseCategory = (next: string | null) => {
+    setCategory(next);
+    if (!flagShown || !incomeCounts || next === null || row === null) return;
+    const stored = row["flag"] === true;
+    const wasIncome = row["type_label"] === "income" && current?.kind !== "transfer";
+    setFlag(
+      next === String(row["category"])
+        ? stored
+        : flagAfterCategoryChange(stored, wasIncome, names.get(next)?.kind === "income"),
+    );
+  };
   const toggleApproval = async () => {
     if (id === null) return;
     const action = approved ? "unapprove" : "approve";
@@ -198,15 +214,18 @@ export function TransactionDrawer({
             label={t("tx.edit.category")}
             data={options}
             value={category}
-            onChange={setCategory}
+            onChange={chooseCategory}
             searchable
             data-testid="tx-category"
           />
-          <Switch
-            label={t("tx.edit.flag")}
-            checked={flag}
-            onChange={(event) => setFlag(event.currentTarget.checked)}
-          />
+          {flagShown ? (
+            <Switch
+              label={t("tx.edit.flag")}
+              checked={flag}
+              onChange={(event) => setFlag(event.currentTarget.checked)}
+              data-testid="tx-flag"
+            />
+          ) : null}
           {reasonOffered && category !== String(row["category"]) ? (
             <TextInput
               label={t("tx.edit.reason")}

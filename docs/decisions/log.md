@@ -1299,4 +1299,4 @@ Decision: For a user who does not track charity the ma'aser flag is not shown. U
 Critical question: Hide the ma'aser flag while tracking is off?
 Owner's answer: "Only hide the flag, but behind the scenes all income 'belongs to ma'aser', so that if the user turns the switch on, by default all income, the historical too, is relevant to ma'aser" (owner chat 2026-12-24, translated).
 Basis: owner, explicit
-Rationale / consequences: Built with the charity fixes of the M10 review (PR 197), which also hold the exact behavior and its requirement text.
+Rationale / consequences: The exact behavior is FR-SET-07 (TC-SET-011). A user who tracked charity before the release keeps only their own marks, so none of their figures changes.

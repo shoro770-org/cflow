@@ -1,6 +1,7 @@
 import { Alert, Button, Group, Modal, Select, Stack, Switch, Text } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFlagShown } from "../../charity/tracking.js";
 import type { CategoryOption } from "./ClassifyStrip.js";
 
 // Bulk assignment of the selected queue rows (docs/ux/screens/work-queue.md section 5, FR-RUL-06): one category
@@ -12,13 +13,18 @@ interface Props {
   busy: boolean;
   error: string | null;
   onCancel: () => void;
-  onConfirm: (categoryId: string, flag: boolean) => void;
+  /** The flag a category starts with. */
+  flagOf: (categoryId: string) => boolean;
+  /** The flag is undefined while it is hidden: the server keeps it right. */
+  onConfirm: (categoryId: string, flag: boolean | undefined) => void;
 }
 
-export function BulkDialog({ count, options, busy, error, onCancel, onConfirm }: Props) {
+export function BulkDialog({ count, options, busy, error, flagOf, onCancel, onConfirm }: Props) {
   const { t } = useTranslation();
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [flag, setFlag] = useState(false);
+  const [touched, setTouched] = useState<boolean | null>(null);
+  const flagShown = useFlagShown();
+  const flag = touched ?? (categoryId !== null && flagOf(categoryId));
   return (
     <Modal
       opened
@@ -35,14 +41,16 @@ export function BulkDialog({ count, options, busy, error, onCancel, onConfirm }:
           searchable
           data-testid="queue-bulk-category"
         />
-        <Switch
-          label={flag ? t("queue.flag.on") : t("queue.flag.off")}
-          checked={flag}
-          onChange={(event) => setFlag(event.currentTarget.checked)}
-          data-testid="queue-bulk-flag"
-        />
+        {flagShown ? (
+          <Switch
+            label={flag ? t("queue.flag.on") : t("queue.flag.off")}
+            checked={flag}
+            onChange={(event) => setTouched(event.currentTarget.checked)}
+            data-testid="queue-bulk-flag"
+          />
+        ) : null}
         <Text size="sm" data-testid="queue-bulk-will">
-          {t("queue.bulk.will", { count })}
+          {t(flagShown ? "queue.bulk.will" : "queue.bulk.willCategory", { count })}
         </Text>
         {error === null ? null : (
           <Alert color="red" data-testid="queue-bulk-error">
@@ -56,7 +64,9 @@ export function BulkDialog({ count, options, busy, error, onCancel, onConfirm }:
           <Button
             disabled={categoryId === null}
             loading={busy}
-            onClick={() => categoryId !== null && onConfirm(categoryId, flag)}
+            onClick={() =>
+              categoryId !== null && onConfirm(categoryId, flagShown ? flag : undefined)
+            }
             data-testid="queue-bulk-confirm"
           >
             {t("queue.bulk.confirm", { count })}

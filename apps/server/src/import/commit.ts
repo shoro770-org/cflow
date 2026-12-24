@@ -161,7 +161,7 @@ export async function commitImport(
     if (account === undefined) throw new CommitRefusedError("unknown_account");
     const [unclassified] = await tx<{ id: string }[]>`
       SELECT id FROM category WHERE reserved_key = 'unclassified'`;
-    const { rules, categories } = await loadClassifier(tx);
+    const { rules, categories, incomeCounts } = await loadClassifier(tx);
 
     // The same read-only computation as the preview, now under the lock.
     const { preview, plan } = await buildPreviewWithPlan(
@@ -215,6 +215,7 @@ export async function commitImport(
         description: r.row.description,
         rules,
         categories,
+        incomeCounts,
       }),
     }));
 

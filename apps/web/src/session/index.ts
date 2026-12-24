@@ -16,6 +16,8 @@ export type SessionState =
       csrfToken: string;
       /** Part of this answer, so the menu and the overview are drawn once, with or without charity. */
       charityTracking: CharityTracking;
+      /** All income counts for ma'aser unless its flag is taken off. */
+      incomeCounts: boolean;
     };
 
 // This browser tab signed out on purpose: opening the application again in it shows the sign-in page instead of
@@ -52,6 +54,7 @@ export function useSession(enabled: boolean) {
           user: SessionUser;
           csrfToken: string;
           charityTracking: CharityTracking;
+          incomeCounts: boolean;
         };
         if (!cancelled) {
           markSignedOut(false);
@@ -60,6 +63,7 @@ export function useSession(enabled: boolean) {
             user: body.user,
             csrfToken: body.csrfToken,
             charityTracking: body.charityTracking,
+            incomeCounts: body.incomeCounts,
           });
         }
       } catch {

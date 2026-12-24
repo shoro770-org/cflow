@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import type { RuleListName, RuleOrderInfo, RuleView, Sort } from "@cflow/contracts";
 import { normalizeDescription } from "@cflow/domain";
 import { httpCategoriesApi, type CategoriesApi, type CategoryItem } from "../../categories/api.js";
+import { useFlagShown } from "../../charity/tracking.js";
 import { ConfirmDialog } from "../../confirm/ConfirmDialog.js";
 import { cycleSort } from "../../table/state.js";
 import { ReapplyDialog } from "./ReapplyDialog.js";
@@ -64,6 +65,7 @@ function readExplainer(): boolean {
 export function RulesPage({ api = httpRulesApi, categoriesApi = httpCategoriesApi }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he";
+  const flagShown = useFlagShown();
   const [rules, setRules] = useState<RuleView[] | null>(null);
   const [order, setOrder] = useState<ReadonlyMap<string, RuleOrderInfo> | null>(null);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -488,7 +490,7 @@ export function RulesPage({ api = httpRulesApi, categoriesApi = httpCategoriesAp
               {header("position", t("rules.col.position"))}
               {header("keyword", t("rules.col.keyword"))}
               {header("category", t("rules.col.category"))}
-              {header("flag", t("rules.col.flag"))}
+              {flagShown ? header("flag", t("rules.col.flag")) : null}
               {header("affects", t("rules.col.affects"))}
               <Table.Th>{t("rules.col.state")}</Table.Th>
               <Table.Th aria-label={t("rules.col.actions")} />
@@ -538,7 +540,11 @@ export function RulesPage({ api = httpRulesApi, categoriesApi = httpCategoriesAp
                   <Table.Td data-testid="rule-category-cell">
                     {`${rule.targetParentName} › ${rule.targetCategoryName}`}
                   </Table.Td>
-                  <Table.Td>{rule.maaserFlag ? t("rules.flag.on") : t("rules.flag.off")}</Table.Td>
+                  {flagShown ? (
+                    <Table.Td>
+                      {rule.maaserFlag ? t("rules.flag.on") : t("rules.flag.off")}
+                    </Table.Td>
+                  ) : null}
                   <Table.Td data-testid="rule-affects">
                     {info === undefined ? t("rules.pending") : info.affects}
                   </Table.Td>

@@ -21,6 +21,7 @@ import {
 import {
   saveCharityTracking,
   useCharityTracking,
+  useIncomeCounts,
   type CharityTracking,
 } from "../charity/tracking.js";
 import { AccountName } from "./AccountName.js";
@@ -56,6 +57,7 @@ export function Settings({
 }) {
   const { t } = useTranslation();
   const charity = useCharityTracking();
+  const incomeCounts = useIncomeCounts();
   const [savingCharity, setSavingCharity] = useState(false);
   const [language, setLanguage] = useState<Language>("he");
   const [direction, setDirection] = useState<DirectionSetting>("auto");
@@ -166,7 +168,9 @@ export function Settings({
           <Title order={3}>{t("settings.charityTracking.title")}</Title>
           <Switch
             label={t("settings.charityTracking.label")}
-            description={t("settings.charityTracking.hint")}
+            description={t(
+              incomeCounts ? "settings.charityTracking.hintAll" : "settings.charityTracking.hint",
+            )}
             checked={charity === "on"}
             disabled={charity === undefined || savingCharity}
             data-testid="setting-charity"
@@ -181,9 +185,11 @@ export function Settings({
                 note(
                   "charity",
                   t(
-                    saved === "on"
-                      ? "settings.charityTracking.switchedOn"
-                      : "settings.balances.saved",
+                    saved === "off"
+                      ? "settings.balances.saved"
+                      : incomeCounts
+                        ? "settings.charityTracking.switchedOnAll"
+                        : "settings.charityTracking.switchedOn",
                   ),
                 );
               });

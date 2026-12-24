@@ -36,6 +36,25 @@ export interface ClassifyInput {
   readonly description: string;
   readonly rules: readonly ClassifyRule[];
   readonly categories: ReadonlyMap<string, ClassifyCategory>;
+  /** All income counts for ma'aser unless marked otherwise (FR-SET-07#4); without it only a rule sets the flag. */
+  readonly incomeCounts?: boolean;
+}
+
+/** Income in the sense of the ma'aser base: an internal transfer that comes in is not income. */
+export function isCountedIncome(type: TransactionType, categoryKind: CategoryKind): boolean {
+  return type === "income" && categoryKind !== "transfer";
+}
+
+/**
+ * The flag of a row after a category change that says nothing about the flag. Where all income counts, a row that
+ * becomes income gets it and a row that stops being income loses it (a flagged expense would reduce the base).
+ */
+export function flagAfterCategoryChange(
+  flag: boolean,
+  wasIncome: boolean,
+  isIncome: boolean,
+): boolean {
+  return wasIncome === isIncome ? flag : isIncome;
 }
 
 export type ClassifyResult =
@@ -52,7 +71,7 @@ export type ClassifyResult =
       readonly ruleId: null;
       /** The caller assigns its reserved Unclassified category. */
       readonly categoryId: null;
-      readonly maaserFlag: false;
+      readonly maaserFlag: boolean;
       readonly type: TransactionType;
       readonly isRefund: boolean;
     };
@@ -108,7 +127,8 @@ export function classify(input: ClassifyInput): ClassifyResult {
       categoryKind: "unclassified",
       description: input.description,
     });
-    return { source: "default", ruleId: null, categoryId: null, maaserFlag: false, ...derived };
+    const maaserFlag = input.incomeCounts === true && isCountedIncome(derived.type, "unclassified");
+    return { source: "default", ruleId: null, categoryId: null, maaserFlag, ...derived };
   }
   const kind = input.categories.get(rule.targetCategoryId)?.kind ?? "unclassified";
   const derived = deriveTypeAndRefund({
@@ -117,11 +137,14 @@ export function classify(input: ClassifyInput): ClassifyResult {
     categoryKind: kind,
     description: input.description,
   });
+  // A rule of the expense list says nothing about income it happens to catch (a payment-app row that comes in).
+  const caughtIncome =
+    input.incomeCounts === true && rule.list === "expense" && isCountedIncome(derived.type, kind);
   return {
     source: "rule",
     ruleId: rule.id,
     categoryId: rule.targetCategoryId,
-    maaserFlag: rule.maaserFlag,
+    maaserFlag: rule.maaserFlag || caughtIncome,
     ...derived,
   };
 }

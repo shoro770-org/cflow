@@ -151,7 +151,7 @@ interface Plan {
 
 /** Classifies every row of the scope with one rule snapshot and sorts it by the precedence of D-074. */
 async function plan(tx: Tx, rows: readonly ScopeRow[]): Promise<Plan> {
-  const { rules, categories } = await loadClassifier(tx);
+  const { rules, categories, incomeCounts } = await loadClassifier(tx);
   const [unclassified] = await tx<{ id: string }[]>`
     SELECT id FROM category WHERE reserved_key = 'unclassified'`;
   const out: Plan = {
@@ -175,6 +175,7 @@ async function plan(tx: Tx, rows: readonly ScopeRow[]): Promise<Plan> {
       description: row.description,
       rules,
       categories,
+      incomeCounts,
     });
     const next: Next = {
       categoryId: c.categoryId ?? unclassified?.id ?? "",
