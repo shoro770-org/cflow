@@ -6,7 +6,7 @@ Owner: product owner (household finance)
 
 ## 1. Summary and goal
 
-cflow is a household finance dashboard for one family. It consolidates income and expenses from several bank accounts and credit cards, categorizes them (parent/sub category), and tracks charity obligations automatically. It replaces a manual flow (a spreadsheet holding data and settings, fed by a locally run script).
+cflow is a personal finance dashboard. Each user has their own separate data set (D-136). It consolidates income and expenses from several bank accounts and credit cards, categorizes them (parent/sub category), and tracks charity obligations automatically. It replaces a manual flow (a spreadsheet holding data and settings, fed by a locally run script).
 
 Goal of V1: the household can upload provider exports, get a deduplicated, categorized ledger, see where money goes, see how much charity is still owed, and correct classifications themselves, with 2026 history migrated.
 
@@ -21,7 +21,9 @@ V1 success criteria:
 
 ## 2. Users and usage
 
-- Two users: owner and spouse. Same view, same rights in V1; no per-user permissions yet. Different permissions per user type (for example edit vs view-only) are expected later, so V1 is built permission-ready (NFR-EXT-01, D-013).
+- Many users, one data set each (D-136, which supersedes the shared view of D-013). A user sees and changes only their own accounts, transactions, categories, rules, settings, imports and history. The product owner is the only user for now; others join by invitation. In this document "the household" means the user and their own data set.
+- One user is the operator: invites and removes users and runs releases and backups. The operator role gives no view of another user's financial data in the app (NFR-PRIV-01).
+- Sharing a data set with another person (view or edit) is Later (section 3.2); the design leaves room for it (NFR-EXT-01, ADR 0023).
 - Web application used in a browser (a website) on desktop-sized screens first; sign-in, the dashboard and the charity widget are also viewable on phone-sized screens (NFR-USE-01, D-096); nothing to install and no installable app (NFR-PLAT-01). Typical use: periodic (e.g. monthly) upload of exports, then review of unclassified items, then reading the dashboard and the charity status.
 - Hebrew, right-to-left UI in V1; language and direction are a setting so English/LTR can be added later.
 
@@ -49,7 +51,7 @@ V1 success criteria:
 - Likely later: investments, a mobile app (not now; the product is a web application with no installable app), automatic deposits/transfers.
 - Per-provider setting to set the effective date of EVERY card row from its billing date (so the cash-flow view shows card spending when the money leaves the bank). Off in V1 (D-055).
 - AI as a central driver and main motivation of the project: analysis, smart conclusions and suggestions based on the household's data. Includes AI suggesting a category for transactions that match no rule (today they are simply "unclassified", with no guessing). HARD CONSTRAINT: no AI ever has access to credentials. What financial data may be sent to an AI provider (what is sent, anonymization, hosting) must be decided before this is built (R-008). V1 design constraint: NFR-AI-01.
-- Per-user-type permissions (for example edit vs view-only); in effect every action may become permission-dependent. V1 design constraint: NFR-EXT-01.
+- Sharing a data set with another user by e-mail, with a view or an edit role; in effect every action may become permission-dependent. V1 design constraint: NFR-EXT-01, ADR 0023.
 - Comparison between periods: select different periods to compare income, expenses and categories, with suitable charts.
 - User-configurable charts (the user chooses which data feeds a chart) and "smart" charts (the V1/Later split of charts is decided, D-030).
 - Product personality (mascot): a humorous character that accompanies the product, covering voice/speech style, personality, character and visual look. To be planned later in a dedicated sub-session; nothing is designed or built now.
@@ -548,8 +550,11 @@ Acceptance criteria are written as testable statements. All data in examples is 
 
 ## 6. Non-functional requirements
 
-- **NFR-PRIV-01 Privacy.** Financial data is visible only to the household's two users; no data is shared with third parties other than the infrastructure strictly required to run the product (to be named in the architecture decision).
+- **NFR-PRIV-01 Privacy.** Financial data is visible only to the user it belongs to; no data is shared with third parties other than the infrastructure strictly required to run the product (to be named in the architecture decision).
   - AC: access requires authentication; unauthenticated requests return no data.
+  - AC: a signed-in user can never read, change, count or infer another user's data through any route, also when the request carries the other user's ids (D-136).
+  - AC: the database itself refuses another user's rows to the application, so a query that forgets to filter returns nothing (ADR 0023).
+  - AC: the full-copy download holds only the data of the user who downloads it.
 - **NFR-PRIV-02 Data policy for sessions.** Claude sessions only ever see invented data. The real 2026 history is loaded by the owner through an in-app upload, and only small anonymized sample exports are shared for building templates (D-072).
   - AC: no repository file, document or builder-session input contains real transactions, account or card numbers, personal names or real export files.
   - AC: the real history is loaded only by the owner, in the application.
@@ -575,7 +580,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: the daily off-site copy is encrypted before it leaves the application, and its decryption key is held only by the owner.
   - AC: the application shows the age of the last full-copy download and a banner when the daily copy fails.
   - AC: V1 has no numeric recovery-point or recovery-time requirement (D-068); the daily encrypted copy, the tested restore and the restore-drill gate of NFR-HOST-01 are the requirement.
-- **NFR-AUD-01 Change traceability.** Changes (classification, flags, notes, effective dates, approvals, undo) record who/when/previous value (user is owner or spouse) to allow undoing mistakes.
+- **NFR-AUD-01 Change traceability.** Changes (classification, flags, notes, effective dates, approvals, undo) record who/when/previous value (the user who acted, kept beside the owner of the data) to allow undoing mistakes.
   - AC: the previous category of a transaction can be seen after a change.
   - AC: changes to classification, flags, notes, effective dates, approval state and import undo record who, when and previous value, and are retained as an audit trail (history is never silently overwritten).
   - AC: where the user gave a reason (undo of an import, effective date change, override of an automatic category), it is stored with the audit entry.
@@ -594,7 +599,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
   - AC: no real file is imported while either gate is not recorded as passed.
   - AC: V1 has no separate staging copy and no custom domain; the host-provided web address is used (D-060, D-061).
   - AC: a new version goes to production only when the owner presses the deploy button (automatic deploy is off), followed by a short acceptance checklist; with no staging copy this is the release safeguard (D-064).
-- **NFR-AUTH-01 Sign-in.** Access is by Sign in with Google, limited to an allow-list of the two household Google accounts; cflow stores no passwords. The owner turns on Google 2-Step Verification on both accounts. A fallback of own passwords plus an authenticator-app code stays specified in the architecture and is not built unless needed (D-051).
+- **NFR-AUTH-01 Sign-in.** Access is by Sign in with Google, limited to an allow-list of invited Google accounts that only the operator manages (D-136); cflow stores no passwords. The operator account uses Google 2-Step Verification. A fallback of own passwords plus an authenticator-app code stays specified in the architecture and is not built unless needed (D-051).
   - AC: a Google account that is not on the allow-list gets a "not authorized" page and no data.
   - AC: adding or removing an allow-listed account is an audited action.
   - AC: unauthenticated requests return no data (NFR-PRIV-01).
@@ -604,7 +609,7 @@ Acceptance criteria are written as testable statements. All data in examples is 
 - **NFR-EXT-01 Permission-ready design.** Today every user may do everything, but different permissions per user type (for example edit vs view-only) are expected later. V1 must not hard-code the assumption that every user may do every action.
   - AC: every user action (for example import, undo import, classify, approve, change rules, change settings, set effective date) is a distinctly identifiable action that a permission check can be attached to without changing the feature itself.
   - AC: audit entries record which user performed each action (NFR-AUD-01).
-  - AC: in V1 both users hold all actions, and no V1 screen depends on a permission being absent.
+  - AC: every user holds all actions on their own data set; only managing other users belongs to the operator (D-136).
 - **NFR-AI-01 AI-ready data.** AI analysis is a later central feature (section 3.2). V1 data and structure must make it feasible: clean, consistent data, retained history and an audit trail.
   - AC: categories, flags, dates (original and effective), amounts and types are stored in consistent, typed fields (no free-text encodings).
   - AC: history is retained and manual/automatic classification provenance and approval state are recorded per transaction.
@@ -713,3 +718,4 @@ Open questions live with their owning role, one question in exactly one file: [p
 - 2026-12-15: Owner answers Q-009 and Q-006: refunds are net expense (FR-IMP-08 extended, FR-DASH-01 / FR-CHR-02 / FR-CHR-05 ACs, BR-19, D-018); uploaded files not retained (FR-IMP-05 note, FR-IMP-10 reworded to metadata only, FR-IMP-11 added, NFR-SEC-03 reworded, BR-20, D-019). Q-004 and Q-005 stay open with proposed defaults; Q-011 added.
 - 2026-12-15: Owner clarification on duplicates: FR-IMP-06 and FR-IMP-07 extended; FR-RUL-05 extended; BR-15 and D-015 added.
 - 2026-12-16: Section 9 pointer updated for the decentralized questions model (per-role open-questions files, risks.md, decisions log; no central list or archive).
+- 2026-12-22: Many users with one separate data set each (D-136): sections 1, 2 and 3.2, NFR-PRIV-01 (three new ACs), NFR-AUTH-01, NFR-AUD-01, NFR-EXT-01. The extra percentage and the charity tracking become a choice for new users (D-139).
