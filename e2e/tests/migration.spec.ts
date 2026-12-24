@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { mappingFile, rulesFile, sheetFile } from "../support/legacy.js";
 import { signInAs } from "../support/sign-in.js";
@@ -17,12 +19,31 @@ const csv = (name: string, text: string) => ({
   buffer: Buffer.from(text, "utf8"),
 });
 
+const TEMPLATES = join(
+  import.meta.dirname,
+  "../../apps/web/src/i18n/locales/he/migration-templates",
+);
+
 test("TC-E2E-018 FR-MIG-01#7 FR-MIG-02#1 migrate the legacy dataset in the wizard", async ({
   page,
 }) => {
   await signInAs(page, "owner");
   await page.goto("/migration?lng=en");
   await page.getByTestId("migration-start").click();
+
+  // Each file the step asks for has its example file beside it.
+  for (const [file, name] of [
+    ["expense", "1-expense-rules.csv"],
+    ["income", "2-income-rules.csv"],
+    ["mapping", "3-category-mapping.csv"],
+    ["sheet", "4-history-sheet.csv"],
+  ] as const) {
+    const started = page.waitForEvent("download");
+    await page.getByTestId(`migration-template-${file}`).click();
+    const download = await started;
+    expect(download.suggestedFilename()).toBe(name);
+    expect(readFileSync(await download.path())).toEqual(readFileSync(join(TEMPLATES, name)));
+  }
 
   // Step 2: rules and categories, preview first, then migrate.
   const files = page.locator('input[type="file"]');

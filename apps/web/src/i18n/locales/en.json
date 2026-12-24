@@ -1169,7 +1169,7 @@
       "fileExpense": "The expense rules list (csv or xlsx)",
       "fileIncome": "The income rules list (csv or xlsx)",
       "fileMapping": "The category mapping (sub category to parent category)",
-      "fileSheet": "The 2026 data sheet (one tab, all providers)"
+      "fileSheet": "The old 2026 transactions sheet (one tab, all providers)"
     },
     "already": "The migration was already done: {{added}} transactions added and {{duplicate}} already existed in the last run. Reconciliation matches: {{matches}}.",
     "yes": "yes",
@@ -1182,12 +1182,22 @@
     "skipRules": "Continue without migrating rules",
     "toQueue": "To the work queue",
     "toRules": "To the classification rules",
+    "template": {
+      "download": "Download template",
+      "note": "The rows in a template are invented examples: replace them with your own and keep the header row."
+    },
     "file": {
       "expense": "Expense rules",
       "income": "Income rules",
       "mapping": "Category mapping",
-      "sheetOptional": "Data sheet (optional here: lets income categories be told from expense ones)",
-      "sheet": "Data sheet"
+      "sheetOptional": "Old transactions sheet (optional in this step)",
+      "sheet": "Old transactions sheet"
+    },
+    "fileHint": {
+      "rules": "Three columns in this order: keyword, category, and ma'aser (the sheet's word for \"yes\", or empty). Every row needs a category.",
+      "mapping": "Two columns: a sub category and its parent category. Every category the rules use must be listed here, unless cflow already has it.",
+      "sheetOptional": "This is the file with the transactions themselves, and they move only in the next step. Here it only helps tell which categories are income and which are expense. Without it, a category that no rule uses follows the other categories under the same parent, and if that does not settle it, it is created as an expense.",
+      "sheet": "The file with the transactions themselves: one row per transaction, all providers in one tab. Only 2026 transactions are migrated."
     },
     "rules": {
       "preview": "Preview",

@@ -61,10 +61,10 @@ New failure: a re-run duplicates rows, rules or mapping, or reverts the user's l
 Expect: a second run reports 0 added and 24 duplicates; 24 transactions, 15 rules, mapping not doubled. After changing L12 to Food/Groceries (manual), editing a rule, adding notes on L01 and an effective date on L18, a re-run keeps all of them; the reconciliation (original basis) shows zero differences except the planned change of L12 (Unclassified 2026-02 150.00 -> Groceries 2026-02 +150.00), reported with its explanation. [QR-26]
 
 **TC-MIG-019** Source variants: sheet quirks and rows outside 2026  
-Pri: P1 | Level: I | Req: FR-MIG-01#1, FR-MIG-01#7, BR-12, R-004, D-011 | Data: a quirky DS-LEGACY variant (amounts as text with thousands separators "1,185.75", trailing spaces, dates as text in one half and true dates in the other, blank rows between months, a header repeated mid-sheet); DS-LEGACY plus rows dated 2025-12-30 and 2027-01-02  
+Pri: P1 | Level: I | Req: FR-MIG-01#1, FR-MIG-01#7, BR-12, R-004, D-011 | Data: a quirky DS-LEGACY variant (amounts as text with thousands separators "1,185.75", trailing spaces, dates as text in one half and true dates in the other, blank rows between months, a header repeated mid-sheet); DS-LEGACY plus rows dated 2025-12-30 and 2027-01-02; the four example files that the wizard offers for download  
 Anchor: R-004, D-011.  
-New failure: a quirk changes the migrated data, or rows outside 2026 are imported or vanish unreported.  
-Expect: the quirky variant gives the same 24 rows and the same reconciliation as TC-MIG-005 row a; blank and repeated-header lines are reported as skipped lines; an unreadable row is listed with line number and reason. The two out-of-year rows are not imported, are counted and listed by month in the report, and the count check states the 2 skipped rows.
+New failure: a quirk changes the migrated data, or rows outside 2026 are imported or vanish unreported, or the wizard refuses an example file it offers.  
+Expect: the quirky variant gives the same 24 rows and the same reconciliation as TC-MIG-005 row a; blank and repeated-header lines are reported as skipped lines; an unreadable row is listed with line number and reason. The two out-of-year rows are not imported, are counted and listed by month in the report, and the count check states the 2 skipped rows. The example files, uploaded as they are: the rules preview has no issue and nothing to clean up, and every row of the example sheet is read (116 rows of 2026, 0 errors).
 
 **TC-MIG-029** Adoption of legacy rows by differently-worded export rows  
 Pri: P0 | Level: I | Req: FR-MIG-07#5, FR-MIG-07#6, FR-MIG-07#7, FR-MIG-07#8, FR-IMP-05#2, FR-IMP-12#10, FR-APR-07#1 | Data: DS-LEGACY migrated, imp-adoption-cal; legacy-sheet-install.csv migrated, imp-install2-m1  
@@ -150,3 +150,4 @@ Also absorbed from other areas: TC-ID-011 into TC-MIG-011; TC-DATE-016 into TC-M
 - 2026-12-16: Round 2 (D-048, D-049, D-057, FR-MIG-07).
 - 2026-12-17: Round 4: TC-MIG-033 to TC-MIG-036 (D-080, D-082 to D-085).
 - 2026-12-17: Consolidation pass (D-089 to D-091): 36 case IDs to 12; absorbed IDs listed above.
+- 2026-12-24: TC-MIG-019 also uploads the example files of the wizard.

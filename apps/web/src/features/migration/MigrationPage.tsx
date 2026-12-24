@@ -32,6 +32,7 @@ import {
   type ReconciliationReport,
   type RulesPlanSummary,
 } from "./api.js";
+import { TemplateLink } from "./TemplateLink.js";
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
 const slug = (label: string): string =>
@@ -206,11 +207,20 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
           <Text>{t("migration.intro.rerun")}</Text>
           <Text fw={600}>{t("migration.intro.bring")}</Text>
           <ul>
-            <li>{t("migration.intro.fileExpense")}</li>
-            <li>{t("migration.intro.fileIncome")}</li>
-            <li>{t("migration.intro.fileMapping")}</li>
-            <li>{t("migration.intro.fileSheet")}</li>
+            <li>
+              {t("migration.intro.fileExpense")} <TemplateLink file="expense" />
+            </li>
+            <li>
+              {t("migration.intro.fileIncome")} <TemplateLink file="income" />
+            </li>
+            <li>
+              {t("migration.intro.fileMapping")} <TemplateLink file="mapping" />
+            </li>
+            <li>
+              {t("migration.intro.fileSheet")} <TemplateLink file="sheet" />
+            </li>
           </ul>
+          <Text size="sm">{t("migration.template.note")}</Text>
           {last !== null ? (
             <Alert color="blue" data-testid="migration-already">
               {t("migration.already", {
@@ -237,6 +247,11 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
         <Stack gap="sm" data-testid="migration-rules-step">
           <FileInput
             label={t("migration.file.expense")}
+            description={
+              <>
+                {t("migration.fileHint.rules")} <TemplateLink file="expense" />
+              </>
+            }
             value={expenseRules}
             onChange={setExpenseRules}
             accept=".csv,.xlsx"
@@ -244,6 +259,11 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
           />
           <FileInput
             label={t("migration.file.income")}
+            description={
+              <>
+                {t("migration.fileHint.rules")} <TemplateLink file="income" />
+              </>
+            }
             value={incomeRules}
             onChange={setIncomeRules}
             accept=".csv,.xlsx"
@@ -251,6 +271,11 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
           />
           <FileInput
             label={t("migration.file.mapping")}
+            description={
+              <>
+                {t("migration.fileHint.mapping")} <TemplateLink file="mapping" />
+              </>
+            }
             value={mapping}
             onChange={setMapping}
             accept=".csv,.xlsx"
@@ -258,6 +283,11 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
           />
           <FileInput
             label={t("migration.file.sheetOptional")}
+            description={
+              <>
+                {t("migration.fileHint.sheetOptional")} <TemplateLink file="sheet" />
+              </>
+            }
             value={sheet}
             onChange={setSheet}
             accept=".csv,.xlsx"
@@ -297,6 +327,11 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
         <Stack gap="sm" data-testid="migration-transactions-step">
           <FileInput
             label={t("migration.file.sheet")}
+            description={
+              <>
+                {t("migration.fileHint.sheet")} <TemplateLink file="sheet" />
+              </>
+            }
             value={sheet}
             onChange={(file) => {
               setSheet(file);

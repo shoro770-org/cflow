@@ -33,6 +33,11 @@ imports/
 !docs/**/*.xlsx
 !docs/**/*.xls
 !docs/**/*.csv
+# The migration wizard's downloadable templates: invented rows only, each file named here on purpose.
+!apps/web/src/i18n/locales/he/migration-templates/1-expense-rules.csv
+!apps/web/src/i18n/locales/he/migration-templates/2-income-rules.csv
+!apps/web/src/i18n/locales/he/migration-templates/3-category-mapping.csv
+!apps/web/src/i18n/locales/he/migration-templates/4-history-sheet.csv
 
 # Logs
 *.log
