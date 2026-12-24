@@ -20,8 +20,8 @@ FR-IMP-05, FR-IMP-10, FR-IMP-11, NFR-SEC-03, D-019: uploaded files are never ret
 - Backups are encrypted before leaving the platform (ADR 0008) and contain no file copies, because none exist.
 
 ### Logs
-- Structured JSON (pino) with an allow-list logger: event name, request id, user id, route, status, duration, counts, row numbers, reason codes. Never bodies, descriptions, amounts, notes, file names, headers with cookies, or query strings with filters.
-- Error responses to the client use codes and row numbers; stack traces stay server-side and are scrubbed of request data.
+- Structured JSON (pino) with an allow-list logger: event name, request id, user id, route, status, duration, counts, row numbers, reason codes. Each field has its own shape (a count, row numbers, a word of our own code), and a value of another shape is dropped. The history migration also logs its attempt, step, chosen file fields, and the shape of each file (number of columns and rows, extension from a fixed list, whether the titles are those of our template); see [the guide to that log](../../operations/migration-log.md). Never bodies, descriptions, amounts, notes, file names, headers with cookies, or query strings with filters.
+- Error responses to the client use codes and row numbers; stack traces stay server-side and are scrubbed of request data. An unexpected failure logs its class, the code and constraint name of the database, and the place in our own code, never its message.
 - No third-party error tracker, analytics or session-replay script in V1 (nothing leaves the house infrastructure). Uptime monitoring probes only a health URL.
 
 ## Why
@@ -29,3 +29,6 @@ Memory-only staging gives the preview step without any persisted copy, and is ea
 
 ## Consequences
 Single instance only. Large previews consume memory (bounded by the limits). A log-scan test (log output of the whole E2E run contains none of the synthetic descriptions, amounts or file names) is part of the acceptance run.
+
+## Changelog
+- 2026-12-24: Logs of the history migration and of unexpected failures; each field has its own shape.

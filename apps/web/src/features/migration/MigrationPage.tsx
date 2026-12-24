@@ -34,6 +34,7 @@ import {
   type RulesPlanSummary,
 } from "./api.js";
 import { EmptyFiles, FileLayout, TemplateLink } from "./TemplateHelp.js";
+import { useStepReport } from "./useStepReport.js";
 
 const money = (text: string): string => formatAmount(BigInt(text) as Minor);
 const slug = (label: string): string =>
@@ -74,6 +75,8 @@ export function MigrationPage({ csrfToken, api }: { csrfToken: string; api?: Mig
   const [accountMap, setAccountMap] = useState<Record<string, Mapping>>({});
   const [aliases, setAliases] = useState<Record<string, string>>({});
   const [result, setResult] = useState<HistoryResult | null>(null);
+
+  useStepReport(client, step, { expenseRules, incomeRules, mapping, dataSheet: sheet }, rulesDone);
 
   useEffect(() => {
     client.status().then(setStatus, () => undefined);

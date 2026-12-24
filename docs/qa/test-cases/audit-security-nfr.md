@@ -119,7 +119,8 @@ Expect: error pages and bodies contain a generic message and a correlation id, n
 Pri: P0 | Level: I | Req: FR-IMP-11#3, FR-IMP-10#7 | Data: full end-to-end run with canaries  
 Anchor: FR-IMP-11#3, FR-IMP-10#7.  
 New failure: a log line carries a description, amount, file name or token.  
-Expect: scanning all log output: no description, note, amount, file name, account/card label with a canary, no credential, no session token; only ids, counts, row numbers and reason codes.
+Steps: also go through the history migration once with every kind of trouble (a whole tab in place of the rules, a file that cannot be read, a rule of an unknown category twice, a sheet without titles, a refused account, the load, the compatibility check, the undo, a failure inside the database), with canaries in every cell, title, category, nickname, file name and undo reason. Give each field a value of another kind.  
+Expect: scanning all log output: no description, note, amount, file name, account/card label with a canary, no credential, no session token; only ids, counts, row numbers and reason codes. The fields are exactly the closed list, and a value of another shape is dropped. For the migration the lines give one attempt from start to end: the filled fields, each file's size and columns, each problem once with its row numbers and whether the last try had it, the stage reached and how it ended; the number of the request is the one in the error answer; an unexpected failure shows its kind and place without its message; after an hour without a request a new attempt starts.
 
 ## Extensibility and AI-readiness (TC-EXT, TC-AI)
 
@@ -415,3 +416,4 @@ Retired IDs are never reused. A reference to an old ID means the case named here
 - 2026-12-17: Owner answers Q-084 to Q-088 applied (D-095 to D-099).
 - 2026-12-17: TC-PLAT-001 and TC-PLAT-002 wording: mobile means Chrome on Android; iPhone not tested (D-104).
 - 2026-12-20: TC-MONEY-007 added for `deriveTypeAndRefund` (Q-100, D-127); TC-AUTH-005 carries the 16-minute steps of TC-E2E-012 and TC-E2E-020 with a server-level fake clock (Q-103, D-127); TC-PERF-004 runs on 12 months within 3 seconds (D-120).
+- 2026-12-24: TC-SEC-010 extended to the history migration (ADR 0006).

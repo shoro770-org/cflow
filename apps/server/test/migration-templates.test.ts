@@ -82,6 +82,14 @@ describe("migration templates", { timeout: 60_000 }, () => {
           cleanup: [],
         });
 
+        // The log knows its own template by the titles (TEMPLATE_HEADERS).
+        const titles = t.logs
+          .splice(0)
+          .map((line) => JSON.parse(line) as { event: string; header?: string })
+          .filter((line) => line.event === "migration_file")
+          .map((line) => line.header);
+        expect(titles).toEqual(["template", "template", "template", "template"]);
+
         const history = await post("/api/migration/history/preview", { dataSheet });
         expect(history.statusCode).toBe(200);
         expect(history.json()).toMatchObject({
@@ -91,6 +99,7 @@ describe("migration templates", { timeout: 60_000 }, () => {
           errors: [],
           outsideYear: {},
         });
+        t.logs.length = 0;
       }
     }
   });

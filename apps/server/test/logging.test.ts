@@ -253,6 +253,8 @@ describe("logging skeleton with canaries", () => {
         "rowNumber",
         "reason",
         "code",
+        // The forced failure: its class only (the rest of the list is in migration-log.test.ts).
+        "errorType",
       ]);
       for (const line of lines) {
         for (const key of Object.keys(JSON.parse(line) as Record<string, unknown>)) {
