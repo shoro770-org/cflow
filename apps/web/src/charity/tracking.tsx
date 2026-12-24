@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 // Charity tracking is a choice (FR-SET-07, D-139): `ask` until a new user answers. Anything but `on` hides the
-// charity screens and figures; the data stays as it is. Unknown (undefined) while the settings load.
+// charity screens and figures; the data stays as it is. Unknown (undefined) until the server says who is signed in.
 export type CharityTracking = "ask" | "on" | "off";
 
 export const CharityTrackingContext = createContext<CharityTracking | undefined>("on");
@@ -39,10 +39,13 @@ export function CharityQuestion({
   const { t } = useTranslation();
   const tracking = useCharityTracking();
   const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState<"on" | "off" | null>(null);
   if (tracking !== "ask") return null;
   const answer = async (choice: "on" | "off") => {
     setFailed(false);
+    setSaving(choice);
     const saved = await saveCharityTracking(csrfToken, choice);
+    setSaving(null);
     if (saved === null) setFailed(true);
     else onAnswer(saved);
   };
@@ -54,6 +57,8 @@ export function CharityQuestion({
           <Button
             size="xs"
             variant="default"
+            loading={saving === "on"}
+            disabled={saving !== null}
             onClick={() => void answer("on")}
             data-testid="charity-yes"
           >
@@ -62,6 +67,8 @@ export function CharityQuestion({
           <Button
             size="xs"
             variant="default"
+            loading={saving === "off"}
+            disabled={saving !== null}
             onClick={() => void answer("off")}
             data-testid="charity-no"
           >

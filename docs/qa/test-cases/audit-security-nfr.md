@@ -95,7 +95,7 @@ New failure: the release that adds the owner changes, drops or hands to the wron
 | b | a main user who is not an active user | the same |
 | c | a main user, nothing about the other active user | the same |
 | d | a move that changes one value of one row (a broken copy of the migration) | the comparison inside the release finds it and everything is rolled back |
-| e | main user, other users `empty-ledger` | every row of all nine tables belongs to the main user and is otherwise identical (ids, amounts, categories, approvals, who approved, history); per category and month the totals are Grocery 2026-01 420.50, Grocery 2026-02 99999999.99, Kiosk 2026-02 0.01; the other user keeps access and has starter rows only (6 categories, 2 rules, 5 settings besides the charity choice); charity tracking (migration 0012) is on for the main user and asked for the other one; the guards are on; a second release asks for nothing |
+| e | main user, other users `empty-ledger` | every row of all nine tables belongs to the main user and is otherwise identical (ids, amounts, categories, approvals, who approved, history); per category and month the totals are Grocery 2026-01 420.50, Grocery 2026-02 99999999.99, Kiosk 2026-02 0.01; the other user keeps access and has starter rows only (6 categories, 2 rules, 5 settings besides the charity choice); charity tracking (migration 0012) is on for the main user, with the stored extra percentage, and asked for the other one, with 0; the guards are on; a second release asks for nothing |
 | f | main user, other users `deactivate` | the same rows for the main user; the other user is inactive and their sessions ended; one `user.remove` entry says so; nothing is deleted |
 
 **TC-PRIV-003** No financial data to third parties  

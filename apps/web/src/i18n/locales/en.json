@@ -469,7 +469,7 @@
     "closingDirection": "Balance at the end of the period: {{direction}}",
     "choice": {
       "title": "Do you want to track ma'aser (charity)?",
-      "text": "The system can calculate how much to give from your income and compare it with what you gave. Until you choose, this stays off. You can change it any time in the settings.",
+      "text": "The system can calculate 10% of the income you flag for ma'aser and compare it with what you gave. An extra percentage is an option in the settings. Until you choose, this stays off. You can change it any time in the settings.",
       "yes": "Yes, track it",
       "no": "No, not now",
       "failed": "The choice was not saved. Try again.",
@@ -539,7 +539,9 @@
     "charityTracking": {
       "title": "Ma'aser (charity) tracking",
       "label": "Show the charity screen and figures",
-      "hint": "Switching it off only hides them. No transaction, flag or figure changes, and switching it on again shows the same numbers."
+      "hint": "Switching it off only hides them: no transaction, flag or figure changes. The balance always runs from the first month in the system, also over months when this was off. Only income flagged for ma'aser counts.",
+      "saving": "Saving...",
+      "switchedOn": "Saved. Only income flagged for ma'aser counts, so check that income already in the system has the flag. You can set it on a transaction, or in a rule that you then apply to existing transactions."
     },
     "charity": {
       "title": "Charity",

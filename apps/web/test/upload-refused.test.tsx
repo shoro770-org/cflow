@@ -25,7 +25,11 @@ const TEMPLATE = {
   columns: {},
 };
 const READS: Record<string, unknown> = {
-  "/api/session": { user: { id: "u1", displayName: "Owner Display" }, csrfToken: "c" },
+  "/api/session": {
+    user: { id: "u1", displayName: "Owner Display" },
+    csrfToken: "c",
+    charityTracking: "off",
+  },
   "/api/import/options": {
     providers: [{ code: "cal", kind: "card", ready: true }],
     accounts: [{ key: "cal-1", displayName: "My card", provider: "cal" }],
@@ -161,8 +165,7 @@ it("TC-E2E-002 FR-IMP-05#1 a file chosen before the stored language arrives stay
   vi.stubGlobal("fetch", (url: string) =>
     url === "/api/settings"
       ? new Promise((resolve) => {
-          arrive = () =>
-            resolve(json({ language: "en", direction: "auto", charityTracking: "off" }));
+          arrive = () => resolve(json({ language: "en", direction: "auto" }));
         })
       : Promise.resolve(json(READS[url])),
   );
