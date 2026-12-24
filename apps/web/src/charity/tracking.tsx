@@ -10,6 +10,14 @@ export type CharityTracking = "ask" | "on" | "off";
 export const CharityTrackingContext = createContext<CharityTracking | undefined>("on");
 export const useCharityTracking = () => useContext(CharityTrackingContext);
 
+// All income of this user counts for ma'aser unless its flag is taken off (FR-SET-07#4): every user but the one who
+// was there before. The flag controls then start from that, and the texts say so.
+export const IncomeCountsContext = createContext(false);
+export const useIncomeCounts = () => useContext(IncomeCountsContext);
+
+/** The ma'aser flag shows only while tracking is on; hidden, no screen sends one and the server keeps it right. */
+export const useFlagShown = () => useCharityTracking() === "on";
+
 /** Saves the choice; the answer is what the server stored, or null when it was not saved. */
 export async function saveCharityTracking(
   csrfToken: string,

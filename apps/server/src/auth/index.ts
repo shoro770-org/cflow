@@ -6,7 +6,7 @@ import type { Sql } from "../db/client.js";
 import { readAs } from "../db/owner.js";
 import type { AllowListLogger } from "../logging/index.js";
 import { run, type Policy } from "../command/index.js";
-import { readSettings } from "../settings/routes.js";
+import { readCharityChoice } from "../settings/routes.js";
 import { resolveIdentity } from "./allow-list.js";
 import { Limiter } from "./limiter.js";
 import { OidcFlow, type OidcTransaction } from "./oidc.js";
@@ -186,11 +186,11 @@ export async function registerAuth(app: FastifyInstance, options: AuthOptions): 
   app.get("/api/session", async (request) => {
     const session = request.session;
     // The gate guarantees a session on /api/ routes. The charity choice comes along, because the menu depends on it.
-    const { charityTracking } = await readAs(sql, request, readSettings);
+    const charity = await readAs(sql, request, readCharityChoice);
     return {
       user: { id: session?.userId, displayName: session?.displayName ?? null },
       csrfToken: session?.csrfToken,
-      charityTracking,
+      ...charity,
     };
   });
 

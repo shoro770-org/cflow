@@ -44,6 +44,7 @@ const MAIN_USER_TRIGGERS = `
     -- As the release leaves the user who was there before (migration 0012).
     UPDATE setting SET value = '"on"' WHERE owner_id = NEW.id AND key = 'charity_tracking';
     UPDATE setting SET value = '1000' WHERE owner_id = NEW.id AND key = 'extra_percentage_hundredths';
+    UPDATE setting SET value = 'false' WHERE owner_id = NEW.id AND key = 'income_counts_for_maaser';
     RETURN NULL;
   END $$;
   CREATE TRIGGER test_main_user_data AFTER INSERT ON app_user FOR EACH ROW

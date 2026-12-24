@@ -31,6 +31,8 @@ export interface ExistingState {
     targetReservedKey?: string | null;
     maaserFlag: boolean;
   }[];
+  /** All income of this user counts for ma'aser unless marked otherwise (FR-SET-07#4). */
+  readonly incomeCounts?: boolean;
   /**
    * Rules an earlier run created, from the audit trail (list, place in the legacy list, normalized keyword).
    * A later run skips them even when the user has edited or deleted the rule since (FR-MIG-05).
@@ -155,6 +157,10 @@ function cleanList(
 export function planRulesMigration(input: RulesPlanInput): RulesPlan {
   const { existing } = input;
   const issues: PlanIssue[] = [];
+  // Sheets that mark rules decide by their marks; without any mark every income rule counts, where income does.
+  const incomeCounts =
+    existing.incomeCounts === true &&
+    ![...input.expenseRules, ...input.incomeRules].some((row) => row.maaserFlag);
 
   const expense = cleanList("expense", input.expenseRules, existing);
   const income = cleanList("income", input.incomeRules, existing);
@@ -309,6 +315,8 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
         });
         continue;
       }
+      const maaserFlag =
+        row.maaserFlag || (incomeCounts && list === "income" && targetReservedKey === null);
       const norm = normalizeDescription(row.keyword);
       const migratedBefore = (existing.migratedRules ?? []).some(
         (m) => m.list === list && m.sourcePosition === row.position && m.keywordNorm === norm,
@@ -323,7 +331,7 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
               ? (r.targetReservedKey ?? null) === targetReservedKey
               : (r.targetReservedKey ?? null) === null &&
                 lower(r.targetName) === lower(row.category)) &&
-            r.maaserFlag === row.maaserFlag,
+            r.maaserFlag === maaserFlag,
         );
       if (present) {
         alreadyPresent += 1;
@@ -333,7 +341,7 @@ export function planRulesMigration(input: RulesPlanInput): RulesPlan {
         list,
         keyword: row.keyword,
         category: row.category,
-        maaserFlag: row.maaserFlag,
+        maaserFlag,
         sourcePosition: row.position,
         targetReservedKey,
       });

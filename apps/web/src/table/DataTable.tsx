@@ -30,6 +30,7 @@ import type {
 } from "@cflow/contracts";
 import { isGroupable } from "@cflow/contracts";
 import { toMinor } from "@cflow/domain";
+import { useFlagShown } from "../charity/tracking.js";
 import { formatAmount, formatIsoDate } from "../format/index.js";
 import { httpApi, type QueryApi } from "./api.js";
 import { describeFilter, enumValueLabel } from "./chips.js";
@@ -41,6 +42,7 @@ import { cycleSort, withFilter, type FilterMap } from "./state.js";
 // whole filtered set. Only the answer to the latest request is shown, so rapid changes cannot leave stale
 // totals on screen (TC-XC-005 row h).
 const FUNNEL_GLYPH = "\u25BE";
+const FLAG_COLUMN = "flag";
 
 interface Props {
   view: ViewDef;
@@ -93,7 +95,7 @@ const NO_SORTS: readonly Sort[] = [];
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
 export function DataTable({
-  view,
+  view: given,
   api = httpApi,
   pageSize = 50,
   fixedFilters = NO_FILTERS,
@@ -110,6 +112,13 @@ export function DataTable({
 }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "en" ? "en" : "he-IL";
+  // Without charity tracking the ma'aser flag is no column, no filter and no group (FR-SET-07#4).
+  const flagShown = useFlagShown();
+  const view = useMemo(
+    () =>
+      flagShown ? given : { ...given, columns: given.columns.filter((c) => c.id !== FLAG_COLUMN) },
+    [given, flagShown],
+  );
   const [local, setLocal] = useState<FilterMap>({});
   const filters = controlled ?? local;
   const setFilters = (next: FilterMap) => {
@@ -132,7 +141,10 @@ export function DataTable({
     rowsLoaded.current = onRowsLoaded;
   }, [onRowsLoaded]);
 
-  const userFilters = useMemo(() => Object.values(filters), [filters]);
+  const userFilters = useMemo(
+    () => Object.values(filters).filter((f) => flagShown || f.column !== FLAG_COLUMN),
+    [filters, flagShown],
+  );
   const filterList = useMemo(() => [...fixedFilters, ...userFilters], [fixedFilters, userFilters]);
   const columns = view.columns.filter((c) => !hidden.has(c.id));
   const labelOf = useCallback((c: ColumnDef) => t(c.labelKey), [t]);

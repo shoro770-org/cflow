@@ -8,10 +8,10 @@ Maps every requirement id and every acceptance criterion (AC) of `product/PRD.md
 
 ## 1 Summary
 
-- Test cases: **204** (P0: 67, P1: 121, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 141, end-to-end 33, manual 9.
-- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 10, SET 8, XC 2.
+- Test cases: **205** (P0: 67, P1: 122, P2: 15, P3: 1). Levels counted per case (a case may have several): unit 21, integration 142, end-to-end 33, manual 9.
+- Cases per area: AI 3, APR 6, AUD 4, AUTH 6, BAK 6, CAT 9, CHR 12, DASH 10, DATE 5, E2E 21, EXT 2, HIST 8, HOST 7, I18N 4, ID 7, IMP 23, MGT 3, MIG 12, MONEY 3, PERF 5, PLAT 5, PRIV 10, RUL 13, SEC 10, SET 9, XC 2.
 - Requirement ids in the PRD: **109**; with at least one case: **109** (100%); with at least one firm case: 109 (100%).
-- Acceptance criteria: **350**; with at least one case: **350** (100%); with at least one firm case: 343 (98%); covered only by blocked, proposed or manual cases: 7.
+- Acceptance criteria: **351**; with at least one case: **351** (100%); with at least one firm case: 344 (98%); covered only by blocked, proposed or manual cases: 7.
 - Business rules BR-01..BR-28: all mapped in section 4.
 
 ## 2 Requirement and acceptance-criterion matrix
@@ -321,10 +321,11 @@ Flag column: `F` = firm coverage exists; `C` = only conditional (blocked/propose
 | FR-SET-06#3 | an opening balance can be set and edited per bank account and per card and persists. | F | TC-IMP-071, TC-MGT-004, TC-MGT-009 |
 | FR-SET-06#4 | opening balances never alter income/expense totals, category totals or the charity base. | F | TC-SET-007 |
 | FR-SET-06#5 | the opening charity balance is entered as a non-negative amount together with an explicit choice, "still ow... | F | TC-SET-009 |
-| **FR-SET-07** | Charity tracking is a choice | F | TC-E2E-021, TC-SET-010 |
+| **FR-SET-07** | Charity tracking is a choice | F | TC-E2E-021, TC-SET-010, TC-SET-011 |
 | FR-SET-07#1 | a new user is asked until they answer, and tracking is off until they switch it on. The extra percentage (F... | F | TC-E2E-021, TC-SET-010 |
 | FR-SET-07#2 | switching it off or on changes no transaction, flag, setting or figure; the user who was there before keeps... | F | TC-SET-010 |
-| FR-SET-07#3 | the question and the switch say that only income flagged for ma'aser counts; the balance always runs from t... | F | TC-SET-010 |
+| FR-SET-07#3 | the question and the switch say which income counts; the balance always runs from the first month of the le... | F | TC-SET-010 |
+| FR-SET-07#4 | while tracking is off, or not answered yet, the ma'aser flag shows on no screen. Underneath, all income of... | F | TC-SET-011 |
 | **FR-SET-05** | Settings are data | F | TC-MGT-004 |
 | **FR-DATE-01** | Original and effective date | F | TC-APR-015, TC-DATE-001, TC-DATE-022, TC-DATE-029, TC-DATE-030, TC-EXT-001, TC-I18N-006 |
 | FR-DATE-01#1 | setting an effective date leaves the original date unchanged; clearing it restores the original as the date... | F | TC-DATE-001 |

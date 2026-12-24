@@ -469,7 +469,7 @@
     "closingDirection": "Balance at the end of the period: {{direction}}",
     "choice": {
       "title": "Do you want to track ma'aser (charity)?",
-      "text": "The system can calculate 10% of the income you flag for ma'aser and compare it with what you gave. An extra percentage is an option in the settings. Until you choose, this stays off. You can change it any time in the settings.",
+      "text": "The system can calculate 10% of your income and compare it with what you gave. All your income counts, unless you take the flag off it. An extra percentage is an option in the settings. Until you choose, this stays off. You can change it any time in the settings.",
       "yes": "Yes, track it",
       "no": "No, not now",
       "failed": "The choice was not saved. Try again.",
@@ -540,8 +540,10 @@
       "title": "Ma'aser (charity) tracking",
       "label": "Show the charity screen and figures",
       "hint": "Switching it off only hides them: no transaction, flag or figure changes. The balance always runs from the first month in the system, also over months when this was off. Only income flagged for ma'aser counts.",
+      "hintAll": "Switching it off only hides them: no transaction, flag or figure changes. All your income counts for ma'aser from the first month in the system, also while this is off, unless you take the flag off it.",
       "saving": "Saving...",
-      "switchedOn": "Saved. Only income flagged for ma'aser counts, so check that income already in the system has the flag. You can set it on a transaction, or in a rule that you then apply to existing transactions."
+      "switchedOn": "Saved. Only income flagged for ma'aser counts, so check that income already in the system has the flag. You can set it on a transaction, or in a rule that you then apply to existing transactions.",
+      "switchedOnAll": "Saved. All your income counts for ma'aser, also what is already in the system. You can take the flag off income that does not belong."
     },
     "charity": {
       "title": "Charity",
@@ -945,6 +947,7 @@
     "period": "Period: {{from}} to {{to}}",
     "allPeriods": "Show every period",
     "hint": "↑↓ move · C category · F flag · S skip · R rule · Space select · Enter details · Ctrl+Z undo",
+    "hintNoFlag": "↑↓ move · C category · S skip · R rule · Space select · Enter details · Ctrl+Z undo",
     "progress": "Left {{remaining}} · classified now {{done}} · skipped {{skipped}}",
     "category": "Category",
     "categoryPlaceholder": "Type to search",
@@ -984,6 +987,7 @@
       "clear": "Clear selection",
       "title": "Classify {{count}} transactions",
       "will": "{{count}} transactions will get this category and flag.",
+      "willCategory": "{{count}} transactions will get this category.",
       "confirm": "Classify {{count}}",
       "cancel": "Cancel",
       "done": "{{count}} transactions classified.",
@@ -1120,6 +1124,7 @@
       "label": "Check a description",
       "none": "No match. The transaction will be unclassified.",
       "first": "First match: #{{position}} \"{{keyword}}\" → {{category}} · {{flag}}",
+      "firstNoFlag": "First match: #{{position}} \"{{keyword}}\" → {{category}}",
       "others": "Also matching (not chosen): {{list}}"
     },
     "drawer": {

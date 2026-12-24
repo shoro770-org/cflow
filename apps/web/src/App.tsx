@@ -14,7 +14,12 @@ import { signedOutHere, useSession } from "./session/index.js";
 import { Dashboard } from "./dashboard/Dashboard.js";
 import { Templates } from "./templates/Templates.js";
 import { Charity } from "./charity/Charity.js";
-import { CharityOff, CharityQuestion, CharityTrackingContext } from "./charity/tracking.js";
+import {
+  CharityOff,
+  CharityQuestion,
+  CharityTrackingContext,
+  IncomeCountsContext,
+} from "./charity/tracking.js";
 import { Categories } from "./categories/Categories.js";
 import { Transactions } from "./dashboard/Transactions.js";
 import { LoginScreen } from "./shell/LoginScreen.js";
@@ -65,6 +70,7 @@ export function App({ signedIn }: { signedIn?: boolean }) {
   const csrfToken = state.status === "signedIn" ? state.csrfToken : "";
   const fromSession = state.status === "signedIn" ? state.charityTracking : undefined;
   const charity = signedIn === undefined ? fromSession : "on";
+  const incomeCounts = state.status === "signedIn" && state.incomeCounts;
 
   // The household's stored language and direction apply when a session starts (FR-SET-05); an explicit
   // ?lng= in the URL (tests, pseudo-locale) wins over the stored language.
@@ -103,76 +109,82 @@ export function App({ signedIn }: { signedIn?: boolean }) {
       <DirectionContext.Provider value={directionForMantine}>
         <MantineProvider defaultColorScheme="light" theme={THEME}>
           <CharityTrackingContext.Provider value={charity}>
-            <BrowserRouter>
-              <Routes>
-                <Route
-                  path="/login"
-                  element={
-                    isSignedIn ? (
-                      <Navigate to="/" replace />
-                    ) : (
-                      <LoginScreen onSwitchLanguage={setLanguage} />
-                    )
-                  }
-                />
-                <Route
-                  path="/"
-                  element={
-                    // Not null: the router would then show the screen itself, before the server has said who is
-                    // signed in, and build it again (without a file chosen meanwhile) after the answer.
-                    loading ? (
-                      <></>
-                    ) : isSignedIn ? (
-                      <Shell
-                        onSwitchLanguage={setLanguage}
-                        onSignOut={signedIn === undefined ? signOut : undefined}
-                        displayName={displayName}
-                        notice={
-                          <CharityQuestion csrfToken={csrfToken} onAnswer={setCharityTracking} />
-                        }
-                      />
-                    ) : signedIn === undefined && !signedOutHere() ? (
-                      <StartSignIn />
-                    ) : (
-                      <Navigate to="/login" replace />
-                    )
-                  }
-                >
-                  <Route index element={<Dashboard />} />
-                  <Route path="transactions" element={<Transactions />} />
-                  <Route path="queue" element={<QueuePage />} />
+            <IncomeCountsContext.Provider value={incomeCounts}>
+              <BrowserRouter>
+                <Routes>
                   <Route
-                    path="charity"
+                    path="/login"
                     element={
-                      charity === "on" ? <Charity /> : charity === undefined ? null : <CharityOff />
+                      isSignedIn ? (
+                        <Navigate to="/" replace />
+                      ) : (
+                        <LoginScreen onSwitchLanguage={setLanguage} />
+                      )
                     }
                   />
-                  <Route path="categories" element={<Categories />} />
-                  <Route path="rules" element={<RulesPage />} />
-                  <Route path="migration" element={<MigrationPage csrfToken={csrfToken} />} />
-                  <Route path="templates" element={<Templates />} />
                   <Route
-                    path="settings"
+                    path="/"
                     element={
-                      <Settings
-                        csrfToken={csrfToken}
-                        onCharity={setCharityTracking}
-                        onApply={(next) => {
-                          setLanguage(next.language);
-                          setDirectionSetting(next.direction);
-                        }}
-                      />
+                      // Not null: the router would then show the screen itself, before the server has said who is
+                      // signed in, and build it again (without a file chosen meanwhile) after the answer.
+                      loading ? (
+                        <></>
+                      ) : isSignedIn ? (
+                        <Shell
+                          onSwitchLanguage={setLanguage}
+                          onSignOut={signedIn === undefined ? signOut : undefined}
+                          displayName={displayName}
+                          notice={
+                            <CharityQuestion csrfToken={csrfToken} onAnswer={setCharityTracking} />
+                          }
+                        />
+                      ) : signedIn === undefined && !signedOutHere() ? (
+                        <StartSignIn />
+                      ) : (
+                        <Navigate to="/login" replace />
+                      )
                     }
-                  />
-                  <Route path="import" element={<ImportTabs />}>
-                    <Route index element={<ImportPage csrfToken={csrfToken} />} />
-                    <Route path="history" element={<ImportHistory csrfToken={csrfToken} />} />
+                  >
+                    <Route index element={<Dashboard />} />
+                    <Route path="transactions" element={<Transactions />} />
+                    <Route path="queue" element={<QueuePage />} />
+                    <Route
+                      path="charity"
+                      element={
+                        charity === "on" ? (
+                          <Charity />
+                        ) : charity === undefined ? null : (
+                          <CharityOff />
+                        )
+                      }
+                    />
+                    <Route path="categories" element={<Categories />} />
+                    <Route path="rules" element={<RulesPage />} />
+                    <Route path="migration" element={<MigrationPage csrfToken={csrfToken} />} />
+                    <Route path="templates" element={<Templates />} />
+                    <Route
+                      path="settings"
+                      element={
+                        <Settings
+                          csrfToken={csrfToken}
+                          onCharity={setCharityTracking}
+                          onApply={(next) => {
+                            setLanguage(next.language);
+                            setDirectionSetting(next.direction);
+                          }}
+                        />
+                      }
+                    />
+                    <Route path="import" element={<ImportTabs />}>
+                      <Route index element={<ImportPage csrfToken={csrfToken} />} />
+                      <Route path="history" element={<ImportHistory csrfToken={csrfToken} />} />
+                    </Route>
+                    <Route path="settings/users" element={<Access csrfToken={csrfToken} />} />
+                    <Route path="*" element={<NotFound />} />
                   </Route>
-                  <Route path="settings/users" element={<Access csrfToken={csrfToken} />} />
-                  <Route path="*" element={<NotFound />} />
-                </Route>
-              </Routes>
-            </BrowserRouter>
+                </Routes>
+              </BrowserRouter>
+            </IncomeCountsContext.Provider>
           </CharityTrackingContext.Provider>
         </MantineProvider>
       </DirectionContext.Provider>

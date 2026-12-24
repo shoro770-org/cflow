@@ -19,6 +19,7 @@ import type {
   ReapplyScope,
 } from "@cflow/contracts";
 import { toMinor } from "@cflow/domain";
+import { useFlagShown } from "../../charity/tracking.js";
 import { formatAmount, formatIsoDate } from "../../format/index.js";
 import { RulesApiError, type RulesApi } from "./api.js";
 
@@ -98,11 +99,14 @@ export function ReapplyDialog({ api, categoryName, onClose, onApplied }: Props) 
     }
   };
 
+  const flagShown = useFlagShown();
   const classification = (c: ReapplyClassification) =>
-    t("rules.reapply.classification", {
-      category: categoryName(c.categoryId),
-      flag: c.maaserFlag ? t("rules.flag.on") : t("rules.flag.off"),
-    });
+    flagShown
+      ? t("rules.reapply.classification", {
+          category: categoryName(c.categoryId),
+          flag: c.maaserFlag ? t("rules.flag.on") : t("rules.flag.off"),
+        })
+      : categoryName(c.categoryId);
 
   return (
     <Modal
